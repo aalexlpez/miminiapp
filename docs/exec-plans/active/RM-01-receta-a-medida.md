@@ -4,10 +4,10 @@
 
 * **Estado.** `En curso`.
 * **Rama de trabajo estable.** `feature/rm01-receta-a-medida`, creada desde `staging` en `fa6a0ad7fb112865e8a4a12118656386998a3820`.
-* **Iteración actual.** I3 completada. I4 pendiente de iniciar.
+* **Iteración actual.** I4 completada. I5 pendiente de inicio.
 * **Responsable de aprobación, autorización y aceptación.** Propietario de MiMiniApp.
-* **Creado y actualizado.** 2026-11-27 / 2026-11-28.
-* **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. El 2026-11-28 valida la dirección de I1 y autoriza continuar con I2. El 2026-11-28 autoriza empezar I3. Las decisiones de sesión e incorporación al catálogo corresponden a I4.
+* **Creado y actualizado.** 2026-11-27 / 2026-11-29.
+* **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. El 2026-11-28 valida la dirección de I1 y autoriza I2 e I3. El 2026-11-29 autoriza I4, aprueba ADR-MMA-026 y autoriza el alta en el catálogo de la rama candidata.
 
 ## Objetivo y alcance
 
@@ -19,7 +19,7 @@ El contrato y las exclusiones de la primera versión son los de la [ficha](../..
 
 * **Base aprobada.** ADR-MMA-001/002/003/005/006/008/011/015/016 fijan el stack, procesamiento local, aislamiento, herramientas, catálogo e idiomas. ADR-MMA-017/019/022/023 aportan identidad, temas, estándar frontend y la opción de marco `focused`. El circuito de entrega se rige por las enmiendas vigentes de ADR-MMA-004/009/014. [Registro técnico](../../design-docs/index.md), [guía de miniapps](../../guides/miniapps.md).
 * **Dirección de la pantalla.** I1 recoge la decisión del propietario sobre la maqueta y la presentación del marco. Si cambia un requisito material, actualizar primero la ficha y el alcance que se someterá a aprobación.
-* **Sesión e incorporación.** Aprobar ADR-MMA-026 antes de implementar la sesión. Confirmar el permiso para incorporar la herramienta al catálogo de la rama candidata antes de cambiar el registro real. La base efectiva incorpora el contrato opcional de icono de ADR-MMA-025 y el manifiesto de recursos de publicación selectiva.
+* **Sesión e incorporación.** ADR-MMA-026 aprobada y alta en el catálogo de la rama candidata autorizada el 2026-11-29. La base efectiva incorpora el contrato opcional de icono de ADR-MMA-025 y el manifiesto de recursos de publicación selectiva.
 
 ## Cadencia por iteración
 
@@ -86,10 +86,10 @@ Tras I5 se entrega la revisión con los resultados de [RM-01 a RM-08 de la ficha
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
 | I1 · Maqueta | 2026-11-27 | 2026-11-28 | Candidata `b0e6829`. Verificación local sobre `fa6a0ad` y [capturas](../../review/rm01-i1/README.md). El propietario da el visto bueno al marco compacto y al ajuste desde la fila. | I2 autorizada. |
-| I2 · Dominio | 2026-11-28 | 2026-11-28 | Lectura ES/EN y cálculo con fracciones exactas. `npm run verify` pasa en local con 585 unitarias, 27 de componentes, 166 de navegador e integraciones. | I3 pendiente de inicio. |
-| I3 · Interfaz | 2026-11-28 | 2026-11-28 | Build aislado ES/EN con pegado real, teclado, recuperación y reflujo a 320/393/1440 px. Zoom nativo al 200 %. Pasan 585 unitarias, 29 de componentes, 170 de navegador y las integraciones. Se repite promoción tras registrar en el índice de Git el traslado del auxiliar compartido. | I4 pendiente de inicio. |
-| I4 · Copia, sesión y catálogo | — | — | Pendiente | Cierre de I3, ADR y permiso de alta en lo que corresponda |
-| I5 · Regresión | — | — | Pendiente | Cierre de I4 y candidato identificado |
+| I2 · Dominio | 2026-11-28 | 2026-11-28 | `8b591c0`. Lectura ES/EN y cálculo con fracciones exactas. `npm run verify` pasa en local con 585 unitarias, 27 de componentes, 166 de navegador e integraciones. | I3 autorizada. |
+| I3 · Interfaz | 2026-11-28 | 2026-11-28 | `573cc68`. Build aislado ES/EN con pegado real, teclado, recuperación y reflujo a 320/393/1440 px. Zoom nativo al 200 %. Pasan 585 unitarias, 29 de componentes, 170 de navegador y las integraciones. Se repite promoción tras registrar en el índice de Git el traslado del auxiliar compartido. | I4 autorizada. |
+| I4 · Copia, sesión y catálogo | 2026-11-29 | 2026-11-29 | Commit `feat(RM-01/I4): integrate recipe copy, session and catalogue` sobre `573cc68`. `npm run verify` pasa en local con 585 unitarias, 38 de componentes, 174 de navegador e integraciones. Chromium de escritorio y emulación móvil comprueban copia real y manual, recarga, cambio ES/EN, borrado y deshacer. Axe comprueba la copia manual en ES a 1440 px y EN a 393 px. El build solo incluye el módulo y CSS de la herramienta en sus dos rutas y el selector de producción la excluye cuando queda fuera del manifiesto. | I5 pendiente de inicio. |
+| I5 · Regresión | — | — | Pendiente | Autorización de I5 y comprobaciones finales del candidato |
 
 ## Historial de estado
 
@@ -99,3 +99,4 @@ Tras I5 se entrega la revisión con los resultados de [RM-01 a RM-08 de la ficha
 | 2026-11-27 | `Aprobado` → `Autorizado` | Propietario | «Vale, perfecto. Vamos con la primera iteración». Aprueba ficha y plan, y autoriza I1. |
 | 2026-11-27 | `En curso` | Codex | Recupera el staging vigente, crea la rama estable y prepara la base reproducible de I1. |
 | 2026-11-28 | `En curso` | Propietario / Codex | «por ahora si, continuemos». Se cierra I1 con la dirección revisada y empieza I2. |
+| 2026-11-29 | `En curso` | Propietario / Codex | «vamos con la siguiente iteracion» y «Apruebo la sesión y el alta en la candidata». Empieza I4, con aprobación de ADR-MMA-026 y autorización de alta en la rama candidata. |

@@ -5,7 +5,7 @@
 **Estado de la definición:** Aprobada.
 **Responsable de aprobación:** Propietario de MiMiniApp (rol identificado).
 **Aprobación canónica:** 2026-11-04, por el propietario, mediante «Bloque A: definición canónica del producto MiMiniApp». No autoriza implementación.
-**Última actualización:** 2026-11-27 (inicio de I1 de Receta a medida).
+**Última actualización:** 2026-11-29 (alta de Receta a medida en la rama candidata).
 
 ## Procedencia y alcance de esta definición
 
@@ -116,7 +116,7 @@ El propietario selecciona Plan B y solicita comenzar su primera iteración el 20
 
 ## Siguiente miniapp · Receta a medida
 
-El 2026-11-27, el propietario elige Receta a medida como siguiente miniapp. Aprueba la [ficha v03](receta-a-medida.md) y el [ExecPlan RM-01](../exec-plans/active/RM-01-receta-a-medida.md), y autoriza la maqueta y la base de comparación de I1. La dirección de pantalla se valida al revisar la maqueta.
+El 2026-11-27, el propietario elige Receta a medida como siguiente miniapp. Aprueba la [ficha v03](receta-a-medida.md) y el [ExecPlan RM-01](../exec-plans/active/RM-01-receta-a-medida.md), y autoriza la maqueta y la base de comparación de I1. Valida la dirección de pantalla al revisar la maqueta. El 2026-11-29 aprueba la recuperación de sesión de ADR-MMA-026 y autoriza el alta en el catálogo de la rama candidata.
 
 ## Estado de las decisiones
 

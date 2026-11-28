@@ -3,7 +3,8 @@ import type { MiniappDescriptor } from '../../lib/miniapp-registry';
 export const metadata = {
   id: 'receta-a-medida',
   slug: 'receta-a-medida',
-  status: 'draft',
+  status: 'published',
+  publishedAt: '2026-11-29',
   category: 'calculator',
   presentation: 'focused',
   copy: {

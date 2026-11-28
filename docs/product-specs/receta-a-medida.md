@@ -1,6 +1,6 @@
 # Receta a medida · Recipe Resizer
 
-**Ficha v03 · Aprobada · 27 de noviembre de 2026.** El propietario de MiMiniApp confirma el alcance funcional y autoriza I1 de RM-01 con «Vale, perfecto. Vamos con la primera iteración». El 28 de noviembre el propietario valida para esta iteración la dirección de I1 con el marco compacto. La recuperación de sesión permanece en propuesta mediante ADR-MMA-026. La ficha parte del borrador v02 aportado en la conversación.
+**Ficha v03 · Aprobada · 27 de noviembre de 2026.** El propietario de MiMiniApp confirma el alcance funcional y autoriza I1 de RM-01 con «Vale, perfecto. Vamos con la primera iteración». El 28 de noviembre valida la dirección de I1 con el marco compacto. El 29 de noviembre aprueba la recuperación de sesión mediante ADR-MMA-026. La ficha parte del borrador v02 aportado en la conversación.
 
 ## Identificación y propósito
 
@@ -80,7 +80,7 @@ Con entradas de formulario inválidas, conservar el último resultado válido id
 
 ### Persistencia y privacidad
 
-**Propuesta ADR-MMA-026.** Guardar texto dentro de los límites, raciones, referencia confirmada y estado del ejemplo en `sessionStorage` bajo `miminiapp.receta-a-medida.v1`. El esquema se valida y el resultado se recalcula al restaurar. Conservar el estado confirmado al recargar o cambiar de idioma en la misma pestaña. El borrador de «Tengo…» y la opción temporal de deshacer viven en memoria. [Comportamiento de sessionStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage).
+**ADR-MMA-026 aprobada.** Guardar texto dentro de los límites, raciones, referencia confirmada y estado del ejemplo en `sessionStorage` bajo `miminiapp.receta-a-medida.v1`. El esquema se valida y el resultado se recalcula al restaurar. Conservar el estado confirmado al recargar o cambiar de idioma en la misma pestaña. El borrador de «Tengo…» y la opción temporal de deshacer viven en memoria. [Comportamiento de sessionStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage).
 
 Si el almacenamiento está bloqueado, seguir en memoria e indicar que la recarga o la navegación a otro idioma pueden perder el trabajo. Si hay un estado ilegible o incompatible, empezar con los campos vacíos y explicar la recuperación. «Empezar otra vez» borra la clave de la herramienta. Si el borrado falla, avisar de que el navegador puede restaurar el texto anterior. «Deshacer» restaura el estado anterior y su sesión si el navegador lo permite. La acción Deshacer sigue disponible hasta descartarla o comenzar una receta nueva.
 

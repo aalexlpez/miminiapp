@@ -1,5 +1,13 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { Locale } from '../../lib/locales';
+import {
+  clearRecipeSession,
+  restoreRecipeSession,
+  saveRecipeSession,
+  validServings,
+  type Recipe,
+  type SessionWarning,
+} from './browser/session';
 import {
   formatAmount,
   ingredientFactor,
@@ -8,7 +16,12 @@ import {
   servingsFactor,
   type Amount,
 } from './domain/amount';
-import { readRecipe, scaleIngredient } from './domain/recipe';
+import {
+  findReference,
+  readRecipe,
+  scaleIngredient,
+  type Ingredient,
+} from './domain/recipe';
 
 const examples = {
   es: {
@@ -47,6 +60,7 @@ const labels = {
     limit: 'El límite es de 60 líneas y 4000 caracteres.',
     basedOn: 'Según',
     makes: 'Rinde',
+    serving: 'ración',
     servings: 'raciones',
     lost: 'Se ha quitado la referencia porque la línea cambió o está repetida.',
     eggTip: 'Bate un huevo y mide la parte necesaria.',
@@ -58,6 +72,19 @@ const labels = {
     exactLabel: 'Ver cantidad exacta',
     viewResult: 'Ver resultado',
     editSource: 'Editar ingredientes',
+    copy: 'Copiar ingredientes',
+    copied: 'Ingredientes copiados.',
+    copyReview: 'Las líneas marcadas para revisar se conservaron sin ajustar.',
+    copyFallback: 'Copia manualmente el texto seleccionado.',
+    copyText: 'Ingredientes listos para copiar',
+    session: {
+      invalid:
+        'La receta guardada no se pudo recuperar. Puedes empezar otra vez.',
+      unavailable:
+        'El navegador no puede guardar esta receta. Podrías perder los cambios al recargar o cambiar de idioma.',
+      clearFailed:
+        'El navegador no pudo borrar la receta guardada. Podría volver a mostrarla al recargar o cambiar de idioma.',
+    },
   },
   en: {
     source: 'Recipe ingredients',
@@ -85,6 +112,7 @@ const labels = {
     limit: 'The limit is 60 lines and 4000 characters.',
     basedOn: 'Based on',
     makes: 'Makes',
+    serving: 'serving',
     servings: 'servings',
     lost: 'The reference was removed because the line changed or is duplicated.',
     eggTip: 'Beat an egg and measure the fraction you need.',
@@ -96,18 +124,33 @@ const labels = {
     exactLabel: 'See exact amount',
     viewResult: 'See result',
     editSource: 'Edit ingredients',
+    copy: 'Copy ingredients',
+    copied: 'Ingredients copied.',
+    copyReview: 'Lines marked for review were kept as written.',
+    copyFallback: 'Copy the selected text manually.',
+    copyText: 'Ingredients ready to copy',
+    session: {
+      invalid: 'The saved recipe could not be restored. You can start over.',
+      unavailable:
+        'The browser cannot save this recipe. You may lose your changes if you reload or switch languages.',
+      clearFailed:
+        'The browser could not clear the saved recipe. It may show it again if you reload or switch languages.',
+    },
   },
 };
-type Reference = { raw: string; available: Amount };
-type Recipe = {
-  text: string;
-  original: string;
-  target: string;
-  reference: Reference | null;
+const empty: Recipe = {
+  text: '',
+  original: '',
+  target: '',
+  reference: null,
+  isExample: false,
 };
-const empty: Recipe = { text: '', original: '', target: '', reference: null };
-const validServings = (value: string) => /^[1-9][0-9]?$/.test(value);
 const graduated = /^(?:kg|mg|g|ml|cl|dl|l|oz|lbs?|fl oz)$/i;
+
+function selectCopyText(node: HTMLTextAreaElement | null) {
+  node?.focus();
+  node?.select();
+}
 
 export default function App({ locale }: { locale: Locale }) {
   const {
@@ -136,6 +179,7 @@ export default function App({ locale }: { locale: Locale }) {
     limit,
     basedOn,
     makes,
+    serving,
     servings,
     lost,
     eggTip,
@@ -147,6 +191,12 @@ export default function App({ locale }: { locale: Locale }) {
     exactLabel,
     viewResult,
     editSource,
+    copy,
+    copied,
+    copyReview,
+    copyFallback,
+    copyText,
+    session,
   } = labels[locale];
   const [recipe, setRecipe] = useState<Recipe>(empty);
   const [lastValid, setLastValid] = useState<Recipe>(empty);
@@ -158,6 +208,28 @@ export default function App({ locale }: { locale: Locale }) {
   } | null>(null);
   const [lostReference, setLostReference] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [toolbarInFlow, setToolbarInFlow] = useState(false);
+  const [copyResult, setCopyResult] = useState<
+    { status: 'pending' | 'copied' } | { status: 'manual'; text: string } | null
+  >(null);
+  const [sessionWarning, setSessionWarning] = useState<SessionWarning | null>(
+    null,
+  );
+  const sessionInitialized = useRef(false);
+  const initializeSession = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    if (!sessionInitialized.current) {
+      const restored = restoreRecipeSession();
+      if (restored.recipe) {
+        setRecipe(restored.recipe);
+        setLastValid(restored.recipe);
+      }
+      if (restored.warning) setSessionWarning(restored.warning);
+      sessionInitialized.current = true;
+    }
+    node.dataset.ready = 'true';
+  }, []);
+  const copyRequest = useRef(0);
   const input = useRef<HTMLTextAreaElement>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const heading = useRef<HTMLHeadingElement>(null);
@@ -169,13 +241,13 @@ export default function App({ locale }: { locale: Locale }) {
   const shown = invalid ? lastValid : recipe;
   const lines = invalid ? readRecipe(shown.text).lines : parsed.lines;
   const draftRow = draft ? lines[draft.index] : null;
+  const confirmed = shown.reference && readAmount(shown.reference.available);
   const picked =
     draft?.preview && draftRow?.kind === 'amount'
       ? { raw: draftRow.raw, available: draft.preview }
-      : shown.reference;
-  const referenceRow = lines.find(
-    (row) => row.kind === 'amount' && row.raw === picked?.raw,
-  );
+      : shown.reference &&
+        confirmed && { raw: shown.reference.raw, available: confirmed };
+  const referenceRow = picked && findReference(lines, picked.raw);
   const originalCount = shown.original ? Number(shown.original) : null;
   const normalFactor = servingsFactor(
     originalCount,
@@ -195,16 +267,44 @@ export default function App({ locale }: { locale: Locale }) {
   };
   const available = draft ? readAmount(draft.value) : null;
   const invalidDraft = !!draft?.value.trim() && !available?.top;
+  const hasAmounts = lines.some((row) => row.kind === 'amount');
+  const canCopy = hasAmounts && !invalid && !draft;
 
-  function changeRecipe(next: Recipe) {
+  function adjustedIngredient(row: Ingredient) {
+    const scaled = scaleIngredient(row, factor);
+    const measure =
+      graduated.test(row.unit ?? '') &&
+      row !== referenceRow &&
+      factor.bottom !== factor.top
+        ? 'graduated'
+        : 'exact';
+    return {
+      scaled,
+      current: scaled.quantities
+        .map((value) => quantity(value, measure))
+        .join('–'),
+    };
+  }
+
+  function clearCopy() {
+    copyRequest.current += 1;
+    setCopyResult(null);
+  }
+
+  function changeRecipe(next: Recipe, clearSession = false) {
+    clearCopy();
     setRecipe(next);
     setUndo(null);
     if (
       !readRecipe(next.text).error &&
       (!next.original || validServings(next.original)) &&
-      (!next.original || !next.target || validServings(next.target))
-    )
+      (!next.target || validServings(next.target))
+    ) {
       setLastValid(next);
+      setSessionWarning(
+        clearSession ? clearRecipeSession() : saveRecipeSession(next),
+      );
+    }
   }
 
   function changeText(text: string) {
@@ -212,25 +312,24 @@ export default function App({ locale }: { locale: Locale }) {
     const keep =
       !recipe.reference ||
       next.error ||
-      next.lines.filter(
-        (row) =>
-          row.kind === 'amount' &&
-          row.quantities.length === 1 &&
-          row.raw === recipe.reference?.raw,
-      ).length === 1;
+      findReference(next.lines, recipe.reference.raw) !== null;
     setLostReference(!keep);
     setDraft(null);
     changeRecipe({
       ...recipe,
       text,
       reference: keep ? recipe.reference : null,
+      isExample: false,
     });
   }
 
   function finish(apply: boolean) {
     if (!draft) return;
     if (apply && draftRow?.kind === 'amount' && available?.top) {
-      changeRecipe({ ...recipe, reference: { raw: draftRow.raw, available } });
+      changeRecipe({
+        ...recipe,
+        reference: { raw: draftRow.raw, available: draft.value.trim() },
+      });
       setLostReference(false);
     }
     buttons.current.get(draft.index)?.focus();
@@ -245,23 +344,84 @@ export default function App({ locale }: { locale: Locale }) {
         ' ' +
         referenceRow.after.trim()
       : '';
-  const yieldText =
+  const yieldCount =
     picked && originalCount
-      ? makes +
-        ' ' +
-        quantity(
-          multiply(factor, { top: BigInt(originalCount), bottom: 1n }),
-          'yield',
-        ) +
-        ' ' +
-        servings
-      : '';
+      ? multiply(factor, { top: BigInt(originalCount), bottom: 1n })
+      : null;
+  const yieldText = yieldCount
+    ? [
+        makes,
+        quantity(yieldCount, 'yield'),
+        yieldCount.top === yieldCount.bottom ? serving : servings,
+      ].join(' ')
+    : '';
+  async function copyIngredients() {
+    if (!canCopy || copyResult?.status === 'pending') return;
+    const count = shown.target || shown.original;
+    const servingInfo =
+      yieldText ||
+      (originalCount ? count + ' ' + (count === '1' ? serving : servings) : '');
+    const header = [result, '×' + quantity(factor), servingInfo]
+      .filter(Boolean)
+      .join(' · ');
+    const ingredients = lines
+      .filter((row) => row.kind !== 'preparation')
+      .map((row) =>
+        row.kind === 'amount'
+          ? row.before + adjustedIngredient(row).current + row.after
+          : row.raw,
+      );
+    const intro = lines.some((row) => row.kind === 'review')
+      ? header + '\n' + copyReview
+      : header;
+    const text = [intro, '', ...ingredients].join('\n');
+    const request = ++copyRequest.current;
+    setCopyResult({ status: 'pending' });
+    let copiedToClipboard = false;
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+        copiedToClipboard = true;
+      }
+    } catch {
+      // The browser can deny clipboard access even when the API exists.
+    }
+    if (request === copyRequest.current)
+      setCopyResult(
+        copiedToClipboard ? { status: 'copied' } : { status: 'manual', text },
+      );
+  }
+
   const targetValue = recipe.target || recipe.original;
   return (
     <div
       className="rm-workspace"
-      ref={(node) => {
-        if (node) node.dataset.ready = 'true';
+      ref={initializeSession}
+      onFocus={(event) => {
+        if (
+          event.target.closest('#rm-source-body') ||
+          event.target instanceof HTMLInputElement
+        )
+          setToolbarInFlow(true);
+        else if (
+          event.target.matches(':focus-visible') &&
+          !event.target.closest('.rm-toolbar')
+        )
+          setToolbarInFlow(false);
+      }}
+      onBlur={(event) => {
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget)
+        )
+          setToolbarInFlow(false);
+      }}
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          !event.target.closest('.rm-toolbar, #rm-source-body, input')
+        )
+          setToolbarInFlow(false);
       }}
     >
       <section className="rm-panel" aria-labelledby="rm-source">
@@ -291,10 +451,12 @@ export default function App({ locale }: { locale: Locale }) {
               setLostReference(false);
               changeRecipe({
                 ...empty,
-                ...examples[locale],
+                text: examples[locale].text,
                 original: examples[locale].servings,
+                isExample: true,
               });
               heading.current?.focus();
+              setToolbarInFlow(false);
             }}
           >
             {example}
@@ -324,7 +486,10 @@ export default function App({ locale }: { locale: Locale }) {
             aria-describedby={invalidOriginal ? 'rm-original-error' : undefined}
             onChange={(event) => {
               setDraft(null);
-              changeRecipe({ ...recipe, original: event.target.value });
+              const original = event.target.value;
+              const target =
+                !original && invalidTarget ? lastValid.target : recipe.target;
+              changeRecipe({ ...recipe, original, target });
             }}
           />
           {invalidOriginal && (
@@ -337,7 +502,7 @@ export default function App({ locale }: { locale: Locale }) {
               type="button"
               disabled={!recipe.text && !recipe.original}
               onClick={() => {
-                changeRecipe(empty);
+                changeRecipe(empty, true);
                 setDraft(null);
                 setLostReference(false);
                 setUndo(shown);
@@ -366,6 +531,7 @@ export default function App({ locale }: { locale: Locale }) {
                 onClick={() => {
                   setCollapsed(true);
                   heading.current?.focus();
+                  setToolbarInFlow(false);
                 }}
               >
                 {viewResult}
@@ -379,7 +545,7 @@ export default function App({ locale }: { locale: Locale }) {
           <h2 ref={heading} tabIndex={-1} id="rm-result">
             {result}
           </h2>
-          {lines.some((row) => row.kind === 'amount') && (
+          {hasAmounts && (
             <strong className="rm-factor">×{quantity(factor)}</strong>
           )}
         </div>
@@ -388,6 +554,7 @@ export default function App({ locale }: { locale: Locale }) {
             .filter(Boolean)
             .join(' · ')}
         </div>
+        {sessionWarning && <p role="status">{session[sessionWarning]}</p>}
         {picked && (
           <button
             type="button"
@@ -401,69 +568,112 @@ export default function App({ locale }: { locale: Locale }) {
           </button>
         )}
         {(invalid || invalidDraft) && <p role="status">{stale}</p>}
-        {recipe.original && (!picked || draft) && (
-          <div className="rm-servings">
-            <label htmlFor="rm-target">{targetLabel}</label>
-            <div className="rm-actions">
-              <button
-                type="button"
-                aria-label={less}
-                disabled={
-                  !validServings(targetValue) || Number(targetValue) <= 1
-                }
-                onClick={() => {
-                  setDraft(null);
-                  changeRecipe({
-                    ...recipe,
-                    target: String(Number(targetValue) - 1),
-                    reference: null,
-                  });
-                }}
-              >
-                −
-              </button>
-              <input
-                id="rm-target"
-                inputMode="numeric"
-                value={targetValue}
-                aria-invalid={invalidTarget}
-                aria-describedby={invalidTarget ? 'rm-target-error' : undefined}
-                onChange={(event) => {
-                  setDraft(null);
-                  changeRecipe({
-                    ...recipe,
-                    target: event.target.value,
-                    reference: null,
-                  });
-                }}
-              />
-              <button
-                type="button"
-                aria-label={more}
-                disabled={
-                  !validServings(targetValue) || Number(targetValue) >= 99
-                }
-                onClick={() => {
-                  setDraft(null);
-                  changeRecipe({
-                    ...recipe,
-                    target: String(Number(targetValue) + 1),
-                    reference: null,
-                  });
-                }}
-              >
-                +
-              </button>
+        <div
+          className="rm-toolbar"
+          data-dock={
+            canCopy && !toolbarInFlow && copyResult?.status !== 'manual'
+              ? ''
+              : undefined
+          }
+        >
+          {recipe.original && (!picked || draft) && (
+            <div className="rm-servings">
+              <label htmlFor="rm-target">{targetLabel}</label>
+              <div className="rm-actions">
+                <button
+                  type="button"
+                  aria-label={less}
+                  disabled={
+                    !validServings(targetValue) || Number(targetValue) <= 1
+                  }
+                  onClick={() => {
+                    setDraft(null);
+                    changeRecipe({
+                      ...recipe,
+                      target: String(Number(targetValue) - 1),
+                      reference: null,
+                    });
+                  }}
+                >
+                  −
+                </button>
+                <input
+                  id="rm-target"
+                  inputMode="numeric"
+                  value={targetValue}
+                  aria-invalid={invalidTarget}
+                  aria-describedby={
+                    invalidTarget ? 'rm-target-error' : undefined
+                  }
+                  onChange={(event) => {
+                    setDraft(null);
+                    changeRecipe({
+                      ...recipe,
+                      target: event.target.value,
+                      reference: null,
+                    });
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label={more}
+                  disabled={
+                    !validServings(targetValue) || Number(targetValue) >= 99
+                  }
+                  onClick={() => {
+                    setDraft(null);
+                    changeRecipe({
+                      ...recipe,
+                      target: String(Number(targetValue) + 1),
+                      reference: null,
+                    });
+                  }}
+                >
+                  +
+                </button>
+              </div>
+              {invalidTarget && (
+                <p id="rm-target-error" role="alert">
+                  {badServings}
+                </p>
+              )}
             </div>
-            {invalidTarget && (
-              <p id="rm-target-error" role="alert">
-                {badServings}
-              </p>
-            )}
+          )}
+          {yieldText && (
+            <p className="rm-toolbar-yield" aria-hidden="true">
+              {yieldText}
+            </p>
+          )}
+          <div>
+            <button
+              type="button"
+              disabled={!canCopy}
+              aria-disabled={copyResult?.status === 'pending' || undefined}
+              onClick={() => void copyIngredients()}
+            >
+              {copy}
+            </button>
+            <div id="rm-copy-status" role="status">
+              {copyResult?.status === 'copied' && <p>{copied}</p>}
+              {copyResult?.status === 'manual' && <p>{copyFallback}</p>}
+            </div>
           </div>
+        </div>
+        {copyResult?.status === 'manual' && (
+          <>
+            <label htmlFor="rm-copy-text">{copyText}</label>
+            <textarea
+              id="rm-copy-text"
+              ref={selectCopyText}
+              rows={5}
+              readOnly
+              aria-describedby="rm-copy-status"
+              value={copyResult.text}
+            />
+          </>
         )}
         {!recipe.original && !picked && lines.length > 0 && <p>{noOrigin}</p>}
-        {lines.some((row) => row.kind === 'amount') && <p>{hint}</p>}
+        {hasAmounts && <p>{hint}</p>}
         {!lines.length && <p>{blank}</p>}
         <ul className="rm-lines">
           {lines.map((row, index) => {
@@ -481,16 +691,7 @@ export default function App({ locale }: { locale: Locale }) {
                   </small>
                 </li>
               );
-            const scaled = scaleIngredient(row, factor);
-            const measure =
-              graduated.test(row.unit ?? '') &&
-              row !== referenceRow &&
-              factor.bottom !== factor.top
-                ? 'graduated'
-                : 'exact';
-            const current = scaled.quantities
-              .map((value) => quantity(value, measure))
-              .join('–');
+            const { scaled, current } = adjustedIngredient(row);
             const original = row.quantities
               .map((value) => quantity(value))
               .join('–');
@@ -525,11 +726,13 @@ export default function App({ locale }: { locale: Locale }) {
                         if (node) buttons.current.set(index, node);
                         else buttons.current.delete(index);
                       }}
-                      onClick={() =>
-                        editing
-                          ? finish(false)
-                          : setDraft({ index, value: '', preview: null })
-                      }
+                      onClick={() => {
+                        if (editing) finish(false);
+                        else {
+                          clearCopy();
+                          setDraft({ index, value: '', preview: null });
+                        }
+                      }}
                     >
                       {current}
                     </button>

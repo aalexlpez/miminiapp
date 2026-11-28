@@ -125,3 +125,11 @@ export function scaleIngredient(line: Ingredient, factor: Amount): Ingredient {
     quantities: end ? [first, multiply(end, factor)] : [first],
   };
 }
+
+export function findReference(lines: RecipeLine[], raw: string) {
+  const matches = lines.filter(
+    (row): row is Ingredient =>
+      row.kind === 'amount' && row.quantities.length === 1 && row.raw === raw,
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
