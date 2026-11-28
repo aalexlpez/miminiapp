@@ -46,4 +46,4 @@ El build de la rama de I1 contiene los mismos 24 archivos que el de la base. El 
 * Cuatro comprobaciones automatizadas con axe obtienen cero infracciones en los estados examinados. Se corrigieron el desbordamiento de la cabecera a 320 px y la correspondencia entre el texto visible y el nombre accesible de los botones.
 * Revisión manual en un solo contexto con Impeccable 4.9.2 y detector 0.1.25. Sus avisos de paleta y tipografía corresponden a los recursos aprobados de MiMiniApp. Los dos avisos de margen se contrastaron con el render, cuyos paneles tienen 16–24 px de relleno.
 
-La dirección visual y el marco propuesto se someten a revisión del propietario para cerrar I1. [ExecPlan RM-01](../../exec-plans/active/RM-01-receta-a-medida.md).
+El 28 de noviembre de 2026 el propietario valida la dirección visual y el marco compacto para continuar con I2. La candidata revisada es `b0e6829`. [ExecPlan RM-01](../../exec-plans/active/RM-01-receta-a-medida.md).

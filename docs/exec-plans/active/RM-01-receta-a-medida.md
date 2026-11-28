@@ -4,10 +4,10 @@
 
 * **Estado.** `En curso`.
 * **Rama de trabajo estable.** `feature/rm01-receta-a-medida`, creada desde `staging` en `fa6a0ad7fb112865e8a4a12118656386998a3820`.
-* **Iteración actual.** I1, maqueta y base de comparación.
+* **Iteración actual.** I2 completada. I3 pendiente de iniciar.
 * **Responsable de aprobación, autorización y aceptación.** Propietario de MiMiniApp.
-* **Creado y actualizado.** 2026-11-27.
-* **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. Las decisiones de sesión e incorporación al catálogo corresponden a I4.
+* **Creado y actualizado.** 2026-11-27 / 2026-11-28.
+* **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. El 2026-11-28 valida la dirección de I1 y autoriza continuar con I2. Las decisiones de sesión e incorporación al catálogo corresponden a I4.
 
 ## Objetivo y alcance
 
@@ -85,9 +85,9 @@ Tras I5 se entrega la revisión con los resultados de [RM-01 a RM-08 de la ficha
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Maqueta | 2026-11-27 | — | `npm run verify` pasa en la base `fa6a0ad`. Maqueta y recorrido comprobados en Chromium. [Capturas y evidencia](../../review/rm01-i1/README.md). | Revisión del propietario de la pantalla y el marco compacto. Commit tras el cierre. |
-| I2 · Dominio | — | — | Pendiente | Cierre de I1 |
-| I3 · Interfaz | — | — | Pendiente | Cierre de I2 |
+| I1 · Maqueta | 2026-11-27 | 2026-11-28 | Candidata `b0e6829`. Verificación local sobre `fa6a0ad` y [capturas](../../review/rm01-i1/README.md). El propietario da el visto bueno al marco compacto y al ajuste desde la fila. | I2 autorizada. |
+| I2 · Dominio | 2026-11-28 | 2026-11-28 | Lectura ES/EN y cálculo con fracciones exactas. `npm run verify` pasa en local con 585 unitarias, 27 de componentes, 166 de navegador e integraciones. | I3 pendiente de inicio. |
+| I3 · Interfaz | — | — | Pendiente | I2 completada. Pendiente de inicio. |
 | I4 · Copia, sesión y catálogo | — | — | Pendiente | Cierre de I3, ADR y permiso de alta en lo que corresponda |
 | I5 · Regresión | — | — | Pendiente | Cierre de I4 y candidato identificado |
 
@@ -98,3 +98,4 @@ Tras I5 se entrega la revisión con los resultados de [RM-01 a RM-08 de la ficha
 | 2026-11-27 | `Borrador` | Propietario / Codex | El propietario pide un ExecPlan propio, iteraciones secuenciales y aviso y commit en cada cierre. Codex prepara RM-01 para revisión. |
 | 2026-11-27 | `Aprobado` → `Autorizado` | Propietario | «Vale, perfecto. Vamos con la primera iteración». Aprueba ficha y plan, y autoriza I1. |
 | 2026-11-27 | `En curso` | Codex | Recupera el staging vigente, crea la rama estable y prepara la base reproducible de I1. |
+| 2026-11-28 | `En curso` | Propietario / Codex | «por ahora si, continuemos». Se cierra I1 con la dirección revisada y empieza I2. |
