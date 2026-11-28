@@ -1,0 +1,19 @@
+---
+import type { Locale } from '../../lib/locales';
+import App from './App';
+import styles from './app.css?inline';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<style is:inline set:html={styles} />
+<App client:load locale={locale} />
+<noscript>
+  <p>
+    {locale === 'es'
+      ? 'Activa JavaScript para ajustar la receta.'
+      : 'Enable JavaScript to scale the recipe.'}
+  </p>
+</noscript>

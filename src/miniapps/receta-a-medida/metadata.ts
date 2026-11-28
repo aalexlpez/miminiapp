@@ -1,0 +1,21 @@
+import type { MiniappDescriptor } from '../../lib/miniapp-registry';
+
+export const metadata = {
+  id: 'receta-a-medida',
+  slug: 'receta-a-medida',
+  status: 'draft',
+  category: 'calculator',
+  presentation: 'focused',
+  copy: {
+    es: {
+      title: 'Receta a medida',
+      description:
+        'Ajusta una receta a tus raciones o a la cantidad que tienes de un ingrediente.',
+    },
+    en: {
+      title: 'Recipe Resizer',
+      description:
+        'Scale a recipe by servings or by how much of one ingredient you have.',
+    },
+  },
+} as const satisfies MiniappDescriptor;

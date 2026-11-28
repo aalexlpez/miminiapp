@@ -4,10 +4,10 @@
 
 * **Estado.** `En curso`.
 * **Rama de trabajo estable.** `feature/rm01-receta-a-medida`, creada desde `staging` en `fa6a0ad7fb112865e8a4a12118656386998a3820`.
-* **Iteración actual.** I2 completada. I3 pendiente de iniciar.
+* **Iteración actual.** I3 completada. I4 pendiente de iniciar.
 * **Responsable de aprobación, autorización y aceptación.** Propietario de MiMiniApp.
 * **Creado y actualizado.** 2026-11-27 / 2026-11-28.
-* **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. El 2026-11-28 valida la dirección de I1 y autoriza continuar con I2. Las decisiones de sesión e incorporación al catálogo corresponden a I4.
+* **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. El 2026-11-28 valida la dirección de I1 y autoriza continuar con I2. El 2026-11-28 autoriza empezar I3. Las decisiones de sesión e incorporación al catálogo corresponden a I4.
 
 ## Objetivo y alcance
 
@@ -87,7 +87,7 @@ Tras I5 se entrega la revisión con los resultados de [RM-01 a RM-08 de la ficha
 | --- | --- | --- | --- | --- |
 | I1 · Maqueta | 2026-11-27 | 2026-11-28 | Candidata `b0e6829`. Verificación local sobre `fa6a0ad` y [capturas](../../review/rm01-i1/README.md). El propietario da el visto bueno al marco compacto y al ajuste desde la fila. | I2 autorizada. |
 | I2 · Dominio | 2026-11-28 | 2026-11-28 | Lectura ES/EN y cálculo con fracciones exactas. `npm run verify` pasa en local con 585 unitarias, 27 de componentes, 166 de navegador e integraciones. | I3 pendiente de inicio. |
-| I3 · Interfaz | — | — | Pendiente | I2 completada. Pendiente de inicio. |
+| I3 · Interfaz | 2026-11-28 | 2026-11-28 | Build aislado ES/EN con pegado real, teclado, recuperación y reflujo a 320/393/1440 px. Zoom nativo al 200 %. Pasan 585 unitarias, 29 de componentes, 170 de navegador y las integraciones. Se repite promoción tras registrar en el índice de Git el traslado del auxiliar compartido. | I4 pendiente de inicio. |
 | I4 · Copia, sesión y catálogo | — | — | Pendiente | Cierre de I3, ADR y permiso de alta en lo que corresponda |
 | I5 · Regresión | — | — | Pendiente | Cierre de I4 y candidato identificado |
 
