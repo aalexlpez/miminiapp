@@ -60,9 +60,9 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
   await page.evaluate(() => document.fonts.ready);
   const rounded = page.getByRole('button', { name: /≈ 133,33.*harina/ });
   expect(
-    await rounded.evaluate((button) => {
+    await rounded.locator('.rm-amount-value').evaluate((label) => {
       const amount = document.createRange();
-      amount.selectNodeContents(button);
+      amount.selectNodeContents(label);
       return amount.getClientRects().length;
     }),
   ).toBe(1);

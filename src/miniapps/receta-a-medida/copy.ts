@@ -72,7 +72,7 @@ export const labels = {
     reviewOne: 'Revisar 1 línea',
     reviewMany: 'Revisar {count} líneas',
     servingsChange: 'De {original} a {target}',
-    preview: 'Previsualización',
+    preview: 'Vista previa',
     copy: 'Copiar ingredientes',
     copying: 'Copiando…',
     copyConfirmation: 'Copiado',

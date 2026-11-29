@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
 import type { Locale } from '../../lib/locales';
 import {
   clearRecipeSession,
@@ -39,6 +46,21 @@ const packet = /^(?:sobres?|packets?)\b/i;
 function selectCopyText(node: HTMLTextAreaElement | null) {
   node?.focus();
   node?.select();
+}
+
+function updateTouchFeedback(event: PointerEvent<HTMLDivElement>) {
+  if (
+    event.pointerType === 'mouse' ||
+    !event.isPrimary ||
+    !(event.target instanceof Element)
+  )
+    return;
+  const button = event.target.closest('button.rm-press');
+  button?.toggleAttribute(
+    'data-pressed',
+    event.type === 'pointerdown' &&
+      !button.matches(':disabled, [aria-disabled="true"]'),
+  );
 }
 
 function portionTip(
@@ -136,6 +158,10 @@ export default function App({
     value: string;
     preview: Amount | null;
   } | null>(null);
+  const [referencePulse, setReferencePulse] = useState({
+    sequence: 0,
+    index: -1,
+  });
   const [lostReference, setLostReference] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [toolbarInFlow, setToolbarInFlow] = useState(false);
@@ -256,6 +282,9 @@ export default function App({
     nextParsed = next.text === recipe.text ? parsed : readRecipe(next.text),
   ) {
     clearCopy();
+    setReferencePulse((current) =>
+      current.index === -1 ? current : { ...current, index: -1 },
+    );
     setRecipe(next);
     setUndo(null);
     if (
@@ -296,6 +325,10 @@ export default function App({
         ...recipe,
         reference: { raw: draftRow.raw, available: draft.value.trim() },
       });
+      setReferencePulse(({ sequence }) => ({
+        sequence: sequence + 1,
+        index: draft.index,
+      }));
       setLostReference(false);
     }
     buttons.current.get(draft.index)?.focus();
@@ -393,6 +426,10 @@ export default function App({
     <div
       className="rm-workspace"
       ref={initializeSession}
+      onPointerDown={updateTouchFeedback}
+      onPointerUp={updateTouchFeedback}
+      onPointerCancel={updateTouchFeedback}
+      onLostPointerCapture={updateTouchFeedback}
       onFocus={(event) => {
         if (
           event.target.closest('#rm-source-body') ||
@@ -560,16 +597,23 @@ export default function App({
             {result}
           </h2>
           {hasAmounts && (
-            <div className="rm-adjustment" role="status" aria-atomic="true">
+            <div
+              className="rm-adjustment"
+              role="status"
+              aria-atomic="true"
+              data-reference={referenceRow && !draft?.preview ? '' : undefined}
+            >
               <span className="rm-rule" aria-hidden="true">
                 <i />
                 <i />
                 <i />
-                <b />
+                <b
+                  key={referencePulse.sequence}
+                  data-pulse={referencePulse.index >= 0 ? '' : undefined}
+                />
               </span>
               <div className="rm-measure">
                 <p className="rm-measure-basis">
-                  {draft?.preview && <span>{preview} · </span>}
                   <span>{measureBasis}</span>
                   {servingRange && <span> · {servingRange}</span>}
                 </p>
@@ -577,10 +621,13 @@ export default function App({
                   <strong key={measureValue}>{measureValue}</strong>
                   {measureUnit && <span>{measureUnit}</span>}
                 </p>
-                {originalCount && (
-                  <strong key={factorText} className="rm-factor">
-                    {factorText}
-                  </strong>
+                {(originalCount || draft) && (
+                  <div className="rm-measure-meta">
+                    {originalCount && (
+                      <strong className="rm-factor">{factorText}</strong>
+                    )}
+                    {draft?.preview && <span>{preview}</span>}
+                  </div>
                 )}
               </div>
             </div>
@@ -590,7 +637,7 @@ export default function App({
         {sessionWarning && <p role="status">{session[sessionWarning]}</p>}
         {(invalid || invalidDraft) && <p role="status">{stale}</p>}
         <div className="rm-result-actions">
-          {picked && (
+          {confirmed && (
             <button
               type="button"
               onClick={() => {
@@ -607,6 +654,7 @@ export default function App({
               <label htmlFor="rm-target">{targetLabel}</label>
               <div className="rm-actions">
                 <button
+                  className="rm-press"
                   type="button"
                   aria-label={less}
                   disabled={
@@ -621,7 +669,7 @@ export default function App({
                     });
                   }}
                 >
-                  −
+                  <span>−</span>
                 </button>
                 <input
                   id="rm-target"
@@ -641,6 +689,7 @@ export default function App({
                   }}
                 />
                 <button
+                  className="rm-press"
                   type="button"
                   aria-label={more}
                   disabled={
@@ -655,7 +704,7 @@ export default function App({
                     });
                   }}
                 >
-                  +
+                  <span>+</span>
                 </button>
               </div>
               {invalidTarget && (
@@ -691,7 +740,7 @@ export default function App({
             </p>
           )}
           <button
-            className="rm-copy-button"
+            className="rm-copy-button rm-press"
             ref={copyButton}
             type="button"
             disabled={!canCopy}
@@ -746,7 +795,7 @@ export default function App({
             </div>
           </>
         )}
-        {!recipe.original && !picked && hasAmounts && <p>{noOrigin}</p>}
+        {!recipe.original && !confirmed && hasAmounts && <p>{noOrigin}</p>}
         {!hasAmounts && lines.length > 0 && <p>{noAmounts}</p>}
         {hasAmounts && <p>{hint}</p>}
         {!lines.length && <p>{blank}</p>}
@@ -788,6 +837,7 @@ export default function App({
             const isPacket = packet.test(name);
             const packetNote = isPacket ? /\s+(\([^()]+\))$/.exec(name) : null;
             const isReference = row === referenceRow;
+            const pulsing = referencePulse.index === index;
             const [amount, end] = scaled.quantities;
             const tipTemplates = isEgg ? eggTip : isPacket ? packetTip : null;
             const tip =
@@ -798,7 +848,7 @@ export default function App({
               <li
                 key={index}
                 className={isReference ? 'rm-reference' : undefined}
-                data-confirmed={isReference && !draft ? '' : undefined}
+                data-confirmed={isReference && !draft?.preview ? '' : undefined}
               >
                 <div
                   className="rm-row"
@@ -806,6 +856,7 @@ export default function App({
                 >
                   {row.quantities.length === 1 && unique ? (
                     <button
+                      className="rm-press"
                       type="button"
                       disabled={invalid}
                       aria-expanded={editing}
@@ -823,7 +874,18 @@ export default function App({
                         }
                       }}
                     >
-                      {current}
+                      <span
+                        className="rm-amount-value"
+                        key={isReference ? `value-${current}` : undefined}
+                      >
+                        {current}
+                      </span>
+                      <span
+                        className="rm-reference-point"
+                        key={`point-${pulsing ? referencePulse.sequence : 0}`}
+                        data-pulse={pulsing ? '' : undefined}
+                        aria-hidden="true"
+                      />
                     </button>
                   ) : (
                     <strong>{current}</strong>
@@ -901,8 +963,12 @@ export default function App({
                           });
                         }}
                       />
-                      <button type="submit" disabled={!available?.top}>
-                        {use}
+                      <button
+                        className="rm-press"
+                        type="submit"
+                        disabled={!available?.top}
+                      >
+                        <span>{use}</span>
                       </button>
                       <button type="button" onClick={() => finish(false)}>
                         {cancel}
