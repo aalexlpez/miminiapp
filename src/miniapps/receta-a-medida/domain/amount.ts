@@ -97,9 +97,12 @@ function fraction(value: Amount): string {
   return whole ? String(whole) + (glyph ? '' : ' ') + suffix : suffix;
 }
 
-function decimal(value: Amount, digits: number, separator: string): string {
-  const scale = 10n ** BigInt(digits);
-  const scaled = (2n * value.top * scale + value.bottom) / (2n * value.bottom);
+function decimal(
+  scaled: bigint,
+  scale: bigint,
+  digits: number,
+  separator: string,
+): string {
   const tail = (scaled % scale)
     .toString()
     .padStart(digits, '0')
@@ -112,17 +115,20 @@ export function formatAmount(
   locale: 'es' | 'en',
   mode: 'exact' | 'graduated' | 'yield' = 'exact',
 ) {
-  const separator = locale === 'es' ? ',' : '.';
   const exact = fraction(value);
+  if (mode === 'exact' || value.bottom === 1n)
+    return { text: exact, approximate: false, exact };
+
+  const separator = locale === 'es' ? ',' : '.';
   const digits = mode === 'yield' ? 1 : 2;
   const scale = 10n ** BigInt(digits);
   const scaled = (2n * value.top * scale + value.bottom) / (2n * value.bottom);
-  const rendered = decimal(value, digits, separator);
+  const rendered = decimal(scaled, scale, digits, separator);
   const delta = scaled * value.bottom - value.top * scale;
-  if (mode === 'yield' && value.bottom !== 1n) {
+  if (mode === 'yield') {
     return { text: scaled ? rendered : exact, approximate: true, exact };
   }
-  if (!delta && (mode !== 'exact' || value.bottom === 1n)) {
+  if (!delta) {
     return { text: rendered, approximate: false, exact };
   }
   if (

@@ -1,19 +1,24 @@
 ---
 import type { Locale } from '../../lib/locales';
+import { validateTranslationParity } from '../../i18n/validation';
 import App from './App';
+import { examples, labels } from './copy';
 import styles from './app.css?inline';
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
+validateTranslationParity(labels.es, labels.en);
+validateTranslationParity(examples.es, examples.en);
 ---
 
 <style is:inline set:html={styles} />
-<App client:load locale={locale} />
+<App
+  client:load
+  locale={locale}
+  labels={labels[locale]}
+  sample={examples[locale]}
+/>
 <noscript>
-  <p>
-    {locale === 'es'
-      ? 'Activa JavaScript para ajustar la receta.'
-      : 'Enable JavaScript to scale the recipe.'}
-  </p>
+  <p>{labels[locale].noscript}</p>
 </noscript>

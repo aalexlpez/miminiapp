@@ -101,3 +101,61 @@ test('offers manual copy when the Clipboard API is absent and keeps mobile contr
   ).toEqual([0, (await manual.inputValue()).length]);
   await expect(page.getByText('Ingredients copied.')).toHaveCount(0);
 });
+
+test('scales, announces and copies a private 60-line recipe with the browser offline', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/apps/receta-a-medida/');
+  await expect(page.locator('.rm-workspace[data-ready]')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const title = await page.title();
+  const url = page.url();
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await context.setOffline(true);
+
+  const source = page.getByLabel('Paste your ingredients');
+  await source.fill('flour 200 g');
+  await expect(page.getByText(/No quantities were recognized/)).toBeVisible();
+  const copy = page.getByRole('button', { name: 'Copy ingredients' });
+  await expect(copy).toBeDisabled();
+
+  const sentinel = 'private recipe sentinel';
+  await source.fill(
+    ['3 eggs', ...Array<string>(59).fill('100 g ' + sentinel)].join('\n'),
+  );
+  await expect(source).toBeFocused();
+  await expect(page.getByRole('listitem')).toHaveCount(60);
+  await page.getByLabel('Original servings (optional)').fill('3');
+  const target = page.getByLabel('Servings I want');
+  await target.fill('1');
+  const result = page.getByRole('region', { name: 'Adjusted ingredients' });
+  const summary = result.getByRole('status').filter({ hasText: 'By servings' });
+  await expect(summary).toHaveAttribute('aria-atomic', 'true');
+  await expect(summary).toContainText('×⅓');
+
+  const more = page.getByRole('button', { name: 'Add one serving' });
+  const bounds = await more.boundingBox();
+  expect(bounds?.width).toBeGreaterThanOrEqual(48);
+  expect(bounds?.height).toBeGreaterThanOrEqual(48);
+  await more.press('Enter');
+  await expect(summary).toContainText('×⅔');
+  await expect(more).toBeFocused();
+  await expect(page.locator('.rm-factor')).toHaveCSS('animation-name', 'none');
+
+  await copy.click();
+  await expect(result.getByText('Ingredients copied.')).toBeVisible();
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clipboard).toBe(
+    'Adjusted ingredients · ×⅔ · 2 servings\n\n2 eggs\n' +
+      Array<string>(59)
+        .fill('≈ 66.67 g ' + sentinel)
+        .join('\n'),
+  );
+  expect(page.url()).toBe(url);
+  await expect(page).toHaveTitle(title);
+  expect(requests).toEqual([]);
+});

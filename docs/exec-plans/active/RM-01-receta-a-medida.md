@@ -4,10 +4,10 @@
 
 * **Estado.** `En curso`.
 * **Rama de trabajo estable.** `feature/rm01-receta-a-medida`, creada desde `staging` en `fa6a0ad7fb112865e8a4a12118656386998a3820`.
-* **Iteración actual.** I4 completada. I5 pendiente de inicio.
+* **Iteración actual.** I4 aceptada. I5 en curso.
 * **Responsable de aprobación, autorización y aceptación.** Propietario de MiMiniApp.
 * **Creado y actualizado.** 2026-11-27 / 2026-11-29.
-* **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. El 2026-11-28 valida la dirección de I1 y autoriza I2 e I3. El 2026-11-29 autoriza I4, aprueba ADR-MMA-026 y autoriza el alta en el catálogo de la rama candidata.
+* **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. El 2026-11-28 valida la dirección de I1 y autoriza I2 e I3. El 2026-11-29 autoriza I4, aprueba ADR-MMA-026 y autoriza el alta en el catálogo de la rama candidata. Después acepta I4 y autoriza I5.
 
 ## Objetivo y alcance
 
@@ -88,8 +88,61 @@ Tras I5 se entrega la revisión con los resultados de [RM-01 a RM-08 de la ficha
 | I1 · Maqueta | 2026-11-27 | 2026-11-28 | Candidata `b0e6829`. Verificación local sobre `fa6a0ad` y [capturas](../../review/rm01-i1/README.md). El propietario da el visto bueno al marco compacto y al ajuste desde la fila. | I2 autorizada. |
 | I2 · Dominio | 2026-11-28 | 2026-11-28 | `8b591c0`. Lectura ES/EN y cálculo con fracciones exactas. `npm run verify` pasa en local con 585 unitarias, 27 de componentes, 166 de navegador e integraciones. | I3 autorizada. |
 | I3 · Interfaz | 2026-11-28 | 2026-11-28 | `573cc68`. Build aislado ES/EN con pegado real, teclado, recuperación y reflujo a 320/393/1440 px. Zoom nativo al 200 %. Pasan 585 unitarias, 29 de componentes, 170 de navegador y las integraciones. Se repite promoción tras registrar en el índice de Git el traslado del auxiliar compartido. | I4 autorizada. |
-| I4 · Copia, sesión y catálogo | 2026-11-29 | 2026-11-29 | Commit `feat(RM-01/I4): integrate recipe copy, session and catalogue` sobre `573cc68`. `npm run verify` pasa en local con 585 unitarias, 38 de componentes, 174 de navegador e integraciones. Chromium de escritorio y emulación móvil comprueban copia real y manual, recarga, cambio ES/EN, borrado y deshacer. Axe comprueba la copia manual en ES a 1440 px y EN a 393 px. El build solo incluye el módulo y CSS de la herramienta en sus dos rutas y el selector de producción la excluye cuando queda fuera del manifiesto. | I5 pendiente de inicio. |
-| I5 · Regresión | — | — | Pendiente | Autorización de I5 y comprobaciones finales del candidato |
+| I4 · Copia, sesión y catálogo | 2026-11-29 | 2026-11-29 | `a4cf638`. `npm run verify` pasa en local con 585 unitarias, 38 de componentes, 174 de navegador e integraciones. Chromium de escritorio y emulación móvil comprueban copia real y manual, recarga, cambio ES/EN, borrado y deshacer. Axe comprueba la copia manual en ES a 1440 px y EN a 393 px. El build solo incluye el módulo y CSS de la herramienta en sus dos rutas y el selector de producción la excluye cuando queda fuera del manifiesto. | I4 aceptada. I5 autorizada. |
+| I5 · Regresión | 2026-11-29 | — | Commit `test(RM-01/I5): verify recipe resizer and platform regressions`. `npm run verify` termina con código 0 en local: 585 unitarias, 38 de componentes, 176 de navegador y las integraciones modular, de publicación selectiva y de promoción. Evidencia en el apartado siguiente. | CI del head, identidad y recorrido en staging tras el merge humano, más matriz física y lector de pantalla. |
+
+## Evidencia de regresión de I5
+
+Base de plataforma `fa6a0ad7fb112865e8a4a12118656386998a3820` (árbol `754a6015170b8c84cc8c92496c43392d18bff667`). Base funcional I4 `a4cf63882751fffcd604c35d82b6c48a20cf6872`. Revisión del diff completo y de la interfaz con las Web Design Guidelines adaptadas a MiMiniApp, snapshot `434b7f91364665f2f733b310ec54809bf8f37937`, aplicado manualmente.
+
+| Hallazgo | Impacto | Corrección y comprobación |
+| --- | --- | --- |
+| Factor por raciones fuera de la región de estado | Al cambiar raciones con teclado no se actualizaba el anuncio del resultado. | El factor, la base y el rendimiento comparten un estado atómico. Navegación con Enter, foco y árbol de accesibilidad de Chromium comprueban la actualización. |
+| Botones de raciones de menos de 48 px de ancho y estado ambiguo sin cantidades | Era más difícil pulsar el control en pantalla táctil o entender por qué no se podía copiar. | Dianas de 48 × 48 px y explicación con acceso al ejemplo. El E2E desconectado mide el control y verifica el aviso y el bloqueo de copia. |
+| Relectura de las 60 líneas al variar el ajuste y búsqueda repetida de duplicados | La previsualización de cantidad alcanzó 18 ms de p95 a CPU 4× en I4. | Reutilizar la lectura mientras el texto no cambie, identificar duplicados en una pasada y evitar operaciones decimales cuando la salida es exacta. Se repiten dominio, interfaz y perfil. |
+| Las traducciones vivían juntas en el módulo del navegador y el build no verificaba su paridad | Era posible cargar textos de ambos idiomas y pasar al build con una traducción vacía. | Astro valida las etiquetas y ejemplos con la validación común y entrega solo el idioma de la ruta. Se verifican los builds ES/EN y el aislamiento. |
+
+### Criterios de aceptación
+
+| ID | Evidencia local | Pendiente para el cierre |
+| --- | --- | --- |
+| RM-01 | Dominio ES/EN para viñetas, rangos, envases y preparación. La prueba de copia conserva orden, unidades, aviso y líneas ambiguas. | — |
+| RM-02 | Factores exactos 4 → 11, 12 → 1 y 3 → 2. E2E verifica referencia, cambio ES/EN y vuelta a las raciones previas. | — |
+| RM-03 | Pruebas de fracciones y cantidades pequeñas. Copia exacta de la marca **≈** y del texto de la alternativa manual. | — |
+| RM-04 | Pegado con foco, borrador y tecla Escape, confirmación, retiro de referencia, sesión corrupta o bloqueada, recarga, cambio ES/EN y borrado/deshacer. | — |
+| RM-05 | Teclado con foco devuelto, árbol accesible con estado atómico, movimiento reducido y cuatro análisis axe sin infracciones detectadas. Reflujo a 320, 393 y 1440 px, incluida altura de 480 px, y zoom nativo de Chromium al 200 % (1440 → 720 CSS px). | VoiceOver/Safari en iPhone y TalkBack/Chrome en Android físicos, con teclado virtual y revisión de lectura. |
+| RM-06 | Chromium de escritorio y móvil emulado desconectados tras cargar. Ejemplo ajustado por raciones, copia real de 60 líneas, cero peticiones durante el ejercicio y URL y título estables. | Modo avión y portapapeles en los dos dispositivos físicos. |
+| RM-07 | Perfil y peso del build recogidos abajo. | — |
+| RM-08 | Ambas rutas y catálogo ES/EN, Plan B, 404 e integración modular. El HTML de portada y Plan B carece del módulo y CSS de Receta a medida. | CI del head y recepción en staging del merge que lo integra. |
+
+### Rendimiento y transferencia
+
+Chromium 156.0.8078.4, Node 24.22.2 y npm 11.19.1. Build local, CPU 4× vía CDP, 30 muestras por acción tras dos de calentamiento. Tiempo desde el evento hasta quedar aplicado el resultado al DOM. Receta de 60 líneas y valores alternados. Tiempos en ms.
+
+| Acción | I4 p50 / p95 | I5 p50 / p95 | I5 máx. observado |
+| --- | ---: | ---: | ---: |
+| Editar receta completa | 6,7 / 10,4 | 4,6 / 10,6 | 16,1 |
+| Cambiar raciones | 9,9 / 14,2 | 5,5 / 7,8 | 10,1 |
+| Previsualizar cantidad disponible | 9,6 / 18,0 | 6,1 / 12,5 | 13,0 |
+
+Los tres p95 quedan por debajo de 16 ms. La muestra más lenta del pegado fue de 16,1 ms. El JS y CSS propios suman 18 392 B sin comprimir, frente a 21 531 B en I4. Los atributos de hidratación suman 3580 B en ES y 3420 B en EN dentro del HTML entregado.
+
+| Ruta | Base I1, peticiones / B decodificados | I5, peticiones / B decodificados |
+| --- | ---: | ---: |
+| `/es/` | 5 / 225 498 | 5 / 226 233 |
+| `/en/` | 5 / 225 427 | 5 / 226 148 |
+| `/es/apps/plan-b/` | 8 / 515 759 | 10 / 515 979 |
+| `/en/apps/plan-b/` | 8 / 515 311 | 10 / 515 529 |
+| `/es/apps/receta-a-medida/` | — | 9 / 445 672 |
+| `/en/apps/receta-a-medida/` | — | 9 / 445 434 |
+
+Medición de carga inicial a 1440 × 900, con contexto nuevo por ruta. Los dos recursos nuevos solicitados por Plan B son fragmentos compartidos de JSX y del runtime de empaquetado. La portada incluye la segunda tarjeta y conserva cinco peticiones.
+
+### CI, staging y dispositivos
+
+Al comenzar I5, la rama `staging` y la identidad HTTPS de `/release-manifest.json` apuntan a la base `fa6a0ad`. Las dos rutas de Receta a medida devuelven 404. [Despliegue base de staging](https://github.com/aalexlpez/miminiapp/actions/runs/45364069621).
+
+La verificación de la candidata en staging requiere el merge humano y el contraste del SHA servido. La matriz física y el lector de pantalla requieren acceso a esa versión HTTPS y a los dispositivos.
 
 ## Historial de estado
 
@@ -100,3 +153,4 @@ Tras I5 se entrega la revisión con los resultados de [RM-01 a RM-08 de la ficha
 | 2026-11-27 | `En curso` | Codex | Recupera el staging vigente, crea la rama estable y prepara la base reproducible de I1. |
 | 2026-11-28 | `En curso` | Propietario / Codex | «por ahora si, continuemos». Se cierra I1 con la dirección revisada y empieza I2. |
 | 2026-11-29 | `En curso` | Propietario / Codex | «vamos con la siguiente iteracion» y «Apruebo la sesión y el alta en la candidata». Empieza I4, con aprobación de ADR-MMA-026 y autorización de alta en la rama candidata. |
+| 2026-11-29 | `En curso` | Propietario / Codex | «aceptado, continua con la proxima». Aceptada I4 y autorizada la regresión final I5. |

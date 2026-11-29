@@ -8,6 +8,13 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { sessionKey } from '../browser/session';
+import { examples, labels } from '../copy';
+
+function renderRecipe(locale: keyof typeof labels) {
+  return render(
+    <App locale={locale} labels={labels[locale]} sample={examples[locale]} />,
+  );
+}
 
 afterEach(() => {
   cleanup();
@@ -17,7 +24,7 @@ afterEach(() => {
 
 describe('recipe resizer interface', () => {
   it('keeps focus when pasting and allows keyboard preview, cancellation and confirmation', () => {
-    render(<App locale="es" />);
+    renderRecipe('es');
     const source = screen.getByLabelText('Pega los ingredientes');
     source.focus();
     fireEvent.change(source, {
@@ -58,7 +65,7 @@ describe('recipe resizer interface', () => {
   });
 
   it('retains the confirmed English result on invalid input and restores the example after undo', () => {
-    render(<App locale="en" />);
+    renderRecipe('en');
     fireEvent.click(screen.getByRole('button', { name: 'Try an example' }));
     const target = screen.getByLabelText('Servings I want');
     fireEvent.change(target, { target: { value: '11' } });
@@ -92,7 +99,7 @@ describe('recipe resizer interface', () => {
       value: { writeText },
     });
     try {
-      render(<App locale="es" />);
+      renderRecipe('es');
       fireEvent.change(screen.getByLabelText('Pega los ingredientes'), {
         target: {
           value:
@@ -134,7 +141,7 @@ describe('recipe resizer interface', () => {
   });
 
   it('blocks copying empty, ambiguous-only, invalid and unconfirmed results', () => {
-    render(<App locale="en" />);
+    renderRecipe('en');
     const copy = screen.getByRole('button', { name: 'Copy ingredients' });
     const source = screen.getByLabelText('Paste your ingredients');
     expect(copy).toBeDisabled();
@@ -157,7 +164,7 @@ describe('recipe resizer interface', () => {
   });
 
   it('restores only the confirmed adjustment and clears only its own key', () => {
-    const es = render(<App locale="es" />);
+    const es = renderRecipe('es');
     sessionStorage.setItem('miminiapp.plan-b.v1', 'another tool');
     const text = '3 huevos\n200 g harina';
     fireEvent.change(screen.getByLabelText('Pega los ingredientes'), {
@@ -179,7 +186,7 @@ describe('recipe resizer interface', () => {
     expect(screen.getByText('×⅔')).toBeInTheDocument();
     es.unmount();
 
-    const en = render(<App locale="en" />);
+    const en = renderRecipe('en');
     expect(screen.getByLabelText('Paste your ingredients')).toHaveValue(text);
     expect(screen.getByText('×1/21')).toBeInTheDocument();
     expect(screen.queryByLabelText('I have · huevos')).not.toBeInTheDocument();
@@ -187,7 +194,7 @@ describe('recipe resizer interface', () => {
     expect(sessionStorage.getItem(sessionKey)).toBeNull();
     expect(sessionStorage.getItem('miminiapp.plan-b.v1')).toBe('another tool');
     en.unmount();
-    render(<App locale="en" />);
+    renderRecipe('en');
     expect(screen.getByLabelText('Paste your ingredients')).toHaveValue('');
     expect(
       screen.queryByRole('button', { name: 'Undo' }),
@@ -219,7 +226,7 @@ describe('recipe resizer interface', () => {
     }),
   ])('recovers an empty form from an invalid stored recipe', (raw) => {
     sessionStorage.setItem(sessionKey, raw);
-    render(<App locale="en" />);
+    renderRecipe('en');
     expect(screen.getByLabelText('Paste your ingredients')).toHaveValue('');
     expect(
       screen.getByText(/saved recipe could not be restored/),
@@ -231,7 +238,7 @@ describe('recipe resizer interface', () => {
     vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
       throw new DOMException('Access blocked', 'SecurityError');
     });
-    render(<App locale="en" />);
+    renderRecipe('en');
     expect(
       screen.getByText(/browser cannot save this recipe/),
     ).toBeInTheDocument();
@@ -243,7 +250,7 @@ describe('recipe resizer interface', () => {
   });
 
   it('warns when a reset cannot remove the saved recipe and can still undo', () => {
-    render(<App locale="en" />);
+    renderRecipe('en');
     fireEvent.click(screen.getByRole('button', { name: 'Try an example' }));
     vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
       throw new DOMException('Access blocked', 'SecurityError');

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Locale } from '../../lib/locales';
 import {
   clearRecipeSession,
@@ -8,6 +8,7 @@ import {
   type Recipe,
   type SessionWarning,
 } from './browser/session';
+import type { RecipeLabels, examples } from './copy';
 import {
   formatAmount,
   ingredientFactor,
@@ -23,121 +24,6 @@ import {
   type Ingredient,
 } from './domain/recipe';
 
-const examples = {
-  es: {
-    servings: '8',
-    text: '1 yogur natural\n3 huevos\n1 vaso de yogur de aceite\n2 vasos de yogur de azúcar\n3 vasos de yogur de harina\n1 sobre de levadura química (16 g por sobre)\nuna pizca de sal',
-  },
-  en: {
-    servings: '4',
-    text: '1½ cups flour\n2 tbsp sugar\n2 tsp baking powder\n1¼ cups milk\n1 egg\n3 tbsp melted butter\na pinch of salt',
-  },
-};
-const labels = {
-  es: {
-    source: 'Ingredientes de la receta',
-    paste: 'Pega los ingredientes',
-    help: 'Una línea por ingrediente, con la cantidad delante.',
-    originalLabel: 'Raciones de la receta (opcional)',
-    example: 'Ver un ejemplo',
-    reset: 'Empezar otra vez',
-    undoLabel: 'Deshacer',
-    result: 'Ingredientes ajustados',
-    hint: 'Toca una cantidad para ajustar toda la receta.',
-    targetLabel: 'Raciones que quiero',
-    back: 'Volver a raciones',
-    have: 'Tengo',
-    use: 'Usar cantidad',
-    cancel: 'Cancelar',
-    before: 'Original',
-    separator: 'Revisar separador',
-    review: 'Revisar cantidad',
-    unchanged: 'Tal cual',
-    badAmount: 'Escribe una cantidad positiva.',
-    badServings: 'Escribe un número entero del 1 al 99.',
-    stale: 'Mostrando el último ajuste válido.',
-    blank: 'Aquí verás los ingredientes ajustados.',
-    limit: 'El límite es de 60 líneas y 4000 caracteres.',
-    basedOn: 'Según',
-    makes: 'Rinde',
-    serving: 'ración',
-    servings: 'raciones',
-    lost: 'Se ha quitado la referencia porque la línea cambió o está repetida.',
-    eggTip: 'Bate un huevo y mide la parte necesaria.',
-    packetTip: 'Mide la fracción del sobre.',
-    noOrigin: 'Indica las raciones originales para ajustar por raciones.',
-    change: 'Cambiar cantidad',
-    less: 'Reducir una ración',
-    more: 'Añadir una ración',
-    exactLabel: 'Ver cantidad exacta',
-    viewResult: 'Ver resultado',
-    editSource: 'Editar ingredientes',
-    copy: 'Copiar ingredientes',
-    copied: 'Ingredientes copiados.',
-    copyReview: 'Las líneas marcadas para revisar se conservaron sin ajustar.',
-    copyFallback: 'Copia manualmente el texto seleccionado.',
-    copyText: 'Ingredientes listos para copiar',
-    session: {
-      invalid:
-        'La receta guardada no se pudo recuperar. Puedes empezar otra vez.',
-      unavailable:
-        'El navegador no puede guardar esta receta. Podrías perder los cambios al recargar o cambiar de idioma.',
-      clearFailed:
-        'El navegador no pudo borrar la receta guardada. Podría volver a mostrarla al recargar o cambiar de idioma.',
-    },
-  },
-  en: {
-    source: 'Recipe ingredients',
-    paste: 'Paste your ingredients',
-    help: 'One ingredient per line, with the amount first.',
-    originalLabel: 'Original servings (optional)',
-    example: 'Try an example',
-    reset: 'Start over',
-    undoLabel: 'Undo',
-    result: 'Adjusted ingredients',
-    hint: 'Tap an amount to adjust the whole recipe.',
-    targetLabel: 'Servings I want',
-    back: 'Back to servings',
-    have: 'I have',
-    use: 'Use this amount',
-    cancel: 'Cancel',
-    before: 'Original',
-    separator: 'Check number separator',
-    review: 'Check amount',
-    unchanged: 'As written',
-    badAmount: 'Enter a positive amount.',
-    badServings: 'Enter a whole number from 1 to 99.',
-    stale: 'Showing the last valid adjustment.',
-    blank: 'Your adjusted ingredients will appear here.',
-    limit: 'The limit is 60 lines and 4000 characters.',
-    basedOn: 'Based on',
-    makes: 'Makes',
-    serving: 'serving',
-    servings: 'servings',
-    lost: 'The reference was removed because the line changed or is duplicated.',
-    eggTip: 'Beat an egg and measure the fraction you need.',
-    packetTip: 'Measure the fraction of the packet.',
-    noOrigin: 'Enter the original servings to scale by servings.',
-    change: 'Change amount',
-    less: 'Subtract one serving',
-    more: 'Add one serving',
-    exactLabel: 'See exact amount',
-    viewResult: 'See result',
-    editSource: 'Edit ingredients',
-    copy: 'Copy ingredients',
-    copied: 'Ingredients copied.',
-    copyReview: 'Lines marked for review were kept as written.',
-    copyFallback: 'Copy the selected text manually.',
-    copyText: 'Ingredients ready to copy',
-    session: {
-      invalid: 'The saved recipe could not be restored. You can start over.',
-      unavailable:
-        'The browser cannot save this recipe. You may lose your changes if you reload or switch languages.',
-      clearFailed:
-        'The browser could not clear the saved recipe. It may show it again if you reload or switch languages.',
-    },
-  },
-};
 const empty: Recipe = {
   text: '',
   original: '',
@@ -152,7 +38,15 @@ function selectCopyText(node: HTMLTextAreaElement | null) {
   node?.select();
 }
 
-export default function App({ locale }: { locale: Locale }) {
+export default function App({
+  locale,
+  labels,
+  sample,
+}: {
+  locale: Locale;
+  labels: RecipeLabels;
+  sample: (typeof examples)[Locale];
+}) {
   const {
     source,
     paste,
@@ -162,6 +56,8 @@ export default function App({ locale }: { locale: Locale }) {
     reset,
     undoLabel,
     result,
+    byServings,
+    noAmounts,
     hint,
     targetLabel,
     back,
@@ -197,7 +93,7 @@ export default function App({ locale }: { locale: Locale }) {
     copyFallback,
     copyText,
     session,
-  } = labels[locale];
+  } = labels;
   const [recipe, setRecipe] = useState<Recipe>(empty);
   const [lastValid, setLastValid] = useState<Recipe>(empty);
   const [undo, setUndo] = useState<Recipe | null>(null);
@@ -233,13 +129,26 @@ export default function App({ locale }: { locale: Locale }) {
   const input = useRef<HTMLTextAreaElement>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const heading = useRef<HTMLHeadingElement>(null);
-  const parsed = readRecipe(recipe.text);
+  const parsed = useMemo(() => readRecipe(recipe.text), [recipe.text]);
   const invalidOriginal = !!recipe.original && !validServings(recipe.original);
   const invalidTarget =
     !!recipe.original && !!recipe.target && !validServings(recipe.target);
   const invalid = invalidOriginal || invalidTarget || !!parsed.error;
   const shown = invalid ? lastValid : recipe;
-  const lines = invalid ? readRecipe(shown.text).lines : parsed.lines;
+  const lines = useMemo(
+    () => (invalid ? readRecipe(shown.text).lines : parsed.lines),
+    [invalid, parsed.lines, shown.text],
+  );
+  const duplicateAmounts = useMemo(() => {
+    const seen = new Set<string>();
+    const duplicates = new Set<string>();
+    for (const row of lines) {
+      if (row.kind !== 'amount') continue;
+      if (seen.has(row.raw)) duplicates.add(row.raw);
+      seen.add(row.raw);
+    }
+    return duplicates;
+  }, [lines]);
   const draftRow = draft ? lines[draft.index] : null;
   const confirmed = shown.reference && readAmount(shown.reference.available);
   const picked =
@@ -265,6 +174,7 @@ export default function App({ locale }: { locale: Locale }) {
     const formatted = formatAmount(value, locale, mode);
     return (formatted.approximate ? '≈ ' : '') + formatted.text;
   };
+  const factorText = '×' + quantity(factor);
   const available = draft ? readAmount(draft.value) : null;
   const invalidDraft = !!draft?.value.trim() && !available?.top;
   const hasAmounts = lines.some((row) => row.kind === 'amount');
@@ -291,18 +201,21 @@ export default function App({ locale }: { locale: Locale }) {
     setCopyResult(null);
   }
 
-  function changeRecipe(next: Recipe, clearSession = false) {
+  function changeRecipe(
+    next: Recipe,
+    nextParsed = next.text === recipe.text ? parsed : readRecipe(next.text),
+  ) {
     clearCopy();
     setRecipe(next);
     setUndo(null);
     if (
-      !readRecipe(next.text).error &&
+      !nextParsed.error &&
       (!next.original || validServings(next.original)) &&
       (!next.target || validServings(next.target))
     ) {
       setLastValid(next);
       setSessionWarning(
-        clearSession ? clearRecipeSession() : saveRecipeSession(next),
+        next === empty ? clearRecipeSession() : saveRecipeSession(next),
       );
     }
   }
@@ -315,12 +228,15 @@ export default function App({ locale }: { locale: Locale }) {
       findReference(next.lines, recipe.reference.raw) !== null;
     setLostReference(!keep);
     setDraft(null);
-    changeRecipe({
-      ...recipe,
-      text,
-      reference: keep ? recipe.reference : null,
-      isExample: false,
-    });
+    changeRecipe(
+      {
+        ...recipe,
+        text,
+        reference: keep ? recipe.reference : null,
+        isExample: false,
+      },
+      next,
+    );
   }
 
   function finish(apply: boolean) {
@@ -361,7 +277,7 @@ export default function App({ locale }: { locale: Locale }) {
     const servingInfo =
       yieldText ||
       (originalCount ? count + ' ' + (count === '1' ? serving : servings) : '');
-    const header = [result, '×' + quantity(factor), servingInfo]
+    const header = [result, factorText, servingInfo]
       .filter(Boolean)
       .join(' · ');
     const ingredients = lines
@@ -451,8 +367,8 @@ export default function App({ locale }: { locale: Locale }) {
               setLostReference(false);
               changeRecipe({
                 ...empty,
-                text: examples[locale].text,
-                original: examples[locale].servings,
+                text: sample.text,
+                original: sample.servings,
                 isExample: true,
               });
               heading.current?.focus();
@@ -502,7 +418,7 @@ export default function App({ locale }: { locale: Locale }) {
               type="button"
               disabled={!recipe.text && !recipe.original}
               onClick={() => {
-                changeRecipe(empty, true);
+                changeRecipe(empty);
                 setDraft(null);
                 setLostReference(false);
                 setUndo(shown);
@@ -545,14 +461,22 @@ export default function App({ locale }: { locale: Locale }) {
           <h2 ref={heading} tabIndex={-1} id="rm-result">
             {result}
           </h2>
-          {hasAmounts && (
-            <strong className="rm-factor">×{quantity(factor)}</strong>
-          )}
-        </div>
-        <div role="status">
-          {[pickedText, yieldText, lostReference && lost]
-            .filter(Boolean)
-            .join(' · ')}
+          <div className="rm-adjustment" role="status" aria-atomic="true">
+            {hasAmounts && (
+              <strong key={factorText} className="rm-factor">
+                {factorText}
+              </strong>
+            )}
+            <span>
+              {[
+                pickedText || (hasAmounts && originalCount && byServings),
+                yieldText,
+                lostReference && lost,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </div>
         </div>
         {sessionWarning && <p role="status">{session[sessionWarning]}</p>}
         {picked && (
@@ -672,7 +596,8 @@ export default function App({ locale }: { locale: Locale }) {
             />
           </>
         )}
-        {!recipe.original && !picked && lines.length > 0 && <p>{noOrigin}</p>}
+        {!recipe.original && !picked && hasAmounts && <p>{noOrigin}</p>}
+        {!hasAmounts && lines.length > 0 && <p>{noAmounts}</p>}
         {hasAmounts && <p>{hint}</p>}
         {!lines.length && <p>{blank}</p>}
         <ul className="rm-lines">
@@ -695,10 +620,7 @@ export default function App({ locale }: { locale: Locale }) {
             const original = row.quantities
               .map((value) => quantity(value))
               .join('–');
-            const unique =
-              lines.filter(
-                (line) => line.kind === 'amount' && line.raw === row.raw,
-              ).length === 1;
+            const unique = !duplicateAmounts.has(row.raw);
             const editing = draft?.index === index;
             const tip = scaled.quantities.some((value) => value.bottom !== 1n)
               ? /^\s*(?:huevos?|eggs?)\b/i.test(row.after)
@@ -711,6 +633,7 @@ export default function App({ locale }: { locale: Locale }) {
               <li
                 key={index}
                 className={row === referenceRow ? 'rm-reference' : undefined}
+                data-confirmed={row === referenceRow && !draft ? '' : undefined}
               >
                 <div className="rm-row">
                   {row.quantities.length === 1 && unique ? (

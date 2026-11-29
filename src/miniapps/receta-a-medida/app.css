@@ -37,6 +37,7 @@
 .rm-panel button {
   color: var(--color-link);
   font-weight: 700;
+  min-inline-size: 3rem;
 }
 .rm-panel button:hover:not(:disabled) {
   background: var(--color-tint);
@@ -71,10 +72,22 @@
 .rm-summary {
   justify-content: space-between;
 }
+.rm-adjustment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.rm-adjustment span:empty {
+  display: none;
+}
 .rm-factor {
   background: var(--color-lime);
   color: var(--color-accent-ink);
   border-radius: 0.6rem;
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
   padding: 0.2rem 0.6rem;
 }
 .rm-lines {
@@ -106,6 +119,20 @@
 }
 .rm-reference {
   background: var(--color-tint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rm-factor,
+  .rm-reference[data-confirmed] {
+    animation: rm-appear 140ms ease-out;
+  }
+}
+@keyframes rm-appear {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .rm-edit {
   margin-top: 0.4rem;
