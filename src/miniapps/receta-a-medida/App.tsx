@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Locale } from '../../lib/locales';
 import {
   clearRecipeSession,
@@ -88,10 +88,13 @@ export default function App({
     viewResult,
     editSource,
     copy,
+    copying,
+    copyConfirmation,
     copied,
     copyReview,
     copyFallback,
     copyText,
+    closeCopy,
     session,
   } = labels;
   const [recipe, setRecipe] = useState<Recipe>(empty);
@@ -126,6 +129,15 @@ export default function App({
     node.dataset.ready = 'true';
   }, []);
   const copyRequest = useRef(0);
+  const copyButton = useRef<HTMLButtonElement>(null);
+  const copyStatus = copyResult?.status;
+  useEffect(() => {
+    if (copyResult?.status !== 'copied') return;
+    const timer = window.setTimeout(() => {
+      setCopyResult((current) => (current === copyResult ? null : current));
+    }, 2100);
+    return () => window.clearTimeout(timer);
+  }, [copyResult]);
   const input = useRef<HTMLTextAreaElement>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const heading = useRef<HTMLHeadingElement>(null);
@@ -568,32 +580,60 @@ export default function App({
               {yieldText}
             </p>
           )}
-          <div>
-            <button
-              type="button"
-              disabled={!canCopy}
-              aria-disabled={copyResult?.status === 'pending' || undefined}
-              onClick={() => void copyIngredients()}
+          <button
+            className="rm-copy-button"
+            ref={copyButton}
+            type="button"
+            disabled={!canCopy}
+            aria-disabled={copyStatus === 'pending' || undefined}
+            data-copied={copyStatus === 'copied' ? '' : undefined}
+            onClick={() => void copyIngredients()}
+          >
+            <span
+              aria-hidden={copyStatus === 'pending' || copyStatus === 'copied'}
             >
               {copy}
-            </button>
-            <div id="rm-copy-status" role="status">
-              {copyResult?.status === 'copied' && <p>{copied}</p>}
-              {copyResult?.status === 'manual' && <p>{copyFallback}</p>}
-            </div>
-          </div>
+            </span>
+            <span aria-hidden={copyStatus !== 'pending'}>{copying}</span>
+            <span
+              className="rm-copy-confirmation"
+              aria-hidden={copyStatus !== 'copied'}
+            >
+              {copyConfirmation}
+            </span>
+          </button>
+        </div>
+        <div
+          id="rm-copy-status"
+          className="sr-only"
+          role="status"
+          aria-atomic="true"
+        >
+          {copyStatus === 'copied' && copied}
         </div>
         {copyResult?.status === 'manual' && (
           <>
             <label htmlFor="rm-copy-text">{copyText}</label>
+            <p id="rm-copy-help">{copyFallback}</p>
             <textarea
               id="rm-copy-text"
               ref={selectCopyText}
               rows={5}
               readOnly
-              aria-describedby="rm-copy-status"
+              aria-describedby="rm-copy-help"
               value={copyResult.text}
             />
+            <div className="rm-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  clearCopy();
+                  requestAnimationFrame(() => copyButton.current?.focus());
+                }}
+              >
+                {closeCopy}
+              </button>
+            </div>
           </>
         )}
         {!recipe.original && !picked && hasAmounts && <p>{noOrigin}</p>}

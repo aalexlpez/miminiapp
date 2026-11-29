@@ -1,0 +1,117 @@
+import type { Locator } from '@playwright/test';
+import { expect, test } from '../../../../tests/e2e/fixtures';
+
+const locales = {
+  es: {
+    example: 'Ver un ejemplo',
+    target: 'Raciones que quiero',
+    copy: 'Copiar ingredientes',
+    pending: 'Copiando…',
+    confirmation: 'Copiado',
+    copied: 'Ingredientes copiados.',
+  },
+  en: {
+    example: 'Try an example',
+    target: 'Servings I want',
+    copy: 'Copy ingredients',
+    pending: 'Copying…',
+    confirmation: 'Copied',
+    copied: 'Ingredients copied.',
+  },
+} as const;
+
+const viewports = [
+  { width: 320, height: 720, position: 'static' },
+  { width: 393, height: 850, position: 'fixed' },
+  { width: 459, height: 620, position: 'static' },
+];
+
+async function geometry(locator: Locator) {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return box!;
+}
+
+for (const [locale, words] of Object.entries(locales)) {
+  for (const { width, height, position } of viewports) {
+    test(`keeps copy and ingredients in place in ${locale} at ${width}px (${position})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+          value: {
+            writeText() {
+              const root = document.documentElement;
+              root.dataset.clipboardWrites = String(
+                Number(root.dataset.clipboardWrites ?? 0) + 1,
+              );
+              return new Promise<void>((resolve) => {
+                window.addEventListener('finish-copy', () => resolve(), {
+                  once: true,
+                });
+              });
+            },
+          },
+        });
+      });
+      await page.goto(`/${locale}/apps/receta-a-medida/`);
+      await expect(page.locator('.rm-workspace[data-ready]')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await page.getByRole('button', { name: words.example }).click();
+      const target = page.getByLabel(words.target);
+      await target.fill('13');
+      if (position === 'fixed') await page.locator('#rm-result').click();
+      const toolbar = page.locator('.rm-toolbar');
+      await expect(toolbar).toHaveCSS('position', position);
+      const copy = toolbar.getByRole('button').last();
+      const first = page.locator('.rm-lines > li').first();
+      const status = page.locator('#rm-copy-status');
+      const writes = page.locator('html');
+      await copy.focus();
+      await copy.scrollIntoViewIfNeeded();
+      await expect(copy).toHaveAccessibleName(words.copy);
+
+      const elements = [toolbar, target, copy, first];
+      const original = await Promise.all(elements.map(geometry));
+      const scroll = await page.evaluate(() => scrollY);
+      const expectStable = async (state: string) => {
+        const current = await Promise.all(elements.map(geometry));
+        for (const [index, box] of current.entries()) {
+          for (const property of ['x', 'y', 'width', 'height'] as const)
+            expect(
+              Math.abs(box[property] - original[index][property]),
+              `${state} · element ${index} · ${property}`,
+            ).toBeLessThanOrEqual(1);
+        }
+        expect(
+          Math.abs((await page.evaluate(() => scrollY)) - scroll),
+        ).toBeLessThanOrEqual(1);
+        await expect(copy).toBeFocused();
+      };
+
+      for (const attempt of [1, 2]) {
+        await page.keyboard.press('Enter');
+        await expect(copy).toHaveAttribute('aria-disabled', 'true');
+        await expect(status).toBeEmpty();
+        await page.keyboard.press('Enter');
+        await expect(writes).toHaveAttribute(
+          'data-clipboard-writes',
+          String(attempt),
+        );
+        await expectStable('pending');
+        await expect(copy).toHaveAccessibleName(words.pending);
+        await page.evaluate(() =>
+          window.dispatchEvent(new Event('finish-copy')),
+        );
+        await expect(status).toHaveText(words.copied);
+        await expectStable('copied');
+        await expect(copy).toHaveAccessibleName(words.confirmation);
+      }
+      await expect(status).toBeEmpty();
+      await expectStable('idle');
+      await expect(copy).toHaveAccessibleName(words.copy);
+    });
+  }
+}

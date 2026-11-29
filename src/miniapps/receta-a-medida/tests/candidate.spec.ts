@@ -31,7 +31,10 @@ test('copies the confirmed recipe on the candidate and restores it on reload and
   await expect(copy).toBeDisabled();
   await available.press('Enter');
   await copy.click();
-  await expect(page.getByText('Ingredientes copiados.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible();
+  await expect(page.locator('#rm-copy-status')).toHaveText(
+    'Ingredientes copiados.',
+  );
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe(
@@ -100,6 +103,14 @@ test('offers manual copy when the Clipboard API is absent and keeps mobile contr
     ]),
   ).toEqual([0, (await manual.inputValue()).length]);
   await expect(page.getByText('Ingredients copied.')).toHaveCount(0);
+  await expect(manual).toHaveAccessibleDescription(
+    'Copy the selected text manually.',
+  );
+  await page.getByRole('button', { name: 'Back to ingredients' }).click();
+  await expect(manual).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Copy ingredients' }),
+  ).toBeFocused();
 });
 
 test('scales, announces and copies a private 60-line recipe with the browser offline', async ({
@@ -147,7 +158,10 @@ test('scales, announces and copies a private 60-line recipe with the browser off
   await expect(page.locator('.rm-factor')).toHaveCSS('animation-name', 'none');
 
   await copy.click();
-  await expect(result.getByText('Ingredients copied.')).toBeVisible();
+  await expect(result.getByRole('button', { name: 'Copied' })).toBeVisible();
+  await expect(result.locator('#rm-copy-status')).toHaveText(
+    'Ingredients copied.',
+  );
   const clipboard = await page.evaluate(() => navigator.clipboard.readText());
   expect(clipboard).toBe(
     'Adjusted ingredients · ×⅔ · 2 servings\n\n2 eggs\n' +
