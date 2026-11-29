@@ -32,10 +32,31 @@ const empty: Recipe = {
   isExample: false,
 };
 const graduated = /^(?:kg|mg|g|ml|cl|dl|l|oz|lbs?|fl oz)$/i;
+const wholeEgg =
+  /^(?:huevos?(?:\s+(?:grandes?|medianos?|pequeños?))?|(?:(?:large|medium|small)\s+)?eggs?)$/i;
+const packet = /^(?:sobres?|packets?)\b/i;
 
 function selectCopyText(node: HTMLTextAreaElement | null) {
   node?.focus();
   node?.select();
+}
+
+function portionTip(
+  { top, bottom }: Amount,
+  templates: RecipeLabels['eggTip'],
+  locale: Locale,
+) {
+  const rest = top % bottom;
+  if (!rest) return null;
+  const whole = top / bottom;
+  const template = !whole
+    ? templates.fraction
+    : whole === 1n
+      ? templates.one
+      : templates.many;
+  return template
+    .replace('{whole}', String(whole))
+    .replace('{fraction}', formatAmount({ top: rest, bottom }, locale).text);
 }
 
 export default function App({
@@ -65,9 +86,11 @@ export default function App({
     have,
     use,
     cancel,
-    before,
+    originalAmount,
+    reference,
     separator,
     review,
+    reviewHelp,
     unchanged,
     badAmount,
     badServings,
@@ -730,53 +753,64 @@ export default function App({
         <ul className="rm-lines">
           {lines.map((row, index) => {
             if (row.kind === 'preparation') return null;
-            if (row.kind !== 'amount')
+            if (row.kind !== 'amount') {
+              const needsReview = row.kind === 'review';
               return (
                 <li
                   key={index}
+                  className={needsReview ? 'rm-line-review' : undefined}
                   ref={index === firstReviewIndex ? firstReview : undefined}
                   tabIndex={index === firstReviewIndex ? -1 : undefined}
                 >
                   {row.raw}
-                  <small>
-                    {row.kind === 'review'
-                      ? row.reason === 'separator'
-                        ? separator
-                        : review
-                      : unchanged}
-                  </small>
+                  {needsReview ? (
+                    <>
+                      <strong className="rm-review-label">
+                        {row.reason === 'separator' ? separator : review}
+                      </strong>
+                      <small>{reviewHelp[row.reason ?? 'quantity']}</small>
+                    </>
+                  ) : (
+                    <small>{unchanged}</small>
+                  )}
                 </li>
               );
+            }
             const { scaled, current } = adjustedIngredient(row);
+            const approximate = current.includes('≈');
             const original = row.quantities
               .map((value) => quantity(value))
               .join('–');
             const unique = !duplicateAmounts.has(row.raw);
             const editing = draft?.index === index;
-            const isEgg = /^\s*(?:huevos?|eggs?)\b/i.test(row.after);
-            const tip = scaled.quantities.some((value) => value.bottom !== 1n)
-              ? isEgg
-                ? eggTip
-                : /^\s*(?:sobres?|packets?)\b/i.test(row.after)
-                  ? packetTip
-                  : null
-              : null;
+            const name = row.after.trim();
+            const isEgg = wholeEgg.test(name);
+            const isPacket = packet.test(name);
+            const packetNote = isPacket ? /\s+(\([^()]+\))$/.exec(name) : null;
+            const isReference = row === referenceRow;
+            const [amount, end] = scaled.quantities;
+            const tipTemplates = isEgg ? eggTip : isPacket ? packetTip : null;
+            const tip =
+              !end && tipTemplates
+                ? portionTip(amount, tipTemplates, locale)
+                : null;
             return (
               <li
                 key={index}
-                className={row === referenceRow ? 'rm-reference' : undefined}
-                data-confirmed={row === referenceRow && !draft ? '' : undefined}
+                className={isReference ? 'rm-reference' : undefined}
+                data-confirmed={isReference && !draft ? '' : undefined}
               >
-                <div className="rm-row">
+                <div
+                  className="rm-row"
+                  data-approximate={approximate ? '' : undefined}
+                >
                   {row.quantities.length === 1 && unique ? (
                     <button
                       type="button"
                       disabled={invalid}
                       aria-expanded={editing}
                       aria-controls={editing ? 'rm-available-form' : undefined}
-                      aria-label={
-                        current + ' · ' + change + ' ' + row.after.trim()
-                      }
+                      aria-label={current + ' · ' + change + ' ' + name}
                       ref={(node) => {
                         if (node) buttons.current.set(index, node);
                         else buttons.current.delete(index);
@@ -795,26 +829,40 @@ export default function App({
                     <strong>{current}</strong>
                   )}
                   <div>
-                    {row.after.trim()}{' '}
-                    {current !== original && (
-                      <small>
-                        {before} {original}
-                      </small>
+                    <span className="rm-ingredient-name">
+                      {packetNote ? name.slice(0, packetNote.index) : name}
+                    </span>
+                    {packetNote && <small>{packetNote[1]}</small>}
+                    {(isReference || current !== original) && (
+                      <div className="rm-row-context">
+                        {isReference && (
+                          <small className="rm-reference-label">
+                            {draft?.preview ? preview : reference}
+                          </small>
+                        )}
+                        {current !== original && (
+                          <small>
+                            {originalAmount.replace('{amount}', original)}
+                          </small>
+                        )}
+                      </div>
                     )}
-                    {tip && <small>{tip}</small>}
+                    {tip && <small className="rm-cooking-tip">{tip}</small>}
                     {shown.isExample && isEgg && !picked && !draft && !tip && (
                       <small>{exampleTip}</small>
                     )}
+                    {approximate && (
+                      <details className="rm-exact">
+                        <summary>{exactLabel}</summary>
+                        <span>
+                          {scaled.quantities
+                            .map((value) => quantity(value))
+                            .join('–')}
+                        </span>
+                      </details>
+                    )}
                   </div>
                 </div>
-                {current.includes('≈') && (
-                  <details>
-                    <summary>{exactLabel}</summary>
-                    {scaled.quantities
-                      .map((value) => quantity(value))
-                      .join('–')}
-                  </details>
-                )}
                 {editing && (
                   <form
                     id="rm-available-form"
@@ -831,7 +879,7 @@ export default function App({
                     }}
                   >
                     <label htmlFor="rm-available">
-                      {have} · {row.after.trim()}
+                      {have} · {name}
                     </label>
                     <div className="rm-actions">
                       <input

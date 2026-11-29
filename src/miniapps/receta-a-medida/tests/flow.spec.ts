@@ -56,6 +56,18 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
   await available.fill('2');
   await available.press('Enter');
   await expect(page.getByText('Según 2 huevos')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.evaluate(() => document.fonts.ready);
+  const rounded = page.getByRole('button', { name: /≈ 133,33.*harina/ });
+  expect(
+    await rounded.evaluate((button) => {
+      const amount = document.createRange();
+      amount.selectNodeContents(button);
+      return amount.getClientRects().length;
+    }),
+  ).toBe(1);
+  await page.getByText('Ver cantidad exacta').press('Enter');
+  await expect(page.getByText('133⅓', { exact: true })).toBeVisible();
 });
 
 test('EN scales servings, retains the last valid result and reflows', async ({

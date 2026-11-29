@@ -191,21 +191,76 @@
   display: block;
   color: var(--color-muted);
 }
+.rm-lines .rm-line-review {
+  padding-inline: 0.6rem;
+  background: color-mix(in srgb, var(--color-error-ink) 7%, transparent);
+}
+.rm-review-label {
+  display: block;
+  margin-block-start: 0.15rem;
+  color: var(--color-error-ink);
+  font-size: 0.875rem;
+}
 .rm-row {
   display: grid;
-  grid-template-columns: minmax(3rem, 23%) minmax(0, 1fr);
+  grid-template-columns: minmax(5rem, 23%) minmax(0, 1fr);
   gap: 0.65rem;
-  align-items: center;
+  align-items: start;
+}
+.rm-row > div {
+  align-self: center;
+}
+.rm-ingredient-name {
+  font-weight: 600;
+}
+.rm-row-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  font-size: 0.8125rem;
+}
+.rm-row-context small {
+  font-size: inherit;
+}
+.rm-row-context .rm-reference-label {
+  color: var(--color-success-ink);
+  font-weight: 700;
+}
+.rm-lines .rm-cooking-tip {
+  margin-block-start: 0.2rem;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.rm-exact {
+  font-size: 0.875rem;
+}
+.rm-exact summary {
+  min-block-size: 3rem;
+  align-content: center;
+  color: var(--color-link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .rm-row button,
-.rm-row strong {
+.rm-row > strong {
   max-inline-size: min(8rem, 32vw);
   overflow-wrap: anywhere;
   font-family: var(--font-heading);
   font-variant-numeric: tabular-nums;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   text-align: center;
   line-height: 1.15;
+}
+.rm-row > strong {
+  display: grid;
+  min-block-size: 3rem;
+  place-items: center;
+}
+.rm-row[data-approximate] > :is(button, strong) {
+  padding-inline: 0.2rem;
+  font-size: 1rem;
 }
 .rm-panel .rm-row button {
   background: var(--color-tint);

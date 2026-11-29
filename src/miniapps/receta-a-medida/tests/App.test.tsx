@@ -94,6 +94,113 @@ describe('recipe resizer interface', () => {
     });
   });
 
+  it('explains fractional eggs and packets at 13 servings and keeps the copied recipe literal', async () => {
+    renderRecipe('es');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Probar con 2 huevos' }),
+    );
+    const target = screen.getByLabelText('Raciones que quiero');
+    fireEvent.change(target, { target: { value: '13' } });
+
+    const eggs = screen.getByRole('button', {
+      name: /4⅞ · Cambiar cantidad huevos/,
+    });
+    expect(
+      within(eggs.closest('li')!).getByText('Original 3'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('4 huevos enteros + ⅞ de otro batido.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 sobre entero + ⅝ de otro.')).toBeInTheDocument();
+    expect(screen.getByText('(16 g por sobre)')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Copiar ingredientes' }),
+    );
+    expect(
+      await screen.findByLabelText('Ingredientes listos para copiar'),
+    ).toHaveValue(
+      'Ingredientes ajustados · ×1⅝ · 13 raciones\n\n' +
+        '1⅝ yogur natural\n4⅞ huevos\n1⅝ vaso de yogur de aceite\n3¼ vasos de yogur de azúcar\n' +
+        '4⅞ vasos de yogur de harina\n1⅝ sobre de levadura química (16 g por sobre)\nuna pizca de sal',
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Volver al resultado' }),
+    );
+
+    fireEvent.change(target, { target: { value: '16' } });
+    expect(
+      screen.getByRole('button', { name: /6 · Cambiar cantidad huevos/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/de otro/)).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: /Cambiar cantidad huevos/ }),
+    );
+    fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Usar cantidad' }));
+    const reference = screen.getByRole('button', {
+      name: /2 · Cambiar cantidad huevos/,
+    });
+    expect(
+      within(reference.closest('li')!).getByText('Referencia'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Usa ⅔ de un sobre.')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/huevos? enteros?|Bate un huevo/),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps both ends of a range and gives a recovery instruction for each English review reason', () => {
+    renderRecipe('en');
+    fireEvent.change(screen.getByLabelText('Paste your ingredients'), {
+      target: {
+        value:
+          '2–3 eggs\n3 large eggs\n2 egg whites\n2 packets of yeast (16 g per packet)\n1 packet of vanilla\n1,500 g sugar\n2 eggs and 1 yolk\nflour 100g\na pinch of salt',
+      },
+    });
+    fireEvent.change(screen.getByLabelText('Original servings (optional)'), {
+      target: { value: '4' },
+    });
+    fireEvent.change(screen.getByLabelText('Servings I want'), {
+      target: { value: '3' },
+    });
+
+    const range = within(screen.getByText('1½–2¼').closest('li')!);
+    expect(range.getByText('Original 2–3')).toBeInTheDocument();
+    expect(range.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('2 whole eggs + ¼ of another, beaten.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('1 whole packet + ½ of another.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Use ¾ of a packet.')).toBeInTheDocument();
+    expect(
+      within(screen.getByText('egg whites').closest('li')!).queryByText(
+        /beaten|Beat/,
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Use a number without a thousands separator (1500) or a fraction.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Put each amount and its ingredient on a separate line.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Put a valid amount at the start of the line.'),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByText('a pinch of salt').closest('li')!).getByText(
+        'As written',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('keeps the Clipboard API and manual fallback on the same text', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'));
     Object.defineProperty(window.navigator, 'clipboard', {
