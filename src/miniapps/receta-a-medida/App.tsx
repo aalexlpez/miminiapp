@@ -195,6 +195,39 @@ export default function App({
     }, 2100);
     return () => window.clearTimeout(timer);
   }, [copyResult]);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const keepFocusedFieldVisible = () => {
+      const field = document.activeElement;
+      if (
+        viewport.scale !== 1 ||
+        !(
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLTextAreaElement
+        ) ||
+        !field.closest('.rm-workspace')
+      )
+        return;
+
+      const { top, bottom } = field.getBoundingClientRect();
+      const visibleTop = viewport.offsetTop;
+      const visibleBottom = visibleTop + viewport.height;
+      if (bottom > visibleBottom) {
+        window.scrollBy({
+          top: bottom - visibleBottom + 8,
+          behavior: 'instant',
+        });
+      } else if (top < visibleTop) {
+        window.scrollBy({ top: top - visibleTop - 8, behavior: 'instant' });
+      }
+    };
+
+    viewport.addEventListener('resize', keepFocusedFieldVisible);
+    return () =>
+      viewport.removeEventListener('resize', keepFocusedFieldVisible);
+  }, []);
   const input = useRef<HTMLTextAreaElement>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const heading = useRef<HTMLHeadingElement>(null);
@@ -209,6 +242,36 @@ export default function App({
   const lines = useMemo(
     () => (invalid ? readRecipe(shown.text).lines : parsed.lines),
     [invalid, parsed.lines, shown.text],
+  );
+  const lineCount = lines.length;
+  const amountButtonRefs = useMemo(
+    () =>
+      Array.from(
+        { length: lineCount },
+        (_, index) => (node: HTMLButtonElement | null) => {
+          if (node) buttons.current.set(index, node);
+          else buttons.current.delete(index);
+        },
+      ),
+    [lineCount],
+  );
+  const ingredientInfo = useMemo(
+    () =>
+      lines.map((row) => {
+        if (row.kind !== 'amount') return null;
+        const name = row.after.trim();
+        const isPacket = packet.test(name);
+        return {
+          name,
+          isEgg: wholeEgg.test(name),
+          isPacket,
+          packetNote: isPacket ? /\s+(\([^()]+\))$/.exec(name) : null,
+          original: row.quantities
+            .map((value) => formatAmount(value, locale).text)
+            .join('–'),
+        };
+      }),
+    [lines, locale],
   );
   const duplicateAmounts = useMemo(() => {
     const seen = new Set<string>();
@@ -264,12 +327,16 @@ export default function App({
       factor.bottom !== factor.top
         ? 'graduated'
         : 'exact';
-    return {
-      scaled,
-      current: scaled.quantities
-        .map((value) => quantity(value, measure))
-        .join('–'),
-    };
+    const formatted = scaled.quantities.map((value) =>
+      formatAmount(value, locale, measure),
+    );
+    const current = formatted
+      .map(({ approximate, text }) => (approximate ? '≈ ' : '') + text)
+      .join('–');
+    const detail = current.includes('≈')
+      ? formatted.map(({ exact }) => exact).join('–')
+      : null;
+    return { scaled, current, detail };
   }
 
   function clearCopy() {
@@ -635,7 +702,7 @@ export default function App({
         </div>
         {lostReference && <p role="status">{lost}</p>}
         {sessionWarning && <p role="status">{session[sessionWarning]}</p>}
-        {(invalid || invalidDraft) && <p role="status">{stale}</p>}
+        {invalid && <p role="status">{stale}</p>}
         <div className="rm-result-actions">
           {confirmed && (
             <button
@@ -825,17 +892,11 @@ export default function App({
                 </li>
               );
             }
-            const { scaled, current } = adjustedIngredient(row);
-            const approximate = current.includes('≈');
-            const original = row.quantities
-              .map((value) => quantity(value))
-              .join('–');
+            const { scaled, current, detail } = adjustedIngredient(row);
+            const { original, name, isEgg, isPacket, packetNote } =
+              ingredientInfo[index]!;
             const unique = !duplicateAmounts.has(row.raw);
             const editing = draft?.index === index;
-            const name = row.after.trim();
-            const isEgg = wholeEgg.test(name);
-            const isPacket = packet.test(name);
-            const packetNote = isPacket ? /\s+(\([^()]+\))$/.exec(name) : null;
             const isReference = row === referenceRow;
             const pulsing = referencePulse.index === index;
             const [amount, end] = scaled.quantities;
@@ -852,7 +913,7 @@ export default function App({
               >
                 <div
                   className="rm-row"
-                  data-approximate={approximate ? '' : undefined}
+                  data-approximate={detail ? '' : undefined}
                 >
                   {row.quantities.length === 1 && unique ? (
                     <button
@@ -862,10 +923,7 @@ export default function App({
                       aria-expanded={editing}
                       aria-controls={editing ? 'rm-available-form' : undefined}
                       aria-label={current + ' · ' + change + ' ' + name}
-                      ref={(node) => {
-                        if (node) buttons.current.set(index, node);
-                        else buttons.current.delete(index);
-                      }}
+                      ref={amountButtonRefs[index]}
                       onClick={() => {
                         if (editing) finish(false);
                         else {
@@ -913,14 +971,10 @@ export default function App({
                     {shown.isExample && isEgg && !picked && !draft && !tip && (
                       <small>{exampleTip}</small>
                     )}
-                    {approximate && (
+                    {detail && (
                       <details className="rm-exact">
                         <summary>{exactLabel}</summary>
-                        <span>
-                          {scaled.quantities
-                            .map((value) => quantity(value))
-                            .join('–')}
-                        </span>
+                        <span>{detail}</span>
                       </details>
                     )}
                   </div>
@@ -975,9 +1029,12 @@ export default function App({
                       </button>
                     </div>
                     {invalidDraft && (
-                      <p id="rm-available-error" role="alert">
-                        {badAmount}
-                      </p>
+                      <>
+                        <p id="rm-available-error" role="alert">
+                          {badAmount}
+                        </p>
+                        <p role="status">{stale}</p>
+                      </>
                     )}
                   </form>
                 )}

@@ -25,6 +25,7 @@ test.use({
 test('ES pastes without losing focus and edits the reference using the keyboard', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 393, height: 850 });
   await page.goto('/es/apps/receta-a-medida/');
   await expect(page.locator('.rm-workspace')).toHaveAttribute(
     'data-ready',
@@ -46,8 +47,18 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
   await expect(available).toBeFocused();
   await available.fill('2');
   await expect(page.getByText('×⅔')).toBeVisible();
+  await page.setViewportSize({ width: 393, height: 480 });
+  const fieldInView = () =>
+    available.evaluate((input) => {
+      const { top, bottom } = input.getBoundingClientRect();
+      return (
+        input === document.activeElement && top >= 0 && bottom <= innerHeight
+      );
+    });
+  await expect.poll(fieldInView).toBe(true);
   await available.fill('0');
   await expect(page.getByRole('alert')).toBeVisible();
+  await expect.poll(fieldInView).toBe(true);
   await expect(page.getByText('×⅔')).toBeVisible();
   await available.press('Escape');
   await expect(eggs).toBeFocused();
