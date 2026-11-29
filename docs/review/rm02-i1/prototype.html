@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Receta a medida</title>
+    <style>
+      /* PROTOTYPE_STYLES */
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="top">
+        <div class="identity">
+          <img src="ICON_ASSET" alt="" width="44" height="44" />
+          <h1 id="title">Receta a medida</h1>
+        </div>
+        <div class="preferences">
+          <button id="locale" type="button" aria-label="EN · Switch to English">
+            EN
+          </button>
+          <button
+            id="theme"
+            type="button"
+            aria-pressed="false"
+            aria-label="Modo oscuro"
+          >
+            <span class="theme-symbol" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <details id="source" open>
+        <summary id="sourceHeading">
+          <span id="sourceLabel">Tu receta</span><span id="sourceAction"></span>
+        </summary>
+        <div class="source-body">
+          <label for="ingredients" id="sourcePrompt"
+            >Pega los ingredientes</label
+          >
+          <textarea
+            id="ingredients"
+            rows="3"
+            aria-describedby="sourceError"
+          ></textarea>
+          <p id="sourceError" class="error" role="status"></p>
+          <div class="source-controls">
+            <label for="original" id="originalLabel">Raciones originales</label>
+            <input
+              id="original"
+              inputmode="numeric"
+              aria-describedby="sourceError"
+              value=""
+            />
+          </div>
+          <div class="source-actions">
+            <button id="example" class="text-button" type="button">
+              Probar con 2 huevos
+            </button>
+            <button id="viewResult" class="secondary" type="button" disabled>
+              Ver ajuste
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <section id="result" aria-labelledby="resultHeading" hidden>
+        <h2 class="visually-hidden" id="resultHeading" tabindex="-1">
+          Ingredientes ajustados
+        </h2>
+        <div class="measure" role="status" aria-atomic="true">
+          <span class="rule" aria-hidden="true">
+            <i></i><i></i><i></i><b></b>
+          </span>
+          <div class="measurement">
+            <p id="basis"></p>
+            <p class="yield">
+              <strong id="yield"></strong><span id="yieldUnit"></span>
+            </p>
+          </div>
+          <span class="factor" id="factor"></span>
+        </div>
+        <div class="adjustment">
+          <div id="servingsControl" class="servings">
+            <label id="desiredLabel" for="desired">Raciones que quiero</label>
+            <div class="stepper">
+              <button id="less" type="button" aria-label="Menos raciones">
+                −
+              </button>
+              <input
+                id="desired"
+                inputmode="numeric"
+                aria-describedby="desiredError"
+                value=""
+              />
+              <button id="more" type="button" aria-label="Más raciones">
+                +
+              </button>
+            </div>
+            <p id="desiredError" class="error" role="status"></p>
+          </div>
+          <button id="servingsMode" class="secondary" type="button" hidden>
+            Volver a raciones
+          </button>
+          <button id="review" class="text-button" type="button" hidden></button>
+        </div>
+        <p id="hint" class="hint">
+          Toca una cantidad para ajustar toda la receta.
+        </p>
+        <ul id="rows" class="ingredients"></ul>
+        <form id="draft" class="draft" aria-labelledby="draftLabel" hidden>
+          <div class="draft-heading">
+            <label id="draftLabel" for="available"></label>
+            <button id="cancel" class="text-button" type="button">
+              Cancelar
+            </button>
+          </div>
+          <div class="draft-controls">
+            <input
+              id="available"
+              inputmode="decimal"
+              autocomplete="off"
+              aria-describedby="draftStatus"
+            />
+            <button id="confirm" class="primary" type="submit">
+              Usar cantidad
+            </button>
+          </div>
+          <p id="draftStatus" class="draft-status" role="status"></p>
+        </form>
+        <footer class="dock">
+          <button id="copy" class="primary copy" type="button">
+            <span id="copyLabel">Copiar ingredientes</span>
+          </button>
+          <span id="copyStatus" class="visually-hidden" role="status"></span>
+        </footer>
+        <div id="manual" class="manual" hidden>
+          <label id="manualLabel" for="manualText"
+            >Texto listo para copiar</label
+          >
+          <textarea id="manualText" rows="5" readonly></textarea>
+          <button id="closeManual" class="secondary" type="button">
+            Volver al resultado
+          </button>
+        </div>
+      </section>
+    </main>
+    <script type="text/plain" id="font-licenses">
+      FONT_LICENSES
+    </script>
+    <script>
+      /* PROTOTYPE_SCRIPT */
+    </script>
+  </body>
+</html>

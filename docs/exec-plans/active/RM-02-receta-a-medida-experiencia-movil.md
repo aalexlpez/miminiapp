@@ -1,0 +1,123 @@
+# RM-02 · Receta a medida · Experiencia móvil
+
+**Estado** `En curso` · **Fecha y actualización** 29 de noviembre de 2026 · **Responsable de aprobación** Propietario de MiMiniApp.
+
+**Rama y base** `feature/rm02-receta-a-medida` parte del staging `69e739ca283675ad79bfd450c8bddbe3cb8057e3`, árbol `47fcc7d188fd2655ff0d1a25369fa493012c8494`. El árbol coincide con la candidata `c1d36a9`. Esa es la base de la auditoría visual, hecha en Chromium en un solo contexto.
+
+**Autorización** El propietario solicita «vale, vamos a ejecutar la primera iteración». I1 entrega el prototipo aislado y la evidencia para revisar la composición, el icono y el gesto de medida. La implementación a partir de I2 requiere esa revisión.
+
+## Autocrítica
+
+| Prioridad | Observación | Efecto en uso |
+| --- | --- | --- |
+| Alta | Al copiar el bizcocho de 8 a 13 raciones, «Ingredientes copiados» se inserta debajo del botón. Reproducido en Chromium con movimiento reducido. A 459 × 620 px, el botón sube 38,4 px y los botones de raciones conservan su posición. A 393 × 850 px, con los controles en dos filas, el botón conserva su posición y el primer ingrediente baja 38,4 px. | La misma confirmación rompe la alineación o mueve la lista según el ancho. La prueba actual verifica que el mensaje aparece. Falta comprobar la posición de la acción y del contenido antes y después de copiar. |
+| Alta | En la captura de 13 raciones, «Raciones que quiero» y «Copiar ingredientes» parecen formar un grupo, pero el botón de copia queda a la altura de la etiqueta y el mensaje junto al campo numérico. | La alineación sugiere una relación equivocada entre las raciones y la confirmación de copia. |
+| Alta | Tras pegar siete líneas a 393 × 850 px, el encabezado del resultado empieza en el píxel 853 del documento. La fila de huevos empieza en el 1145. A 320 × 720 px, las posiciones son 973 y 1305. | El cálculo responde, pero la pantalla sigue ocupada por la entrada. Hay que bajar para descubrir la acción que distingue a la miniapp. |
+| Alta | Tras pulsar «Ver resultado», el encabezado queda 51 px por encima del área visible a 393 px y 82 px a 320 px, en la prueba del recorrido. | La lista aparece antes que su explicación. El foco llega al título y el usuario pierde contexto visual sobre el factor y su base. |
+| Alta | El ejemplo carga la receta completa. Los números son botones, pero la invitación para ajustar desde un ingrediente queda lejos de la primera cantidad. Ejemplo, reinicio, raciones y copia comparten peso visual. | La interfaz enseña a rellenar un formulario primero. El usuario debe inferir que tocar «3» abre el ajuste de toda la receta. |
+| Media | Los contornos de los botones y campos dominan la vista. El violeta se repite en los controles y el lima queda concentrado en el factor. El vaso medidor todavía vive como icono aparte. | El producto carece de un gesto gráfico que una la identidad con la acción de medir. La revisión anterior resolvía la distribución, pero dejaba indefinidos el color, la respuesta al tacto y el carácter del resultado. |
+| Media | La barra alterna entre posiciones fija y en flujo. La acción cambia de ubicación al empezar o terminar de escribir. | Al cerrar el teclado, copiar debe seguir siendo fácil de localizar y la barra debe dejar visible el elemento enfocado. |
+| Media | A 13 raciones, «4⅞ huevos» va acompañado de «Bate un huevo y mide la parte necesaria». Para «1⅝ sobre», la ayuda pide medir una fracción sin indicar cuánto. El mismo nivel visual agrupa valores anteriores, indicaciones prácticas y avisos de revisión. | Las cantidades son correctas. La indicación deja por deducir cuántas piezas enteras usar y qué fracción medir. Con listas largas también cuesta distinguir qué requiere revisión. |
+
+Primero se estabilizan los controles y las confirmaciones. El momento que merece trabajo de movimiento es tocar «3 huevos», escribir «2» y ver que toda la receta responde a ese ingrediente.
+
+## Referencias y decisiones
+
+- Cuadra tu Plato hace reconocible el patrón de pegar ingredientes y elegir raciones. Sirve para comprobar que la entrada de una receta propia sea clara al primer vistazo. [Cuadra tu Plato](https://cuadratuplato.com/escalar-recetas/).
+- Dzzz distingue los modos por raciones e ingrediente y presenta las cantidades originales cerca de las ajustadas. En Receta a medida, el acceso por ingrediente sigue ocurriendo desde su fila y el encabezado indica qué ajuste está activo. [Dzzz Recipe Scaler](https://dzzz.ai/tools/recipe-scaler/).
+- Paprika separa el momento de escalar de la lectura posterior de ingredientes. La propuesta toma de ahí la importancia de una lista fácil de consultar mientras se cocina, conservando el alcance de una calculadora. [Guía de Paprika para iOS](https://dev.paprikaapp.com/help/ios/).
+- Apple recomienda movimiento breve que comunique causa y estado. Google Chrome documenta cómo respetar el movimiento reducido y limitar el trabajo de renderizado. La pulsación, el cambio de referencia y la copia tendrán respuestas visuales distintas. [Apple Motion](https://developer.apple.com/design/human-interface-guidelines/motion) · [Google Chrome Motion](https://github.com/GoogleChrome/modern-web-guidance-src/blob/main/guides/ui-behaviors/motion/guide.md).
+
+## Dirección propuesta
+
+### Una regla de cocina en el móvil
+
+Las tres marcas del vaso medidor reaparecen junto al rendimiento. La cantidad queda como el elemento de mayor tamaño y el punto lima señala la referencia activa. La pantalla se reconoce por esa relación entre regla, cifra y gesto. Las graduaciones orientan la mirada durante el cambio. La medida exacta sigue escrita en números.
+
+| Aplicación | Decisión inicial |
+| --- | --- |
+| Superficie | Marfil cálido `#F8F5EF` con tinta `#242136` para las cantidades y el texto. La lista se organiza con líneas finas y espacio, con el contraste concentrado en la cifra y el ingrediente. |
+| Resumen y acción | Violeta oscuro `#2F1C59` en el resumen de rendimiento. Violeta `#5B35BC` para la acción principal y lavanda `#EDE6FE` en la fila que se está editando. |
+| Referencia | Lima `#B9F65A` para el marcador de medida y el detalle de confirmación, acompañado de texto o símbolo. El texto sobre lima usa tinta oscura. |
+| Modo oscuro | Superficie ciruela `#242033`, selección `#352B4B` y texto claro `#F7F3FF`. Replicar la jerarquía de la paleta en claro. |
+| Tipografía | Space Grotesk tabular para cantidades y raciones, con tamaño y peso suficientes para leer a distancia. DM Sans para acciones, unidades, ingredientes y ayudas. |
+
+Las parejas de texto de la paleta preliminar se comprobaron en valores sRGB. Blanco sobre el violeta de la acción da 7,84:1 y tinta sobre marfil da 14,34:1. I1 contrasta también bordes, foco, mensajes y estados reales del prototipo.
+
+### Cómo responde al toque
+
+| Momento | Respuesta propuesta | Qué comunica |
+| --- | --- | --- |
+| Tocar «3 huevos» | La superficie interior del control se hunde 1 px durante 80–100 ms. Se abre «Tengo…» en la fila con entrada numérica y unidad visible. En puntero preciso, el hover anticipa ese control con color. | La fila es interactiva. Su área táctil y su foco se quedan en el mismo sitio. |
+| Escribir «2» | Las cantidades se actualizan en el acto. La cifra puede cambiar con un fundido breve, dentro de un ancho estable. La previsualización identifica su estado y mantiene el dato confirmado disponible. | Se ve qué cambia mientras se escribe. Se muestran cantidades reales de la receta. |
+| Confirmar «Usar cantidad» | En 160–220 ms, un punto lima aparece junto a «2 huevos» y se ilumina la marca equivalente en el resumen. «Según 2 huevos» y «Rinde ≈ 5,3 raciones» quedan visibles. | La fila que se tocó es la referencia de toda la lista. |
+| Copiar | El botón responde al toque. Tras el éxito, el texto transita a «✓ Copiado» en la misma caja y el anuncio se hace una vez. El foco, el tamaño del botón y la posición de la lista se conservan. | El portapapeles ya contiene el resultado. |
+
+En movimiento reducido, cada estado conserva su texto, forma y contraste. La respuesta al toque es local y funciona sin conexión. Las pulsaciones rápidas interrumpen el efecto anterior y muestran el ajuste más reciente. El gesto tiene la misma lectura con teclado y lector de pantalla.
+
+La lámina inicial mostraba tres momentos del ajuste con una receta corta. El prototipo de I1 emplea los ejemplos de la app, indica la previsualización en el resumen y deshabilita la copia mientras hay un borrador. [Material navegable y capturas de I1](../../review/rm02-i1/README.md).
+
+### Composición y controles
+
+1. **Entrada corta y útil.** El campo de pegado abre con pocas líneas y conserva el foco al pegar. «Probar con 2 huevos» lleva al ejemplo ya calculable y coloca una pista breve junto a la fila de huevos, donde se necesita. «Ver ajuste» es la acción explícita que pliega el origen. El origen plegado muestra un resumen de una línea con «Editar ingredientes». La pantalla de escritorio conserva acceso simultáneo a editor y resultado.
+2. **Resultado orientado a cocinar.** La vista empieza con el ajuste activo y las primeras cantidades. Cuando se ajusta por raciones, el origen y el objetivo se leen juntos, por ejemplo «De 8 a 13 raciones». Al ajustar por ingrediente, el resumen muestra la referencia y el rendimiento si se conoce. El factor exacto queda visible como dato secundario. Las cifras tabulares, el valor anterior y el aviso de revisión tienen jerarquías diferenciadas. Las ayudas usan la cantidad real, por ejemplo «4 huevos enteros + ⅞ de otro batido», a partir del mismo valor exacto. El aviso de revisión lleva a la primera fila afectada y el detalle exacto conserva una acción propia.
+3. **La referencia se ve y se siente.** El control táctil de cada cantidad elegible queda dentro de su fila y tiene un área mínima de 48 × 48 px. Al pulsar, abre «Tengo…» junto al ingrediente, con etiqueta y unidad. Cancelar o confirmar recupera el foco. Durante la previsualización se distinguen el valor confirmado y el nuevo sin perder la posición. Al confirmar, el resultado cambia de inmediato, el punto lima identifica la fila y un cambio de opacidad de 160–220 ms vincula la referencia con el resumen. El resto de valores se actualiza en el mismo cuadro.
+4. **Copia al alcance y en su sitio.** El botón y los controles de raciones comparten la misma alineación cuando aparecen juntos. Al copiar, la confirmación visual va dentro del área ya reservada y el lector de pantalla recibe un anuncio. La aparición o retirada de ese aviso conserva la geometría de los controles, la posición de la lista y el foco. Con una referencia activa, la barra muestra el rendimiento cuando se conoce. Pasa al flujo con teclado abierto, ancho estrecho, poca altura o zoom. Si la copia falla, se abre la alternativa seleccionable con una instrucción y un camino claro para devolver el foco al botón.
+5. **Orden de acciones.** Una acción primaria por estado y reinicio como acción secundaria con Deshacer disponible.
+
+Encuadre propuesto tras confirmar el ajuste en el ejemplo ES.
+
+```text
+7 ingredientes                   Editar
+
+Según 2 huevos
+Rinde ≈ 5,3 raciones        ×⅔
+Volver a raciones
+
+ ⅔   yogur natural          Antes 1
+ 2   huevos · Referencia    Antes 3
+ ⅔   vaso de yogur de aceite
+
+          [ Copiar ingredientes ]
+```
+
+### Identidad e icono
+
+La familia visual de Laboratorio creativo aporta tipografía, superficies claro/oscuro y acentos. El icono propuesto es un vaso medidor con cuerpo violeta, graduaciones blancas y un punto lima que identifica una medida. Su silueta se distingue de Plan B. La vista comparativa a 80 y 48 px se ha inspeccionado en claro y oscuro. Cuando se apruebe la incorporación, la imagen será local al módulo y tendrá asignación de recursos en el manifiesto de publicación selectiva según ADR-MMA-025.
+
+### Papel de Remotion
+
+La interacción usa CSS y, si aporta continuidad en el prototipo, Web Animations API. Remotion encaja en el vídeo vertical de demostración ya previsto en la ficha. El guion propuesto dura 8–12 segundos en 9:16. «Solo tengo dos huevos» → tocar la fila de 3 → escribir 2 → mostrar el nuevo rendimiento → copiar. El vídeo se renderiza como pieza independiente y el flujo de ajuste conserva el presupuesto de carga. [Remotion Player](https://www.remotion.dev/docs/player/player) · [Render de vídeo](https://www.remotion.dev/docs/render).
+
+## Iteraciones propuestas
+
+| Hito y entrada | Trabajo | Evidencia para cerrar |
+| --- | --- | --- |
+| I1 · Recorrido e identidad · Plan autorizado | Prototipo móvil con vacío, receta pegada, ajuste por ingrediente y copia. Llevar la lámina a estados navegables y revisar la densidad del resumen, el marfil, los violetas y el acento lima en claro y oscuro. Comparar lectura a 320/393 px. Revisar el icono al tamaño del catálogo y mostrar el ejemplo de 13 raciones antes y después de copiar. | El propietario puede encontrar la acción de los huevos en la fila y aprueba la composición, la paleta, el icono y el gesto de medida. La revisión incluye ambos estados de copia y una comparación directa con el resultado actual. |
+| I2 · Estabilidad de controles · I1 revisada | Aislar la confirmación de la altura de la botonera. Alinear los controles, fijar el espacio de respuesta y separar el error recuperable de la confirmación de éxito. Gestionar el anuncio y el foco de la alternativa manual. | La prueba que reproduce el salto de 38,4 px pasa después de la corrección. Posición y tamaño de los controles, posición de la primera fila, desplazamiento y foco se conservan al copiar y al retirar el aviso. Se verifica barra en flujo y fija, con pulsaciones repetidas, ES/EN y anchos de 320, 393 y 459 px. |
+| I3 · Jerarquía y controles · I2 verificada | Aplicar la composición, el resumen temprano, el editor plegable, el acceso a revisión y la barra. Integrar las marcas del vaso, la tipografía y la paleta aprobadas en la miniapp. Diferenciar el ajuste de raciones de la acción de copiar. Integrar el icono en el catálogo. | Tras cargar ejemplo o pulsar «Ver ajuste» a 393 × 850 px, el resumen y las primeras dos filas aparecen en el mismo encuadre. El foco se mantiene visible. A 320 px se completa el recorrido sin desplazamiento horizontal. La referencia, el error y la acción primaria se distinguen en ambos temas. |
+| I4 · Lectura de cantidades y avisos · I3 verificada | Jerarquizar cantidad, valor anterior, referencia y avisos. Revisar los textos uno por uno. Mostrar piezas enteras y fracciones cuando el ingrediente admite una ayuda práctica, y mantener el peso por sobre como dato de la receta. | Revisar con 13 raciones, con 2 huevos como referencia y con cantidades enteras. En cada caso se distingue qué usar y qué revisar. Pasan pruebas de fracciones, rangos, envases, ES/EN y texto copiado íntegro. |
+| I5 · Respuesta y movimiento · I2–I4 verificadas | Implementar el hundimiento al tocar, el cambio de cifra, el vínculo visual con el punto lima y la confirmación de copia en su caja. Revisar también hover, foco y movimiento reducido. Si se aprueba la pieza vertical, producirla en Remotion fuera de la carga de la miniapp. | Capturar el gesto de 3 a 2 huevos en móvil, a velocidad normal y con movimiento reducido. El ajuste se aplica al instante y se conserva la prueba geométrica de I2. Se comprueban pulsaciones rápidas, cancelación, teclado y que el anuncio de copia se produce una sola vez. |
+| I6 · Regresión móvil y entrega · I5 verificada | Recorrer ejemplo y receta propia con pocos ingredientes, con 60 líneas y con datos para revisar. Probar teclados virtuales, VoiceOver y TalkBack, zoom y desconexión en Safari/iPhone y Chrome/Android. Repetir `npm run verify` e identificar CI y staging. | Casos comparables a RM-01, evidencia física, límites de carga y cálculo dentro del presupuesto, aislamiento del catálogo y Plan B. La evidencia incluye el antes y después de copiar con 13 raciones. |
+
+La cadencia usa un aviso por iteración como `feat - rm02-receta-a-medida I1` y un commit con `feat(RM-02/I1): …` o `test(RM-02/I6): …` según el trabajo. Cada cierre se verifica antes de empezar el siguiente.
+
+En la prueba de I2 se comparan geometría y desplazamiento con las fuentes cargadas, bajo el mismo ancho y modo de barra. Se miden los estados de reposo, copia pendiente, confirmación y vuelta al reposo, con hasta 1 px de tolerancia por redondeo. El fallo de copia tiene su propio recorrido. Tras solicitar la copia, el fallo abre el texto seleccionable y su cierre devuelve el foco al botón. I5 e I6 repiten esa matriz y añaden contraste claro/oscuro, zoom al 200 % y teclado virtual.
+
+## Contratos y presupuestos
+
+Se preservan el motor de fracciones, el ajuste por raciones o referencia, el texto literal, las aproximaciones y avisos, los límites de entrada, la copia y su alternativa, la sesión temporal, el procesamiento local, el uso desconectado tras cargar, los idiomas y los modos de apariencia. La versión de referencia midió 18 392 B de JS/CSS propios y 12,5 ms de p95 en la previsualización con 60 líneas y CPU ralentizada 4×. El presupuesto vigente es 40 KiB de JS/CSS propios y un objetivo de 16 ms en ese perfil. El icono y cualquier recurso adicional se cuentan por separado en la carga inicial. Los tiempos de movimiento son hipótesis del prototipo y se ajustan con evidencia.
+
+## Progreso
+
+| Iteración | Estado | Evidencia |
+| --- | --- | --- |
+| I1 · Recorrido e identidad | Prototipo comprobado. Revisión visual del propietario pendiente. | HTML autónomo con paleta, icono provisional, ajuste navegable y gesto de 195 ms. El panel y las dos primeras filas caben a 393 × 850 px. El antes y después de copiar a 13 raciones conserva la geometría en el prototipo a 320, 393 y 459 px. [Informe de I1](../../review/rm02-i1/README.md). |
+| I2–I6 | Pendientes | Revisión y aprobación de la salida de I1. |
+
+## Historial
+
+| Fecha | Estado | Evidencia |
+| --- | --- | --- |
+| 2026-11-29 | `Borrador` | Se propone la dirección móvil y el icono. Se añaden estabilidad de controles y legibilidad tras reproducir el salto al copiar. |
+| 2026-11-29 | `En curso` | El propietario autoriza ejecutar I1. Rama creada sobre el staging identificado y prototipo preparado para revisión. |
