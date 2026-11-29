@@ -1,0 +1,201 @@
+.rm-workspace {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rm-panel {
+  min-width: 0;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--color-decorative-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.rm-panel h2 {
+  margin-block: 0 0.5rem;
+  font-size: 1.25rem;
+}
+.rm-panel p {
+  margin-block: 0.4rem;
+  color: var(--color-muted);
+}
+.rm-panel label {
+  display: block;
+  font-weight: 650;
+  margin-block: 0.5rem 0.25rem;
+}
+.rm-panel button,
+.rm-panel input,
+.rm-panel textarea {
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: 0.45rem 0.65rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  min-height: 3rem;
+}
+.rm-panel button {
+  color: var(--color-link);
+  font-weight: 700;
+  min-inline-size: 3rem;
+}
+.rm-panel button:hover:not(:disabled) {
+  background: var(--color-tint);
+}
+.rm-panel button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.rm-panel textarea {
+  width: 100%;
+  resize: vertical;
+  display: block;
+}
+.rm-panel input {
+  width: 5rem;
+  max-width: 100%;
+}
+.rm-panel [aria-invalid='true'] {
+  border-color: var(--color-error-ink);
+}
+.rm-panel [role='alert'] {
+  color: var(--color-error-ink);
+}
+.rm-actions,
+.rm-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.rm-summary {
+  justify-content: space-between;
+}
+.rm-adjustment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.rm-adjustment span:empty {
+  display: none;
+}
+.rm-factor {
+  background: var(--color-lime);
+  color: var(--color-accent-ink);
+  border-radius: 0.6rem;
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  padding: 0.2rem 0.6rem;
+}
+.rm-lines {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  overflow-wrap: anywhere;
+}
+.rm-lines li {
+  border-top: 1px solid var(--color-decorative-line);
+  padding: 0.55rem 0.25rem;
+}
+.rm-lines small {
+  display: block;
+  color: var(--color-muted);
+}
+.rm-row {
+  display: grid;
+  grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: center;
+}
+.rm-row button,
+.rm-row strong {
+  max-inline-size: min(8rem, 32vw);
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+}
+.rm-reference {
+  background: var(--color-tint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rm-factor,
+  .rm-reference[data-confirmed] {
+    animation: rm-appear 140ms ease-out;
+  }
+}
+@keyframes rm-appear {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.rm-edit {
+  margin-top: 0.4rem;
+}
+.rm-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-block: 0.5rem;
+}
+.rm-toolbar-yield {
+  display: none;
+}
+
+@media (min-width: 24.5rem) and (max-width: 47.999rem) and (min-height: 40rem) {
+  :root:has(.rm-toolbar[data-dock]) {
+    scroll-padding-block-end: calc(8rem + env(safe-area-inset-bottom));
+  }
+  body:has(.rm-toolbar[data-dock]) {
+    padding-block-end: calc(8rem + env(safe-area-inset-bottom));
+  }
+  .rm-toolbar[data-dock] {
+    position: fixed;
+    z-index: 1;
+    inset: auto 0 0;
+    align-items: end;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-decorative-line);
+    background: var(--color-surface);
+  }
+  .rm-toolbar[data-dock] .rm-toolbar-yield {
+    display: block;
+    overflow-wrap: anywhere;
+    max-inline-size: 100%;
+  }
+  .rm-toolbar .rm-servings input {
+    width: 3rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .rm-workspace {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .rm-source-collapsed {
+    display: none;
+  }
+}
+@media (min-width: 48rem) {
+  .rm-mobile {
+    display: none;
+  }
+}
+.rm-factor {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.rm-panel [role='status'] {
+  overflow-wrap: anywhere;
+}

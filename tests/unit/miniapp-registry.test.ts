@@ -55,22 +55,36 @@ describe('explicit miniapp registry', () => {
     expect(getMiniappPaths(empty)).toEqual([]);
   });
 
-  it('registers the approved Plan B candidate with a lazy entry and both routes', () => {
-    expect(miniappRegistry).toHaveLength(1);
-    expect(getPublishedMetadata(miniappRegistry)[0]).toMatchObject({
-      id: 'plan-b',
-      slug: 'plan-b',
-      status: 'published',
-      publishedAt: '2026-11-17',
-      category: 'everyday',
-    });
-    expect(getMiniappPaths(miniappRegistry)).toEqual([
-      { params: { locale: 'es', slug: 'plan-b' }, props: { id: 'plan-b' } },
-      { params: { locale: 'en', slug: 'plan-b' }, props: { id: 'plan-b' } },
-    ]);
-    expect(findPublished(miniappRegistry, 'plan-b').loadEntry).toBeTypeOf(
-      'function',
+  it('registers the approved candidates with lazy entries and both routes', () => {
+    const expected = [
+      {
+        id: 'plan-b',
+        slug: 'plan-b',
+        status: 'published',
+        publishedAt: '2026-11-17',
+        category: 'everyday',
+      },
+      {
+        id: 'receta-a-medida',
+        slug: 'receta-a-medida',
+        status: 'published',
+        publishedAt: '2026-11-29',
+        category: 'calculator',
+      },
+    ];
+    expect(getPublishedMetadata(miniappRegistry)).toMatchObject(expected);
+    expect(getMiniappPaths(miniappRegistry)).toEqual(
+      expected.flatMap(({ id, slug }) =>
+        ['es', 'en'].map((locale) => ({
+          params: { locale, slug },
+          props: { id },
+        })),
+      ),
     );
+    for (const { id } of expected)
+      expect(findPublished(miniappRegistry, id).loadEntry).toBeTypeOf(
+        'function',
+      );
   });
 
   it('projects published metadata without invoking UI loaders', () => {

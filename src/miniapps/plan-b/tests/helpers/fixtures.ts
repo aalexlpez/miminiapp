@@ -9,7 +9,7 @@ import {
   type IsolatedBuild,
   type IsolatedVariant,
   type EntryKind,
-} from './isolated-build';
+} from '../../../../../tests/e2e/isolated-build';
 
 export const test = base.extend<
   { variant: IsolatedVariant },

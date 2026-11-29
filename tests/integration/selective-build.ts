@@ -149,9 +149,13 @@ async function build(
       )
       .sort(),
   );
-  const excluded = ['plan-b', 'ps01-a', 'ps01-b', 'ps01-draft'].filter(
-    (slug) => !selection.includes(slug),
-  );
+  const excluded = [
+    'plan-b',
+    'receta-a-medida',
+    'ps01-a',
+    'ps01-b',
+    'ps01-draft',
+  ].filter((slug) => !selection.includes(slug));
   for (const slug of excluded) {
     assert(
       !files.some((name) => name.includes(`brand/${slug}/`)),

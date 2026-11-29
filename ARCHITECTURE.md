@@ -1,8 +1,8 @@
 # Arquitectura actual
 
-**Actualizado:** 2026-11-18.
+**Actualizado:** 2026-11-29.
 
-Este documento describe el código actual: base staging 0d78dd3 (PR #29), recurso aportado en master c918c4c (PR #30) y ampliación de catálogo FE-02/I5 todavía local. Las decisiones que lo justifican están en el [registro técnico](docs/design-docs/index.md); lo que todavía es intención, en la [arquitectura objetivo](docs/design-docs/architecture-target.md); la historia, en los [planes de ejecución](docs/exec-plans). Si este documento y el código difieren, es un error que hay que corregir.
+Este documento describe el código actual de la rama candidata de RM-01, que parte de staging en `fa6a0ad` (PR #34). Las decisiones que lo justifican están en el [registro técnico](docs/design-docs/index.md); lo que todavía es intención, en la [arquitectura objetivo](docs/design-docs/architecture-target.md); la historia, en los [planes de ejecución](docs/exec-plans). Si este documento y el código difieren, es un error que hay que corregir.
 
 ## Resumen
 
@@ -33,7 +33,7 @@ src/
   pages/          Rutas: raíz, [locale]/, [locale]/apps/[slug] y 404
   layouts/        SiteLayout: documento HTML, cabecera y pie comunes
   components/     Portada, catálogo, marca, apariencia y movimiento
-  miniapps/       registry.ts y plan-b/ (dominio y pruebas, aún sin publicar)
+  miniapps/       registry.ts, plan-b/ y receta-a-medida/ (metadatos, interfaz, dominio y pruebas)
   lib/            Contrato del registro, locales y rutas
   i18n/           Textos de plataforma ES/EN y validación de paridad
   scripts/        Módulos de navegador: apariencia y movimiento
@@ -79,6 +79,8 @@ Su dominio mantiene validación, fecha narrativa y generadores puros de calendar
 Las pruebas conservan copias vacías/draft/publicadas y verifican el recorrido real registrado. La suite remota de Plan B comprueba identidad antes de ejecutar ese mismo recorrido crítico. Compatibilidad/importación/guardado físicos de I4 y revisiones manuales de I5 siguen pendientes; no se presentan mocks ni Chromium emulado como aceptación móvil.
 
 La [guía de miniapps](docs/guides/miniapps.md) explica cómo añadir una. `npm run test:integration` demuestra el aislamiento: construye una copia con las herramientas sintéticas de `tests/integration/fixtures/` y comprueba que añadir una segunda no altera la primera ni los archivos comunes.
+
+Receta a medida está registrada en el catálogo de la rama candidata desde I4 de [RM-01](docs/exec-plans/active/RM-01-receta-a-medida.md). Su entrada `focused` carga React y CSS propio solo en sus rutas ES/EN. El dominio escala las cantidades como fracciones exactas y la interfaz prepara la lista para la Clipboard API o para selección manual. ADR-MMA-026 permite recuperar el texto y el ajuste confirmado con `sessionStorage` en la misma pestaña. `browser/session.ts` valida los datos al leerlos y conserva la edición en memoria si el navegador impide guardar.
 
 ## Interfaz de plataforma
 

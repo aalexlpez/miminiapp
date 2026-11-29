@@ -1,0 +1,96 @@
+import { test, expect } from '../../../../tests/e2e/fixtures';
+import {
+  createIsolatedBuild,
+  type IsolatedBuild,
+} from '../../../../tests/e2e/isolated-build';
+
+let build: IsolatedBuild;
+let origin: string;
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  build = await createIsolatedBuild('published', 'app', 'receta-a-medida');
+  origin = await build.startPreview();
+});
+test.afterAll(async () => {
+  await build?.close();
+});
+test.describe.configure({ mode: 'default' });
+test.use({
+  baseURL: async ({ browserName }, provide) => {
+    expect(browserName).toBe('chromium');
+    await provide(origin);
+  },
+});
+
+test('ES pastes without losing focus and edits the reference using the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/es/apps/receta-a-medida/');
+  await expect(page.locator('.rm-workspace')).toHaveAttribute(
+    'data-ready',
+    'true',
+  );
+  const source = page.getByLabel('Pega los ingredientes');
+  await source.fill('3 huevos\n200 g de harina\n1,500 g de sal');
+  await expect(source).toBeFocused();
+  await expect(page.getByText('Revisar separador')).toBeVisible();
+  const eggs = page.getByRole('button', {
+    name: /3 · Cambiar cantidad huevos/,
+  });
+  await eggs.press('Enter');
+  const available = page.getByLabel('Tengo · huevos');
+  await expect(available).toBeFocused();
+  await available.fill('2');
+  await expect(page.getByText('×⅔')).toBeVisible();
+  await available.fill('0');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByText('×⅔')).toBeVisible();
+  await available.press('Escape');
+  await expect(eggs).toBeFocused();
+  await expect(page.getByText('×1', { exact: true })).toBeVisible();
+  await eggs.press('Enter');
+  await available.fill('2');
+  await available.press('Enter');
+  await expect(page.getByText('Según 2 huevos')).toBeVisible();
+});
+
+test('EN scales servings, retains the last valid result and reflows', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/apps/receta-a-medida/');
+  await expect(page.locator('.rm-workspace')).toHaveAttribute(
+    'data-ready',
+    'true',
+  );
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  const goal = page.getByLabel('Servings I want');
+  await goal.fill('11');
+  await expect(page.getByText('×2¾')).toBeVisible();
+  await goal.fill('100');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByText('×2¾')).toBeVisible();
+  for (const width of [320, 393, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(
+      page.getByRole('button', { name: /3 7\/16.*cups milk/ }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await page.setViewportSize({ width: 393, height: 850 });
+  await page.getByRole('button', { name: 'See result' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Adjusted ingredients' }),
+  ).toBeFocused();
+  await expect(page.getByLabel('Paste your ingredients')).toBeHidden();
+  await page.getByRole('button', { name: 'Edit ingredients' }).click();
+  await expect(page.getByLabel('Paste your ingredients')).toBeFocused();
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('Paste your ingredients')).toHaveValue(
+    /cups flour/,
+  );
+  await expect(page.getByText('×2¾')).toBeVisible();
+});

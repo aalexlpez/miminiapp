@@ -1,0 +1,269 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
+import { sessionKey } from '../browser/session';
+import { examples, labels } from '../copy';
+
+function renderRecipe(locale: keyof typeof labels) {
+  return render(
+    <App locale={locale} labels={labels[locale]} sample={examples[locale]} />,
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  sessionStorage.clear();
+});
+
+describe('recipe resizer interface', () => {
+  it('keeps focus when pasting and allows keyboard preview, cancellation and confirmation', () => {
+    renderRecipe('es');
+    const source = screen.getByLabelText('Pega los ingredientes');
+    source.focus();
+    fireEvent.change(source, {
+      target: { value: '3 huevos\n200 g de harina\n1,500 g de sal' },
+    });
+    expect(source).toHaveFocus();
+    expect(screen.getByText('Revisar separador')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: /3 · Cambiar cantidad huevos/ }),
+    );
+    const available = screen.getByLabelText('Tengo · huevos');
+    expect(available).toHaveFocus();
+    fireEvent.change(available, { target: { value: '2' } });
+    expect(screen.getByText('×⅔')).toBeInTheDocument();
+    fireEvent.change(available, { target: { value: '0' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Escribe una cantidad positiva.',
+    );
+    expect(screen.getByText('×⅔')).toBeInTheDocument();
+    fireEvent.keyDown(available, { key: 'Escape' });
+    expect(
+      screen.getByRole('button', { name: /3 · Cambiar cantidad huevos/ }),
+    ).toHaveFocus();
+    expect(screen.getByText('×1')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: /3 · Cambiar cantidad huevos/ }),
+    );
+    fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Usar cantidad' }));
+    expect(screen.getByText('Según 2 huevos')).toBeInTheDocument();
+    fireEvent.change(source, {
+      target: { value: '4 huevos\n200 g de harina' },
+    });
+    expect(screen.getByText(/Se ha quitado la referencia/)).toBeInTheDocument();
+    expect(screen.getByText('×1')).toBeInTheDocument();
+  });
+
+  it('retains the confirmed English result on invalid input and restores the example after undo', () => {
+    renderRecipe('en');
+    fireEvent.click(screen.getByRole('button', { name: 'Try an example' }));
+    const target = screen.getByLabelText('Servings I want');
+    fireEvent.change(target, { target: { value: '11' } });
+    expect(screen.getByText('×2¾')).toBeInTheDocument();
+    const list = screen.getByRole('list');
+    expect(
+      within(list).getByRole('button', { name: /3 7\/16.*cups milk/ }),
+    ).toBeInTheDocument();
+    fireEvent.change(target, { target: { value: '100' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Enter a whole number from 1 to 99.',
+    );
+    expect(screen.getByText('×2¾')).toBeInTheDocument();
+    fireEvent.change(target, { target: { value: '11' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByLabelText('Paste your ingredients')).toHaveValue('');
+    expect(sessionStorage.getItem(sessionKey)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByText('×2¾')).toBeInTheDocument();
+    expect(JSON.parse(sessionStorage.getItem(sessionKey)!)).toMatchObject({
+      original: '4',
+      target: '11',
+      isExample: true,
+    });
+  });
+
+  it('keeps the Clipboard API and manual fallback on the same text', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'));
+    Object.defineProperty(window.navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    try {
+      renderRecipe('es');
+      fireEvent.change(screen.getByLabelText('Pega los ingredientes'), {
+        target: {
+          value:
+            '  - 100 g harina\n3 huevos\nuna pizca de sal\n1,500 g azúcar\nPreparación:\n3 mezclar',
+        },
+      });
+      fireEvent.change(
+        screen.getByLabelText('Raciones de la receta (opcional)'),
+        { target: { value: '3' } },
+      );
+      fireEvent.change(screen.getByLabelText('Raciones que quiero'), {
+        target: { value: '1' },
+      });
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Copiar ingredientes' }),
+      );
+
+      const manual = await screen.findByLabelText<HTMLTextAreaElement>(
+        'Ingredientes listos para copiar',
+      );
+      const expected =
+        'Ingredientes ajustados · ×⅓ · 1 ración\n' +
+        'Las líneas marcadas para revisar se conservaron sin ajustar.\n\n' +
+        '  - ≈ 33,33 g harina\n1 huevos\nuna pizca de sal\n1,500 g azúcar';
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(expected);
+      expect(manual).toHaveValue(expected);
+      expect(manual).toHaveAttribute('readonly');
+      expect(manual).toHaveFocus();
+      expect([manual.selectionStart, manual.selectionEnd]).toEqual([
+        0,
+        expected.length,
+      ]);
+      expect(
+        screen.queryByText('Ingredientes copiados.'),
+      ).not.toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(window.navigator, 'clipboard');
+    }
+  });
+
+  it('blocks copying empty, ambiguous-only, invalid and unconfirmed results', () => {
+    renderRecipe('en');
+    const copy = screen.getByRole('button', { name: 'Copy ingredients' });
+    const source = screen.getByLabelText('Paste your ingredients');
+    expect(copy).toBeDisabled();
+    fireEvent.change(source, { target: { value: '1,500 g sugar' } });
+    expect(copy).toBeDisabled();
+    fireEvent.change(source, { target: { value: '3 eggs' } });
+    expect(copy).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: /Change amount eggs/ }));
+    const available = screen.getByLabelText('I have · eggs');
+    expect(copy).toBeDisabled();
+    fireEvent.change(available, { target: { value: '2' } });
+    expect(copy).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(copy).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Original servings (optional)'), {
+      target: { value: '100' },
+    });
+    expect(screen.getByText('×1')).toBeInTheDocument();
+    expect(copy).toBeDisabled();
+  });
+
+  it('restores only the confirmed adjustment and clears only its own key', () => {
+    const es = renderRecipe('es');
+    sessionStorage.setItem('miminiapp.plan-b.v1', 'another tool');
+    const text = '3 huevos\n200 g harina';
+    fireEvent.change(screen.getByLabelText('Pega los ingredientes'), {
+      target: { value: text },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: /Cambiar cantidad huevos/ }),
+    );
+    fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
+      target: { value: '1/7' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Usar cantidad' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Cambiar cantidad huevos/ }),
+    );
+    fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
+      target: { value: '2' },
+    });
+    expect(screen.getByText('×⅔')).toBeInTheDocument();
+    es.unmount();
+
+    const en = renderRecipe('en');
+    expect(screen.getByLabelText('Paste your ingredients')).toHaveValue(text);
+    expect(screen.getByText('×1/21')).toBeInTheDocument();
+    expect(screen.queryByLabelText('I have · huevos')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(sessionStorage.getItem(sessionKey)).toBeNull();
+    expect(sessionStorage.getItem('miminiapp.plan-b.v1')).toBe('another tool');
+    en.unmount();
+    renderRecipe('en');
+    expect(screen.getByLabelText('Paste your ingredients')).toHaveValue('');
+    expect(
+      screen.queryByRole('button', { name: 'Undo' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    '{unclosed',
+    JSON.stringify({
+      text: '4000'.repeat(1001),
+      original: '4',
+      target: '2',
+      reference: null,
+      isExample: false,
+    }),
+    JSON.stringify({
+      text: '3 eggs\n3 eggs',
+      original: '4',
+      target: '2',
+      reference: { raw: '3 eggs', available: '2' },
+      isExample: false,
+    }),
+    JSON.stringify({
+      text: '3 eggs',
+      original: '4',
+      target: '2',
+      reference: { raw: '3 eggs', available: '3/0' },
+      isExample: false,
+    }),
+  ])('recovers an empty form from an invalid stored recipe', (raw) => {
+    sessionStorage.setItem(sessionKey, raw);
+    renderRecipe('en');
+    expect(screen.getByLabelText('Paste your ingredients')).toHaveValue('');
+    expect(
+      screen.getByText(/saved recipe could not be restored/),
+    ).toBeInTheDocument();
+    expect(sessionStorage.getItem(sessionKey)).toBeNull();
+  });
+
+  it('continues editing in memory after a blocked storage read and write', () => {
+    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Access blocked', 'SecurityError');
+    });
+    renderRecipe('en');
+    expect(
+      screen.getByText(/browser cannot save this recipe/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try an example' }));
+    expect(screen.getByText('×1')).toBeInTheDocument();
+    expect(
+      screen.getByText(/browser cannot save this recipe/),
+    ).toBeInTheDocument();
+  });
+
+  it('warns when a reset cannot remove the saved recipe and can still undo', () => {
+    renderRecipe('en');
+    fireEvent.click(screen.getByRole('button', { name: 'Try an example' }));
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Access blocked', 'SecurityError');
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByLabelText('Paste your ingredients')).toHaveValue('');
+    expect(
+      screen.getByText(/browser could not clear the saved recipe/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByText('×1')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/browser could not clear the saved recipe/),
+    ).not.toBeInTheDocument();
+  });
+});

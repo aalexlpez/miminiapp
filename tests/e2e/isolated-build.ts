@@ -17,9 +17,7 @@ import { promisify } from 'node:util';
 import { preview, type PreviewServer } from 'astro';
 
 const execute = promisify(execFile);
-export const projectRoot = fileURLToPath(
-  new URL('../../../../../', import.meta.url),
-);
+export const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 export type IsolatedVariant = 'draft' | 'published';
 export type EntryKind = 'fixture' | 'app';
 
@@ -54,6 +52,7 @@ export async function protectedHashes() {
 export async function createIsolatedBuild(
   variant: IsolatedVariant,
   entryKind: EntryKind = 'fixture',
+  app: 'plan-b' | 'receta-a-medida' = 'plan-b',
 ) {
   const root = await mkdtemp(path.join(tmpdir(), 'miminiapp-plan-b-'));
   let server: Promise<PreviewServer> | undefined;
@@ -83,25 +82,28 @@ export async function createIsolatedBuild(
       path.join(root, 'node_modules'),
       'dir',
     );
-    const entry = path.join(root, 'src/miniapps/plan-b/entry.astro');
+    const entry = path.join(root, 'src/miniapps', app, 'entry.astro');
     await mkdir(path.dirname(entry), { recursive: true });
-    if (entryKind === 'fixture')
+    if (entryKind === 'fixture' && app === 'plan-b')
       await cp(
-        new URL('../fixtures/entry.astro.fixture', import.meta.url),
+        path.join(
+          projectRoot,
+          'src/miniapps/plan-b/tests/fixtures/entry.astro.fixture',
+        ),
         entry,
       );
     await writeFile(
       path.join(root, 'src/miniapps/registry.ts'),
       `
 import { validateRegistry, type MiniappRegistration } from '../lib/miniapp-registry';
-import { metadata } from './plan-b/metadata';
+import { metadata } from './${app}/metadata';
 export const miniappRegistry = validateRegistry([
   ${
     variant === 'draft'
       ? "{ descriptor: { ...metadata, status: 'draft' } }"
       : `{
     descriptor: { ...metadata, status: 'published', publishedAt: '2000-01-01' },
-    loadEntry: () => import('./plan-b/entry.astro'),
+    loadEntry: () => import('./${app}/entry.astro'),
   }`
   }
 ] satisfies readonly MiniappRegistration[]);
