@@ -52,10 +52,13 @@ export const labels = {
     viewResult: 'Ver resultado',
     editSource: 'Editar ingredientes',
     copy: 'Copiar ingredientes',
+    copying: 'Copiando…',
+    copyConfirmation: 'Copiado',
     copied: 'Ingredientes copiados.',
     copyReview: 'Las líneas marcadas para revisar se conservaron sin ajustar.',
     copyFallback: 'Copia manualmente el texto seleccionado.',
     copyText: 'Ingredientes listos para copiar',
+    closeCopy: 'Volver al resultado',
     session: {
       invalid:
         'La receta guardada no se pudo recuperar. Puedes empezar otra vez.',
@@ -108,10 +111,13 @@ export const labels = {
     viewResult: 'See result',
     editSource: 'Edit ingredients',
     copy: 'Copy ingredients',
+    copying: 'Copying…',
+    copyConfirmation: 'Copied',
     copied: 'Ingredients copied.',
     copyReview: 'Lines marked for review were kept as written.',
     copyFallback: 'Copy the selected text manually.',
     copyText: 'Ingredients ready to copy',
+    closeCopy: 'Back to ingredients',
     session: {
       invalid: 'The saved recipe could not be restored. You can start over.',
       unavailable:

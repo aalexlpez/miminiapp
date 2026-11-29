@@ -144,6 +144,32 @@
   gap: 0.5rem 1rem;
   margin-block: 0.5rem;
 }
+.rm-copy-button {
+  display: inline-grid;
+  place-items: center;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.rm-copy-button > span {
+  grid-area: 1 / 1;
+}
+.rm-copy-button > span[aria-hidden='true'] {
+  visibility: hidden;
+}
+.rm-panel button.rm-copy-button[data-copied] {
+  background: var(--color-lime);
+  color: var(--color-accent-ink);
+}
+.rm-copy-confirmation::before {
+  content: '';
+  display: inline-block;
+  inline-size: 0.65em;
+  block-size: 0.4em;
+  margin-inline-end: 0.5em;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-0.15em) rotate(-45deg);
+}
 .rm-toolbar-yield {
   display: none;
 }
