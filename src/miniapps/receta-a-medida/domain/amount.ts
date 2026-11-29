@@ -2,6 +2,7 @@ export type Amount = { top: bigint; bottom: bigint };
 
 export function amount(top: bigint, bottom = 1n): Amount {
   if (bottom <= 0n || top < 0n) throw new RangeError('Invalid amount');
+  if (bottom === 1n) return { top, bottom };
   let a = top;
   let b = bottom;
   while (b !== 0n) [a, b] = [b, a % b];
@@ -36,7 +37,9 @@ export const glyphs = {
   '⅞': [7n, 8n],
 } as const;
 
+const glyphEntries = Object.entries(glyphs);
 const glyphPattern = Object.keys(glyphs).join('');
+const unicodeAmount = new RegExp(String.raw`^(\d*)[ \t]*([${glyphPattern}])$`);
 export const amountPattern = String.raw`(?:\d+(?:[ \t]+\d+)?[ \t]*[/⁄][ \t]*\d+|\d*[ \t]*[${glyphPattern}]|\d+(?:[.,]\d+)?)`;
 export const ambiguousSeparator = /^[1-9]\d{0,2}[.,]\d{3}$/;
 
@@ -50,9 +53,7 @@ export function readAmount(input: string): Amount | null {
     if (!denominator || (mixed[1] && BigInt(top) >= denominator)) return null;
     return amount(BigInt(whole) * denominator + BigInt(top), denominator);
   }
-  const unicode = new RegExp(String.raw`^(\d*)[ \t]*([${glyphPattern}])$`).exec(
-    value,
-  );
+  const unicode = unicodeAmount.exec(value);
   if (unicode) {
     const [top, bottom] = glyphs[unicode[2] as keyof typeof glyphs];
     return amount(BigInt(unicode[1] || '0') * bottom + top, bottom);
@@ -87,10 +88,11 @@ export function ingredientFactor(
 }
 
 function fraction(value: Amount): string {
+  if (value.bottom === 1n) return String(value.top);
   const whole = value.top / value.bottom;
   const rest = value.top % value.bottom;
   if (!rest) return String(whole);
-  const glyph = Object.entries(glyphs).find(
+  const glyph = glyphEntries.find(
     ([, [a, b]]) => a === rest && b === value.bottom,
   )?.[0];
   const suffix = glyph ?? rest + '/' + value.bottom;
@@ -121,7 +123,7 @@ export function formatAmount(
 
   const separator = locale === 'es' ? ',' : '.';
   const digits = mode === 'yield' ? 1 : 2;
-  const scale = 10n ** BigInt(digits);
+  const scale = mode === 'yield' ? 10n : 100n;
   const scaled = (2n * value.top * scale + value.bottom) / (2n * value.bottom);
   const rendered = decimal(scaled, scale, digits, separator);
   const delta = scaled * value.bottom - value.top * scale;

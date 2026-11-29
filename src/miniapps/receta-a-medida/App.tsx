@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
 import type { Locale } from '../../lib/locales';
 import {
   clearRecipeSession,
@@ -32,10 +39,46 @@ const empty: Recipe = {
   isExample: false,
 };
 const graduated = /^(?:kg|mg|g|ml|cl|dl|l|oz|lbs?|fl oz)$/i;
+const wholeEgg =
+  /^(?:huevos?(?:\s+(?:grandes?|medianos?|pequeños?))?|(?:(?:large|medium|small)\s+)?eggs?)$/i;
+const packet = /^(?:sobres?|packets?)\b/i;
 
 function selectCopyText(node: HTMLTextAreaElement | null) {
   node?.focus();
   node?.select();
+}
+
+function updateTouchFeedback(event: PointerEvent<HTMLDivElement>) {
+  if (
+    event.pointerType === 'mouse' ||
+    !event.isPrimary ||
+    !(event.target instanceof Element)
+  )
+    return;
+  const button = event.target.closest('button.rm-press');
+  button?.toggleAttribute(
+    'data-pressed',
+    event.type === 'pointerdown' &&
+      !button.matches(':disabled, [aria-disabled="true"]'),
+  );
+}
+
+function portionTip(
+  { top, bottom }: Amount,
+  templates: RecipeLabels['eggTip'],
+  locale: Locale,
+) {
+  const rest = top % bottom;
+  if (!rest) return null;
+  const whole = top / bottom;
+  const template = !whole
+    ? templates.fraction
+    : whole === 1n
+      ? templates.one
+      : templates.many;
+  return template
+    .replace('{whole}', String(whole))
+    .replace('{fraction}', formatAmount({ top: rest, bottom }, locale).text);
 }
 
 export default function App({
@@ -53,6 +96,7 @@ export default function App({
     help,
     originalLabel,
     example,
+    exampleTip,
     reset,
     undoLabel,
     result,
@@ -64,9 +108,11 @@ export default function App({
     have,
     use,
     cancel,
-    before,
+    originalAmount,
+    reference,
     separator,
     review,
+    reviewHelp,
     unchanged,
     badAmount,
     badServings,
@@ -86,7 +132,14 @@ export default function App({
     more,
     exactLabel,
     viewResult,
+    edit,
     editSource,
+    ingredient,
+    ingredients: ingredientPlural,
+    reviewOne,
+    reviewMany,
+    servingsChange,
+    preview,
     copy,
     copying,
     copyConfirmation,
@@ -105,6 +158,10 @@ export default function App({
     value: string;
     preview: Amount | null;
   } | null>(null);
+  const [referencePulse, setReferencePulse] = useState({
+    sequence: 0,
+    index: -1,
+  });
   const [lostReference, setLostReference] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [toolbarInFlow, setToolbarInFlow] = useState(false);
@@ -138,9 +195,44 @@ export default function App({
     }, 2100);
     return () => window.clearTimeout(timer);
   }, [copyResult]);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const keepFocusedFieldVisible = () => {
+      const field = document.activeElement;
+      if (
+        viewport.scale !== 1 ||
+        !(
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLTextAreaElement
+        ) ||
+        !field.closest('.rm-workspace')
+      )
+        return;
+
+      const { top, bottom } = field.getBoundingClientRect();
+      const visibleTop = viewport.offsetTop;
+      const visibleBottom = visibleTop + viewport.height;
+      if (bottom > visibleBottom) {
+        window.scrollBy({
+          top: bottom - visibleBottom + 8,
+          behavior: 'instant',
+        });
+      } else if (top < visibleTop) {
+        window.scrollBy({ top: top - visibleTop - 8, behavior: 'instant' });
+      }
+    };
+
+    viewport.addEventListener('resize', keepFocusedFieldVisible);
+    return () =>
+      viewport.removeEventListener('resize', keepFocusedFieldVisible);
+  }, []);
   const input = useRef<HTMLTextAreaElement>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const heading = useRef<HTMLHeadingElement>(null);
+  const sourcePanel = useRef<HTMLElement>(null);
+  const firstReview = useRef<HTMLLIElement>(null);
   const parsed = useMemo(() => readRecipe(recipe.text), [recipe.text]);
   const invalidOriginal = !!recipe.original && !validServings(recipe.original);
   const invalidTarget =
@@ -150,6 +242,36 @@ export default function App({
   const lines = useMemo(
     () => (invalid ? readRecipe(shown.text).lines : parsed.lines),
     [invalid, parsed.lines, shown.text],
+  );
+  const lineCount = lines.length;
+  const amountButtonRefs = useMemo(
+    () =>
+      Array.from(
+        { length: lineCount },
+        (_, index) => (node: HTMLButtonElement | null) => {
+          if (node) buttons.current.set(index, node);
+          else buttons.current.delete(index);
+        },
+      ),
+    [lineCount],
+  );
+  const ingredientInfo = useMemo(
+    () =>
+      lines.map((row) => {
+        if (row.kind !== 'amount') return null;
+        const name = row.after.trim();
+        const isPacket = packet.test(name);
+        return {
+          name,
+          isEgg: wholeEgg.test(name),
+          isPacket,
+          packetNote: isPacket ? /\s+(\([^()]+\))$/.exec(name) : null,
+          original: row.quantities
+            .map((value) => formatAmount(value, locale).text)
+            .join('–'),
+        };
+      }),
+    [lines, locale],
   );
   const duplicateAmounts = useMemo(() => {
     const seen = new Set<string>();
@@ -190,6 +312,11 @@ export default function App({
   const available = draft ? readAmount(draft.value) : null;
   const invalidDraft = !!draft?.value.trim() && !available?.top;
   const hasAmounts = lines.some((row) => row.kind === 'amount');
+  const ingredientCount = lines.filter(
+    (row) => row.kind !== 'preparation',
+  ).length;
+  const reviewCount = lines.filter((row) => row.kind === 'review').length;
+  const firstReviewIndex = lines.findIndex((row) => row.kind === 'review');
   const canCopy = hasAmounts && !invalid && !draft;
 
   function adjustedIngredient(row: Ingredient) {
@@ -200,12 +327,16 @@ export default function App({
       factor.bottom !== factor.top
         ? 'graduated'
         : 'exact';
-    return {
-      scaled,
-      current: scaled.quantities
-        .map((value) => quantity(value, measure))
-        .join('–'),
-    };
+    const formatted = scaled.quantities.map((value) =>
+      formatAmount(value, locale, measure),
+    );
+    const current = formatted
+      .map(({ approximate, text }) => (approximate ? '≈ ' : '') + text)
+      .join('–');
+    const detail = current.includes('≈')
+      ? formatted.map(({ exact }) => exact).join('–')
+      : null;
+    return { scaled, current, detail };
   }
 
   function clearCopy() {
@@ -218,6 +349,9 @@ export default function App({
     nextParsed = next.text === recipe.text ? parsed : readRecipe(next.text),
   ) {
     clearCopy();
+    setReferencePulse((current) =>
+      current.index === -1 ? current : { ...current, index: -1 },
+    );
     setRecipe(next);
     setUndo(null);
     if (
@@ -258,6 +392,10 @@ export default function App({
         ...recipe,
         reference: { raw: draftRow.raw, available: draft.value.trim() },
       });
+      setReferencePulse(({ sequence }) => ({
+        sequence: sequence + 1,
+        index: draft.index,
+      }));
       setLostReference(false);
     }
     buttons.current.get(draft.index)?.focus();
@@ -283,6 +421,37 @@ export default function App({
         yieldCount.top === yieldCount.bottom ? serving : servings,
       ].join(' ')
     : '';
+  const targetValue = recipe.target || recipe.original;
+  const shownTarget = shown.target || shown.original;
+  const measureValue = yieldCount
+    ? quantity(yieldCount, 'yield')
+    : originalCount
+      ? shownTarget
+      : factorText;
+  const measureUnit = originalCount
+    ? (yieldCount ? yieldCount.top === yieldCount.bottom : shownTarget === '1')
+      ? serving
+      : servings
+    : '';
+  const measureBasis = pickedText || (originalCount ? byServings : result);
+  const servingRange =
+    !picked && originalCount && shownTarget !== shown.original
+      ? servingsChange
+          .replace('{original}', shown.original)
+          .replace('{target}', shownTarget)
+      : '';
+
+  function showResult() {
+    setCollapsed(true);
+    setToolbarInFlow(false);
+    heading.current?.focus({ preventScroll: true });
+    if (window.matchMedia?.('(max-width: 47.999rem)').matches) {
+      requestAnimationFrame(() =>
+        sourcePanel.current?.scrollIntoView({ block: 'start' }),
+      );
+    }
+  }
+
   async function copyIngredients() {
     if (!canCopy || copyResult?.status === 'pending') return;
     const count = shown.target || shown.original;
@@ -320,11 +489,14 @@ export default function App({
       );
   }
 
-  const targetValue = recipe.target || recipe.original;
   return (
     <div
       className="rm-workspace"
       ref={initializeSession}
+      onPointerDown={updateTouchFeedback}
+      onPointerUp={updateTouchFeedback}
+      onPointerCancel={updateTouchFeedback}
+      onLostPointerCapture={updateTouchFeedback}
       onFocus={(event) => {
         if (
           event.target.closest('#rm-source-body') ||
@@ -352,22 +524,40 @@ export default function App({
           setToolbarInFlow(false);
       }}
     >
-      <section className="rm-panel" aria-labelledby="rm-source">
-        <h2 id="rm-source">{source}</h2>
-        {collapsed && (
-          <button
-            className="rm-mobile"
-            type="button"
-            aria-controls="rm-source-body"
-            aria-expanded={false}
-            onClick={() => {
-              setCollapsed(false);
-              requestAnimationFrame(() => input.current?.focus());
-            }}
-          >
-            {editSource}
-          </button>
-        )}
+      <section
+        className="rm-panel rm-source-panel"
+        ref={sourcePanel}
+        aria-labelledby="rm-source"
+      >
+        <div
+          className="rm-source-heading"
+          data-collapsed={collapsed ? '' : undefined}
+        >
+          <h2 id="rm-source">
+            <span className="rm-source-title">{source}</span>
+            {collapsed && ingredientCount > 0 && (
+              <span className="rm-mobile">
+                {ingredientCount}{' '}
+                {ingredientCount === 1 ? ingredient : ingredientPlural}
+              </span>
+            )}
+          </h2>
+          {collapsed && (
+            <button
+              className="rm-mobile rm-edit-source"
+              type="button"
+              aria-label={editSource}
+              aria-controls="rm-source-body"
+              aria-expanded={false}
+              onClick={() => {
+                setCollapsed(false);
+                requestAnimationFrame(() => input.current?.focus());
+              }}
+            >
+              {edit}
+            </button>
+          )}
+        </div>
         <div
           id="rm-source-body"
           className={collapsed ? 'rm-source-collapsed' : undefined}
@@ -383,8 +573,7 @@ export default function App({
                 original: sample.servings,
                 isExample: true,
               });
-              heading.current?.focus();
-              setToolbarInFlow(false);
+              showResult();
             }}
           >
             {example}
@@ -394,7 +583,7 @@ export default function App({
           <textarea
             ref={input}
             id="rm-text"
-            rows={8}
+            rows={3}
             value={recipe.text}
             aria-describedby={parsed.error ? 'rm-help rm-limit' : 'rm-help'}
             aria-invalid={!!parsed.error}
@@ -456,11 +645,7 @@ export default function App({
                 type="button"
                 aria-controls="rm-source-body"
                 aria-expanded={!collapsed}
-                onClick={() => {
-                  setCollapsed(true);
-                  heading.current?.focus();
-                  setToolbarInFlow(false);
-                }}
+                onClick={showResult}
               >
                 {viewResult}
               </button>
@@ -468,55 +653,75 @@ export default function App({
           </div>
         </div>
       </section>
-      <section className="rm-panel" aria-labelledby="rm-result">
+      <section className="rm-panel rm-result-panel" aria-labelledby="rm-result">
         <div className="rm-summary">
-          <h2 ref={heading} tabIndex={-1} id="rm-result">
+          <h2
+            ref={heading}
+            tabIndex={-1}
+            id="rm-result"
+            className={hasAmounts ? 'sr-only' : undefined}
+          >
             {result}
           </h2>
-          <div className="rm-adjustment" role="status" aria-atomic="true">
-            {hasAmounts && (
-              <strong key={factorText} className="rm-factor">
-                {factorText}
-              </strong>
-            )}
-            <span>
-              {[
-                pickedText || (hasAmounts && originalCount && byServings),
-                yieldText,
-                lostReference && lost,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          </div>
+          {hasAmounts && (
+            <div
+              className="rm-adjustment"
+              role="status"
+              aria-atomic="true"
+              data-reference={referenceRow && !draft?.preview ? '' : undefined}
+            >
+              <span className="rm-rule" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <b
+                  key={referencePulse.sequence}
+                  data-pulse={referencePulse.index >= 0 ? '' : undefined}
+                />
+              </span>
+              <div className="rm-measure">
+                <p className="rm-measure-basis">
+                  <span>{measureBasis}</span>
+                  {servingRange && <span> · {servingRange}</span>}
+                </p>
+                <p className="rm-measure-value">
+                  <strong key={measureValue}>{measureValue}</strong>
+                  {measureUnit && <span>{measureUnit}</span>}
+                </p>
+                {(originalCount || draft) && (
+                  <div className="rm-measure-meta">
+                    {originalCount && (
+                      <strong className="rm-factor">{factorText}</strong>
+                    )}
+                    {draft?.preview && <span>{preview}</span>}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
+        {lostReference && <p role="status">{lost}</p>}
         {sessionWarning && <p role="status">{session[sessionWarning]}</p>}
-        {picked && (
-          <button
-            type="button"
-            onClick={() => {
-              setDraft(null);
-              changeRecipe({ ...recipe, reference: null });
-              heading.current?.focus();
-            }}
-          >
-            {back}
-          </button>
-        )}
-        {(invalid || invalidDraft) && <p role="status">{stale}</p>}
-        <div
-          className="rm-toolbar"
-          data-dock={
-            canCopy && !toolbarInFlow && copyResult?.status !== 'manual'
-              ? ''
-              : undefined
-          }
-        >
+        {invalid && <p role="status">{stale}</p>}
+        <div className="rm-result-actions">
+          {confirmed && (
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(null);
+                changeRecipe({ ...recipe, reference: null });
+                heading.current?.focus();
+              }}
+            >
+              {back}
+            </button>
+          )}
           {recipe.original && (!picked || draft) && (
             <div className="rm-servings">
               <label htmlFor="rm-target">{targetLabel}</label>
               <div className="rm-actions">
                 <button
+                  className="rm-press"
                   type="button"
                   aria-label={less}
                   disabled={
@@ -531,7 +736,7 @@ export default function App({
                     });
                   }}
                 >
-                  −
+                  <span>−</span>
                 </button>
                 <input
                   id="rm-target"
@@ -551,6 +756,7 @@ export default function App({
                   }}
                 />
                 <button
+                  className="rm-press"
                   type="button"
                   aria-label={more}
                   disabled={
@@ -565,7 +771,7 @@ export default function App({
                     });
                   }}
                 >
-                  +
+                  <span>+</span>
                 </button>
               </div>
               {invalidTarget && (
@@ -575,13 +781,33 @@ export default function App({
               )}
             </div>
           )}
+          {reviewCount > 0 && (
+            <button
+              className="rm-review-button"
+              type="button"
+              onClick={() => firstReview.current?.focus()}
+            >
+              {reviewCount === 1
+                ? reviewOne
+                : reviewMany.replace('{count}', String(reviewCount))}
+            </button>
+          )}
+        </div>
+        <div
+          className="rm-toolbar"
+          data-dock={
+            canCopy && !toolbarInFlow && copyResult?.status !== 'manual'
+              ? ''
+              : undefined
+          }
+        >
           {yieldText && (
             <p className="rm-toolbar-yield" aria-hidden="true">
               {yieldText}
             </p>
           )}
           <button
-            className="rm-copy-button"
+            className="rm-copy-button rm-press"
             ref={copyButton}
             type="button"
             disabled={!canCopy}
@@ -636,59 +862,68 @@ export default function App({
             </div>
           </>
         )}
-        {!recipe.original && !picked && hasAmounts && <p>{noOrigin}</p>}
+        {!recipe.original && !confirmed && hasAmounts && <p>{noOrigin}</p>}
         {!hasAmounts && lines.length > 0 && <p>{noAmounts}</p>}
         {hasAmounts && <p>{hint}</p>}
         {!lines.length && <p>{blank}</p>}
         <ul className="rm-lines">
           {lines.map((row, index) => {
             if (row.kind === 'preparation') return null;
-            if (row.kind !== 'amount')
+            if (row.kind !== 'amount') {
+              const needsReview = row.kind === 'review';
               return (
-                <li key={index}>
+                <li
+                  key={index}
+                  className={needsReview ? 'rm-line-review' : undefined}
+                  ref={index === firstReviewIndex ? firstReview : undefined}
+                  tabIndex={index === firstReviewIndex ? -1 : undefined}
+                >
                   {row.raw}
-                  <small>
-                    {row.kind === 'review'
-                      ? row.reason === 'separator'
-                        ? separator
-                        : review
-                      : unchanged}
-                  </small>
+                  {needsReview ? (
+                    <>
+                      <strong className="rm-review-label">
+                        {row.reason === 'separator' ? separator : review}
+                      </strong>
+                      <small>{reviewHelp[row.reason ?? 'quantity']}</small>
+                    </>
+                  ) : (
+                    <small>{unchanged}</small>
+                  )}
                 </li>
               );
-            const { scaled, current } = adjustedIngredient(row);
-            const original = row.quantities
-              .map((value) => quantity(value))
-              .join('–');
+            }
+            const { scaled, current, detail } = adjustedIngredient(row);
+            const { original, name, isEgg, isPacket, packetNote } =
+              ingredientInfo[index]!;
             const unique = !duplicateAmounts.has(row.raw);
             const editing = draft?.index === index;
-            const tip = scaled.quantities.some((value) => value.bottom !== 1n)
-              ? /^\s*(?:huevos?|eggs?)\b/i.test(row.after)
-                ? eggTip
-                : /^\s*(?:sobres?|packets?)\b/i.test(row.after)
-                  ? packetTip
-                  : null
-              : null;
+            const isReference = row === referenceRow;
+            const pulsing = referencePulse.index === index;
+            const [amount, end] = scaled.quantities;
+            const tipTemplates = isEgg ? eggTip : isPacket ? packetTip : null;
+            const tip =
+              !end && tipTemplates
+                ? portionTip(amount, tipTemplates, locale)
+                : null;
             return (
               <li
                 key={index}
-                className={row === referenceRow ? 'rm-reference' : undefined}
-                data-confirmed={row === referenceRow && !draft ? '' : undefined}
+                className={isReference ? 'rm-reference' : undefined}
+                data-confirmed={isReference && !draft?.preview ? '' : undefined}
               >
-                <div className="rm-row">
+                <div
+                  className="rm-row"
+                  data-approximate={detail ? '' : undefined}
+                >
                   {row.quantities.length === 1 && unique ? (
                     <button
+                      className="rm-press"
                       type="button"
                       disabled={invalid}
                       aria-expanded={editing}
                       aria-controls={editing ? 'rm-available-form' : undefined}
-                      aria-label={
-                        current + ' · ' + change + ' ' + row.after.trim()
-                      }
-                      ref={(node) => {
-                        if (node) buttons.current.set(index, node);
-                        else buttons.current.delete(index);
-                      }}
+                      aria-label={current + ' · ' + change + ' ' + name}
+                      ref={amountButtonRefs[index]}
                       onClick={() => {
                         if (editing) finish(false);
                         else {
@@ -697,29 +932,53 @@ export default function App({
                         }
                       }}
                     >
-                      {current}
+                      <span
+                        className="rm-amount-value"
+                        key={isReference ? `value-${current}` : undefined}
+                      >
+                        {current}
+                      </span>
+                      <span
+                        className="rm-reference-point"
+                        key={`point-${pulsing ? referencePulse.sequence : 0}`}
+                        data-pulse={pulsing ? '' : undefined}
+                        aria-hidden="true"
+                      />
                     </button>
                   ) : (
                     <strong>{current}</strong>
                   )}
                   <div>
-                    {row.after.trim()}{' '}
-                    {current !== original && (
-                      <small>
-                        {before} {original}
-                      </small>
+                    <span className="rm-ingredient-name">
+                      {packetNote ? name.slice(0, packetNote.index) : name}
+                    </span>
+                    {packetNote && <small>{packetNote[1]}</small>}
+                    {(isReference || current !== original) && (
+                      <div className="rm-row-context">
+                        {isReference && (
+                          <small className="rm-reference-label">
+                            {draft?.preview ? preview : reference}
+                          </small>
+                        )}
+                        {current !== original && (
+                          <small>
+                            {originalAmount.replace('{amount}', original)}
+                          </small>
+                        )}
+                      </div>
                     )}
-                    {tip && <small>{tip}</small>}
+                    {tip && <small className="rm-cooking-tip">{tip}</small>}
+                    {shown.isExample && isEgg && !picked && !draft && !tip && (
+                      <small>{exampleTip}</small>
+                    )}
+                    {detail && (
+                      <details className="rm-exact">
+                        <summary>{exactLabel}</summary>
+                        <span>{detail}</span>
+                      </details>
+                    )}
                   </div>
                 </div>
-                {current.includes('≈') && (
-                  <details>
-                    <summary>{exactLabel}</summary>
-                    {scaled.quantities
-                      .map((value) => quantity(value))
-                      .join('–')}
-                  </details>
-                )}
                 {editing && (
                   <form
                     id="rm-available-form"
@@ -736,7 +995,7 @@ export default function App({
                     }}
                   >
                     <label htmlFor="rm-available">
-                      {have} · {row.after.trim()}
+                      {have} · {name}
                     </label>
                     <div className="rm-actions">
                       <input
@@ -758,17 +1017,24 @@ export default function App({
                           });
                         }}
                       />
-                      <button type="submit" disabled={!available?.top}>
-                        {use}
+                      <button
+                        className="rm-press"
+                        type="submit"
+                        disabled={!available?.top}
+                      >
+                        <span>{use}</span>
                       </button>
                       <button type="button" onClick={() => finish(false)}>
                         {cancel}
                       </button>
                     </div>
                     {invalidDraft && (
-                      <p id="rm-available-error" role="alert">
-                        {badAmount}
-                      </p>
+                      <>
+                        <p id="rm-available-error" role="alert">
+                          {badAmount}
+                        </p>
+                        <p role="status">{stale}</p>
+                      </>
                     )}
                   </form>
                 )}

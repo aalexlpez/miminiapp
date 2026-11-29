@@ -25,6 +25,7 @@ test.use({
 test('ES pastes without losing focus and edits the reference using the keyboard', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 393, height: 850 });
   await page.goto('/es/apps/receta-a-medida/');
   await expect(page.locator('.rm-workspace')).toHaveAttribute(
     'data-ready',
@@ -34,6 +35,10 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
   await source.fill('3 huevos\n200 g de harina\n1,500 g de sal');
   await expect(source).toBeFocused();
   await expect(page.getByText('Revisar separador')).toBeVisible();
+  await page.getByRole('button', { name: 'Revisar 1 línea' }).click();
+  await expect(
+    page.getByRole('listitem').filter({ hasText: '1,500 g de sal' }),
+  ).toBeFocused();
   const eggs = page.getByRole('button', {
     name: /3 · Cambiar cantidad huevos/,
   });
@@ -42,8 +47,18 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
   await expect(available).toBeFocused();
   await available.fill('2');
   await expect(page.getByText('×⅔')).toBeVisible();
+  await page.setViewportSize({ width: 393, height: 480 });
+  const fieldInView = () =>
+    available.evaluate((input) => {
+      const { top, bottom } = input.getBoundingClientRect();
+      return (
+        input === document.activeElement && top >= 0 && bottom <= innerHeight
+      );
+    });
+  await expect.poll(fieldInView).toBe(true);
   await available.fill('0');
   await expect(page.getByRole('alert')).toBeVisible();
+  await expect.poll(fieldInView).toBe(true);
   await expect(page.getByText('×⅔')).toBeVisible();
   await available.press('Escape');
   await expect(eggs).toBeFocused();
@@ -52,6 +67,18 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
   await available.fill('2');
   await available.press('Enter');
   await expect(page.getByText('Según 2 huevos')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.evaluate(() => document.fonts.ready);
+  const rounded = page.getByRole('button', { name: /≈ 133,33.*harina/ });
+  expect(
+    await rounded.locator('.rm-amount-value').evaluate((label) => {
+      const amount = document.createRange();
+      amount.selectNodeContents(label);
+      return amount.getClientRects().length;
+    }),
+  ).toBe(1);
+  await page.getByText('Ver cantidad exacta').press('Enter');
+  await expect(page.getByText('133⅓', { exact: true })).toBeVisible();
 });
 
 test('EN scales servings, retains the last valid result and reflows', async ({
@@ -63,7 +90,7 @@ test('EN scales servings, retains the last valid result and reflows', async ({
     'data-ready',
     'true',
   );
-  await page.getByRole('button', { name: 'Try an example' }).click();
+  await page.getByRole('button', { name: 'Try the pancake recipe' }).click();
   const goal = page.getByLabel('Servings I want');
   await goal.fill('11');
   await expect(page.getByText('×2¾')).toBeVisible();
@@ -80,7 +107,8 @@ test('EN scales servings, retains the last valid result and reflows', async ({
     ).toBeLessThanOrEqual(width);
   }
   await page.setViewportSize({ width: 393, height: 850 });
-  await page.getByRole('button', { name: 'See result' }).click();
+  await page.getByRole('button', { name: 'Edit ingredients' }).click();
+  await page.getByRole('button', { name: 'See adjustment' }).click();
   await expect(
     page.getByRole('heading', { name: 'Adjusted ingredients' }),
   ).toBeFocused();

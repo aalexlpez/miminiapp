@@ -3,7 +3,7 @@ import { expect, test } from '../../../../tests/e2e/fixtures';
 
 const locales = {
   es: {
-    example: 'Ver un ejemplo',
+    example: 'Probar con 2 huevos',
     target: 'Raciones que quiero',
     copy: 'Copiar ingredientes',
     pending: 'Copiando…',
@@ -11,7 +11,7 @@ const locales = {
     copied: 'Ingredientes copiados.',
   },
   en: {
-    example: 'Try an example',
+    example: 'Try the pancake recipe',
     target: 'Servings I want',
     copy: 'Copy ingredients',
     pending: 'Copying…',
@@ -62,12 +62,23 @@ for (const [locale, words] of Object.entries(locales)) {
       await page.getByRole('button', { name: words.example }).click();
       const target = page.getByLabel(words.target);
       await target.fill('13');
-      if (position === 'fixed') await page.locator('#rm-result').click();
+      if (position === 'fixed') await page.locator('.rm-measure-basis').click();
       const toolbar = page.locator('.rm-toolbar');
       await expect(toolbar).toHaveCSS('position', position);
       const copy = toolbar.getByRole('button').last();
       const first = page.locator('.rm-lines > li').first();
       const status = page.locator('#rm-copy-status');
+      await status.evaluate((node) => {
+        let announcements = 0;
+        new MutationObserver(() => {
+          if (node.textContent)
+            node.dataset.announcements = String(++announcements);
+        }).observe(node, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+        });
+      });
       const writes = page.locator('html');
       await copy.focus();
       await copy.scrollIntoViewIfNeeded();
@@ -92,6 +103,8 @@ for (const [locale, words] of Object.entries(locales)) {
       };
 
       for (const attempt of [1, 2]) {
+        const motion = attempt === 1 ? 'no-preference' : 'reduce';
+        await page.emulateMedia({ reducedMotion: motion });
         await page.keyboard.press('Enter');
         await expect(copy).toHaveAttribute('aria-disabled', 'true');
         await expect(status).toBeEmpty();
@@ -106,8 +119,16 @@ for (const [locale, words] of Object.entries(locales)) {
           window.dispatchEvent(new Event('finish-copy')),
         );
         await expect(status).toHaveText(words.copied);
+        await expect(status).toHaveAttribute(
+          'data-announcements',
+          String(attempt),
+        );
         await expectStable('copied');
         await expect(copy).toHaveAccessibleName(words.confirmation);
+        await expect(copy.locator('.rm-copy-confirmation')).toHaveCSS(
+          'animation-name',
+          motion === 'reduce' ? 'none' : 'rm-number-in',
+        );
       }
       await expect(status).toBeEmpty();
       await expectStable('idle');

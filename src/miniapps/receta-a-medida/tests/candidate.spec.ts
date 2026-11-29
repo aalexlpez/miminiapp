@@ -1,5 +1,51 @@
 import { expect, test } from '../../../../tests/e2e/fixtures';
 import { sessionKey } from '../browser/session';
+import { metadata } from '../metadata';
+
+test('shows the measuring cup and keeps the mobile summary and first two ingredients in view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 850 });
+  await page.goto('/es/');
+  const card = page.getByRole('link', { name: 'Receta a medida' });
+  await expect(card.locator('img')).toHaveAttribute('src', metadata.icon);
+  await card.click();
+  await expect(page.locator('.rm-workspace[data-ready]')).toBeVisible();
+  await expect(page.locator('h1 img')).toHaveAttribute('src', metadata.icon);
+
+  const summaryAndRows = async () => {
+    const summary = await page.locator('.rm-adjustment').boundingBox();
+    const rows = await page.locator('.rm-lines > li').nth(1).boundingBox();
+    const dock = await page.locator('.rm-toolbar').boundingBox();
+    expect(summary!.y).toBeGreaterThanOrEqual(0);
+    expect(rows!.y + rows!.height).toBeLessThanOrEqual(dock!.y);
+    await expect(
+      page.getByRole('heading', { name: 'Ingredientes ajustados' }),
+    ).toBeFocused();
+  };
+
+  await page.getByRole('button', { name: 'Probar con 2 huevos' }).click();
+  await expect(page.getByLabel('Pega los ingredientes')).toBeHidden();
+  await summaryAndRows();
+  await page.getByRole('button', { name: 'Editar ingredientes' }).click();
+  const input = page.getByLabel('Pega los ingredientes');
+  await expect(input).toBeFocused();
+  await input.fill('3 huevos\n100 g harina\n1,500 g azúcar');
+  await expect(input).toBeFocused();
+  await page.getByRole('button', { name: 'Ver ajuste' }).click();
+  await summaryAndRows();
+
+  await page.setViewportSize({ width: 320, height: 720 });
+  const sourceHeading = await page.locator('.rm-source-heading').boundingBox();
+  expect(sourceHeading!.height).toBeLessThanOrEqual(48);
+  await page.getByRole('button', { name: 'Revisar 1 línea' }).click();
+  await expect(
+    page.getByRole('listitem').filter({ hasText: '1,500 g azúcar' }),
+  ).toBeFocused();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
 
 test('copies the confirmed recipe on the candidate and restores it on reload and locale navigation', async ({
   page,
@@ -84,7 +130,7 @@ test('offers manual copy when the Clipboard API is absent and keeps mobile contr
     'data-ready',
     'true',
   );
-  await page.getByRole('button', { name: 'Try an example' }).click();
+  await page.getByRole('button', { name: 'Try the pancake recipe' }).click();
   const toolbar = page.locator('.rm-toolbar');
   await expect(toolbar).toHaveCSS('position', 'fixed');
   const target = page.getByLabel('Servings I want');

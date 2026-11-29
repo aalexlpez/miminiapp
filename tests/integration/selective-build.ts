@@ -156,6 +156,10 @@ async function build(
     'ps01-b',
     'ps01-draft',
   ].filter((slug) => !selection.includes(slug));
+  const realIconExtensions: Record<string, string> = {
+    'plan-b': 'png',
+    'receta-a-medida': 'webp',
+  };
   for (const slug of excluded) {
     assert(
       !files.some((name) => name.includes(`brand/${slug}/`)),
@@ -237,7 +241,7 @@ async function build(
         assert.equal(
           (
             await fetch(
-              `${base}/brand/${slug}/icon.${slug === 'plan-b' ? 'png' : 'svg'}`,
+              `${base}/brand/${slug}/icon.${realIconExtensions[slug] ?? 'svg'}`,
             )
           ).status,
           404,
