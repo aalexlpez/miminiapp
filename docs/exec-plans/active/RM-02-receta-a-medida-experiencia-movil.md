@@ -2,9 +2,9 @@
 
 **Estado** `En curso` · **Fecha y actualización** 29 de noviembre de 2026 · **Responsable de aprobación** Propietario de MiMiniApp.
 
-**Rama y base** `feature/rm02-receta-a-medida` parte del staging `69e739ca283675ad79bfd450c8bddbe3cb8057e3`, árbol `47fcc7d188fd2655ff0d1a25369fa493012c8494`. El árbol coincide con la candidata `c1d36a9`. Esa es la base de la auditoría visual, hecha en Chromium en un solo contexto.
+**Rama y base** `feature/rm02-receta-a-medida` parte del staging `69e739ca283675ad79bfd450c8bddbe3cb8057e3`, árbol `47fcc7d188fd2655ff0d1a25369fa493012c8494`. El árbol coincide con la candidata `c1d36a9`. Esa es la base de la auditoría visual, hecha en Chromium en un solo contexto. Para I3, la rama se actualiza por fast-forward al staging `49f1180c30e41586a8b9a9d6df1bf82bee6e5ce9`, que incorpora I2.
 
-**Autorización** El propietario solicita «vale, vamos a ejecutar la primera iteración». Tras recibir el prototipo aislado y su evidencia, indica «Vamos con la segunda iteración» y autoriza I2 sobre esa referencia.
+**Autorización** El propietario solicita «vale, vamos a ejecutar la primera iteración». Tras recibir el prototipo y su evidencia, indica «Vamos con la segunda iteración». Verificada la publicación de I2, pide continuar con la siguiente iteración y autoriza I3.
 
 ## Autocrítica
 
@@ -113,8 +113,9 @@ Se preservan el motor de fracciones, el ajuste por raciones o referencia, el tex
 | Iteración | Estado | Evidencia |
 | --- | --- | --- |
 | I1 · Recorrido e identidad | Entregada. Paso a I2 autorizado. | `ffcb1d8`. HTML autónomo con paleta, icono provisional, ajuste navegable y gesto de 195 ms. El panel y las dos primeras filas caben a 393 × 850 px. El antes y después de copiar a 13 raciones conserva la geometría en el prototipo a 320, 393 y 459 px. [Informe de I1](../../review/rm02-i1/README.md). |
-| I2 · Estabilidad de controles | Completada en local | La prueba sobre la base `ffcb1d8` reprodujo 38,375 px de desplazamiento al confirmar a 393 px con barra fija y a 459 px con barra en flujo. Tras la corrección pasan los 12 casos de geometría, foco y copia repetida en ES/EN a 320, 393 y 459 px, con tolerancia de 1 px. Un recorrido táctil adicional a 459 × 620 px mide 0 px de cambio en botón, raciones, lista y desplazamiento. La copia manual conserva la selección y devuelve el foco al cerrar. Axe pasa en los estados claro de éxito y oscuro de copia manual. `npm run verify` termina con 585 pruebas unitarias, 38 de componentes, 188 de navegador y las integraciones locales. |
-| I3–I6 | Pendientes | Cierre de I2 y continuación autorizada. |
+| I2 · Estabilidad de controles | Publicada en staging | `c2b97b1`. La prueba sobre `ffcb1d8` reprodujo 38,375 px de desplazamiento al confirmar a 393 px con barra fija y a 459 px con barra en flujo. Tras la corrección pasan los 12 casos de geometría, foco y copia repetida en ES/EN a 320, 393 y 459 px, con tolerancia de 1 px. Un recorrido táctil adicional a 459 × 620 px mide 0 px de cambio en botón, raciones, lista y desplazamiento. La copia manual conserva la selección y devuelve el foco al cerrar. Axe pasa en los estados claro de éxito y oscuro de copia manual. `npm run verify` termina con 585 pruebas unitarias, 38 de componentes, 188 de navegador y las integraciones locales. [PR #36](https://github.com/aalexlpez/miminiapp/pull/36) · [Validación remota](https://github.com/aalexlpez/miminiapp/actions/runs/46281273999). |
+| I3 · Jerarquía y controles | Completada y verificada en local | Vaso medidor en catálogo y cabecera, editor plegable y resumen del ajuste. A 393 × 850 px el resumen y las dos primeras filas quedan a la vista al cargar el ejemplo o pulsar «Ver ajuste». A 320 px la cabecera plegada cabe en una línea y el acceso a revisión enfoca la primera fila afectada. Axe pasa en seis estados de ejemplo, error y referencia confirmada en ambos temas. JS y CSS propios suman 23 851 B sin comprimir y el icono pesa 9760 B. `npm run verify`, con Node 24.22.2 y Chromium 156.0.8078.4, termina con 585 pruebas unitarias, 38 de componentes, 190 de navegador e integraciones de modularidad, publicación y promoción. [Capturas](../../review/rm02-i3/README.md). |
+| I4–I6 | Pendientes | Lectura de cantidades, respuesta y movimiento, regresión móvil y entrega. |
 
 ## Historial
 
@@ -123,3 +124,4 @@ Se preservan el motor de fracciones, el ajuste por raciones o referencia, el tex
 | 2026-11-29 | `Borrador` | Se propone la dirección móvil y el icono. Se añaden estabilidad de controles y legibilidad tras reproducir el salto al copiar. |
 | 2026-11-29 | `En curso` | El propietario autoriza ejecutar I1. Rama creada sobre el staging identificado y prototipo preparado para revisión. |
 | 2026-11-29 | `En curso` | «Vamos con la segunda iteración». Se entrega I1 y el propietario autoriza I2. |
+| 2026-11-29 | `En curso` | I2 queda publicada en staging. El propietario autoriza I3 y se actualiza la rama de trabajo al merge de la PR #36. |

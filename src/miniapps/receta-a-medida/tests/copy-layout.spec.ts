@@ -3,7 +3,7 @@ import { expect, test } from '../../../../tests/e2e/fixtures';
 
 const locales = {
   es: {
-    example: 'Ver un ejemplo',
+    example: 'Probar con 2 huevos',
     target: 'Raciones que quiero',
     copy: 'Copiar ingredientes',
     pending: 'Copiando…',
@@ -11,7 +11,7 @@ const locales = {
     copied: 'Ingredientes copiados.',
   },
   en: {
-    example: 'Try an example',
+    example: 'Try the pancake recipe',
     target: 'Servings I want',
     copy: 'Copy ingredients',
     pending: 'Copying…',
@@ -62,7 +62,7 @@ for (const [locale, words] of Object.entries(locales)) {
       await page.getByRole('button', { name: words.example }).click();
       const target = page.getByLabel(words.target);
       await target.fill('13');
-      if (position === 'fixed') await page.locator('#rm-result').click();
+      if (position === 'fixed') await page.locator('.rm-measure-basis').click();
       const toolbar = page.locator('.rm-toolbar');
       await expect(toolbar).toHaveCSS('position', position);
       const copy = toolbar.getByRole('button').last();

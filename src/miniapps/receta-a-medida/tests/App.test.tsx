@@ -66,7 +66,9 @@ describe('recipe resizer interface', () => {
 
   it('retains the confirmed English result on invalid input and restores the example after undo', () => {
     renderRecipe('en');
-    fireEvent.click(screen.getByRole('button', { name: 'Try an example' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Try the pancake recipe' }),
+    );
     const target = screen.getByLabelText('Servings I want');
     fireEvent.change(target, { target: { value: '11' } });
     expect(screen.getByText('×2¾')).toBeInTheDocument();
@@ -242,7 +244,9 @@ describe('recipe resizer interface', () => {
     expect(
       screen.getByText(/browser cannot save this recipe/),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Try an example' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Try the pancake recipe' }),
+    );
     expect(screen.getByText('×1')).toBeInTheDocument();
     expect(
       screen.getByText(/browser cannot save this recipe/),
@@ -251,7 +255,9 @@ describe('recipe resizer interface', () => {
 
   it('warns when a reset cannot remove the saved recipe and can still undo', () => {
     renderRecipe('en');
-    fireEvent.click(screen.getByRole('button', { name: 'Try an example' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Try the pancake recipe' }),
+    );
     vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
       throw new DOMException('Access blocked', 'SecurityError');
     });
