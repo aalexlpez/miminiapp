@@ -349,10 +349,29 @@
   max-inline-size: 100%;
   color: var(--color-link);
 }
-.rm-portion-drawing svg {
-  flex: 0 1 auto;
+.rm-portion-drawing > * {
   min-inline-size: 0;
   inline-size: 3.25rem;
+}
+.rm-portion-group {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.rm-portion-icon {
+  display: inline-block;
+  inline-size: 1.35rem;
+  vertical-align: middle;
+  margin-inline-end: 0.25rem;
+  color: var(--color-link);
+}
+.rm-portion-icon svg,
+.rm-portion-group svg {
+  display: block;
+  inline-size: 100%;
 }
 .rm-portion-outline {
   fill: var(--color-surface);
@@ -432,7 +451,7 @@
 .rm-portion-figure {
   margin: 0.5rem 0;
 }
-.rm-portion-figure svg {
+.rm-portion-figure .rm-portion-drawing > * {
   inline-size: 6.75rem;
 }
 .rm-portion-figure figcaption {

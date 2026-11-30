@@ -2,6 +2,7 @@
 import type { Locale } from '../../lib/locales';
 import { validateTranslationParity } from '../../i18n/validation';
 import App from './App';
+import MeasureShapes from './MeasureShapes.astro';
 import { examples, labels } from './copy';
 import styles from './app.css?inline';
 interface Props {
@@ -13,6 +14,7 @@ validateTranslationParity(examples.es, examples.en);
 ---
 
 <style is:inline set:html={styles} />
+<MeasureShapes />
 <App
   client:load
   locale={locale}
