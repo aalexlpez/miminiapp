@@ -4,9 +4,9 @@
 
 **Rama y base** `feature/rm02-receta-a-medida` parte del staging `69e739ca283675ad79bfd450c8bddbe3cb8057e3`, árbol `47fcc7d188fd2655ff0d1a25369fa493012c8494`. El árbol coincide con la candidata `c1d36a9`. Esa es la base de la auditoría visual, hecha en Chromium en un solo contexto. Para I3, la rama se actualiza por fast-forward al staging `49f1180c30e41586a8b9a9d6df1bf82bee6e5ce9`, que incorpora I2.
 
-**Autorización** El propietario solicita «vale, vamos a ejecutar la primera iteración». Tras recibir el prototipo y su evidencia, indica «Vamos con la segunda iteración». Verificada la publicación de I2, pide continuar y autoriza I3. Después de verificar cada entrega, pide continuar con I4, I5 e I6. El 30 de noviembre solicita añadir las iteraciones de cantidades visuales y autoriza I7 con «vamos con la siguiente iteración» después de recibir el plan actualizado. Tras la entrega de I7, autoriza I8 con «continua la siguiente iteración».
+**Autorización** El propietario solicita «vale, vamos a ejecutar la primera iteración». Tras recibir el prototipo y su evidencia, indica «Vamos con la segunda iteración». Verificada la publicación de I2, pide continuar y autoriza I3. Después de verificar cada entrega, pide continuar con I4, I5 e I6. El 30 de noviembre solicita añadir las iteraciones de cantidades visuales y autoriza I7 con «vamos con la siguiente iteración» después de recibir el plan actualizado. Tras la entrega de I7, autoriza I8 con «continua la siguiente iteración». Después de revisar la maqueta 2D del PNG, autoriza I9 y su publicación en staging.
 
-**Iteración actual** I8, publicada y verificada en staging. Sigue I9, que cierra la regresión del candidato ampliado e incorpora la matriz física pendiente de I6.
+**Iteración actual** I9, descarga de la receta en PNG. I10 conserva la regresión conjunta y la matriz física pendiente de I6.
 
 ## Autocrítica
 
@@ -127,12 +127,19 @@ La base de comparación es `915ca3c42a857e7a2be90435706b21be9cdfffff`, merge de 
 * **Salida y evidencia.** Cubrir en ES/EN tazas y cucharas, un huevo partido, fruta o verdura, envases con y sin contenido declarado, g/ml, rangos, indicaciones literales y un ingrediente desconocido. De 8 a 11 raciones, comprobar que medio bote de 400 g da 275 g y medio sobre de 16 g da 11 g. Validar la medida exacta y comparar el texto copiado en ambos modos de ajuste con la base. Registrar pruebas de presentación, casos de componentes y capturas de una lista mixta.
 * **Commit previsto.** `feat(RM-02/I8): extend visual measures to kitchen ingredients`.
 
-#### I9 · Regresión móvil y entrega de la ampliación
+#### I9 · Descargar imagen
 
-* **Entrada.** I7 e I8 verificadas, con candidato identificable y datos reproducibles de la base.
-* **Trabajo.** Comparar el candidato con `915ca3c` en recorridos por raciones, por ingrediente, consulta de ayudas, copia normal y manual, reinicio, recarga y desconexión tras la carga. Repetir `npm run verify`. Revisar ES/EN, claro y oscuro, 320/393/459 px y escritorio, zoom al 200 %, movimiento reducido, teclado virtual, axe y foco. Incorporar la matriz de I6 con Safari/VoiceOver en iPhone y Chrome/TalkBack en Android. Con 60 líneas y CPU 4×, comparar el p95 con el objetivo de 16 ms y medir el JS/CSS propio frente al límite de 40 KiB. Revisar separación del catálogo y Plan B.
+* **Entrada.** El propietario aprueba el PNG con marca y el diseño 2D inspirado en MiMiniApp. «Descargar imagen» pasa a ser la acción principal y «Copiar ingredientes» queda debajo. La base publicada es el merge `0c092ed`. [Maqueta 2D](../../review/rm02-png/ejemplo-miminiapp-6-a-8.png).
+* **Trabajo.** Generar en el navegador la imagen del ajuste confirmado, con cantidades, dibujos, marcas de revisión y preparación literal. Paginación de listas largas, enlaces por imagen y recuperación ante fallos de codificación. Preparar los recursos después de la hidratación para que la primera descarga funcione sin conexión.
+* **Salida y evidencia.** PNG de 1080 px de ancho, comprobado desde la descarga real. Verificar ajuste por raciones y por ingrediente, ES/EN, recetas con 60 líneas, foco, geometría de copia estable y presupuesto de la carga inicial. Registrar por separado el coste de los recursos de exportación.
+* **Commit previsto.** `feat(RM-02/I9): download adjusted recipes as PNG`.
+
+#### I10 · Regresión móvil y entrega
+
+* **Entrada.** I7, I8 e I9 verificadas, con candidato identificable y datos reproducibles de la base.
+* **Trabajo.** Comparar el candidato con `915ca3c` en recorridos por raciones, por ingrediente, consulta de ayudas, copia normal y manual, reinicio, recarga y desconexión tras la carga. Repetir `npm run verify`. Comparar la descarga corta y multipágina, el reintento tras error y la descarga en Safari iPhone y Chrome Android. Revisar ES/EN, claro y oscuro, 320/393/459 px y escritorio, zoom al 200 %, movimiento reducido, teclado virtual, axe y foco. Incorporar la matriz de I6 con Safari/VoiceOver en iPhone y Chrome/TalkBack en Android. Con 60 líneas y CPU 4×, comparar el p95 con el objetivo de 16 ms y medir el JS/CSS propio frente al límite de 40 KiB. Revisar separación del catálogo y Plan B.
 * **Salida y evidencia.** Registrar resultados antes y después, captura o grabación del toque y cierre, métricas, dispositivos realmente probados y hallazgos con impacto y resolución. Si falta una comprobación física imprescindible, registrarla como pendiente. Corregir los defectos del alcance y repetir las comprobaciones afectadas. En la entrega a staging, identificar candidato, CI y manifiesto publicado y repetir los recorridos de salsa y cebolla en ambos idiomas. El cierre sigue el flujo habitual de revisión y merge. Si hace falta revertir la ampliación, recuperar el candidato previo por ese flujo y verificar ajuste y copia en staging.
-* **Commit previsto.** `test(RM-02/I9): verify visual measures across mobile flows`.
+* **Commit previsto.** `test(RM-02/I10): verify recipe downloads and mobile flows`.
 
 ## Contratos y presupuestos
 
@@ -150,7 +157,8 @@ Se preservan el motor de fracciones, el ajuste por raciones o referencia, el tex
 | I6 · Regresión móvil y entrega | Publicada y comprobada en staging. Matriz física pendiente. | `c73e77e`. `npm run verify` pasa con 585 pruebas unitarias, 40 de componentes, 192 de navegador e integraciones. La copia a 13 raciones conserva la geometría y el campo enfocado queda visible al reducir la altura. La vista previa de 60 líneas a CPU 4× obtiene 14,3 y 14,5 ms de p95. El manifiesto público de staging confirma el merge `91da311` de la PR #37. En la URL publicada se comprueban el icono ES/EN, la copia y el foco a 480 px de altura. [Informe de I6](../../review/rm02-i6/README.md) · [CI de la candidata](https://github.com/aalexlpez/miminiapp/actions/runs/46311630277) · [Publicación y pruebas remotas](https://github.com/aalexlpez/miminiapp/actions/runs/46312471881). |
 | I7 · Piloto con salsa y cebolla | Completada y verificada localmente | Comparativas a 320/393 px con `915ca3c`, grabación de apertura y cierre y copia idéntica en ambos casos. Las 34 pruebas de navegador de Receta a medida pasan y axe no señala infracciones en los paneles ES/EN revisados. El JS y CSS propios suman 38 260 B sin comprimir. [Informe de I7](../../review/rm02-i7/README.md). |
 | I8 · Medidas para el resto de ingredientes | Completada y verificada localmente | Lista mixta en ES/EN y capturas a 320/393 px. Se verifican 275 g, 11 g y 220 ml, lectura exacta, rangos y copia en ambos modos. Pasan 586 pruebas unitarias, 41 de componentes y las 38 de navegador de la miniapp. El JS y CSS propios suman 40 500 B. [Informe de I8](../../review/rm02-i8/README.md). |
-| I9 · Regresión móvil y entrega de la ampliación | Propuesta | Base identificada y matriz física pendiente de I6 incorporada. Depende de I8. |
+| I9 · Descarga de imagen | En curso | PNG real a 1080 px, descarga sin conexión y paginación de 60 líneas. Los recursos propios de entrada suman 40 490 B sin comprimir. Tras hidratar, se preparan 12 695 B adicionales que incluyen la exportación y los paneles de ayuda. [PNG descargado](../../review/rm02-png/descarga-6-a-8.png). |
+| I10 · Regresión móvil y entrega | Pendiente | Regresión conjunta de guías y exportación. Matriz física pendiente de I6. |
 
 La entrega parcial de I7 e I8 usa el candidato `295b26a` y el merge `c6879ba`. Ambos comparten el árbol `78094b0`. Pasan `npm run verify` en local con 204 pruebas de navegador, el check `quality` y las pruebas remotas de staging. El manifiesto público confirma el merge. En staging se comprobaron las equivalencias de 275 g y 11 g y la cuchara redibujada con su cantidad exacta y retorno de foco, en español a 320 px y en inglés a 393 px. [PR #39](https://github.com/aalexlpez/miminiapp/pull/39) · [CI](https://github.com/aalexlpez/miminiapp/actions/runs/46433180117) · [Despliegue](https://github.com/aalexlpez/miminiapp/actions/runs/46434731231).
 
@@ -175,3 +183,5 @@ La entrega parcial de I7 e I8 usa el candidato `295b26a` y el merge `c6879ba`. A
 | 2026-11-30 | `En curso` | Tras revisar las capturas de I8, el propietario pide mejorar los dibujos. Se consultan bibliotecas y se afinan las siluetas y el nivel marcado. [Comparativa de I8](../../review/rm02-i8/comparativa-ilustraciones.png). |
 | 2026-11-30 | `En curso` | El propietario pide publicar en staging. La PR #39 integra I7 e I8 y se verifica el despliegue del merge `c6879ba` por manifiesto y recorrido en los dos idiomas. |
 | 2026-11-30 | `En curso` | El propietario señala el huevo ausente y las medidas «cuchara» y «barra» en la receta de 6 a 8 raciones. I8 recupera el huevo con el número de enteros, añade la guía para esas medidas y amplía el reconocimiento en ES/EN. [Comparativa y evidencia](../../review/rm02-i8/README.md#reconocimiento-de-medidas-habituales). |
+| 2026-11-30 | `En curso` | El propietario pide publicar el ajuste de I8 en staging. El manifiesto público confirma el merge `0c092ed` de la PR #40 y las pruebas remotas pasan. Se comprueban los dibujos, el panel, la copia y el foco al pasar de 6 a 8 raciones en español a 320 px e inglés a 393 px. [PR #40](https://github.com/aalexlpez/miminiapp/pull/40) · [Despliegue](https://github.com/aalexlpez/miminiapp/actions/runs/46448835974). |
+| 2026-11-30 | `En curso` | El propietario aprueba aplicar la maqueta 2D y publicar I9 en staging. |

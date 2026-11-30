@@ -405,81 +405,6 @@
   stroke: currentColor;
   stroke-width: 1.5;
 }
-.rm-portion-dialog {
-  position: fixed;
-  inset: auto 0 0;
-  inline-size: min(100%, 30rem);
-  max-inline-size: 100%;
-  max-block-size: calc(100% - 1rem);
-  max-block-size: calc(100dvh - 1rem);
-  margin: 0 auto;
-  padding: 1rem clamp(1rem, 4vw, 1.5rem)
-    calc(0.75rem + env(safe-area-inset-bottom));
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  color: var(--color-ink);
-}
-.rm-portion-dialog::backdrop {
-  background: color-mix(in srgb, var(--rm-measure) 55%, transparent);
-}
-.rm-portion-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.rm-portion-heading button {
-  flex-shrink: 0;
-}
-.rm-portion-heading h3 {
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-family: var(--font-heading);
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.rm-portion-heading h3::first-letter {
-  text-transform: uppercase;
-}
-.rm-portion-dialog #rm-portion-instruction {
-  color: var(--color-ink);
-  margin-block: 0.5rem 0;
-  overflow-wrap: anywhere;
-}
-.rm-portion-figure {
-  margin: 0.5rem 0;
-}
-.rm-portion-figure .rm-portion-drawing > * {
-  inline-size: 6.75rem;
-}
-.rm-portion-figure figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 1rem;
-  color: var(--color-muted);
-  font-size: 0.875rem;
-}
-.rm-portion-figure figcaption span::before {
-  content: '';
-  display: inline-block;
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  margin-inline-end: 0.35rem;
-  border: 1px solid var(--color-control-border);
-  border-radius: 50%;
-  background: var(--color-surface);
-}
-.rm-portion-figure figcaption .rm-portion-use::before {
-  border-color: var(--color-link);
-  background: color-mix(in srgb, var(--color-link) 48%, var(--color-surface));
-}
-.rm-portion-dialog > .rm-exact {
-  border-top: 1px solid var(--color-decorative-line);
-  overflow-wrap: anywhere;
-}
 .rm-reference[data-confirmed] .rm-reference-point {
   visibility: visible;
 }
@@ -490,16 +415,19 @@
   background: var(--color-tint);
 }
 .rm-panel .rm-edit button[type='submit'],
-.rm-panel button.rm-copy-button {
+.rm-panel button.rm-image-button {
   background: var(--rm-action);
   color: white;
 }
 .rm-toolbar {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
   margin-block: 0.5rem;
+}
+.rm-image-button {
+  inline-size: min(100%, 13rem);
 }
 .rm-copy-button {
   display: inline-grid;
@@ -542,23 +470,12 @@
     border-color: var(--color-focus);
   }
   .rm-panel .rm-edit button[type='submit']:hover:not(:disabled),
-  .rm-panel button.rm-copy-button:hover:not(:disabled, [data-copied]) {
+  .rm-panel button.rm-image-button:hover:not(:disabled) {
     background: var(--rm-action-hover);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rm-portion-dialog[open] {
-    animation: rm-sheet-in 200ms var(--rm-motion-ease) both;
-  }
-  .rm-portion-dialog .rm-portion-level {
-    transform-box: fill-box;
-    transform-origin: center bottom;
-    animation: rm-fill-in 240ms var(--rm-motion-ease) both;
-  }
-  .rm-portion-dialog .rm-portion-sector {
-    animation: rm-number-in 180ms var(--rm-motion-ease) both;
-  }
   .rm-edit-source,
   .rm-view-result,
   .rm-undo,
@@ -602,18 +519,6 @@
   }
 }
 
-@keyframes rm-sheet-in {
-  from {
-    transform: translateY(1.25rem);
-    opacity: 0.75;
-  }
-}
-@keyframes rm-fill-in {
-  from {
-    transform: scaleY(0.35);
-  }
-}
-
 @keyframes rm-editor-control-in {
   from {
     opacity: 0.45;
@@ -648,10 +553,10 @@
 
 @media (min-width: 24.5rem) and (max-width: 47.999rem) and (min-height: 40rem) {
   :root:has(.rm-toolbar[data-dock]) {
-    scroll-padding-block-end: calc(8rem + env(safe-area-inset-bottom));
+    scroll-padding-block-end: calc(10rem + env(safe-area-inset-bottom));
   }
   body:has(.rm-toolbar[data-dock]) {
-    padding-block-end: calc(8rem + env(safe-area-inset-bottom));
+    padding-block-end: calc(10rem + env(safe-area-inset-bottom));
   }
   .rm-toolbar[data-dock] {
     position: fixed;
@@ -685,7 +590,7 @@
     .rm-source-title {
     display: none;
   }
-  .rm-toolbar .rm-copy-button {
+  .rm-toolbar > button {
     inline-size: 100%;
   }
   .rm-result-actions .rm-servings input {
