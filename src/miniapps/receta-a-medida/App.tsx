@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -34,7 +36,6 @@ import {
 import {
   visualMeasure,
   visualMeasureInstruction,
-  VisualMeasureDialog,
   VisualMeasureDrawing,
   VisualMeasureIcon,
   type VisualMeasure,
@@ -48,6 +49,11 @@ const empty: Recipe = {
   isExample: false,
 };
 const graduated = /^(?:kg|mg|g|ml|cl|dl|l|oz|lbs?|fl oz)$/i;
+const loadImageExport = () => import('./RecipeImageExport');
+const RecipeImageExport = lazy(loadImageExport);
+const VisualMeasureDialog = lazy(async () => ({
+  default: (await loadImageExport()).VisualMeasureDialog,
+}));
 
 function selectCopyText(node: HTMLTextAreaElement | null) {
   node?.focus();
@@ -202,7 +208,17 @@ export default function App({
   }, []);
   const copyRequest = useRef(0);
   const copyButton = useRef<HTMLButtonElement>(null);
+  const resultList = useRef<HTMLUListElement>(null);
   const copyStatus = copyResult?.status;
+  useEffect(() => {
+    // Warm the separate export resources after hydration for use offline.
+    const timer = window.setTimeout(() => {
+      void loadImageExport()
+        .then(({ prepareImageAssets }) => prepareImageAssets())
+        .catch(() => {});
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   useEffect(() => {
     if (copyResult?.status !== 'copied') return;
     const timer = window.setTimeout(() => {
@@ -829,6 +845,27 @@ export default function App({
               {yieldText}
             </p>
           )}
+          <Suspense
+            fallback={
+              <button className="rm-image-button" type="button" disabled>
+                {labels.image.download}
+              </button>
+            }
+          >
+            <RecipeImageExport
+              words={labels.image}
+              enabled={canCopy}
+              snapshot={() => ({
+                lines,
+                adjusted: adjustedIngredient,
+                result: resultList.current!,
+                original: servingRange ? shown.original : '',
+                value: measureValue,
+                unit: measureUnit,
+                basis: pickedText,
+              })}
+            />
+          </Suspense>
           <button
             className="rm-copy-button rm-press"
             ref={copyButton}
@@ -889,7 +926,7 @@ export default function App({
         {!hasAmounts && lines.length > 0 && <p>{noAmounts}</p>}
         {hasAmounts && <p>{hint}</p>}
         {!lines.length && <p className="rm-empty-result">{blank}</p>}
-        <ul className="rm-lines">
+        <ul className="rm-lines" ref={resultList}>
           {lines.map((row, index) => {
             if (row.kind === 'preparation') return null;
             if (row.kind !== 'amount') {
@@ -1153,11 +1190,13 @@ export default function App({
           })}
         </ul>
         {measureHelp && (
-          <VisualMeasureDialog
-            {...measureHelp}
-            words={visualWords}
-            onClose={() => setMeasureHelp(null)}
-          />
+          <Suspense>
+            <VisualMeasureDialog
+              {...measureHelp}
+              words={visualWords}
+              onClose={() => setMeasureHelp(null)}
+            />
+          </Suspense>
         )}
       </section>
     </div>
