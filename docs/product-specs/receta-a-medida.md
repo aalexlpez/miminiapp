@@ -79,6 +79,14 @@ Con entradas de formulario inválidas, conservar el último resultado válido id
 * **Contables partidos.** Mantener el valor calculado. Para huevos, sugerir batir y medir la parte correspondiente. Para sobres, indicar la fracción del sobre. Mostrar el aviso breve junto a la cantidad pertinente.
 * **Copia.** «Copiar ingredientes» pone la lista ajustada en el portapapeles con su orden, las indicaciones literales y la marca **≈** donde proceda. Incluir una cabecera con el factor y las raciones conocidas. Si hay líneas **Revisar**, el texto incluye un aviso de que se conservaron sin ajustar. Si falla el portapapeles, mostrar el mismo texto seleccionable. Confirmar la copia solo después de que el navegador la complete. [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText).
 
+#### Enmienda · Cantidades visuales
+
+Aprobada por el propietario el 30 de noviembre de 2026 al pedir avanzar con la siguiente iteración del plan de cantidades visuales. Cambia la presentación de las cantidades en la lista y la forma de consultar el detalle. El trabajo se organiza en [RM-02/I7–I9](../exec-plans/active/RM-02-receta-a-medida-experiencia-movil.md#ampliación--cantidades-visuales). La indicación autoriza comenzar por el piloto I7.
+
+* Las cantidades fáciles se leen directamente, como «3 huevos», «media taza» y «250 g». Las cantidades difíciles admiten un dibujo según cómo se midan. En recipientes se marca el nivel. En piezas se distinguen las enteras y la parte que se usa de otra. Para huevos partidos se explica cómo batir y medir esa parte. Las indicaciones «al gusto» y «una pizca» se muestran tal como se escribieron.
+* «Ver cuánto usar» amplía el dibujo en un panel accesible y explica qué parte se usa y qué sobra. «Cantidad exacta» muestra el valor calculado en su unidad original. «Tengo…» sigue disponible en las filas elegibles mediante una acción propia. Los dibujos sirven como referencia a ojo y la instrucción se ofrece también en texto.
+* Si el texto indica de forma inequívoca el peso o volumen por envase, se puede mostrar una medida práctica calculada en esa misma unidad, como «Pesa 275 g» para la porción correspondiente de un bote de 400 g. Los rangos y las líneas que requieren revisión tienen prioridad sobre la guía visual. El escalado, la sesión y la copia utilizan los valores y contratos vigentes.
+
 ### Persistencia y privacidad
 
 **ADR-MMA-026 aprobada.** Guardar texto dentro de los límites, raciones, referencia confirmada y estado del ejemplo en `sessionStorage` bajo `miminiapp.receta-a-medida.v1`. El esquema se valida y el resultado se recalcula al restaurar. Conservar el estado confirmado al recargar o cambiar de idioma en la misma pestaña. El borrador de «Tengo…» y la opción temporal de deshacer viven en memoria. [Comportamiento de sessionStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage).

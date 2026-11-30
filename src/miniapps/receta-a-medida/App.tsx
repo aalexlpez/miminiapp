@@ -30,6 +30,14 @@ import {
   scaleIngredient,
   type Ingredient,
 } from './domain/recipe';
+import {
+  visualMeasure,
+  visualMeasureInstruction,
+  visualMeasureKind,
+  VisualMeasureDialog,
+  VisualMeasureDrawing,
+  type VisualMeasure,
+} from './VisualMeasure';
 
 const empty: Recipe = {
   text: '',
@@ -150,6 +158,7 @@ export default function App({
     packetTip,
     noOrigin,
     change,
+    visualMeasure: visualWords,
     less,
     more,
     exactLabel,
@@ -175,6 +184,12 @@ export default function App({
   const [recipe, setRecipe] = useState<Recipe>(empty);
   const [lastValid, setLastValid] = useState<Recipe>(empty);
   const [undo, setUndo] = useState<Recipe | null>(null);
+  const [measureHelp, setMeasureHelp] = useState<{
+    name: string;
+    measure: VisualMeasure;
+    exact: string;
+    opener: HTMLButtonElement;
+  } | null>(null);
   const [draft, setDraft] = useState<{
     index: number;
     value: string;
@@ -289,6 +304,7 @@ export default function App({
         return {
           name,
           isKitchenPiece: !row.unit && kitchenPiece.test(name),
+          measureKind: visualMeasureKind({ unit: row.unit, name }),
           isEgg: wholeEgg.test(name),
           isPacket,
           packetNote: isPacket ? /\s+(\([^()]+\))$/.exec(name) : null,
@@ -933,6 +949,7 @@ export default function App({
               isEgg,
               isPacket,
               isKitchenPiece,
+              measureKind,
               packetNote,
             } = ingredientInfo[index]!;
             const unique = !duplicateAmounts.has(row.raw);
@@ -940,13 +957,14 @@ export default function App({
             const isReference = row === referenceRow;
             const pulsing = referencePulse.index === index;
             const [amount, end] = scaled.quantities;
+            const measure = end ? null : visualMeasure(measureKind, amount);
             const tipTemplates = isEgg ? eggTip : isPacket ? packetTip : null;
             const tip =
               !end && tipTemplates
                 ? portionTip(amount, tipTemplates, locale)
                 : null;
             const kitchenText =
-              !draft && !tip && !detail && !end
+              !draft && !tip && !detail && !end && !measure
                 ? explainAmount(amount, kitchenAmount, isKitchenPiece)
                 : null;
             return (
@@ -958,7 +976,13 @@ export default function App({
                 <div
                   className="rm-row"
                   data-approximate={detail ? '' : undefined}
+                  data-visual={measure ? '' : undefined}
                 >
+                  {measure && (
+                    <div className="rm-portion-preview">
+                      <VisualMeasureDrawing measure={measure} />
+                    </div>
+                  )}
                   {row.quantities.length === 1 && unique ? (
                     <button
                       className="rm-press"
@@ -966,7 +990,11 @@ export default function App({
                       disabled={invalid}
                       aria-expanded={editing}
                       aria-controls={editing ? 'rm-available-form' : undefined}
-                      aria-label={current + ' · ' + change + ' ' + name}
+                      aria-label={
+                        measure
+                          ? visualWords.adjust + ' · ' + name
+                          : current + ' · ' + change + ' ' + name
+                      }
                       ref={amountButtonRefs[index]}
                       onClick={() => {
                         if (editing) finish(false);
@@ -980,7 +1008,7 @@ export default function App({
                         className="rm-amount-value"
                         key={isReference ? `value-${current}` : undefined}
                       >
-                        {current}
+                        {measure ? visualWords.adjust : current}
                       </span>
                       <span
                         className="rm-reference-point"
@@ -989,16 +1017,21 @@ export default function App({
                         aria-hidden="true"
                       />
                     </button>
-                  ) : (
+                  ) : !measure ? (
                     <strong>{current}</strong>
-                  )}
-                  <div>
+                  ) : null}
+                  <div className="rm-row-description">
                     <span className="rm-ingredient-name">
                       {packetNote ? name.slice(0, packetNote.index) : name}
                     </span>
                     {packetNote && <small>{packetNote[1]}</small>}
                     {kitchenText && (
                       <small className="rm-kitchen-amount">{kitchenText}</small>
+                    )}
+                    {measure && (
+                      <small className="rm-kitchen-amount">
+                        {visualMeasureInstruction(measure, visualWords)}
+                      </small>
                     )}
                     {(isReference || current !== original) && (
                       <div className="rm-row-context">
@@ -1023,6 +1056,24 @@ export default function App({
                         <summary>{exactLabel}</summary>
                         <span>{detail}</span>
                       </details>
+                    )}
+                    {measure && (
+                      <button
+                        className="rm-portion-help rm-press"
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-label={visualWords.open + ' · ' + name}
+                        onClick={(event) =>
+                          setMeasureHelp({
+                            name,
+                            measure,
+                            exact: current,
+                            opener: event.currentTarget,
+                          })
+                        }
+                      >
+                        <span>{visualWords.open}</span>
+                      </button>
                     )}
                   </div>
                 </div>
@@ -1089,6 +1140,13 @@ export default function App({
             );
           })}
         </ul>
+        {measureHelp && (
+          <VisualMeasureDialog
+            {...measureHelp}
+            words={visualWords}
+            onClose={() => setMeasureHelp(null)}
+          />
+        )}
       </section>
     </div>
   );

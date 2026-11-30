@@ -27,11 +27,18 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     );
 
     await page.locator('#rm-target').fill('7');
-    await expect(page.getByText('2 y un poco más de la mitad')).toBeVisible();
-    await expect(page.getByText('Casi la medida entera')).toBeVisible();
+    const onionMeasure = page.getByRole('button', {
+      name: 'Ver cuánto usar · cebolla',
+    });
+    await expect(onionMeasure).toBeVisible();
+    await expect(
+      page.getByRole('button', {
+        name: 'Ver cuánto usar · bote de tomate frito',
+      }),
+    ).toBeVisible();
     await expect(page.getByText('3 y medio', { exact: true })).toHaveCount(2);
     await expect(
-      page.getByRole('button', { name: /2⅝ · Cambiar cantidad cebolla/ }),
+      page.getByRole('button', { name: 'Tengo… · cebolla' }),
     ).toBeVisible();
 
     await edit.click();
@@ -49,7 +56,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       motion === 'reduce' ? 'none' : 'rm-editor-control-in',
     );
     await undo.click();
-    await expect(page.getByText('2 y un poco más de la mitad')).toBeVisible();
+    await expect(onionMeasure).toBeVisible();
     await expect(source).toBeFocused();
   });
 }

@@ -23,6 +23,35 @@ afterEach(() => {
 });
 
 describe('recipe resizer interface', () => {
+  it('offers visual measures for supported pieces and jars with readable portions', () => {
+    renderRecipe('en');
+    fireEvent.change(screen.getByLabelText('Paste your ingredients'), {
+      target: {
+        value:
+          '1/2 jar of sauce\n1 1/2 red onions\n2–3 onions\n150 g onions\n1 onion powder\n1/100 jar of jam',
+      },
+    });
+    fireEvent.change(screen.getByLabelText('Original servings (optional)'), {
+      target: { value: '8' },
+    });
+    expect(
+      screen.queryByRole('button', { name: /See how much to use/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Servings I want'), {
+      target: { value: '11' },
+    });
+    const helps = screen.getAllByRole('button', {
+      name: /See how much to use/,
+    });
+    expect(helps).toHaveLength(2);
+    expect(helps[0]).toHaveAccessibleName('See how much to use · jar of sauce');
+    expect(helps[1]).toHaveAccessibleName('See how much to use · red onions');
+    expect(
+      screen.getByText('Use 2 whole onions and the marked part of another.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('11/16')).not.toBeInTheDocument();
+  });
+
   it('keeps focus when pasting and allows keyboard preview, cancellation and confirmation', () => {
     renderRecipe('es');
     const source = screen.getByLabelText('Pega los ingredientes');
