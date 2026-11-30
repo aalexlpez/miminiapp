@@ -170,3 +170,4 @@ Se preservan el motor de fracciones, el ajuste por raciones o referencia, el tex
 | 2026-11-30 | `Aprobado` → `Autorizado` → `En curso` | El propietario indica «vamos con la siguiente iteración». Se registra la aprobación de la enmienda y comienza I7 con las capturas y la copia de referencia. |
 | 2026-11-30 | `En curso` | I7 queda verificada localmente. El panel separa la consulta del ajuste, recibe el foco al abrirse y lo devuelve al cerrarse. I8 amplía la guía a las demás medidas. |
 | 2026-11-30 | `En curso` | El propietario pide continuar con la siguiente iteración. I8 amplía los dibujos, ofrece g/ml si el envase declara su contenido y deja documentada la comparación con I7. Sigue la regresión de I9. |
+| 2026-11-30 | `En curso` | Tras revisar las capturas de I8, el propietario pide mejorar los dibujos. Se consultan bibliotecas y se afinan las siluetas y el nivel marcado. [Comparativa de I8](../../review/rm02-i8/comparativa-ilustraciones.png). |

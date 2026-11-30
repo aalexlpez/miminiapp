@@ -356,13 +356,13 @@
 }
 .rm-portion-outline {
   fill: var(--color-surface);
-  stroke: var(--color-control-border);
-  stroke-width: 1.5;
+  stroke: color-mix(in srgb, currentColor 65%, var(--color-ink));
+  stroke-width: 1.75;
 }
 .rm-portion-level,
 .rm-portion-sector,
 .rm-portion-solid {
-  fill: color-mix(in srgb, currentColor 38%, var(--color-surface));
+  fill: color-mix(in srgb, currentColor 48%, var(--color-surface));
 }
 .rm-portion-cut,
 .rm-portion-detail {
@@ -376,6 +376,10 @@
 .rm-portion-detail {
   stroke-width: 1.25;
   opacity: 0.65;
+}
+.rm-portion-drawing[data-kind='spoon'] .rm-portion-detail {
+  stroke-width: 1.75;
+  opacity: 1;
 }
 .rm-portion-cap {
   fill: var(--color-tint);
@@ -451,7 +455,7 @@
 }
 .rm-portion-figure figcaption .rm-portion-use::before {
   border-color: var(--color-link);
-  background: color-mix(in srgb, var(--color-link) 38%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-link) 48%, var(--color-surface));
 }
 .rm-portion-dialog > .rm-exact {
   border-top: 1px solid var(--color-decorative-line);

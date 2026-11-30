@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { RecipeLabels } from './copy';
 import type { Amount } from './domain/amount';
 import { packageKind } from './domain/recipe';
@@ -10,17 +10,38 @@ const egg =
 const piece =
   /^(?:manzanas?|peras?|tomates?|naranjas?|lim[oó]n(?:es)?|papas?|patatas?|zanahorias?|pepinos?|pimientos?|pl[aá]tanos?|apples?|pears?|tomato(?:es)?|oranges?|lemons?|potato(?:es)?|carrots?|cucumbers?|peppers?|bananas?)$/i;
 
-const vesselDetails = {
-  jar: 'M19 7H49Q53 7 53 11V17H15V11Q15 7 19 7ZM24 10V14M34 10V14M44 10V14',
-  can: 'M11 18Q11 12 34 12Q57 12 57 18Q57 24 34 24Q11 24 11 18ZM29 17H36',
-  packet:
-    'M11 20H57M13 63H55M17 17V20M24 17V20M31 17V20M38 17V20M45 17V20M52 17V20',
-  yogurt: 'M9 14H59V19H9Z',
-  cup: 'M46 26H55Q62 26 62 33V41Q62 48 52 48H46V43H52Q57 43 57 40V34Q57 31 53 31H46Z',
-  egg: 'M11 17H57',
+const vessels = {
+  jar: [
+    'M17 8H51V17Q57 22 57 28V58Q57 63 51 63H17Q11 63 11 58V28Q11 22 17 17Z',
+    'M17 17H51M23 11V14M30 11V14M38 11V14M45 11V14',
+  ],
+  can: [
+    'M12 17Q12 10 34 10Q56 10 56 17V57Q56 64 34 64Q12 64 12 57Z',
+    'M12 17Q12 24 34 24Q56 24 56 17M12 54Q34 60 56 54M29 16Q29 13 36 14Q40 17 34 18Z',
+  ],
+  packet: [
+    'M13 8H55L51 13L56 16L53 21L58 62L54 65H14L10 62L13 44L9 27Z',
+    'M13 19H49M14 59H54M18 11V16M24 11V16M30 11V16M36 11V16M42 11V16',
+  ],
+  yogurt: [
+    'M9 13H59V19H55L49 59Q48 63 44 63H24Q20 63 19 59L13 19H9Z',
+    'M13 19H55M19 55Q34 58 49 55',
+  ],
+  cup: [
+    'M9 13H53L48 59Q48 63 43 63H24Q20 63 19 59L14 20Z',
+    'M52 22H55Q62 22 62 30V37Q62 44 50 47M23 25H29M23 33H27M24 41H30M24 49H28',
+  ],
+  egg: [
+    'M13 14H55L50 59Q49 63 44 63H24Q19 63 18 59Z',
+    'M24 24H30M25 33H29M26 42H32M26 51H30',
+  ],
+  spoon: [
+    'M34 4a12 16 0 1 1 0 32a12 16 0 1 1 0-32Z',
+    'M31 36L30 61Q30 67 34 67Q38 67 38 61L37 36',
+  ],
 };
-type VesselKind = keyof typeof vesselDetails;
-type MeasureKind = VesselKind | 'onion' | 'piece' | 'spoon';
+type VesselKind = keyof typeof vessels;
+type MeasureKind = VesselKind | 'onion' | 'piece';
 export type VisualMeasure = {
   kind: MeasureKind;
   whole: bigint;
@@ -62,56 +83,31 @@ export function visualMeasure(
 }
 
 function Vessel({ kind, portion }: { kind: VesselKind; portion: number }) {
-  const cup = kind === 'cup';
-  const fill = 40 * portion;
-  const level = 61 - fill;
+  const clip = useId();
+  const [body, detail] = vessels[kind];
+  const spoon = kind === 'spoon';
+  const fill = (spoon ? 32 : 40) * portion;
+  const level = (spoon ? 36 : 61) - fill;
   return (
-    <>
-      <rect
-        className="rm-portion-outline"
-        x="11"
-        y="17"
-        width={cup ? 39 : 46}
-        height="48"
-        rx="7"
-      />
-      <rect
-        className="rm-portion-level"
-        x="15"
-        y={level}
-        width={cup ? 31 : 38}
-        height={fill}
-        rx="1.5"
-      />
-      {portion < 1 && (
-        <path className="rm-portion-cut" d={`M15 ${level}H${cup ? 49 : 59}`} />
-      )}
-      <path className="rm-portion-cap" d={vesselDetails[kind]} />
-    </>
-  );
-}
-
-function Spoon({ portion }: { portion: number }) {
-  const y = 49 - 40 * portion;
-  const half = 17 * Math.sqrt(1 - ((y - 29) / 20) ** 2);
-  const left = 34 - half;
-  const right = 34 + half;
-  return (
-    <>
-      <path className="rm-portion-cap" d="M31 46H37V65Q34 69 31 65Z" />
-      <ellipse className="rm-portion-outline" cx="34" cy="29" rx="17" ry="20" />
-      {portion === 1 ? (
-        <ellipse className="rm-portion-solid" cx="34" cy="29" rx="16" ry="19" />
-      ) : (
-        <>
-          <path
-            className="rm-portion-level"
-            d={`M${left} ${y}H${right}A17 20 0 ${portion > 0.5 ? 1 : 0} 1 ${left} ${y}Z`}
-          />
-          <path className="rm-portion-cut" d={`M${left} ${y}H${right}`} />
-        </>
-      )}
-    </>
+    <g transform={spoon ? 'rotate(-30 34 36)' : undefined}>
+      <clipPath id={clip}>
+        <path d={body} />
+      </clipPath>
+      <path className="rm-portion-outline" d={body} />
+      <g clipPath={`url(#${clip})`}>
+        <rect
+          className="rm-portion-level"
+          x="8"
+          y={level}
+          width="52"
+          height={fill}
+        />
+        {portion < 1 && (
+          <path className="rm-portion-cut" d={`M8 ${level}H60`} />
+        )}
+      </g>
+      <path className="rm-portion-detail" d={detail} />
+    </g>
   );
 }
 
@@ -155,13 +151,14 @@ function Drawing({ kind, portion }: { kind: MeasureKind; portion: number }) {
     <svg viewBox="5 2 58 68" focusable="false">
       {kind === 'onion' || kind === 'piece' ? (
         <Piece portion={portion} onion={kind === 'onion'} />
-      ) : kind === 'spoon' ? (
-        <Spoon portion={portion} />
       ) : kind === 'egg' && portion === 1 ? (
-        <path
-          className="rm-portion-outline rm-portion-solid"
-          d="M12 44C12 29 24 8 34 8S56 29 56 44C56 59 47 66 34 66S12 59 12 44Z"
-        />
+        <>
+          <path
+            className="rm-portion-outline rm-portion-solid"
+            d="M13 44C13 30 22 8 33 8C45 8 55 28 55 44C55 57 48 65 34 65C21 65 13 57 13 44Z"
+          />
+          <path className="rm-portion-detail" d="M21 37Q23 25 29 20" />
+        </>
       ) : (
         <Vessel kind={kind} portion={portion} />
       )}
