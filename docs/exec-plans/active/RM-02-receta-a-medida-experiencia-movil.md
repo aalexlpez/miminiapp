@@ -6,7 +6,7 @@
 
 **Autorización** El propietario solicita «vale, vamos a ejecutar la primera iteración». Tras recibir el prototipo y su evidencia, indica «Vamos con la segunda iteración». Verificada la publicación de I2, pide continuar y autoriza I3. Después de verificar cada entrega, pide continuar con I4, I5 e I6. El 30 de noviembre solicita añadir las iteraciones de cantidades visuales y autoriza I7 con «vamos con la siguiente iteración» después de recibir el plan actualizado. Tras la entrega de I7, autoriza I8 con «continua la siguiente iteración».
 
-**Iteración actual** I8, verificada localmente. Sigue I9, que cierra la regresión del candidato ampliado e incorpora la matriz física pendiente de I6.
+**Iteración actual** I8, publicada y verificada en staging. Sigue I9, que cierra la regresión del candidato ampliado e incorpora la matriz física pendiente de I6.
 
 ## Autocrítica
 
@@ -152,6 +152,8 @@ Se preservan el motor de fracciones, el ajuste por raciones o referencia, el tex
 | I8 · Medidas para el resto de ingredientes | Completada y verificada localmente | Lista mixta en ES/EN y capturas a 320/393 px. Se verifican 275 g, 11 g y 220 ml, lectura exacta, rangos y copia en ambos modos. Pasan 586 pruebas unitarias, 41 de componentes y las 38 de navegador de la miniapp. El JS y CSS propios suman 40 500 B. [Informe de I8](../../review/rm02-i8/README.md). |
 | I9 · Regresión móvil y entrega de la ampliación | Propuesta | Base identificada y matriz física pendiente de I6 incorporada. Depende de I8. |
 
+La entrega parcial de I7 e I8 usa el candidato `295b26a` y el merge `c6879ba`. Ambos comparten el árbol `78094b0`. Pasan `npm run verify` en local con 204 pruebas de navegador, el check `quality` y las pruebas remotas de staging. El manifiesto público confirma el merge. En staging se comprobaron las equivalencias de 275 g y 11 g y la cuchara redibujada con su cantidad exacta y retorno de foco, en español a 320 px y en inglés a 393 px. [PR #39](https://github.com/aalexlpez/miminiapp/pull/39) · [CI](https://github.com/aalexlpez/miminiapp/actions/runs/46433180117) · [Despliegue](https://github.com/aalexlpez/miminiapp/actions/runs/46434731231).
+
 ## Historial
 
 | Fecha | Estado | Evidencia |
@@ -171,3 +173,4 @@ Se preservan el motor de fracciones, el ajuste por raciones o referencia, el tex
 | 2026-11-30 | `En curso` | I7 queda verificada localmente. El panel separa la consulta del ajuste, recibe el foco al abrirse y lo devuelve al cerrarse. I8 amplía la guía a las demás medidas. |
 | 2026-11-30 | `En curso` | El propietario pide continuar con la siguiente iteración. I8 amplía los dibujos, ofrece g/ml si el envase declara su contenido y deja documentada la comparación con I7. Sigue la regresión de I9. |
 | 2026-11-30 | `En curso` | Tras revisar las capturas de I8, el propietario pide mejorar los dibujos. Se consultan bibliotecas y se afinan las siluetas y el nivel marcado. [Comparativa de I8](../../review/rm02-i8/comparativa-ilustraciones.png). |
+| 2026-11-30 | `En curso` | El propietario pide publicar en staging. La PR #39 integra I7 e I8 y se verifica el despliegue del merge `c6879ba` por manifiesto y recorrido en los dos idiomas. |
