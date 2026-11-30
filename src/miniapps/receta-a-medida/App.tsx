@@ -866,62 +866,7 @@ export default function App({
               })}
             />
           </Suspense>
-          <button
-            className="rm-copy-button rm-press"
-            ref={copyButton}
-            type="button"
-            disabled={!canCopy}
-            aria-disabled={copyStatus === 'pending' || undefined}
-            data-copied={copyStatus === 'copied' ? '' : undefined}
-            onClick={() => void copyIngredients()}
-          >
-            <span
-              aria-hidden={copyStatus === 'pending' || copyStatus === 'copied'}
-            >
-              {copy}
-            </span>
-            <span aria-hidden={copyStatus !== 'pending'}>{copying}</span>
-            <span
-              className="rm-copy-confirmation"
-              aria-hidden={copyStatus !== 'copied'}
-            >
-              {copyConfirmation}
-            </span>
-          </button>
         </div>
-        <div
-          id="rm-copy-status"
-          className="sr-only"
-          role="status"
-          aria-atomic="true"
-        >
-          {copyStatus === 'copied' && copied}
-        </div>
-        {copyResult?.status === 'manual' && (
-          <>
-            <label htmlFor="rm-copy-text">{copyText}</label>
-            <p id="rm-copy-help">{copyFallback}</p>
-            <textarea
-              id="rm-copy-text"
-              ref={selectCopyText}
-              rows={5}
-              readOnly
-              aria-describedby="rm-copy-help"
-              value={copyResult.text}
-            />
-            <div className="rm-actions">
-              <button
-                type="button"
-                onClick={() => {
-                  clearCopy();
-                  requestAnimationFrame(() => copyButton.current?.focus());
-                }}
-              >
-                {closeCopy}
-              </button>
-            </div>
-          </>
-        )}
         {!recipe.original && !confirmed && hasAmounts && <p>{noOrigin}</p>}
         {!hasAmounts && lines.length > 0 && <p>{noAmounts}</p>}
         {hasAmounts && <p>{hint}</p>}
@@ -1189,6 +1134,61 @@ export default function App({
             );
           })}
         </ul>
+        <button
+          className="rm-copy-button rm-press"
+          ref={copyButton}
+          type="button"
+          disabled={!canCopy}
+          aria-disabled={copyStatus === 'pending' || undefined}
+          data-copied={copyStatus === 'copied' ? '' : undefined}
+          onClick={() => void copyIngredients()}
+        >
+          <span
+            aria-hidden={copyStatus === 'pending' || copyStatus === 'copied'}
+          >
+            {copy}
+          </span>
+          <span aria-hidden={copyStatus !== 'pending'}>{copying}</span>
+          <span
+            className="rm-copy-confirmation"
+            aria-hidden={copyStatus !== 'copied'}
+          >
+            {copyConfirmation}
+          </span>
+        </button>
+        <div
+          id="rm-copy-status"
+          className="sr-only"
+          role="status"
+          aria-atomic="true"
+        >
+          {copyStatus === 'copied' && copied}
+        </div>
+        {copyResult?.status === 'manual' && (
+          <>
+            <label htmlFor="rm-copy-text">{copyText}</label>
+            <p id="rm-copy-help">{copyFallback}</p>
+            <textarea
+              id="rm-copy-text"
+              ref={selectCopyText}
+              rows={5}
+              readOnly
+              aria-describedby="rm-copy-help"
+              value={copyResult.text}
+            />
+            <div className="rm-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  clearCopy();
+                  requestAnimationFrame(() => copyButton.current?.focus());
+                }}
+              >
+                {closeCopy}
+              </button>
+            </div>
+          </>
+        )}
         {measureHelp && (
           <Suspense>
             <VisualMeasureDialog

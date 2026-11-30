@@ -5,6 +5,7 @@ const locales = {
   es: {
     example: 'Probar con 2 huevos',
     target: 'Raciones que quiero',
+    download: 'Descargar imagen',
     copy: 'Copiar ingredientes',
     pending: 'Copiando…',
     confirmation: 'Copiado',
@@ -13,6 +14,7 @@ const locales = {
   en: {
     example: 'Try the pancake recipe',
     target: 'Servings I want',
+    download: 'Download image',
     copy: 'Copy ingredients',
     pending: 'Copying…',
     confirmation: 'Copied',
@@ -21,7 +23,8 @@ const locales = {
 } as const;
 
 const viewports = [
-  { width: 320, height: 720, position: 'static' },
+  { width: 320, height: 720, position: 'fixed' },
+  { width: 362, height: 685, position: 'fixed' },
   { width: 393, height: 850, position: 'fixed' },
   { width: 459, height: 620, position: 'static' },
 ];
@@ -61,12 +64,20 @@ for (const [locale, words] of Object.entries(locales)) {
       await page.evaluate(() => document.fonts.ready);
       await page.getByRole('button', { name: words.example }).click();
       const target = page.getByLabel(words.target);
-      await target.fill('13');
-      if (position === 'fixed') await page.locator('.rm-measure-basis').click();
       const toolbar = page.locator('.rm-toolbar');
+      await target.fill('13');
+      await expect(toolbar).toHaveCSS('position', 'static');
+      if (position === 'fixed') await page.locator('.rm-measure-basis').click();
       await expect(toolbar).toHaveCSS('position', position);
-      const copy = toolbar.getByRole('button').last();
+      const download = toolbar.getByRole('button', { name: words.download });
+      await expect(download).toBeEnabled();
+      await expect(toolbar.getByRole('button')).toHaveCount(1);
+      const copy = page.locator('.rm-copy-button');
       const first = page.locator('.rm-lines > li').first();
+      const last = await geometry(page.locator('.rm-lines > li').last());
+      expect((await geometry(copy)).y).toBeGreaterThanOrEqual(
+        last.y + last.height,
+      );
       const status = page.locator('#rm-copy-status');
       await status.evaluate((node) => {
         let announcements = 0;
@@ -83,6 +94,7 @@ for (const [locale, words] of Object.entries(locales)) {
       await copy.focus();
       await copy.scrollIntoViewIfNeeded();
       await expect(copy).toHaveAccessibleName(words.copy);
+      if (position === 'fixed') await expect(download).toBeInViewport();
 
       const elements = [toolbar, target, copy, first];
       const original = await Promise.all(elements.map(geometry));

@@ -432,6 +432,7 @@
 .rm-copy-button {
   display: inline-grid;
   place-items: center;
+  margin-block-start: 0.5rem;
   max-inline-size: 100%;
   overflow-wrap: anywhere;
 }
@@ -551,12 +552,12 @@
   }
 }
 
-@media (min-width: 24.5rem) and (max-width: 47.999rem) and (min-height: 40rem) {
+@media (max-width: 47.999rem) and (min-height: 40rem) {
   :root:has(.rm-toolbar[data-dock]) {
-    scroll-padding-block-end: calc(10rem + env(safe-area-inset-bottom));
+    scroll-padding-block-end: calc(8rem + env(safe-area-inset-bottom));
   }
   body:has(.rm-toolbar[data-dock]) {
-    padding-block-end: calc(10rem + env(safe-area-inset-bottom));
+    padding-block-end: calc(8rem + env(safe-area-inset-bottom));
   }
   .rm-toolbar[data-dock] {
     position: fixed;
@@ -590,7 +591,8 @@
     .rm-source-title {
     display: none;
   }
-  .rm-toolbar > button {
+  .rm-toolbar > button,
+  .rm-copy-button {
     inline-size: 100%;
   }
   .rm-result-actions .rm-servings input {
