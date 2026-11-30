@@ -2,6 +2,79 @@ import AxeBuilder from '@axe-core/playwright';
 import { labels } from '../copy';
 import { expect, test } from '../../../../tests/e2e/fixtures';
 
+test('recognizes eggs, a spoon and a butter bar at six and eight servings', async ({
+  context,
+  page,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/apps/receta-a-medida/');
+  await expect(page.locator('.rm-workspace[data-ready]')).toBeVisible();
+  await page
+    .locator('#rm-text')
+    .fill(
+      '1 taza de harina\n4 huevos\n2 tazas de azucar\nuna cuchara de vainilla\n1 barra de mantequilla',
+    );
+  await page.locator('#rm-original').fill('6');
+  const row = (name: string) =>
+    page
+      .locator('.rm-lines > li')
+      .filter({ has: page.getByText(name, { exact: true }) });
+  for (const [name, kind] of [
+    ['huevos', 'egg'],
+    ['cuchara de vainilla', 'spoon'],
+    ['barra de mantequilla', 'bar'],
+  ]) {
+    await expect(
+      row(name).locator(`.rm-portion-icon[data-kind=${kind}] svg`),
+    ).toBeVisible();
+  }
+  await page.locator('#rm-target').fill('8');
+  const eggs = row('huevos').locator('.rm-portion-drawing');
+  await expect(eggs.getByText('×5', { exact: true })).toBeVisible();
+  await expect(eggs.locator('svg')).toHaveCount(2);
+  await expect(eggs.locator('use[href="#rm-egg-shell"]')).toBeVisible();
+  for (const [name, kind] of [
+    ['cuchara de vainilla', 'spoon'],
+    ['barra de mantequilla', 'bar'],
+  ]) {
+    const measure = row(name).locator(`.rm-portion-drawing[data-kind=${kind}]`);
+    await expect(measure.locator('svg')).toHaveCount(2);
+    await expect(
+      measure
+        .locator(`use.rm-portion-outline[href="#rm-shape-${kind}"]`)
+        .first(),
+    ).toBeVisible();
+    const trigger = page.getByRole('button', {
+      name: 'Ver cuánto usar · ' + name,
+    });
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name });
+    await dialog.getByText('Cantidad exacta', { exact: true }).click();
+    await expect(dialog.getByText('1⅓ · ' + name)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(trigger).toBeFocused();
+  }
+  await page.getByRole('button', { name: 'Copiar ingredientes' }).click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(
+      [
+        'Ingredientes ajustados · ×1⅓ · 8 raciones',
+        '',
+        '1⅓ taza de harina',
+        '5⅓ huevos',
+        '2⅔ tazas de azucar',
+        '1⅓ cuchara de vainilla',
+        '1⅓ barra de mantequilla',
+      ].join('\n'),
+    );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
 const cases = [
   {
     locale: 'es',

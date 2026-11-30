@@ -19,3 +19,11 @@ Al revisar las capturas con el propietario, el sobre y la cuchara resultaban dif
 La taza distingue pico, asa y graduaciones. El sobre tiene sellos y un borde rasgado. La cuchara se ve en diagonal y el vasito de huevo batido tiene graduaciones. El contorno recorta el relleno en cada dibujo. [Antes y después a 320 y 393 px](comparativa-ilustraciones.png).
 
 Pasan tipos, compilación y las 38 pruebas de navegador. En las capturas se comprobó que cada relleno usa su propio contorno al coexistir las miniaturas y el panel. La compilación pesa 40 714 B de JS y CSS propios en cada idioma, dentro del límite de 40 KiB.
+
+## Reconocimiento de medidas habituales
+
+Al ajustar la receta de 6 a 8 raciones, los huevos muestran un huevo con «×5» junto al vasito con la parte batida. La cuchara de vainilla y la barra de mantequilla muestran un dibujo entero y otro con la porción marcada. A 6 raciones, las tres medidas tienen su icono junto al nombre. [Comparativa a 393 px](reconocimiento-medidas.png).
+
+El reconocimiento cubre variantes como «una cuchara», «cucharita», «tazón», «botella», «bolsa», «tableta» y «rodaja», con sus equivalentes habituales en inglés. El texto copiado conserva las unidades escritas en la receta. Una barra admite una equivalencia en gramos cuando la receta indica su peso por unidad. Los contornos se comparten en el HTML y el JS y CSS propios suman 40 934 B en cada idioma.
+
+Pasan 608 pruebas unitarias, 41 de componentes y las 10 del recorrido de medidas visuales en Chromium de escritorio y móvil. El nuevo caso verifica los tres iconos, la cantidad exacta del panel, la devolución del foco, la copia completa y el ancho de 320 px.

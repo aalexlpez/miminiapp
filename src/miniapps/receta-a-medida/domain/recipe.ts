@@ -34,8 +34,28 @@ const range = new RegExp(
 const preparation = /^(?:preparación|instrucciones|method|directions)\s*:?$/i;
 const note =
   /^(?:(?:para|for)\s+\p{L}|\d+\s*(?:°\s*[cf]|min(?:utos?|utes?)?\b|horas?\b|hours?\b)|\d+[.)]\s+)/iu;
-const packages =
-  'botes?|tarros?|jars?|latas?|cans?|tins?|sobres?|packets?|sachets?';
+const packageNames = {
+  jar: 'botes?|tarros?|frascos?|botellas?|jars?|bottles?',
+  can: 'latas?|cans?|tins?',
+  packet: 'sobres?|bolsas?|packets?|sachets?|bags?',
+  bar: 'barras?|tabletas?|pastillas?|bloques?|bars?|sticks?|blocks?',
+};
+export type MeasureKind =
+  | keyof typeof packageNames
+  | 'yogurt'
+  | 'cup'
+  | 'spoon'
+  | 'egg'
+  | 'onion'
+  | 'piece';
+const packages = Object.values(packageNames).join('|');
+const packagePatterns = Object.entries(packageNames).map(
+  ([kind, names]) =>
+    [
+      kind as keyof typeof packageNames,
+      new RegExp(`^(?:${names})\\b`, 'i'),
+    ] as const,
+);
 const packageQuantity = String.raw`(\d+(?:[.,]\d+)?)\s*(kg|mg|g|ml|l|oz)\b`;
 const inlinePackage = new RegExp(
   String.raw`^(${packages})\s+(?:de|of)\s+${packageQuantity}`,
@@ -46,11 +66,54 @@ const perPackage = new RegExp(
   'i',
 );
 
-export function packageKind(name: string) {
-  if (/^(?:botes?|tarros?|jars?)\b/i.test(name)) return 'jar';
-  if (/^(?:latas?|cans?|tins?)\b/i.test(name)) return 'can';
-  if (/^(?:sobres?|packets?|sachets?)\b/i.test(name)) return 'packet';
-  return null;
+function packageKind(name: string) {
+  return packagePatterns.find(([, pattern]) => pattern.test(name))?.[0] ?? null;
+}
+
+export function kitchenMeasureKind(
+  unit: string | null,
+  name: string,
+): MeasureKind | null {
+  const measure = (unit ?? name)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/\s+/g, ' ');
+  if (/^(?:vasos? de yogur|yogh?urt (?:cup|pot)s?)\b/i.test(measure))
+    return 'yogurt';
+  if (/^(?:(?:taza|vaso|cup|bowl)s?|(?:tazon|glass)(?:es)?)\b/i.test(measure))
+    return 'cup';
+  if (
+    /^(?:cuchar(?:a|ada|adita|ita|illa)s?|cucharon(?:es)?|(?:cda|cdta|cdita)s?|tb?sp|(?:(?:table|tea)?spoon|ladle)s?)\b/i.test(
+      measure,
+    )
+  )
+    return 'spoon';
+  if (unit) return null;
+  if (
+    /^(?:huevos?(?: (?:de (?:gallina|codorniz)|(?:campero|campesino|grande|mediano|pequeno)s?|[sml]|xl))?|(?:(?:whole|large|medium|small|free[- ]range) )*eggs?)$/i.test(
+      measure,
+    )
+  )
+    return 'egg';
+  if (
+    /^(?:cebollas?(?: (?:blanca|roja|morada|dulce|pequena|mediana|grande)s?)?|(?:(?:white|red|yellow|sweet|small|medium|large) )?onions?)$/i.test(
+      measure,
+    )
+  )
+    return 'onion';
+  if (
+    /^(?:(?:rebanada|rodaja|loncha|diente|gajo|trozo|pieza|slice|clove|wedge|chunk|piece|unit|portion)s?|(?:unidad|porcion)(?:es)?)\b/i.test(
+      measure,
+    )
+  )
+    return 'bar';
+  if (
+    /^(?:(?:manzana|pera|tomate|naranja|lima|papa|patata|zanahoria|pepino|pimiento|platano|aguacate|berenjena|fresa|apple|pear|orange|lemon|lime|carrot|cucumber|pepper|banana|avocado|aubergine|eggplant)s?|(?:limon|tomato|potato)(?:es)?|mango(?:e?s)?|strawberr(?:y|ies))$/i.test(
+      measure,
+    )
+  )
+    return 'piece';
+  return packageKind(measure);
 }
 
 export function parseIngredient(raw: string): RecipeLine {
@@ -66,13 +129,17 @@ export function parseIngredient(raw: string): RecipeLine {
   }
 
   const match = range.exec(content);
-  if (!match) {
+  const word = !match && /^(?:una?|an?|one)(?=\s)/i.exec(content)?.[0];
+  if (
+    !match &&
+    (!word || !kitchenMeasureKind(null, content.slice(word.length).trimStart()))
+  ) {
     return /[\d¼-¾⅐-⅞]/u.test(content)
       ? { kind: 'review', raw, reason: 'quantity' }
       : { kind: 'unchanged', raw };
   }
 
-  const [, first, last] = match;
+  const [prefix, first, last] = match ?? [word || '', '1'];
   if (
     ambiguousSeparator.test(first) ||
     (last && ambiguousSeparator.test(last))
@@ -81,7 +148,7 @@ export function parseIngredient(raw: string): RecipeLine {
   }
   const start = readAmount(first);
   const end = last ? readAmount(last) : null;
-  const after = content.slice(match[0].length);
+  const after = content.slice(prefix.length);
   const suffix = after.trimStart();
   const measure = unit.exec(suffix)?.[0] ?? null;
   const name = measure ? suffix.slice(measure.length).trimStart() : suffix;

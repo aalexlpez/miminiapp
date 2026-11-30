@@ -6,7 +6,12 @@ import {
   multiply,
   servingsFactor,
 } from '../domain/amount';
-import { parseIngredient, readRecipe, scaleIngredient } from '../domain/recipe';
+import {
+  kitchenMeasureKind,
+  parseIngredient,
+  readRecipe,
+  scaleIngredient,
+} from '../domain/recipe';
 
 function ingredient(text: string) {
   const line = parseIngredient(text);
@@ -26,6 +31,54 @@ describe('recipe resizer domain', () => {
     ['1½ vasos de leche', 3n, 2n],
   ] as const)('reads %s', (text, top, bottom) => {
     expect(ingredient(text).quantities).toEqual([amount(top, bottom)]);
+  });
+
+  it.each([
+    ['4 huevos', 'egg'],
+    ['an egg', 'egg'],
+    ['2 huevos camperos', 'egg'],
+    ['2 huevos   pequeños', 'egg'],
+    ['one free-range egg', 'egg'],
+    ['1 cuchara de vainilla', 'spoon'],
+    ['una cuchara de vainilla', 'spoon'],
+    ['2 cucharitas de miel', 'spoon'],
+    ['a teaspoon of oil', 'spoon'],
+    ['1 barra de mantequilla', 'bar'],
+    ['one stick of butter', 'bar'],
+    ['3 rodajas de limón', 'bar'],
+    ['a clove of garlic', 'bar'],
+    ['un vaso de yogur de leche', 'yogurt'],
+    ['1 tazón de harina', 'cup'],
+    ['1 botella de agua', 'jar'],
+    ['1 bolsa de harina', 'packet'],
+    ['1 aguacate', 'piece'],
+    ['100 g de mantequilla', null],
+    ['2 egg whites', null],
+    ['2 claras de huevo', null],
+  ] as const)('uses the corresponding measurement for %s', (text, kind) => {
+    const row = ingredient(text);
+    expect(kitchenMeasureKind(row.unit, row.after.trim())).toBe(kind);
+    if (/^(?:una?|an?|one) /.test(text)) {
+      expect(row.quantities).toEqual([amount(1n)]);
+      expect(row.after).toBe(text.slice(text.indexOf(' ')));
+    }
+  });
+
+  it('keeps qualitative instructions and applies only declared package weights', () => {
+    for (const raw of [
+      'una pizca de sal',
+      'un chorrito de aceite',
+      'a pinch of salt',
+    ]) {
+      expect(parseIngredient(raw)).toEqual({ kind: 'unchanged', raw });
+    }
+    expect(ingredient('1 barra de mantequilla').packageContent).toBeUndefined();
+    expect(
+      ingredient('1 barra de 125 g de mantequilla').packageContent,
+    ).toEqual({
+      amount: amount(125n),
+      unit: 'g',
+    });
   });
 
   it.each(['1,500 g de harina', '1.500 g de harina', '1 500 g de harina'])(

@@ -1,0 +1,64 @@
+---
+import type { MeasureKind } from './domain/recipe';
+
+// The silhouettes are shared by every row and by the measurement dialog.
+const vessels: Record<
+  Exclude<MeasureKind, 'onion' | 'piece'>,
+  [string, string]
+> = {
+  jar: [
+    'M17 8H51V17Q57 22 57 28V58Q57 63 51 63H17Q11 63 11 58V28Q11 22 17 17Z',
+    'M17 17H51M23 11V14M30 11V14M38 11V14M45 11V14',
+  ],
+  can: [
+    'M12 17Q12 10 34 10Q56 10 56 17V57Q56 64 34 64Q12 64 12 57Z',
+    'M12 17Q12 24 34 24Q56 24 56 17M12 54Q34 60 56 54M29 16Q29 13 36 14Q40 17 34 18Z',
+  ],
+  packet: [
+    'M13 8H55L51 13L56 16L53 21L58 62L54 65H14L10 62L13 44L9 27Z',
+    'M13 19H49M14 59H54M18 11V16M24 11V16M30 11V16M36 11V16M42 11V16',
+  ],
+  yogurt: [
+    'M9 13H59V19H55L49 59Q48 63 44 63H24Q20 63 19 59L13 19H9Z',
+    'M13 19H55M19 55Q34 58 49 55',
+  ],
+  cup: [
+    'M9 13H53L48 59Q48 63 43 63H24Q20 63 19 59L14 20Z',
+    'M52 22H55Q62 22 62 30V37Q62 44 50 47M23 25H29M23 33H27M24 41H30M24 49H28',
+  ],
+  egg: [
+    'M13 14H55L50 59Q49 63 44 63H24Q19 63 18 59Z',
+    'M24 24H30M25 33H29M26 42H32M26 51H30',
+  ],
+  bar: [
+    'M19 18L31 7H49V53L37 64H19Z',
+    'M19 18H37L49 7M37 18V64M23 26H29M23 36H27M23 46H29',
+  ],
+  spoon: [
+    'M34 4a12 16 0 1 1 0 32a12 16 0 1 1 0-32Z',
+    'M31 36L30 61Q30 67 34 67Q38 67 38 61L37 36',
+  ],
+};
+---
+
+<svg width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    {Object.entries(vessels).map(([kind, [outline, detail]]) => (
+      <>
+        <path id={`rm-shape-${kind}`} d={outline} />
+        <path id={`rm-detail-${kind}`} d={detail} />
+      </>
+    ))}
+    <path
+      id="rm-egg-shell"
+      d="M13 44C13 30 22 8 33 8C45 8 55 28 55 44C55 57 48 65 34 65C21 65 13 57 13 44Z"
+    />
+    <path id="rm-egg-light" d="M21 37Q23 25 29 20" />
+    <path
+      id="rm-onion-rings"
+      d="M16 39a18 18 0 1 0 36 0a18 18 0 1 0-36 0M23 39a11 11 0 1 0 22 0a11 11 0 1 0-22 0"
+    />
+    <path id="rm-onion-top" d="M27 16c3-3 4-6 4-10 5 2 8 6 9 10Z" />
+    <path id="rm-fruit-top" d="M33 15Q31 9 27 7M33 15Q34 6 45 7Q44 16 33 15Z" />
+  </defs>
+</svg>

@@ -26,6 +26,7 @@ import {
 } from './domain/amount';
 import {
   findReference,
+  kitchenMeasureKind,
   readRecipe,
   scaleIngredient,
   type Ingredient,
@@ -33,9 +34,9 @@ import {
 import {
   visualMeasure,
   visualMeasureInstruction,
-  visualMeasureKind,
   VisualMeasureDialog,
   VisualMeasureDrawing,
+  VisualMeasureIcon,
   type VisualMeasure,
 } from './VisualMeasure';
 
@@ -274,7 +275,7 @@ export default function App({
       lines.map((row) => {
         if (row.kind !== 'amount') return null;
         const name = row.after.trim();
-        const measureKind = visualMeasureKind({ unit: row.unit, name });
+        const measureKind = kitchenMeasureKind(row.unit, name);
         return {
           name,
           measureKind,
@@ -1017,7 +1018,14 @@ export default function App({
                     <strong>{displayed}</strong>
                   ) : null}
                   <div className="rm-row-description">
-                    <span className="rm-ingredient-name">{title}</span>
+                    <span className="rm-ingredient-name">
+                      {showHelp &&
+                        measureKind &&
+                        (!measure || (isEgg && !measure.whole)) && (
+                          <VisualMeasureIcon kind={measureKind} />
+                        )}
+                      {title}
+                    </span>
                     {packetNote && <small>{packetNote[1]}</small>}
                     {kitchenText && (
                       <small className="rm-kitchen-amount">{kitchenText}</small>
