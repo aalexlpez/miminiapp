@@ -42,6 +42,8 @@ const graduated = /^(?:kg|mg|g|ml|cl|dl|l|oz|lbs?|fl oz)$/i;
 const wholeEgg =
   /^(?:huevos?(?:\s+(?:grandes?|medianos?|pequeños?))?|(?:(?:large|medium|small)\s+)?eggs?)$/i;
 const packet = /^(?:sobres?|packets?)\b/i;
+const kitchenPiece =
+  /^(?:cebollas?|tomates?|papas?|patatas?|zanahorias?|lim[oó]n(?:es)?|manzanas?|botes?|latas?|onions?|tomato(?:es)?|potato(?:es)?|carrots?|lemons?|apples?|jars?|cans?)(?:\s|$)/i;
 
 function selectCopyText(node: HTMLTextAreaElement | null) {
   node?.focus();
@@ -81,6 +83,25 @@ function portionTip(
     .replace('{fraction}', formatAmount({ top: rest, bottom }, locale).text);
 }
 
+function explainAmount(
+  { top, bottom }: Amount,
+  labels: RecipeLabels['kitchenAmount'],
+  isPiece: boolean,
+) {
+  if (bottom === 1n) return null;
+  const ratio = `${top % bottom}/${bottom}`;
+  const exact: Readonly<Partial<Record<string, string>>> = labels.exact;
+  const pieces: Readonly<Partial<Record<string, string>>> = labels.pieces;
+  const part = exact[ratio] ?? (isPiece ? pieces[ratio] : undefined);
+  if (!part) return null;
+
+  const whole = top / bottom;
+  if (!whole) return part.charAt(0).toUpperCase() + part.slice(1);
+  return (ratio === '1/2' ? labels.halfWithWhole : labels.withWhole)
+    .replace('{whole}', String(whole))
+    .replace('{part}', part);
+}
+
 export default function App({
   locale,
   labels,
@@ -109,6 +130,7 @@ export default function App({
     use,
     cancel,
     originalAmount,
+    kitchenAmount,
     reference,
     separator,
     review,
@@ -164,6 +186,9 @@ export default function App({
   });
   const [lostReference, setLostReference] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [editorMotion, setEditorMotion] = useState<
+    'edit' | 'result' | 'reset' | 'undo' | null
+  >(null);
   const [toolbarInFlow, setToolbarInFlow] = useState(false);
   const [copyResult, setCopyResult] = useState<
     { status: 'pending' | 'copied' } | { status: 'manual'; text: string } | null
@@ -263,6 +288,7 @@ export default function App({
         const isPacket = packet.test(name);
         return {
           name,
+          isKitchenPiece: !row.unit && kitchenPiece.test(name),
           isEgg: wholeEgg.test(name),
           isPacket,
           packetNote: isPacket ? /\s+(\([^()]+\))$/.exec(name) : null,
@@ -443,6 +469,7 @@ export default function App({
 
   function showResult() {
     setCollapsed(true);
+    setEditorMotion('result');
     setToolbarInFlow(false);
     heading.current?.focus({ preventScroll: true });
     if (window.matchMedia?.('(max-width: 47.999rem)').matches) {
@@ -492,6 +519,7 @@ export default function App({
   return (
     <div
       className="rm-workspace"
+      data-editor-motion={editorMotion ?? undefined}
       ref={initializeSession}
       onPointerDown={updateTouchFeedback}
       onPointerUp={updateTouchFeedback}
@@ -544,25 +572,27 @@ export default function App({
           </h2>
           {collapsed && (
             <button
-              className="rm-mobile rm-edit-source"
+              className="rm-mobile rm-edit-source rm-press"
               type="button"
               aria-label={editSource}
               aria-controls="rm-source-body"
               aria-expanded={false}
               onClick={() => {
                 setCollapsed(false);
+                setEditorMotion('edit');
                 requestAnimationFrame(() => input.current?.focus());
               }}
             >
-              {edit}
+              <span>{edit}</span>
             </button>
           )}
         </div>
         <div
           id="rm-source-body"
-          className={collapsed ? 'rm-source-collapsed' : undefined}
+          className={`rm-source-body${collapsed ? ' rm-source-collapsed' : ''}`}
         >
           <button
+            className="rm-press"
             type="button"
             onClick={() => {
               setDraft(null);
@@ -576,7 +606,7 @@ export default function App({
               showResult();
             }}
           >
-            {example}
+            <span>{example}</span>
           </button>
           <label htmlFor="rm-text">{paste}</label>
           <p id="rm-help">{help}</p>
@@ -616,6 +646,7 @@ export default function App({
           )}
           <div className="rm-actions">
             <button
+              className="rm-press"
               type="button"
               disabled={!recipe.text && !recipe.original}
               onClick={() => {
@@ -623,31 +654,34 @@ export default function App({
                 setDraft(null);
                 setLostReference(false);
                 setUndo(shown);
+                setEditorMotion('reset');
                 input.current?.focus();
               }}
             >
-              {reset}
+              <span>{reset}</span>
             </button>
             {undo && (
               <button
+                className="rm-undo rm-press"
                 type="button"
                 onClick={() => {
                   changeRecipe(undo);
+                  setEditorMotion('undo');
                   input.current?.focus();
                 }}
               >
-                {undoLabel}
+                <span>{undoLabel}</span>
               </button>
             )}
             {!!lines.length && (
               <button
-                className="rm-mobile"
+                className="rm-mobile rm-view-result rm-press"
                 type="button"
                 aria-controls="rm-source-body"
                 aria-expanded={!collapsed}
                 onClick={showResult}
               >
-                {viewResult}
+                <span>{viewResult}</span>
               </button>
             )}
           </div>
@@ -865,7 +899,7 @@ export default function App({
         {!recipe.original && !confirmed && hasAmounts && <p>{noOrigin}</p>}
         {!hasAmounts && lines.length > 0 && <p>{noAmounts}</p>}
         {hasAmounts && <p>{hint}</p>}
-        {!lines.length && <p>{blank}</p>}
+        {!lines.length && <p className="rm-empty-result">{blank}</p>}
         <ul className="rm-lines">
           {lines.map((row, index) => {
             if (row.kind === 'preparation') return null;
@@ -893,8 +927,14 @@ export default function App({
               );
             }
             const { scaled, current, detail } = adjustedIngredient(row);
-            const { original, name, isEgg, isPacket, packetNote } =
-              ingredientInfo[index]!;
+            const {
+              original,
+              name,
+              isEgg,
+              isPacket,
+              isKitchenPiece,
+              packetNote,
+            } = ingredientInfo[index]!;
             const unique = !duplicateAmounts.has(row.raw);
             const editing = draft?.index === index;
             const isReference = row === referenceRow;
@@ -904,6 +944,10 @@ export default function App({
             const tip =
               !end && tipTemplates
                 ? portionTip(amount, tipTemplates, locale)
+                : null;
+            const kitchenText =
+              !draft && !tip && !detail && !end
+                ? explainAmount(amount, kitchenAmount, isKitchenPiece)
                 : null;
             return (
               <li
@@ -953,6 +997,9 @@ export default function App({
                       {packetNote ? name.slice(0, packetNote.index) : name}
                     </span>
                     {packetNote && <small>{packetNote[1]}</small>}
+                    {kitchenText && (
+                      <small className="rm-kitchen-amount">{kitchenText}</small>
+                    )}
                     {(isReference || current !== original) && (
                       <div className="rm-row-context">
                         {isReference && (

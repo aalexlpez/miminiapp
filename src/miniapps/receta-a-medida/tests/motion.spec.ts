@@ -1,5 +1,59 @@
 import { expect, test } from '../../../../tests/e2e/fixtures';
 
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`explains kitchen fractions and guides editor changes with ${motion}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 393, height: 850 });
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto('/es/apps/receta-a-medida/');
+    await expect(page.locator('.rm-workspace[data-ready]')).toBeVisible();
+
+    const source = page.getByLabel('Pega los ingredientes');
+    await source.fill(
+      '½ bote de tomate frito\n2 kilo de muslos\n1½ cebolla\n2 tazas de arroz',
+    );
+    await page.locator('#rm-original').fill('4');
+    await page.getByRole('button', { name: 'Ver ajuste' }).click();
+    await expect(source).toBeHidden();
+    await expect(page.locator('.rm-summary')).toHaveCSS(
+      'animation-name',
+      motion === 'reduce' ? 'none' : 'rm-editor-panel-in',
+    );
+    const edit = page.getByRole('button', { name: 'Editar ingredientes' });
+    await expect(edit).toHaveCSS(
+      'animation-name',
+      motion === 'reduce' ? 'none' : 'rm-editor-control-in',
+    );
+
+    await page.locator('#rm-target').fill('7');
+    await expect(page.getByText('2 y un poco más de la mitad')).toBeVisible();
+    await expect(page.getByText('Casi la medida entera')).toBeVisible();
+    await expect(page.getByText('3 y medio', { exact: true })).toHaveCount(2);
+    await expect(
+      page.getByRole('button', { name: /2⅝ · Cambiar cantidad cebolla/ }),
+    ).toBeVisible();
+
+    await edit.click();
+    await expect(source).toBeFocused();
+    await expect(page.locator('#rm-source-body')).toHaveCSS(
+      'animation-name',
+      motion === 'reduce' ? 'none' : 'rm-editor-panel-in',
+    );
+    await page.getByRole('button', { name: 'Empezar otra vez' }).click();
+    await expect(source).toHaveValue('');
+    await expect(source).toBeFocused();
+    const undo = page.getByRole('button', { name: 'Deshacer' });
+    await expect(undo).toHaveCSS(
+      'animation-name',
+      motion === 'reduce' ? 'none' : 'rm-editor-control-in',
+    );
+    await undo.click();
+    await expect(page.getByText('2 y un poco más de la mitad')).toBeVisible();
+    await expect(source).toBeFocused();
+  });
+}
+
 test('keeps the touch target still and marks only confirmed measures', async ({
   page,
 }) => {

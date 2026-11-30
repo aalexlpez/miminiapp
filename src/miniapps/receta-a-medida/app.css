@@ -240,6 +240,12 @@
   font-size: 0.875rem;
   font-weight: 550;
 }
+.rm-lines .rm-kitchen-amount {
+  margin-block: 0.12rem;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
 .rm-exact {
   font-size: 0.875rem;
 }
@@ -370,6 +376,24 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .rm-edit-source,
+  .rm-view-result,
+  .rm-undo,
+  [data-editor-motion='reset'] .rm-empty-result {
+    animation: rm-editor-control-in 180ms var(--rm-motion-ease) both;
+  }
+  [data-editor-motion='edit'] .rm-source-body,
+  [data-editor-motion='reset'] .rm-source-body,
+  [data-editor-motion='result'] .rm-summary,
+  [data-editor-motion='undo'] .rm-summary {
+    animation: rm-editor-panel-in 220ms var(--rm-motion-ease) both;
+  }
+  .rm-source-panel button.rm-press {
+    transition:
+      opacity 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
   .rm-press > span:not(.rm-reference-point) {
     transition: transform 90ms ease-out;
   }
@@ -392,6 +416,19 @@
   }
   .rm-copy-button[data-copied] .rm-copy-confirmation {
     animation: rm-number-in 160ms var(--rm-motion-ease);
+  }
+}
+
+@keyframes rm-editor-control-in {
+  from {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes rm-editor-panel-in {
+  from {
+    opacity: 0.45;
   }
 }
 

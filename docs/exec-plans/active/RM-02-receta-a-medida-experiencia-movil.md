@@ -1,6 +1,6 @@
 # RM-02 · Receta a medida · Experiencia móvil
 
-**Estado** `En curso` · **Fecha y actualización** 29 de noviembre de 2026 · **Responsable de aprobación** Propietario de MiMiniApp.
+**Estado** `En curso` · **Creado** 29 de noviembre de 2026 · **Actualizado** 30 de noviembre de 2026 · **Responsable de aprobación** Propietario de MiMiniApp.
 
 **Rama y base** `feature/rm02-receta-a-medida` parte del staging `69e739ca283675ad79bfd450c8bddbe3cb8057e3`, árbol `47fcc7d188fd2655ff0d1a25369fa493012c8494`. El árbol coincide con la candidata `c1d36a9`. Esa es la base de la auditoría visual, hecha en Chromium en un solo contexto. Para I3, la rama se actualiza por fast-forward al staging `49f1180c30e41586a8b9a9d6df1bf82bee6e5ce9`, que incorpora I2.
 
@@ -132,3 +132,4 @@ Se preservan el motor de fracciones, el ajuste por raciones o referencia, el tex
 | 2026-11-29 | `En curso` | I5 supera CI y el propietario autoriza I6. Se contrasta la base publicada y se corrigen dos regresiones reproducibles de rendimiento y visibilidad del campo enfocado. |
 | 2026-11-29 | `En curso` | Termina la regresión local de I6. El propietario solicita publicar la candidata en staging por la PR #37. |
 | 2026-11-29 | `En curso` | La PR #37 se fusiona tras la autorización del propietario. El manifiesto y el recorrido HTTPS de staging confirman `91da311`. Sigue pendiente la matriz física de I6. |
+| 2026-11-30 | `En curso` | En la revisión de la versión publicada, el propietario señala las fracciones poco intuitivas y las apariciones instantáneas de los controles del editor. El ajuste de I6 incorpora lecturas de cocina junto a la cifra exacta y transiciones al editar, ver el resultado y reiniciar. La revisión manual en Chromium cubre claro y oscuro a 320 y 393 px. `npm run verify` pasa con 196 pruebas de navegador, incluidas las transiciones con movimiento normal y reducido. El cambio queda en la rama de trabajo. |
