@@ -47,11 +47,6 @@ const empty: Recipe = {
   isExample: false,
 };
 const graduated = /^(?:kg|mg|g|ml|cl|dl|l|oz|lbs?|fl oz)$/i;
-const wholeEgg =
-  /^(?:huevos?(?:\s+(?:grandes?|medianos?|pequeños?))?|(?:(?:large|medium|small)\s+)?eggs?)$/i;
-const packet = /^(?:sobres?|packets?)\b/i;
-const kitchenPiece =
-  /^(?:cebollas?|tomates?|papas?|patatas?|zanahorias?|lim[oó]n(?:es)?|manzanas?|botes?|latas?|onions?|tomato(?:es)?|potato(?:es)?|carrots?|lemons?|apples?|jars?|cans?)(?:\s|$)/i;
 
 function selectCopyText(node: HTMLTextAreaElement | null) {
   node?.focus();
@@ -73,34 +68,14 @@ function updateTouchFeedback(event: PointerEvent<HTMLDivElement>) {
   );
 }
 
-function portionTip(
-  { top, bottom }: Amount,
-  templates: RecipeLabels['eggTip'],
-  locale: Locale,
-) {
-  const rest = top % bottom;
-  if (!rest) return null;
-  const whole = top / bottom;
-  const template = !whole
-    ? templates.fraction
-    : whole === 1n
-      ? templates.one
-      : templates.many;
-  return template
-    .replace('{whole}', String(whole))
-    .replace('{fraction}', formatAmount({ top: rest, bottom }, locale).text);
-}
-
 function explainAmount(
   { top, bottom }: Amount,
   labels: RecipeLabels['kitchenAmount'],
-  isPiece: boolean,
 ) {
   if (bottom === 1n) return null;
   const ratio = `${top % bottom}/${bottom}`;
   const exact: Readonly<Partial<Record<string, string>>> = labels.exact;
-  const pieces: Readonly<Partial<Record<string, string>>> = labels.pieces;
-  const part = exact[ratio] ?? (isPiece ? pieces[ratio] : undefined);
+  const part = exact[ratio];
   if (!part) return null;
 
   const whole = top / bottom;
@@ -154,8 +129,6 @@ export default function App({
     serving,
     servings,
     lost,
-    eggTip,
-    packetTip,
     noOrigin,
     change,
     visualMeasure: visualWords,
@@ -188,6 +161,7 @@ export default function App({
     name: string;
     measure: VisualMeasure;
     exact: string;
+    practical: string | null;
     opener: HTMLButtonElement;
   } | null>(null);
   const [draft, setDraft] = useState<{
@@ -300,14 +274,12 @@ export default function App({
       lines.map((row) => {
         if (row.kind !== 'amount') return null;
         const name = row.after.trim();
-        const isPacket = packet.test(name);
+        const measureKind = visualMeasureKind({ unit: row.unit, name });
         return {
           name,
-          isKitchenPiece: !row.unit && kitchenPiece.test(name),
-          measureKind: visualMeasureKind({ unit: row.unit, name }),
-          isEgg: wholeEgg.test(name),
-          isPacket,
-          packetNote: isPacket ? /\s+(\([^()]+\))$/.exec(name) : null,
+          measureKind,
+          packetNote:
+            measureKind === 'packet' ? /\s+(\([^()]+\))$/.exec(name) : null,
           original: row.quantities
             .map((value) => formatAmount(value, locale).text)
             .join('–'),
@@ -943,29 +915,53 @@ export default function App({
               );
             }
             const { scaled, current, detail } = adjustedIngredient(row);
-            const {
-              original,
-              name,
-              isEgg,
-              isPacket,
-              isKitchenPiece,
-              measureKind,
-              packetNote,
-            } = ingredientInfo[index]!;
+            const { original, name, measureKind, packetNote } =
+              ingredientInfo[index]!;
+            const title = packetNote ? name.slice(0, packetNote.index) : name;
             const unique = !duplicateAmounts.has(row.raw);
             const editing = draft?.index === index;
             const isReference = row === referenceRow;
             const pulsing = referencePulse.index === index;
             const [amount, end] = scaled.quantities;
-            const measure = end ? null : visualMeasure(measureKind, amount);
-            const tipTemplates = isEgg ? eggTip : isPacket ? packetTip : null;
-            const tip =
-              !end && tipTemplates
-                ? portionTip(amount, tipTemplates, locale)
+            // Keep help rows compact while the reference field is being edited.
+            const showHelp = !end && !draft;
+            const measure = showHelp
+              ? visualMeasure(measureKind, amount)
+              : null;
+            const isEgg = measureKind === 'egg';
+            const eggHelp = showHelp && isEgg && !measure && amount.bottom > 1n;
+            const simpler =
+              showHelp &&
+              !isReference &&
+              !measure &&
+              !detail &&
+              amount.bottom > 2n &&
+              !graduated.test(row.unit ?? '')
+                ? formatAmount(amount, locale, 'graduated')
+                : null;
+            const displayed = simpler
+              ? (simpler.approximate ? '≈ ' : '') + simpler.text
+              : current;
+            const exact = displayed !== current ? current : detail;
+            const content = row.packageContent;
+            const converted =
+              content && showHelp
+                ? formatAmount(
+                    multiply(amount, content.amount),
+                    locale,
+                    'graduated',
+                  )
+                : null;
+            const practical =
+              content && converted
+                ? visualWords[content.unit].replace(
+                    '{amount}',
+                    (converted.approximate ? '≈ ' : '') + converted.text,
+                  )
                 : null;
             const kitchenText =
-              !draft && !tip && !detail && !end && !measure
-                ? explainAmount(amount, kitchenAmount, isKitchenPiece)
+              !draft && !eggHelp && !exact && !end && !measure && !practical
+                ? explainAmount(amount, kitchenAmount)
                 : null;
             return (
               <li
@@ -975,7 +971,7 @@ export default function App({
               >
                 <div
                   className="rm-row"
-                  data-approximate={detail ? '' : undefined}
+                  data-approximate={exact ? '' : undefined}
                   data-visual={measure ? '' : undefined}
                 >
                   {measure && (
@@ -993,7 +989,7 @@ export default function App({
                       aria-label={
                         measure
                           ? visualWords.adjust + ' · ' + name
-                          : current + ' · ' + change + ' ' + name
+                          : displayed + ' · ' + change + ' ' + name
                       }
                       ref={amountButtonRefs[index]}
                       onClick={() => {
@@ -1008,7 +1004,7 @@ export default function App({
                         className="rm-amount-value"
                         key={isReference ? `value-${current}` : undefined}
                       >
-                        {measure ? visualWords.adjust : current}
+                        {measure ? visualWords.adjust : displayed}
                       </span>
                       <span
                         className="rm-reference-point"
@@ -1018,19 +1014,19 @@ export default function App({
                       />
                     </button>
                   ) : !measure ? (
-                    <strong>{current}</strong>
+                    <strong>{displayed}</strong>
                   ) : null}
                   <div className="rm-row-description">
-                    <span className="rm-ingredient-name">
-                      {packetNote ? name.slice(0, packetNote.index) : name}
-                    </span>
+                    <span className="rm-ingredient-name">{title}</span>
                     {packetNote && <small>{packetNote[1]}</small>}
                     {kitchenText && (
                       <small className="rm-kitchen-amount">{kitchenText}</small>
                     )}
-                    {measure && (
+                    {(measure || practical) && (
                       <small className="rm-kitchen-amount">
-                        {visualMeasureInstruction(measure, visualWords)}
+                        {practical ??
+                          (measure &&
+                            visualMeasureInstruction(measure, visualWords))}
                       </small>
                     )}
                     {(isReference || current !== original) && (
@@ -1047,14 +1043,21 @@ export default function App({
                         )}
                       </div>
                     )}
-                    {tip && <small className="rm-cooking-tip">{tip}</small>}
-                    {shown.isExample && isEgg && !picked && !draft && !tip && (
-                      <small>{exampleTip}</small>
+                    {eggHelp && (
+                      <small className="rm-cooking-tip">
+                        {visualWords.beatExact}
+                      </small>
                     )}
-                    {detail && (
+                    {shown.isExample &&
+                      isEgg &&
+                      !picked &&
+                      !draft &&
+                      !eggHelp &&
+                      !measure && <small>{exampleTip}</small>}
+                    {exact && (
                       <details className="rm-exact">
                         <summary>{exactLabel}</summary>
-                        <span>{detail}</span>
+                        <span>{exact}</span>
                       </details>
                     )}
                     {measure && (
@@ -1065,9 +1068,10 @@ export default function App({
                         aria-label={visualWords.open + ' · ' + name}
                         onClick={(event) =>
                           setMeasureHelp({
-                            name,
+                            name: title,
                             measure,
                             exact: current,
+                            practical,
                             opener: event.currentTarget,
                           })
                         }

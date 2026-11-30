@@ -71,7 +71,7 @@ test('copies the confirmed recipe on the candidate and restores it on reload and
   await page.getByLabel('Raciones de la receta (opcional)').fill('8');
   await page.getByLabel('Raciones que quiero').fill('6');
   const copy = page.getByRole('button', { name: 'Copiar ingredientes' });
-  await page.getByRole('button', { name: /Cambiar cantidad huevos/ }).click();
+  await page.getByRole('button', { name: 'Tengo… · huevos' }).click();
   const available = page.getByLabel('Tengo · huevos');
   await available.fill('2');
   await expect(copy).toBeDisabled();

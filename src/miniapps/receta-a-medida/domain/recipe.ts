@@ -14,6 +14,7 @@ export type Ingredient = {
   after: string;
   unit: string | null;
   quantities: [Amount] | [Amount, Amount];
+  packageContent?: { amount: Amount; unit: 'g' | 'ml' };
 };
 
 export type RecipeLine =
@@ -33,6 +34,24 @@ const range = new RegExp(
 const preparation = /^(?:preparación|instrucciones|method|directions)\s*:?$/i;
 const note =
   /^(?:(?:para|for)\s+\p{L}|\d+\s*(?:°\s*[cf]|min(?:utos?|utes?)?\b|horas?\b|hours?\b)|\d+[.)]\s+)/iu;
+const packages =
+  'botes?|tarros?|jars?|latas?|cans?|tins?|sobres?|packets?|sachets?';
+const packageQuantity = String.raw`(\d+(?:[.,]\d+)?)\s*(kg|mg|g|ml|l|oz)\b`;
+const inlinePackage = new RegExp(
+  String.raw`^(${packages})\s+(?:de|of)\s+${packageQuantity}`,
+  'i',
+);
+const perPackage = new RegExp(
+  String.raw`\(${packageQuantity}\s+(?:por|per)\s+(${packages})\)`,
+  'i',
+);
+
+export function packageKind(name: string) {
+  if (/^(?:botes?|tarros?|jars?)\b/i.test(name)) return 'jar';
+  if (/^(?:latas?|cans?|tins?)\b/i.test(name)) return 'can';
+  if (/^(?:sobres?|packets?|sachets?)\b/i.test(name)) return 'packet';
+  return null;
+}
 
 export function parseIngredient(raw: string): RecipeLine {
   const text = raw.trimStart();
@@ -75,18 +94,29 @@ export function parseIngredient(raw: string): RecipeLine {
     return { kind: 'review', raw, reason: 'quantity' };
   }
 
-  const qualifiers = name
-    .replace(
-      /^((?:latas?|sobres?|botes?|cans?|packets?)\s+(?:de|of)\s+)\d+(?:[.,]\d+)?\s*(?:kg|mg|g|ml|l|oz)\b/i,
-      '$1',
-    )
-    .replace(/\b\d+(?:[.,]\d+)?\s*%/g, '')
-    .replace(
-      /\(\d+(?:[.,]\d+)?\s*(?:kg|mg|g|ml|l|oz)\s*(?:por sobre|per packet)\)/gi,
-      '',
-    );
+  const inline = inlinePackage.exec(name);
+  const per = perPackage.exec(name);
+  const samePackage = !!per && packageKind(name) === packageKind(per[3]);
+  let qualifiers = name
+    .replace(inlinePackage, '$1')
+    .replace(/\b\d+(?:[.,]\d+)?\s*%/g, '');
+  if (samePackage) qualifiers = qualifiers.replace(perPackage, '');
+  // Keep recognizing the original packet note even on other kinds of line.
+  qualifiers = qualifiers.replace(
+    /\(\d+(?:[.,]\d+)?\s*(?:kg|mg|g|ml|l|oz)\s*(?:por sobre|per packet)\)/gi,
+    '',
+  );
   if (/[\d¼-¾⅐-⅞]/u.test(qualifiers))
     return { kind: 'review', raw, reason: 'multiple' };
+  const declared = !per
+    ? inline?.slice(2)
+    : !inline &&
+        samePackage &&
+        !perPackage.test(name.slice(per.index + per[0].length))
+      ? per.slice(1, 3)
+      : undefined;
+  const contentUnit = declared?.[1].toLowerCase();
+  const contentAmount = declared && readAmount(declared[0]);
   return {
     kind: 'amount',
     raw,
@@ -94,6 +124,11 @@ export function parseIngredient(raw: string): RecipeLine {
     after,
     unit: measure,
     quantities: end ? [start, end] : [start],
+    ...(!measure &&
+    (contentUnit === 'g' || contentUnit === 'ml') &&
+    contentAmount?.top
+      ? { packageContent: { amount: contentAmount, unit: contentUnit } }
+      : {}),
   };
 }
 

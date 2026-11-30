@@ -103,7 +103,9 @@ describe('recipe resizer interface', () => {
     expect(screen.getByText('×2¾')).toBeInTheDocument();
     const list = screen.getByRole('list');
     expect(
-      within(list).getByRole('button', { name: /3 7\/16.*cups milk/ }),
+      within(list).getByRole('button', {
+        name: 'See how much to use · cups milk',
+      }),
     ).toBeInTheDocument();
     fireEvent.change(target, { target: { value: '100' } });
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -132,15 +134,17 @@ describe('recipe resizer interface', () => {
     fireEvent.change(target, { target: { value: '13' } });
 
     const eggs = screen.getByRole('button', {
-      name: /4⅞ · Cambiar cantidad huevos/,
+      name: 'Ver cuánto usar · huevos',
     });
     expect(
       within(eggs.closest('li')!).getByText('Original 3'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('4 huevos enteros + ⅞ de otro batido.'),
+      screen.getByText(
+        'Usa 4 huevos enteros. Bate otro y usa la parte marcada.',
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText('1 sobre entero + ⅝ de otro.')).toBeInTheDocument();
+    expect(screen.getByText('Pesa 26 g')).toBeInTheDocument();
     expect(screen.getByText('(16 g por sobre)')).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', { name: 'Copiar ingredientes' }),
@@ -174,7 +178,7 @@ describe('recipe resizer interface', () => {
     expect(
       within(reference.closest('li')!).getByText('Referencia'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Usa ⅔ de un sobre.')).toBeInTheDocument();
+    expect(screen.getByText('Pesa ≈ 10,67 g')).toBeInTheDocument();
     expect(
       screen.queryByText(/huevos? enteros?|Bate un huevo/),
     ).not.toBeInTheDocument();
@@ -199,12 +203,16 @@ describe('recipe resizer interface', () => {
     expect(range.getByText('Original 2–3')).toBeInTheDocument();
     expect(range.queryByRole('button')).not.toBeInTheDocument();
     expect(
-      screen.getByText('2 whole eggs + ¼ of another, beaten.'),
+      screen.getByText(
+        'Use 2 whole eggs. Beat another and use the marked part.',
+      ),
     ).toBeInTheDocument();
+    expect(screen.getByText('Weigh out 24 g')).toBeInTheDocument();
     expect(
-      screen.getByText('1 whole packet + ½ of another.'),
+      screen.getByRole('button', {
+        name: 'See how much to use · packet of vanilla',
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Use ¾ of a packet.')).toBeInTheDocument();
     expect(
       within(screen.getByText('egg whites').closest('li')!).queryByText(
         /beaten|Beat/,
@@ -315,9 +323,7 @@ describe('recipe resizer interface', () => {
       target: { value: '1/7' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Usar cantidad' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: /Cambiar cantidad huevos/ }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Tengo… · huevos' }));
     fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
       target: { value: '2' },
     });

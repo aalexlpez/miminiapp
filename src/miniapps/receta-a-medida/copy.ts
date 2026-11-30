@@ -38,11 +38,6 @@ export const labels = {
         '2/3': 'dos tercios',
         '3/4': 'tres cuartos',
       },
-      pieces: {
-        '3/8': 'un poco menos de la mitad',
-        '5/8': 'un poco más de la mitad',
-        '7/8': 'casi la medida entera',
-      },
       halfWithWhole: '{whole} y medio',
       withWhole: '{whole} y {part}',
     },
@@ -65,16 +60,6 @@ export const labels = {
     serving: 'ración',
     servings: 'raciones',
     lost: 'Se ha quitado la referencia porque la línea cambió o está repetida.',
-    eggTip: {
-      fraction: 'Bate un huevo y usa {fraction}.',
-      one: '{whole} huevo entero + {fraction} de otro batido.',
-      many: '{whole} huevos enteros + {fraction} de otro batido.',
-    },
-    packetTip: {
-      fraction: 'Usa {fraction} de un sobre.',
-      one: '{whole} sobre entero + {fraction} de otro.',
-      many: '{whole} sobres enteros + {fraction} de otro.',
-    },
     noOrigin: 'Indica las raciones originales para ajustar por raciones.',
     change: 'Cambiar cantidad',
     visualMeasure: {
@@ -82,6 +67,18 @@ export const labels = {
       adjust: 'Tengo…',
       close: 'Cerrar',
       marked: 'Usa la parte marcada.',
+      beat: 'Bate un huevo y usa la parte marcada.',
+      beatExact: 'Bate el huevo que haya que dividir y mide la parte indicada.',
+      egg: {
+        one: 'Usa un huevo entero. Bate otro y usa la parte marcada.',
+        many: 'Usa {count} huevos enteros. Bate otro y usa la parte marcada.',
+      },
+      whole: {
+        one: 'Usa una unidad entera y la parte marcada de la siguiente.',
+        many: 'Usa {count} unidades enteras y la parte marcada de la siguiente.',
+      },
+      g: 'Pesa {amount} g',
+      ml: 'Mide {amount} ml',
       jar: {
         one: 'Usa un bote entero y la parte marcada de otro.',
         many: 'Usa {count} botes enteros y la parte marcada de otro.',
@@ -153,11 +150,6 @@ export const labels = {
         '2/3': 'two thirds',
         '3/4': 'three quarters',
       },
-      pieces: {
-        '3/8': 'a little less than half',
-        '5/8': 'a little more than half',
-        '7/8': 'almost a whole one',
-      },
       halfWithWhole: '{whole} and a half',
       withWhole: '{whole} and {part}',
     },
@@ -181,16 +173,6 @@ export const labels = {
     serving: 'serving',
     servings: 'servings',
     lost: 'The reference was removed because the line changed or is duplicated.',
-    eggTip: {
-      fraction: 'Beat an egg and use {fraction} of it.',
-      one: '{whole} whole egg + {fraction} of another, beaten.',
-      many: '{whole} whole eggs + {fraction} of another, beaten.',
-    },
-    packetTip: {
-      fraction: 'Use {fraction} of a packet.',
-      one: '{whole} whole packet + {fraction} of another.',
-      many: '{whole} whole packets + {fraction} of another.',
-    },
     noOrigin: 'Enter the original servings to scale by servings.',
     change: 'Change amount',
     visualMeasure: {
@@ -198,6 +180,18 @@ export const labels = {
       adjust: 'I have…',
       close: 'Close',
       marked: 'Use the marked part.',
+      beat: 'Beat an egg and use the marked part.',
+      beatExact: 'Beat the egg you need to split and measure the amount shown.',
+      egg: {
+        one: 'Use one whole egg. Beat another and use the marked part.',
+        many: 'Use {count} whole eggs. Beat another and use the marked part.',
+      },
+      whole: {
+        one: 'Use one whole unit and the marked part of the next.',
+        many: 'Use {count} whole units and the marked part of the next.',
+      },
+      g: 'Weigh out {amount} g',
+      ml: 'Measure out {amount} ml',
       jar: {
         one: 'Use one whole jar and the marked part of another.',
         many: 'Use {count} whole jars and the marked part of another.',
