@@ -86,6 +86,41 @@ describe('recipe resizer domain', () => {
     ]);
   });
 
+  it('reads package measures only when the contents per package are explicit', () => {
+    expect(ingredient('1/2 bote de 400 g de salsa').packageContent).toEqual({
+      amount: amount(400n),
+      unit: 'g',
+    });
+    expect(
+      ingredient('2 cans of broth (320 ml per can)').packageContent,
+    ).toEqual({
+      amount: amount(320n),
+      unit: 'ml',
+    });
+    expect(
+      ingredient('1 sachet of yeast (16 g per sachet)').packageContent,
+    ).toEqual({
+      amount: amount(16n),
+      unit: 'g',
+    });
+    expect(
+      ingredient('1 sobre de levadura (16 g por sobre)').packageContent,
+    ).toEqual({
+      amount: amount(16n),
+      unit: 'g',
+    });
+    for (const text of [
+      '1 bote de salsa',
+      '1 bote de 1,500 g de salsa',
+      '1 bote de salsa (16 g por sobre)',
+      '1 sobre de 14 g de levadura (16 g por sobre)',
+      '1 sobre de levadura (16 g por sobre) (18 g por sobre)',
+    ]) {
+      expect(ingredient(text).packageContent, text).toBeUndefined();
+    }
+    expect(parseIngredient('2 cans of tomatoes (480 g)').kind).toBe('review');
+  });
+
   it('rejects over-limit input and counts Unicode code points', () => {
     expect(readRecipe('🍋'.repeat(4000)).error).toBeUndefined();
     expect(readRecipe('🍋'.repeat(4001)).error).toBe('characters');

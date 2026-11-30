@@ -100,7 +100,7 @@ test('EN scales servings, retains the last valid result and reflows', async ({
   for (const width of [320, 393, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await expect(
-      page.getByRole('button', { name: /3 7\/16.*cups milk/ }),
+      page.getByRole('button', { name: 'See how much to use · cups milk' }),
     ).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
