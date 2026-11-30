@@ -53,8 +53,11 @@ test('downloads a branded recipe and keeps the original steps while offline', as
     exact: true,
   });
   const copy = page.getByRole('button', { name: 'Copiar ingredientes' });
-  expect((await button.boundingBox())!.y).toBeLessThan(
-    (await copy.boundingBox())!.y,
+  await expect(page.locator('.rm-toolbar')).toHaveCSS('position', 'fixed');
+  await expect(page.locator('.rm-toolbar').getByRole('button')).toHaveCount(1);
+  const last = (await page.locator('.rm-lines > li').last().boundingBox())!;
+  expect((await copy.boundingBox())!.y).toBeGreaterThanOrEqual(
+    last.y + last.height,
   );
   const [download] = await Promise.all([
     page.waitForEvent('download'),
