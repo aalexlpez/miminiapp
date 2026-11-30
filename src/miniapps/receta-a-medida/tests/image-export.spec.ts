@@ -128,6 +128,8 @@ test('can retry a failed image export of an adjustment by ingredient', async ({
 }) => {
   await recordDrawnText(page);
   await page.addInitScript(() => {
+    Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
+    Object.defineProperty(document, 'fonts', { value: undefined });
     const toBlob = HTMLCanvasElement.prototype.toBlob;
     let first = true;
     HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
