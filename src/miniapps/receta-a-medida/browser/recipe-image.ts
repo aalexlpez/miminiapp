@@ -62,8 +62,16 @@ const amountFont = '700 19px "Space Grotesk", sans-serif';
 
 async function loadImage(src: string) {
   const image = new Image();
-  image.src = src;
-  await image.decode();
+  if (typeof image.decode === 'function') {
+    image.src = src;
+    await image.decode();
+  } else {
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error('Image unavailable'));
+      image.src = src;
+    });
+  }
   return image;
 }
 
@@ -74,9 +82,9 @@ export function prepareImageAssets() {
   assets ??= Promise.all([
     loadImage('/brand/wordmark-compact.svg'),
     loadImage('/brand/receta-a-medida/icon.webp'),
-    document.fonts.load('700 52px "Space Grotesk"'),
-    document.fonts.load(ingredient),
-    document.fonts.load(regular),
+    document.fonts?.load('700 52px "Space Grotesk"'),
+    document.fonts?.load(ingredient),
+    document.fonts?.load(regular),
   ]).then(
     ([logo, icon]) => ({ logo, icon }),
     (error: unknown) => {
