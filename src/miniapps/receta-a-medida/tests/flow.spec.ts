@@ -47,7 +47,17 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
   await expect(available).toBeFocused();
   await available.fill('2');
   await expect(page.getByText('×⅔')).toBeVisible();
-  await page.setViewportSize({ width: 393, height: 480 });
+  await page.setViewportSize({ width: 320, height: 480 });
+  const form = page.locator('#rm-available-form');
+  const cancel = form.getByRole('button', { name: 'Cancelar' });
+  const submit = form.getByRole('button', { name: 'Usar cantidad' });
+  await expect(submit).toBeInViewport({ ratio: 1 });
+  const fieldBox = (await available.boundingBox())!;
+  const cancelBox = (await cancel.boundingBox())!;
+  const submitBox = (await submit.boundingBox())!;
+  expect(submitBox.y).toBeGreaterThan(fieldBox.y + fieldBox.height);
+  expect(submitBox.y).toBeCloseTo(cancelBox.y);
+  expect(submitBox.x).toBeGreaterThan(cancelBox.x + cancelBox.width);
   const fieldInView = () =>
     available.evaluate((input) => {
       const { top, bottom } = input.getBoundingClientRect();
