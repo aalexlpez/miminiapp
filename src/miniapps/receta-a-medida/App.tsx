@@ -598,7 +598,7 @@ export default function App({
           className={`rm-source-body${collapsed ? ' rm-source-collapsed' : ''}`}
         >
           <button
-            className="rm-press"
+            className="rm-quiet-button rm-press"
             type="button"
             onClick={() => {
               setDraft(null);
@@ -652,7 +652,7 @@ export default function App({
           )}
           <div className="rm-actions">
             <button
-              className="rm-press"
+              className="rm-quiet-button rm-press"
               type="button"
               disabled={!recipe.text && !recipe.original}
               onClick={() => {
@@ -743,134 +743,136 @@ export default function App({
         {lostReference && <p role="status">{lost}</p>}
         {sessionWarning && <p role="status">{session[sessionWarning]}</p>}
         {invalid && <p role="status">{stale}</p>}
-        <div className="rm-result-actions">
-          {confirmed && (
-            <button
-              type="button"
-              onClick={() => {
-                setDraft(null);
-                changeRecipe({ ...recipe, reference: null });
-                heading.current?.focus();
-              }}
-            >
-              {back}
-            </button>
-          )}
-          {recipe.original && (!picked || draft) && (
-            <div className="rm-servings">
-              <label htmlFor="rm-target">{targetLabel}</label>
-              <div className="rm-actions">
-                <button
-                  className="rm-press"
-                  type="button"
-                  aria-label={less}
-                  disabled={
-                    !validServings(targetValue) || Number(targetValue) <= 1
-                  }
-                  onClick={() => {
-                    setDraft(null);
-                    changeRecipe({
-                      ...recipe,
-                      target: String(Number(targetValue) - 1),
-                      reference: null,
-                    });
-                  }}
-                >
-                  <span>−</span>
-                </button>
-                <input
-                  id="rm-target"
-                  inputMode="numeric"
-                  value={targetValue}
-                  aria-invalid={invalidTarget}
-                  aria-describedby={
-                    invalidTarget ? 'rm-target-error' : undefined
-                  }
-                  onChange={(event) => {
-                    setDraft(null);
-                    changeRecipe({
-                      ...recipe,
-                      target: event.target.value,
-                      reference: null,
-                    });
-                  }}
-                />
-                <button
-                  className="rm-press"
-                  type="button"
-                  aria-label={more}
-                  disabled={
-                    !validServings(targetValue) || Number(targetValue) >= 99
-                  }
-                  onClick={() => {
-                    setDraft(null);
-                    changeRecipe({
-                      ...recipe,
-                      target: String(Number(targetValue) + 1),
-                      reference: null,
-                    });
-                  }}
-                >
-                  <span>+</span>
-                </button>
-              </div>
-              {invalidTarget && (
-                <p id="rm-target-error" role="alert">
-                  {badServings}
-                </p>
-              )}
-            </div>
-          )}
-          {reviewCount > 0 && (
-            <button
-              className="rm-review-button"
-              type="button"
-              onClick={() => firstReview.current?.focus()}
-            >
-              {reviewCount === 1
-                ? reviewOne
-                : reviewMany.replace('{count}', String(reviewCount))}
-            </button>
-          )}
-        </div>
-        <div
-          className="rm-toolbar"
-          data-dock={
-            canCopy && !toolbarInFlow && copyResult?.status !== 'manual'
-              ? ''
-              : undefined
-          }
-        >
-          {yieldText && (
-            <p className="rm-toolbar-yield" aria-hidden="true">
-              {yieldText}
-            </p>
-          )}
-          <Suspense
-            fallback={
-              <button className="rm-image-button" type="button" disabled>
-                {labels.image.download}
+        <div className="rm-result-controls">
+          <div className="rm-result-actions">
+            {confirmed && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(null);
+                  changeRecipe({ ...recipe, reference: null });
+                  heading.current?.focus();
+                }}
+              >
+                {back}
               </button>
+            )}
+            {recipe.original && (!picked || draft) && (
+              <div className="rm-servings">
+                <label htmlFor="rm-target">{targetLabel}</label>
+                <div className="rm-actions">
+                  <button
+                    className="rm-press"
+                    type="button"
+                    aria-label={less}
+                    disabled={
+                      !validServings(targetValue) || Number(targetValue) <= 1
+                    }
+                    onClick={() => {
+                      setDraft(null);
+                      changeRecipe({
+                        ...recipe,
+                        target: String(Number(targetValue) - 1),
+                        reference: null,
+                      });
+                    }}
+                  >
+                    <span>−</span>
+                  </button>
+                  <input
+                    id="rm-target"
+                    inputMode="numeric"
+                    value={targetValue}
+                    aria-invalid={invalidTarget}
+                    aria-describedby={
+                      invalidTarget ? 'rm-target-error' : undefined
+                    }
+                    onChange={(event) => {
+                      setDraft(null);
+                      changeRecipe({
+                        ...recipe,
+                        target: event.target.value,
+                        reference: null,
+                      });
+                    }}
+                  />
+                  <button
+                    className="rm-press"
+                    type="button"
+                    aria-label={more}
+                    disabled={
+                      !validServings(targetValue) || Number(targetValue) >= 99
+                    }
+                    onClick={() => {
+                      setDraft(null);
+                      changeRecipe({
+                        ...recipe,
+                        target: String(Number(targetValue) + 1),
+                        reference: null,
+                      });
+                    }}
+                  >
+                    <span>+</span>
+                  </button>
+                </div>
+                {invalidTarget && (
+                  <p id="rm-target-error" role="alert">
+                    {badServings}
+                  </p>
+                )}
+              </div>
+            )}
+            {reviewCount > 0 && (
+              <button
+                className="rm-review-button"
+                type="button"
+                onClick={() => firstReview.current?.focus()}
+              >
+                {reviewCount === 1
+                  ? reviewOne
+                  : reviewMany.replace('{count}', String(reviewCount))}
+              </button>
+            )}
+          </div>
+          <div
+            className="rm-toolbar"
+            data-dock={
+              canCopy && !toolbarInFlow && copyResult?.status !== 'manual'
+                ? ''
+                : undefined
             }
           >
-            <RecipeImageExport
-              words={labels.image}
-              enabled={canCopy}
-              snapshot={() => ({
-                lines,
-                adjusted: adjustedIngredient,
-                result: resultList.current!,
-                original: servingRange ? shown.original : '',
-                value: measureValue,
-                unit: measureUnit,
-                basis: pickedText,
-              })}
-            />
-          </Suspense>
+            {yieldText && (
+              <p className="rm-toolbar-yield" aria-hidden="true">
+                {yieldText}
+              </p>
+            )}
+            <Suspense
+              fallback={
+                <button className="rm-image-button" type="button" disabled>
+                  {labels.image.download}
+                </button>
+              }
+            >
+              <RecipeImageExport
+                words={labels.image}
+                enabled={canCopy}
+                snapshot={() => ({
+                  lines,
+                  adjusted: adjustedIngredient,
+                  result: resultList.current!,
+                  original: servingRange ? shown.original : '',
+                  value: measureValue,
+                  unit: measureUnit,
+                  basis: pickedText,
+                })}
+              />
+            </Suspense>
+          </div>
         </div>
         {!recipe.original && !confirmed && hasAmounts && <p>{noOrigin}</p>}
         {!hasAmounts && lines.length > 0 && <p>{noAmounts}</p>}
-        {hasAmounts && <p>{hint}</p>}
+        {hasAmounts && <p className="rm-list-hint">{hint}</p>}
         {!lines.length && <p className="rm-empty-result">{blank}</p>}
         <ul className="rm-lines" ref={resultList}>
           {lines.map((row, index) => {
@@ -956,8 +958,32 @@ export default function App({
                 <div
                   className="rm-row"
                   data-approximate={exact ? '' : undefined}
+                  data-adjustable={!end && unique ? '' : undefined}
                 >
-                  {measure && <VisualMeasureDrawing measure={measure} />}
+                  {measure && (
+                    <div className="rm-row-guide">
+                      <button
+                        className="rm-portion-help rm-press"
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-label={visualWords.open + ' · ' + name}
+                        onClick={(event) =>
+                          setMeasureHelp({
+                            name: title,
+                            measure,
+                            exact: current,
+                            practical,
+                            opener: event.currentTarget,
+                          })
+                        }
+                      >
+                        <span className="rm-guide-label">
+                          {visualWords.guide}
+                        </span>
+                      </button>
+                      <VisualMeasureDrawing measure={measure} />
+                    </div>
+                  )}
                   {!measure && (
                     <strong
                       className="rm-amount-value"
@@ -1018,56 +1044,31 @@ export default function App({
                       </details>
                     )}
                   </div>
-                  {((!end && unique) || measure) && (
-                    <div className="rm-row-actions">
-                      {!end && unique && (
-                        <button
-                          className="rm-adjust-button rm-press"
-                          type="button"
-                          disabled={invalid}
-                          aria-expanded={editing}
-                          aria-controls={
-                            editing ? 'rm-available-form' : undefined
-                          }
-                          aria-label={adjustUsing + ' ' + name}
-                          ref={adjustButtonRefs[index]}
-                          onClick={() => {
-                            if (editing) finish(false);
-                            else {
-                              clearCopy();
-                              setDraft({ index, value: '', preview: null });
-                            }
-                          }}
-                        >
-                          <span>{adjust}</span>
-                          <span
-                            className="rm-reference-point"
-                            key={`point-${pulsing ? referencePulse.sequence : 0}`}
-                            data-pulse={pulsing ? '' : undefined}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      )}
-                      {measure && (
-                        <button
-                          className="rm-portion-help rm-press"
-                          type="button"
-                          aria-haspopup="dialog"
-                          aria-label={visualWords.open + ' · ' + name}
-                          onClick={(event) =>
-                            setMeasureHelp({
-                              name: title,
-                              measure,
-                              exact: current,
-                              practical,
-                              opener: event.currentTarget,
-                            })
-                          }
-                        >
-                          <span>{visualWords.open}</span>
-                        </button>
-                      )}
-                    </div>
+                  {!end && unique && (
+                    <button
+                      className="rm-adjust-button rm-press"
+                      type="button"
+                      disabled={invalid}
+                      aria-expanded={editing}
+                      aria-controls={editing ? 'rm-available-form' : undefined}
+                      aria-label={adjustUsing + ' ' + name}
+                      ref={adjustButtonRefs[index]}
+                      onClick={() => {
+                        if (editing) finish(false);
+                        else {
+                          clearCopy();
+                          setDraft({ index, value: '', preview: null });
+                        }
+                      }}
+                    >
+                      <span>{adjust}</span>
+                      <span
+                        className="rm-reference-point"
+                        key={`point-${pulsing ? referencePulse.sequence : 0}`}
+                        data-pulse={pulsing ? '' : undefined}
+                        aria-hidden="true"
+                      />
+                    </button>
                   )}
                 </div>
                 {editing && (

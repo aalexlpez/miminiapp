@@ -304,6 +304,14 @@ for (const locale of ['es', 'en'] as const) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .include('.rm-lines')
+          .withRules(['label-content-name-mismatch'])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
 
     const focusRow = row(locale === 'es' ? item.names[1] : item.names[2]);
     const trigger = focusRow.getByRole('button', {
