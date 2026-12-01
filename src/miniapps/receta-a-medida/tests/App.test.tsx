@@ -35,17 +35,17 @@ describe('recipe resizer interface', () => {
       target: { value: '8' },
     });
     expect(
-      screen.queryByRole('button', { name: /See how much to use/ }),
+      screen.queryByRole('button', { name: /See measuring guide/ }),
     ).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Servings I want'), {
       target: { value: '11' },
     });
     const helps = screen.getAllByRole('button', {
-      name: /See how much to use/,
+      name: /See measuring guide/,
     });
     expect(helps).toHaveLength(2);
-    expect(helps[0]).toHaveAccessibleName('See how much to use · jar of sauce');
-    expect(helps[1]).toHaveAccessibleName('See how much to use · red onions');
+    expect(helps[0]).toHaveAccessibleName('See measuring guide · jar of sauce');
+    expect(helps[1]).toHaveAccessibleName('See measuring guide · red onions');
     expect(
       screen.getByText('Use 2 whole onions and the marked part of another.'),
     ).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('recipe resizer interface', () => {
     expect(source).toHaveFocus();
     expect(screen.getByText('Revisar separador')).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole('button', { name: /3 · Cambiar cantidad huevos/ }),
+      screen.getByRole('button', { name: /Ajustar receta usando huevos/ }),
     );
     const available = screen.getByLabelText('Tengo · huevos');
     expect(available).toHaveFocus();
@@ -75,11 +75,11 @@ describe('recipe resizer interface', () => {
     expect(screen.getByText('×⅔')).toBeInTheDocument();
     fireEvent.keyDown(available, { key: 'Escape' });
     expect(
-      screen.getByRole('button', { name: /3 · Cambiar cantidad huevos/ }),
+      screen.getByRole('button', { name: /Ajustar receta usando huevos/ }),
     ).toHaveFocus();
     expect(screen.getByText('×1')).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole('button', { name: /3 · Cambiar cantidad huevos/ }),
+      screen.getByRole('button', { name: /Ajustar receta usando huevos/ }),
     );
     fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
       target: { value: '2' },
@@ -104,7 +104,7 @@ describe('recipe resizer interface', () => {
     const list = screen.getByRole('list');
     expect(
       within(list).getByRole('button', {
-        name: 'See how much to use · cups milk',
+        name: 'See measuring guide · cups milk',
       }),
     ).toBeInTheDocument();
     fireEvent.change(target, { target: { value: '100' } });
@@ -134,7 +134,7 @@ describe('recipe resizer interface', () => {
     fireEvent.change(target, { target: { value: '13' } });
 
     const eggs = screen.getByRole('button', {
-      name: 'Ver cuánto usar · huevos',
+      name: 'Ver guía de medida · huevos',
     });
     expect(
       within(eggs.closest('li')!).getByText('Original 3'),
@@ -161,23 +161,24 @@ describe('recipe resizer interface', () => {
     );
 
     fireEvent.change(target, { target: { value: '16' } });
-    expect(
-      screen.getByRole('button', { name: /6 · Cambiar cantidad huevos/ }),
-    ).toBeInTheDocument();
+    const eggRow = screen
+      .getByRole('button', { name: 'Ajustar receta usando huevos' })
+      .closest('li')!;
+    expect(within(eggRow).getByText('6', { exact: true })).toBeVisible();
     expect(screen.queryByText(/de otro/)).not.toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole('button', { name: /Cambiar cantidad huevos/ }),
+      screen.getByRole('button', { name: /Ajustar receta usando huevos/ }),
     );
     fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
       target: { value: '2' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Usar cantidad' }));
     const reference = screen.getByRole('button', {
-      name: /2 · Cambiar cantidad huevos/,
+      name: /Ajustar receta usando huevos/,
     });
-    expect(
-      within(reference.closest('li')!).getByText('Referencia'),
-    ).toBeInTheDocument();
+    const activeRow = within(reference.closest('li')!);
+    expect(activeRow.getByText('2', { exact: true })).toBeVisible();
+    expect(activeRow.getByText('Referencia')).toBeInTheDocument();
     expect(screen.getByText('Pesa ≈ 10,67 g')).toBeInTheDocument();
     expect(
       screen.queryByText(/huevos? enteros?|Bate un huevo/),
@@ -210,7 +211,7 @@ describe('recipe resizer interface', () => {
     expect(screen.getByText('Weigh out 24 g')).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: 'See how much to use · packet of vanilla',
+        name: 'See measuring guide · packet of vanilla',
       }),
     ).toBeInTheDocument();
     expect(
@@ -295,7 +296,9 @@ describe('recipe resizer interface', () => {
     expect(copy).toBeDisabled();
     fireEvent.change(source, { target: { value: '3 eggs' } });
     expect(copy).toBeEnabled();
-    fireEvent.click(screen.getByRole('button', { name: /Change amount eggs/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Adjust recipe using eggs/ }),
+    );
     const available = screen.getByLabelText('I have · eggs');
     expect(copy).toBeDisabled();
     fireEvent.change(available, { target: { value: '2' } });
@@ -317,13 +320,15 @@ describe('recipe resizer interface', () => {
       target: { value: text },
     });
     fireEvent.click(
-      screen.getByRole('button', { name: /Cambiar cantidad huevos/ }),
+      screen.getByRole('button', { name: /Ajustar receta usando huevos/ }),
     );
     fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
       target: { value: '1/7' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Usar cantidad' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Tengo… · huevos' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ajustar receta usando huevos' }),
+    );
     fireEvent.change(screen.getByLabelText('Tengo · huevos'), {
       target: { value: '2' },
     });

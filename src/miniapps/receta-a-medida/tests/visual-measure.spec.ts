@@ -47,7 +47,7 @@ test('recognizes eggs, a spoon and a butter bar at six and eight servings', asyn
         .first(),
     ).toBeVisible();
     const trigger = page.getByRole('button', {
-      name: 'Ver cuánto usar · ' + name,
+      name: 'Ver guía de medida · ' + name,
     });
     await trigger.click();
     const dialog = page.getByRole('dialog', { name });
@@ -85,8 +85,8 @@ const cases = [
     original: '8',
     target: '11',
     viewResult: 'Ver ajuste',
-    help: 'Ver cuánto usar',
-    adjust: 'Tengo…',
+    help: 'Ver guía de medida',
+    adjust: 'Ajustar receta usando',
     editor: 'Tengo',
     close: 'Cerrar',
     exactLabel: 'Cantidad exacta',
@@ -102,8 +102,8 @@ const cases = [
     original: '4',
     target: '7',
     viewResult: 'See adjustment',
-    help: 'See how much to use',
-    adjust: 'I have…',
+    help: 'See measuring guide',
+    adjust: 'Adjust recipe using',
     editor: 'I have',
     close: 'Close',
     exactLabel: 'Exact amount',
@@ -178,7 +178,7 @@ for (const item of cases) {
     await expect(trigger).toBeFocused();
 
     const adjust = page.getByRole('button', {
-      name: `${item.adjust} · ${item.name}`,
+      name: `${item.adjust} ${item.name}`,
     });
     await adjust.click();
     const available = page.getByRole('textbox', {
@@ -282,8 +282,11 @@ for (const locale of ['es', 'en'] as const) {
     ).toBeVisible();
     const unknown = row(item.unknown);
     await expect(
+      unknown.getByText(item.decimal, { exact: true }),
+    ).toBeVisible();
+    await expect(
       unknown.getByRole('button', {
-        name: new RegExp(item.decimal.replace('.', '\\.')),
+        name: `${words.adjustUsing} ${item.unknown}`,
       }),
     ).toBeVisible();
     await expect(unknown.getByText('11/16')).toBeHidden();
