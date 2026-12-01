@@ -413,13 +413,23 @@
   visibility: visible;
 }
 .rm-edit {
+  max-width: 26rem;
   margin-block-start: 0.55rem;
-  padding: 0.65rem;
+  padding: 0.75rem;
   border-radius: var(--radius-control);
   background: var(--color-tint);
 }
-.rm-panel .rm-edit button[type='submit'],
-.rm-panel button.rm-image-button {
+.rm-edit label {
+  margin-top: 0;
+}
+.rm-edit input {
+  width: 100%;
+}
+.rm-edit .rm-actions {
+  justify-content: end;
+}
+.rm-panel [type='submit'],
+.rm-panel .rm-image-button {
   background: var(--rm-action);
   color: white;
 }
@@ -472,8 +482,8 @@
   .rm-panel button:hover:not(:disabled) {
     background: var(--color-tint);
   }
-  .rm-panel .rm-edit button[type='submit']:hover:not(:disabled),
-  .rm-panel button.rm-image-button:hover:not(:disabled) {
+  .rm-panel [type='submit']:hover:not(:disabled),
+  .rm-panel .rm-image-button:hover:not(:disabled) {
     background: var(--rm-action-hover);
   }
 }
@@ -485,6 +495,7 @@
   [data-editor-motion='reset'] .rm-empty-result {
     animation: rm-editor-control-in 180ms var(--rm-motion-ease) both;
   }
+  .rm-edit,
   [data-editor-motion='edit'] .rm-source-body,
   [data-editor-motion='reset'] .rm-source-body,
   [data-editor-motion='result'] .rm-summary,

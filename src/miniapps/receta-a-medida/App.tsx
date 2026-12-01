@@ -243,7 +243,11 @@ export default function App({
       )
         return;
 
-      const { top, bottom } = field.getBoundingClientRect();
+      const form = field.form?.getBoundingClientRect();
+      const { top, bottom } =
+        form && form.height + 16 <= viewport.height
+          ? form
+          : field.getBoundingClientRect();
       const visibleTop = viewport.offsetTop;
       const visibleBottom = visibleTop + viewport.height;
       if (bottom > visibleBottom) {
@@ -1089,37 +1093,25 @@ export default function App({
                     <label htmlFor="rm-available">
                       {have} · {name}
                     </label>
-                    <div className="rm-actions">
-                      <input
-                        autoFocus
-                        id="rm-available"
-                        inputMode="decimal"
-                        value={draft.value}
-                        aria-invalid={invalidDraft}
-                        aria-describedby={
-                          invalidDraft ? 'rm-available-error' : undefined
-                        }
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          const next = readAmount(value);
-                          setDraft({
-                            ...draft,
-                            value,
-                            preview: next?.top ? next : draft.preview,
-                          });
-                        }}
-                      />
-                      <button
-                        className="rm-press"
-                        type="submit"
-                        disabled={!available?.top}
-                      >
-                        <span>{use}</span>
-                      </button>
-                      <button type="button" onClick={() => finish(false)}>
-                        {cancel}
-                      </button>
-                    </div>
+                    <input
+                      autoFocus
+                      id="rm-available"
+                      inputMode="decimal"
+                      value={draft.value}
+                      aria-invalid={invalidDraft}
+                      aria-describedby={
+                        invalidDraft ? 'rm-available-error' : undefined
+                      }
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        const next = readAmount(value);
+                        setDraft({
+                          ...draft,
+                          value,
+                          preview: next?.top ? next : draft.preview,
+                        });
+                      }}
+                    />
                     {invalidDraft && (
                       <>
                         <p id="rm-available-error" role="alert">
@@ -1128,6 +1120,22 @@ export default function App({
                         <p role="status">{stale}</p>
                       </>
                     )}
+                    <div className="rm-actions">
+                      <button
+                        className="rm-quiet-button rm-press"
+                        type="button"
+                        onClick={() => finish(false)}
+                      >
+                        <span>{cancel}</span>
+                      </button>
+                      <button
+                        className="rm-press"
+                        type="submit"
+                        disabled={!available?.top}
+                      >
+                        <span>{use}</span>
+                      </button>
+                    </div>
                   </form>
                 )}
               </li>
