@@ -71,7 +71,9 @@ test('copies the confirmed recipe on the candidate and restores it on reload and
   await page.getByLabel('Raciones de la receta (opcional)').fill('8');
   await page.getByLabel('Raciones que quiero').fill('6');
   const copy = page.getByRole('button', { name: 'Copiar ingredientes' });
-  await page.getByRole('button', { name: 'Tengo… · huevos' }).click();
+  await page
+    .getByRole('button', { name: 'Ajustar receta usando huevos' })
+    .click();
   const available = page.getByLabel('Tengo · huevos');
   await available.fill('2');
   await expect(copy).toBeDisabled();
@@ -89,7 +91,9 @@ test('copies the confirmed recipe on the candidate and restores it on reload and
         '2 huevos\n≈ 66,67 g harina\n1,500 g azúcar',
     );
 
-  await page.getByRole('button', { name: /Cambiar cantidad huevos/ }).click();
+  await page
+    .getByRole('button', { name: /Ajustar receta usando huevos/ })
+    .click();
   await available.fill('1');
   await expect(page.getByText('×⅓', { exact: true })).toBeVisible();
   await page.reload();

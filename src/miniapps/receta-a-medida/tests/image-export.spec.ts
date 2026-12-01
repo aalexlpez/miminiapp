@@ -148,7 +148,7 @@ test('can retry a failed image export of an adjustment by ingredient', async ({
   await expect(page.locator('.rm-workspace[data-ready]')).toBeVisible();
   await page.locator('#rm-text').fill('3 eggs\n2 cups flour');
   await page.locator('#rm-original').fill('6');
-  await page.getByRole('button', { name: '3 · Change amount eggs' }).click();
+  await page.getByRole('button', { name: 'Adjust recipe using eggs' }).click();
   await page.locator('#rm-available').fill('2');
   await expect(
     page.getByRole('button', { name: 'Download image' }),

@@ -137,7 +137,8 @@ export default function App({
     servings,
     lost,
     noOrigin,
-    change,
+    adjust,
+    adjustUsing,
     visualMeasure: visualWords,
     less,
     more,
@@ -275,7 +276,7 @@ export default function App({
     [invalid, parsed.lines, shown.text],
   );
   const lineCount = lines.length;
-  const amountButtonRefs = useMemo(
+  const adjustButtonRefs = useMemo(
     () =>
       Array.from(
         { length: lineCount },
@@ -955,51 +956,17 @@ export default function App({
                 <div
                   className="rm-row"
                   data-approximate={exact ? '' : undefined}
-                  data-visual={measure ? '' : undefined}
                 >
-                  {measure && (
-                    <div className="rm-portion-preview">
-                      <VisualMeasureDrawing measure={measure} />
-                    </div>
-                  )}
-                  {row.quantities.length === 1 && unique ? (
-                    <button
-                      className="rm-press"
-                      type="button"
-                      disabled={invalid}
-                      aria-expanded={editing}
-                      aria-controls={editing ? 'rm-available-form' : undefined}
-                      aria-label={
-                        measure
-                          ? visualWords.adjust + ' · ' + name
-                          : displayed + ' · ' + change + ' ' + name
-                      }
-                      ref={amountButtonRefs[index]}
-                      onClick={() => {
-                        if (editing) finish(false);
-                        else {
-                          clearCopy();
-                          setDraft({ index, value: '', preview: null });
-                        }
-                      }}
+                  {measure && <VisualMeasureDrawing measure={measure} />}
+                  {!measure && (
+                    <strong
+                      className="rm-amount-value"
+                      key={isReference ? `value-${current}` : undefined}
                     >
-                      <span
-                        className="rm-amount-value"
-                        key={isReference ? `value-${current}` : undefined}
-                      >
-                        {measure ? visualWords.adjust : displayed}
-                      </span>
-                      <span
-                        className="rm-reference-point"
-                        key={`point-${pulsing ? referencePulse.sequence : 0}`}
-                        data-pulse={pulsing ? '' : undefined}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  ) : !measure ? (
-                    <strong>{displayed}</strong>
-                  ) : null}
-                  <div className="rm-row-description">
+                      {displayed}
+                    </strong>
+                  )}
+                  <div>
                     <span className="rm-ingredient-name">
                       {showHelp &&
                         measureKind &&
@@ -1050,26 +1017,58 @@ export default function App({
                         <span>{exact}</span>
                       </details>
                     )}
-                    {measure && (
-                      <button
-                        className="rm-portion-help rm-press"
-                        type="button"
-                        aria-haspopup="dialog"
-                        aria-label={visualWords.open + ' · ' + name}
-                        onClick={(event) =>
-                          setMeasureHelp({
-                            name: title,
-                            measure,
-                            exact: current,
-                            practical,
-                            opener: event.currentTarget,
-                          })
-                        }
-                      >
-                        <span>{visualWords.open}</span>
-                      </button>
-                    )}
                   </div>
+                  {((!end && unique) || measure) && (
+                    <div className="rm-row-actions">
+                      {!end && unique && (
+                        <button
+                          className="rm-adjust-button rm-press"
+                          type="button"
+                          disabled={invalid}
+                          aria-expanded={editing}
+                          aria-controls={
+                            editing ? 'rm-available-form' : undefined
+                          }
+                          aria-label={adjustUsing + ' ' + name}
+                          ref={adjustButtonRefs[index]}
+                          onClick={() => {
+                            if (editing) finish(false);
+                            else {
+                              clearCopy();
+                              setDraft({ index, value: '', preview: null });
+                            }
+                          }}
+                        >
+                          <span>{adjust}</span>
+                          <span
+                            className="rm-reference-point"
+                            key={`point-${pulsing ? referencePulse.sequence : 0}`}
+                            data-pulse={pulsing ? '' : undefined}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      )}
+                      {measure && (
+                        <button
+                          className="rm-portion-help rm-press"
+                          type="button"
+                          aria-haspopup="dialog"
+                          aria-label={visualWords.open + ' · ' + name}
+                          onClick={(event) =>
+                            setMeasureHelp({
+                              name: title,
+                              measure,
+                              exact: current,
+                              practical,
+                              opener: event.currentTarget,
+                            })
+                          }
+                        >
+                          <span>{visualWords.open}</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
                 {editing && (
                   <form

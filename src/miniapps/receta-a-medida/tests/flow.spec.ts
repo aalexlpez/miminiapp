@@ -40,7 +40,7 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
     page.getByRole('listitem').filter({ hasText: '1,500 g de sal' }),
   ).toBeFocused();
   const eggs = page.getByRole('button', {
-    name: /3 · Cambiar cantidad huevos/,
+    name: /Ajustar receta usando huevos/,
   });
   await eggs.press('Enter');
   const available = page.getByLabel('Tengo · huevos');
@@ -69,7 +69,7 @@ test('ES pastes without losing focus and edits the reference using the keyboard'
   await expect(page.getByText('Según 2 huevos')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 720 });
   await page.evaluate(() => document.fonts.ready);
-  const rounded = page.getByRole('button', { name: /≈ 133,33.*harina/ });
+  const rounded = page.getByRole('listitem').filter({ hasText: 'g de harina' });
   expect(
     await rounded.locator('.rm-amount-value').evaluate((label) => {
       const amount = document.createRange();
@@ -100,7 +100,7 @@ test('EN scales servings, retains the last valid result and reflows', async ({
   for (const width of [320, 393, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await expect(
-      page.getByRole('button', { name: 'See how much to use · cups milk' }),
+      page.getByRole('button', { name: 'See measuring guide · cups milk' }),
     ).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

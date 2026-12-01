@@ -28,18 +28,29 @@ for (const motion of ['no-preference', 'reduce'] as const) {
 
     await page.locator('#rm-target').fill('7');
     const onionMeasure = page.getByRole('button', {
-      name: 'Ver cuánto usar · cebolla',
+      name: 'Ver guía de medida · cebolla',
     });
     await expect(onionMeasure).toBeVisible();
     await expect(
       page.getByRole('button', {
-        name: 'Ver cuánto usar · bote de tomate frito',
+        name: 'Ver guía de medida · bote de tomate frito',
       }),
     ).toBeVisible();
     await expect(page.getByText('3 y medio', { exact: true })).toHaveCount(2);
-    await expect(
-      page.getByRole('button', { name: 'Tengo… · cebolla' }),
-    ).toBeVisible();
+    const adjustOnion = page.getByRole('button', {
+      name: 'Ajustar receta usando cebolla',
+    });
+    const adjustRice = page.getByRole('button', {
+      name: 'Ajustar receta usando tazas de arroz',
+    });
+    await expect(adjustOnion).toHaveText('Ajustar receta');
+    await expect(adjustRice).toHaveText('Ajustar receta');
+    expect((await adjustOnion.boundingBox())!.x).toBeCloseTo(
+      (await adjustRice.boundingBox())!.x,
+    );
+    expect((await onionMeasure.boundingBox())!.height).toBeGreaterThanOrEqual(
+      48,
+    );
 
     await edit.click();
     await expect(source).toBeFocused();
@@ -71,8 +82,10 @@ test('keeps the touch target still and marks only confirmed measures', async ({
   await page.evaluate(() => document.fonts.ready);
   await page.getByRole('button', { name: 'Probar con 2 huevos' }).click();
 
-  const eggs = page.getByRole('button', { name: /Cambiar cantidad huevos/ });
-  const amount = eggs.locator('.rm-amount-value');
+  const eggs = page.getByRole('button', {
+    name: /Ajustar receta usando huevos/,
+  });
+  const label = eggs.getByText('Ajustar receta', { exact: true });
   if (
     await page.evaluate(
       () => matchMedia('(hover: hover) and (pointer: fine)').matches,
@@ -85,7 +98,7 @@ test('keeps the touch target still and marks only confirmed measures', async ({
     await expect(eggs).not.toHaveCSS('border-color', border);
     const box = await eggs.boundingBox();
     await page.mouse.down();
-    await expect(amount).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)');
+    await expect(label).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)');
     expect(await eggs.boundingBox()).toEqual(box);
     await page.mouse.up();
   } else {
@@ -95,7 +108,7 @@ test('keeps the touch target still and marks only confirmed measures', async ({
       type: 'touchStart',
       touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
     });
-    await expect(amount).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)');
+    await expect(label).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)');
     expect(await eggs.boundingBox()).toEqual(box);
     await touch.send('Input.dispatchTouchEvent', {
       type: 'touchCancel',
