@@ -43,14 +43,16 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     const adjustRice = page.getByRole('button', {
       name: 'Ajustar receta usando tazas de arroz',
     });
-    await expect(adjustOnion).toHaveText('Ajustar receta');
-    await expect(adjustRice).toHaveText('Ajustar receta');
-    expect((await adjustOnion.boundingBox())!.x).toBeCloseTo(
-      (await adjustRice.boundingBox())!.x,
-    );
-    expect((await onionMeasure.boundingBox())!.height).toBeGreaterThanOrEqual(
-      48,
-    );
+    await expect(adjustOnion).toHaveText('Ajustar');
+    await expect(adjustRice).toHaveText('Ajustar');
+    await expect(onionMeasure).toHaveText('Ver guía');
+    const onion = (await adjustOnion.boundingBox())!;
+    const rice = (await adjustRice.boundingBox())!;
+    expect(onion.x + onion.width).toBeCloseTo(rice.x + rice.width);
+    for (const control of [onion, (await onionMeasure.boundingBox())!]) {
+      expect(control.height).toBeGreaterThanOrEqual(48);
+      expect(control.width).toBeGreaterThanOrEqual(48);
+    }
 
     await edit.click();
     await expect(source).toBeFocused();
@@ -85,17 +87,17 @@ test('keeps the touch target still and marks only confirmed measures', async ({
   const eggs = page.getByRole('button', {
     name: /Ajustar receta usando huevos/,
   });
-  const label = eggs.getByText('Ajustar receta', { exact: true });
+  const label = eggs.getByText('Ajustar', { exact: true });
   if (
     await page.evaluate(
       () => matchMedia('(hover: hover) and (pointer: fine)').matches,
     )
   ) {
-    const border = await eggs.evaluate(
-      (button) => getComputedStyle(button).borderColor,
+    const background = await eggs.evaluate(
+      (button) => getComputedStyle(button).backgroundColor,
     );
     await eggs.hover();
-    await expect(eggs).not.toHaveCSS('border-color', border);
+    await expect(eggs).not.toHaveCSS('background-color', background);
     const box = await eggs.boundingBox();
     await page.mouse.down();
     await expect(label).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)');
