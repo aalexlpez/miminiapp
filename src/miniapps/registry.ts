@@ -4,6 +4,7 @@ import {
 } from '../lib/miniapp-registry';
 import { metadata as planB } from './plan-b/metadata';
 import { metadata as recipeResizer } from './receta-a-medida/metadata';
+import { metadata as sopesa } from './sopesa/metadata';
 
 // A real tool is added only after its own approval. Test fixtures live in tests/.
 // Published entry: { descriptor: metadata, loadEntry: () => import('./tool/entry.astro') }
@@ -14,4 +15,5 @@ export const miniappRegistry = validateRegistry([
     descriptor: recipeResizer,
     loadEntry: () => import('./receta-a-medida/entry.astro'),
   },
+  { descriptor: sopesa, loadEntry: () => import('./sopesa/entry.astro') },
 ] satisfies readonly MiniappRegistration[]);

@@ -56,10 +56,11 @@ describe('production registry and asset projection', () => {
     expect(registrations(actual)).toEqual([
       { slug: 'plan-b', published: true },
       { slug: 'receta-a-medida', published: true },
+      { slug: 'sopesa', published: true },
     ]);
     expect(
       productionRegistry(actual, { ...release, miniapps: [] }),
-    ).not.toMatch(/plan-b|receta-a-medida/);
+    ).not.toMatch(/plan-b|receta-a-medida|sopesa/);
   });
   it.each(['fixture-draft', 'unknown'])(
     'rejects an unavailable selection: %s',

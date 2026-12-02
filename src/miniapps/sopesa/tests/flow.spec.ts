@@ -1,0 +1,130 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../../../tests/e2e/fixtures';
+
+async function open(page: Page, path = '/es/apps/sopesa/') {
+  await page.goto(path);
+  await expect(page.locator('.sp-app')).toHaveAttribute('data-ready', 'true');
+}
+
+const balance = (page: Page) => page.getByRole('complementary');
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+test('ES full example reveals the result and the what-if turns it around', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Ver un ejemplo completo' }).click();
+  await expect(balance(page).getByText('Gana Mudarme.')).toBeVisible();
+  await expect(balance(page).getByRole('listitem').first()).toHaveAttribute(
+    'aria-label',
+    'Mudarme: 58 de 100',
+  );
+  await expect(balance(page)).toContainText(
+    'Lo que más pesa a favor: Tiempo de traslado.',
+  );
+  await page
+    .getByRole('button', { name: '¿Y si Barrio te importara un poco más?' })
+    .click();
+  await expect(balance(page)).toHaveAttribute('data-preview', 'true');
+  await expect(balance(page).getByRole('listitem').first()).toHaveAttribute(
+    'aria-label',
+    'Quedarme: 58 de 100',
+  );
+  await page.getByRole('button', { name: 'Aplicar' }).click();
+  await expect(balance(page).getByText('Gana Quedarme.')).toBeVisible();
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(balance(page).getByText('Gana Mudarme.')).toBeVisible();
+  expect(await overflow(page)).toBe(0);
+  const axe = await new AxeBuilder({ page }).include('.sp-app').analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test('EN starter is rated completely with the keyboard', async ({ page }) => {
+  await open(page, '/en/apps/sopesa/');
+  await page
+    .getByRole('button', { name: 'Which laptop should I buy?' })
+    .click();
+  await expect(balance(page)).toContainText('16 to go');
+  for (const criterion of ['Price', 'Battery', 'Weight', 'Performance']) {
+    const weight = page.getByRole('radiogroup', {
+      name: `How much does ${criterion} matter to you?`,
+    });
+    await weight.getByRole('radio', { name: 'A lot' }).focus();
+    await page.keyboard.press('Space');
+  }
+  // Enter rates and jumps to the next empty cell, in reading order.
+  const first = page
+    .getByRole('radiogroup', { name: 'Laptop A on Price' })
+    .getByRole('radio', { name: 'Okay' });
+  await first.focus();
+  await page.keyboard.press('Enter');
+  for (let cell = 1; cell < 12; cell += 1) {
+    await page.keyboard.press(cell % 3 === 0 ? 'ArrowRight' : 'ArrowLeft');
+    await page.keyboard.press('Enter');
+  }
+  await expect(balance(page).getByRole('listitem')).toHaveCount(3);
+  await expect(balance(page)).toContainText(/wins\.|It’s a tie\./);
+  expect(await overflow(page)).toBe(0);
+});
+
+test('nothing leaves the page while deciding', async ({ page }) => {
+  const requests: string[] = [];
+  await open(page);
+  page.on('request', (request) => requests.push(request.url()));
+  await page.getByRole('button', { name: 'Ver un ejemplo completo' }).click();
+  await page
+    .getByRole('radiogroup', { name: 'Quedarme en Luz' })
+    .getByRole('radio', {
+      name: 'Muy bien',
+    })
+    .check();
+  await expect(balance(page)).toContainText('Gana');
+  expect(requests).toEqual([]);
+  expect(page.url()).not.toContain('Mudarme');
+  expect(await page.title()).toBe('Sopesa · MiMiniApp');
+});
+
+test('fits five options and eight criteria at 320 px and at 1440 × 900', async ({
+  page,
+}) => {
+  await open(page);
+  const option = page.getByPlaceholder('Escribe una opción');
+  for (const name of [
+    'Primera opción',
+    'Segunda',
+    'Tercera',
+    'Cuarta',
+    'Quinta',
+  ])
+    await option.fill(name).then(() => option.press('Enter'));
+  const criterion = page.getByPlaceholder('Escribe algo que te importe');
+  for (const name of [
+    'Costo mensual total',
+    'Tiempo',
+    'Ubicación',
+    'Espacio',
+    'Tranquilidad',
+    'Futuro',
+    'Me emociona',
+    'Un criterio con un nombre bastante largo',
+  ])
+    await criterion.fill(name).then(() => criterion.press('Enter'));
+  await expect(
+    page.getByText('Llegaste al máximo de 8 criterios.'),
+  ).toBeVisible();
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 700 });
+    expect(await overflow(page)).toBe(0);
+  }
+});
+
+test('reduced motion still shows the result at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await page.getByRole('button', { name: 'Ver un ejemplo completo' }).click();
+  const bar = balance(page).locator('.sp-rank-bar span').first();
+  await expect(bar).toHaveCSS('animation-name', 'none');
+  await expect(balance(page).getByText('Gana Mudarme.')).toBeVisible();
+});
