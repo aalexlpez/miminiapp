@@ -11,6 +11,7 @@
 * **Rama de trabajo estable:** pendiente de definir; única para todas las iteraciones del plan.
 * **Iteración actual:** I1 — pendiente de iniciar.
 * **Responsable de aprobación:** Pendiente de definir.
+* **Agente ejecutor:** Pendiente de definir; único a la vez para este plan, según H-009.
 * **Creado:** AAAA-MM-DD.
 * **Última actualización:** AAAA-MM-DD.
 * **Dependencias / bloqueos de inicio:** Otros planes aceptados y decisiones aprobadas necesarias, si aplica.
