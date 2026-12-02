@@ -2,15 +2,16 @@
 
 ## Control
 
-* **Estado:** `Aprobado`. Ejecución pendiente de autorización expresa.
+* **Estado:** `En curso`.
 * **ID del plan:** ES-01.
 * **Rama de trabajo estable:** `feature/es01-espanol-neutro`, creada desde staging `468a41c` el 2026-12-02. Única para todas las iteraciones.
-* **Iteración actual:** fase 1 entregada y aprobada; I1 pendiente de autorización.
+* **Iteración actual:** I1 — norma y plataforma común.
 * **Responsable de aprobación, autorización, aceptación y cancelación:** propietario de MiMiniApp.
-* **Agente ejecutor:** Claude Code. Único a la vez para este plan, según H-009 ([PR #47](https://github.com/aalexlpez/miminiapp/pull/47), pendiente de merge).
+* **Agente ejecutor:** Claude Code. Único a la vez para este plan, según H-009 (integrada en staging por [PR #47](https://github.com/aalexlpez/miminiapp/pull/47)).
 * **Creado:** 2026-12-02.
 * **Última actualización:** 2026-12-02.
-* **Dependencias / bloqueos de inicio:** autorización expresa de la ejecución. Antes de I2 e I3, confirmar que ningún otro plan (PB-01, FE-01, FE-02 para Plan B; RM-01, RM-02 para Receta a medida) tiene cambios sin integrar en esa miniapp.
+* **Autorización:** el 2026-12-02 el propietario responde «Si, lo que me recomiendas» a la propuesta de ejecutar las cuatro iteraciones seguidas, solo textos, con una única PR final hacia staging. Merge humano.
+* **Coordinación (H-009):** el propietario indica que Codex no tiene trabajo en curso. Comprobado el 2026-12-02: las ramas de PB-01, FE-01/FE-02, RM-01 y RM-02 no tienen commits en `src/miniapps` sin integrar en staging `0a484e7`.
 
 ## Objetivo y resultado esperado
 
@@ -136,7 +137,7 @@ Fase 1: entregar inventario, propuesta y este plan, y esperar aprobación. Despu
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | Fase 1 — inventario y propuesta | 2026-12-02 | 2026-12-02 | [Inventario](../../reports/es01/inventory.md), [paquete de aprobación](../../design-docs/es01-approval-proposal.md) y este plan. Sin cambios de código ni de texto de la aplicación. Aprobada con la condición de solo textos. | Autorización de I1. |
-| I1 — Norma y plataforma común | — | — | — | Pendiente de autorización. |
+| I1 — Norma y plataforma común | 2026-12-02 | 2026-12-02 | Norma `docs/standards/LANGUAGE.md`, PROD-03 enmendada, guía de miniapps y mapa documental enlazados. Plataforma común revisada de nuevo: sin cambios de texto. Prueba `tests/unit/spanish-variant.test.ts` (16 casos) cubre `common/es.ts`. `npm run test:unit` 624/624, `prettier` y `eslint` en verde; `npm run verify` completo en la sección de evidencia. | I2. |
 | I2 — Plan B | — | — | — | — |
 | I3 — Receta a medida | — | — | — | — |
 | I4 — Regresión y análisis global | — | — | — | — |
@@ -147,3 +148,5 @@ Fase 1: entregar inventario, propuesta y este plan, y esperar aprobación. Despu
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` | Agente (Claude Code) | Creación del plan a petición del propietario, con inventario y propuesta de la fase 1. |
 | 2026-12-02 | `Aprobado` | Propietario de MiMiniApp | «No, todo bien excepto cambia logica de calculo ni logica de nada. Solo textos principalmente» y «La documentación interna tampoco hace falta tocarla». Aprueba la propuesta con D2 en 24 h y sin cambios de lógica. La ejecución aún no está autorizada. |
+| 2026-12-02 | `Autorizado` | Propietario de MiMiniApp | «Si, lo que me recomiendas»: ejecución de I1–I4 seguidas y una sola PR final. |
+| 2026-12-02 | `En curso` | Agente (Claude Code) | Rama sincronizada con staging `0a484e7`; inicio de I1. |

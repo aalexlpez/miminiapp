@@ -25,7 +25,7 @@ Este mapa dirige a las fuentes del proyecto. La autoridad y los estados se defin
 | `design-docs/` | Decisiones y diseños técnicos, con su estado en el índice; sus activos de referencia siguen en `assets/`. |
 | `exec-plans/` | Planes con estado y progreso propios, plantillas y deuda. `active/` conserva los no terminales; `completed/` los aceptados o cancelados. |
 | `guides/` | Procedimientos vigentes: añadir miniapps y operar staging. |
-| `standards/` | Criterios de [frontend](standards/FRONTEND.md), [seguridad](standards/SECURITY.md), [calidad/evidencia](standards/QUALITY_SCORE.md) y [fiabilidad](standards/RELIABILITY.md). |
+| `standards/` | Criterios de [frontend](standards/FRONTEND.md), [seguridad](standards/SECURITY.md), [calidad/evidencia](standards/QUALITY_SCORE.md) y [fiabilidad](standards/RELIABILITY.md) e [idioma](standards/LANGUAGE.md). |
 | `reports/<iteración>/` | Informes y antecedentes de una iteración, incluso si su plan sigue abierto. Las rutas literales históricas describen su época; los enlaces navegables apuntan a las ubicaciones actuales. |
 | `review/` | Evidencia visual organizada por revisión, con el criterio de conservación de la política de calidad. |
 | `references/` | Material original aportado; se conserva sin reescribirlo como si fuera una decisión actual. |

@@ -89,6 +89,7 @@ La página común ya pone el título, la descripción, la cabecera y el pie. `en
 
 * Llama a `validateTranslationParity` para que un texto ausente en un idioma rompa el build en lugar de publicarse.
 * Hidrata lo mínimo: `client:visible` o `client:idle` salvo que la interacción deba estar lista de inmediato. Si la herramienta no necesita estado, no uses React.
+* Escribe el español conforme a la [norma de idioma](../standards/LANGUAGE.md): latinoamericano neutro, trato de tú y comillas “ ”.
 * Pasa los textos como props. La lógica de `domain/` no conoce idiomas ni formatos: devuelve valores y la interfaz los formatea con `Intl` según `locale`.
 
 ## 3. Registro
@@ -147,6 +148,7 @@ Revisa además a mano con `npm run dev`: móvil y escritorio, ambos idiomas, cla
 * [ ] Ficha funcional completa y plan autorizado.
 * [ ] `metadata.ts` sin importaciones de interfaz.
 * [ ] Textos completos en ES y EN, incluidos errores y etiquetas accesibles.
+* [ ] Español latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md), y el diccionario ES añadido a `tests/unit/spanish-variant.test.ts`.
 * [ ] Lógica en `domain/`, sin DOM ni textos.
 * [ ] Estilos dentro de la carpeta, con tokens del tema.
 * [ ] Pruebas de dominio, componente y navegador en `tests/`.
