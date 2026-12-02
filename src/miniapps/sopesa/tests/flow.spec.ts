@@ -128,3 +128,79 @@ test('reduced motion still shows the result at once', async ({ page }) => {
   await expect(bar).toHaveCSS('animation-name', 'none');
   await expect(balance(page).getByText('Gana Mudarme.')).toBeVisible();
 });
+
+test('example link, reload and language switch keep the same dilemma', async ({
+  page,
+}) => {
+  await open(page, '/es/apps/sopesa/?ejemplo=mudanza');
+  await expect(page).toHaveURL(/\/es\/apps\/sopesa\/$/);
+  await expect(balance(page).getByText('Gana Mudarme.')).toBeVisible();
+  await page
+    .getByRole('radiogroup', { name: '¿Qué tanto te importa Barrio?' })
+    .getByRole('radio', { name: 'Muchísimo' })
+    .check();
+  await expect(balance(page).getByText('Gana Quedarme.')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.sp-app')).toHaveAttribute('data-ready', 'true');
+  await expect(balance(page).getByText('Gana Quedarme.')).toBeVisible();
+  await page.getByRole('link', { name: 'EN · Ver en inglés' }).click();
+  await expect(page.locator('.sp-app')).toHaveAttribute('data-ready', 'true');
+  await expect(balance(page).getByText('Quedarme wins.')).toBeVisible();
+  await page.getByRole('button', { name: 'Start over' }).click();
+  expect(
+    await page.evaluate(() => sessionStorage.getItem('miminiapp.sopesa.v1')),
+  ).toBeNull();
+});
+
+test('copies the exact summary to the clipboard', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Clipboard permissions are exercised on desktop.');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page, '/en/apps/sopesa/?ejemplo=mudanza');
+  await page.getByRole('button', { name: 'Copy summary' }).click();
+  await expect(balance(page).getByText('Summary copied.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    [
+      'Should I move?',
+      '',
+      '1. Move — 58',
+      '2. Stay — 56',
+      '',
+      'In favor: Commute time. Against: Neighborhood.',
+      'Close result.',
+      '',
+      'Made with Weigh It Up · MiMiniApp',
+    ].join('\n'),
+  );
+});
+
+test('keeps working offline after loading', async ({ page, context }) => {
+  await open(page);
+  await context.setOffline(true);
+  await page
+    .getByRole('button', { name: '¿Acepto la oferta de trabajo?' })
+    .click();
+  await page
+    .getByRole('radiogroup', { name: '¿Qué tanto te importa Sueldo?' })
+    .getByRole('radio', { name: 'Mucho' })
+    .check();
+  await expect(balance(page)).toContainText('Faltan 11');
+  await context.setOffline(false);
+});
+
+test('the catalogue shows the Sopesa icon and opens the tool', async ({
+  page,
+}) => {
+  await page.goto('/es/');
+  const link = page.getByRole('link', { name: 'Sopesa' });
+  await expect(link.locator('img')).toHaveAttribute(
+    'src',
+    '/brand/sopesa/icon.svg',
+  );
+  await link.click();
+  await expect(page.locator('.sp-app')).toHaveAttribute('data-ready', 'true');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sopesa');
+});

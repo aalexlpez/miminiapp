@@ -7,6 +7,7 @@ export const metadata = {
   publishedAt: '2026-12-02',
   category: 'everyday',
   presentation: 'focused',
+  icon: '/brand/sopesa/icon.svg',
   copy: {
     es: {
       title: 'Sopesa',

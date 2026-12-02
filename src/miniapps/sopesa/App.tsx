@@ -38,13 +38,19 @@ import {
   type WeightChange,
 } from './domain/decision';
 import {
+  exampleFromParam,
   starterDecision,
   starterIds,
   type ExampleSet,
   type StarterId,
 } from './examples';
 import type { SopesaLabels } from './i18n/es';
-import { fill, scoreFormatter } from './summary';
+import {
+  restoreSession,
+  saveSession,
+  type SessionWarning,
+} from './browser/session';
+import { fill, scoreFormatter, summaryText } from './summary';
 
 export interface AppProps {
   locale: Locale;
@@ -283,9 +289,43 @@ export default function App({ locale, labels, examples }: AppProps) {
   const balance = useRef<HTMLElement>(null);
   const formatScore = useMemo(() => scoreFormatter(locale), [locale]);
 
-  const initialize = useCallback((node: HTMLDivElement | null) => {
-    if (node) node.dataset.ready = 'true';
-  }, []);
+  const [warning, setWarning] = useState<SessionWarning | null>(null);
+  const [canShare, setCanShare] = useState(false);
+  const [copyState, setCopyState] = useState<
+    { status: 'copied' } | { status: 'manual'; text: string } | null
+  >(null);
+  const initialized = useRef(false);
+  const initialize = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node) return;
+      if (!initialized.current) {
+        initialized.current = true;
+        const restored = restoreSession();
+        let current = restored.decision ?? emptyDecision;
+        if (restored.warning) setWarning(restored.warning);
+        // ?ejemplo= opens a fixed product example, never personal data.
+        const url = new URL(window.location.href);
+        const example = exampleFromParam(
+          url.searchParams.get('ejemplo'),
+          examples,
+        );
+        if (url.searchParams.has('ejemplo')) {
+          url.searchParams.delete('ejemplo');
+          window.history.replaceState(window.history.state, '', url);
+        }
+        if (example) {
+          if (!isEmpty(current))
+            setUndo({ snapshot: current, message: labels.replaced });
+          current = example;
+          if (!saveSession(current)) setWarning('unavailable');
+        }
+        setDecision(current);
+        setCanShare(typeof navigator.share === 'function');
+      }
+      node.dataset.ready = 'true';
+    },
+    [examples, labels.replaced],
+  );
 
   const state = progress(decision);
   const actual = useMemo(() => evaluate(decision), [decision]);
@@ -310,7 +350,9 @@ export default function App({ locale, labels, examples }: AppProps) {
 
   const update = useCallback((next: Decision, keepPreview = false) => {
     setDecision(next);
+    setCopyState(null);
     if (!keepPreview) setPreview(null);
+    if (!saveSession(next)) setWarning('unavailable');
   }, []);
 
   const offerUndo = useCallback(
@@ -434,6 +476,27 @@ export default function App({ locale, labels, examples }: AppProps) {
     (s) => !usedCriteria.has(nameKey(s)),
   );
   const empty = isEmpty(decision);
+
+  const summary = () =>
+    actual ? summaryText(decision, actual, labels.summary, formatScore) : '';
+
+  const copy = async () => {
+    const text = summary();
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyState({ status: 'copied' });
+    } catch {
+      setCopyState({ status: 'manual', text });
+    }
+  };
+
+  const share = async () => {
+    try {
+      await navigator.share({ text: summary() });
+    } catch {
+      // Closing the share sheet is not an error worth reporting.
+    }
+  };
 
   const ranking = (result: Result, compact: boolean) => (
     <ol
@@ -622,6 +685,13 @@ export default function App({ locale, labels, examples }: AppProps) {
         </div>
       )}
       <div className="sp-work">
+        {warning && (
+          <p className="sp-note sp-warning" role="status">
+            {warning === 'invalid'
+              ? labels.storageInvalid
+              : labels.storageUnavailable}
+          </p>
+        )}
         <label className="sp-question">
           <span className="sp-visually-hidden">{labels.questionLabel}</span>
           <input
@@ -952,6 +1022,22 @@ export default function App({ locale, labels, examples }: AppProps) {
           </>
         )}
         <div className="sp-actions">
+          {actual && !preview && (
+            <>
+              <button
+                type="button"
+                className="sp-button sp-primary"
+                onClick={copy}
+              >
+                {labels.copy}
+              </button>
+              {canShare && (
+                <button type="button" className="sp-button" onClick={share}>
+                  {labels.share}
+                </button>
+              )}
+            </>
+          )}
           {!empty && (
             <button
               type="button"
@@ -962,6 +1048,27 @@ export default function App({ locale, labels, examples }: AppProps) {
             </button>
           )}
         </div>
+        {actual && !preview && canShare && (
+          <p className="sp-note">{labels.shareNote}</p>
+        )}
+        <p className="sp-note" role="status">
+          {copyState?.status === 'copied' ? labels.copied : ''}
+        </p>
+        {copyState?.status === 'manual' && (
+          <div className="sp-manual">
+            <p className="sp-error">{labels.copyFailed}</p>
+            <textarea
+              readOnly
+              aria-label={labels.manualLabel}
+              value={copyState.text}
+              rows={copyState.text.split('\n').length}
+              ref={(node) => {
+                node?.focus();
+                node?.select();
+              }}
+            />
+          </div>
+        )}
       </aside>
 
       <p className="sp-privacy">{labels.privacy}</p>

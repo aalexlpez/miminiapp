@@ -200,7 +200,7 @@ describe('Sopesa interface', () => {
     expect(screen.queryByRole('button', { name: 'Espacio' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Me emociona' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Quitar Espacio' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Se quitó “Espacio”.');
+    expect(screen.getByText('Se quitó “Espacio”.')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
     expect(
       screen.getByRole('textbox', { name: 'Nombre de Espacio' }),
@@ -216,7 +216,7 @@ describe('Sopesa interface', () => {
       screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Empezar otra vez' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Se borró todo.');
+    expect(screen.getByText('Se borró todo.')).toBeVisible();
     expect(
       screen.getByRole('button', { name: '¿Qué laptop compro?' }),
     ).toBeVisible();
@@ -285,5 +285,160 @@ describe('Sopesa interface', () => {
         name: 'What if Neighborhood mattered a bit more?',
       }),
     ).toBeVisible();
+  });
+});
+
+describe('Sopesa outputs and session', () => {
+  const key = 'miminiapp.sopesa.v1';
+
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(navigator, 'share');
+  });
+
+  it('copies the summary and confirms only after the browser does', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    renderSopesa();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar resumen' }));
+    expect(await screen.findByText('Resumen copiado.')).toBeVisible();
+    expect(writeText).toHaveBeenCalledWith(
+      expect.stringContaining('1. Mudarme — 58\n2. Quedarme — 56'),
+    );
+  });
+
+  it('shows the same text to copy by hand when the clipboard fails', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error('blocked')) },
+    });
+    renderSopesa();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar resumen' }));
+    const manual = await screen.findByRole('textbox', {
+      name: 'Resumen para copiar',
+    });
+    expect((manual as HTMLTextAreaElement).value).toContain(
+      'Hecho con Sopesa · MiMiniApp',
+    );
+    expect(
+      screen.getByText('No se pudo copiar. Selecciona el texto y cópialo.'),
+    ).toBeVisible();
+  });
+
+  it('offers sharing only where the browser can, with its notice', async () => {
+    const share = vi.fn().mockRejectedValue(new DOMException('', 'AbortError'));
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: share,
+    });
+    renderSopesa();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
+    );
+    expect(
+      screen.getByText('La app que elijas recibirá el resumen.'),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Compartir' }));
+    expect(share).toHaveBeenCalledWith({
+      text: expect.stringContaining('¿Me mudo o no?'),
+    });
+    await Promise.resolve();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('has no share button when the browser lacks one', () => {
+    renderSopesa();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
+    );
+    expect(screen.queryByRole('button', { name: 'Compartir' })).toBeNull();
+  });
+
+  it('restores the tab session and removes it when starting over', () => {
+    const { unmount } = renderSopesa();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
+    );
+    expect(JSON.parse(sessionStorage.getItem(key) ?? '{}')).toMatchObject({
+      question: '¿Me mudo o no?',
+    });
+    unmount();
+    renderSopesa('en');
+    // The person's text is kept as written when the language changes.
+    expect(within(balance()).getByText('Mudarme wins.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(sessionStorage.getItem(key)).toBeNull();
+  });
+
+  it('starts empty and explains when the saved state cannot be read', () => {
+    sessionStorage.setItem(key, '{"question":3}');
+    renderSopesa();
+    expect(
+      screen.getByText(
+        'No se pudo recuperar lo anterior, así que empezamos de cero.',
+      ),
+    ).toBeVisible();
+    expect(sessionStorage.getItem(key)).toBeNull();
+  });
+
+  it('keeps working in memory when storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    renderSopesa();
+    expect(
+      screen.getByText(/Tu navegador no permite guardar el progreso/),
+    ).toBeVisible();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
+    );
+    expect(within(balance()).getByText('Gana Mudarme.')).toBeVisible();
+  });
+
+  it('opens a fixed example from the link, keeps an undo and clears the parameter', () => {
+    sessionStorage.setItem(
+      key,
+      JSON.stringify({
+        question: 'Lo mío',
+        options: [{ id: 'o1', name: 'A' }],
+        criteria: [],
+        ratings: {},
+        next: 2,
+      }),
+    );
+    window.history.replaceState(
+      null,
+      '',
+      '/es/apps/sopesa/?ejemplo=mudanza&x=1',
+    );
+    renderSopesa();
+    expect(within(balance()).getByText('Gana Mudarme.')).toBeVisible();
+    expect(window.location.search).toBe('?x=1');
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
+    expect(screen.getByPlaceholderText('¿Qué estás decidiendo?')).toHaveValue(
+      'Lo mío',
+    );
+  });
+
+  it('ignores an unknown example id', () => {
+    window.history.replaceState(null, '', '/es/apps/sopesa/?ejemplo=Mudarme');
+    renderSopesa();
+    expect(
+      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
+    ).toBeVisible();
+    expect(window.location.search).toBe('');
   });
 });
