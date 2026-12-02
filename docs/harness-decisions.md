@@ -100,3 +100,16 @@ Registrar las decisiones duraderas sobre el gobierno y la evolución de este tem
 **Enmienda aprobada de H-008 — uso explícito (2026-11-17):** tras proponer cerrar I2 con invocación manual y explicar las dos skills, el propietario indica «vale, usalas para continuar con la iteraicón 3». Acepta ese alcance de uso comprobado y permite continuar; el descubrimiento automático deja de ser condición de cierre FE-I2-01/FE-AC-02. Se mantiene como limitación observada, sin certificarlo ni equiparar ambos métodos. Motor, versiones, permisos, ausencia de hooks y límites de red/contexto permanecen vigentes. I3 aplica expresamente Impeccable/Vercel y conserva la revisión humana de dirección/contrato antes de implementar.
 
 **Excepción acotada a H-007 — FE-02 (2026-11-18):** el propietario pide «un nuevo plan en la misma rama». FE-02 reutiliza feature/fe01-frontend-quality, sincronizada desde el merge de FE-01/PR #28, de forma secuencial y con commits FE-02/Ix. FE-01 conserva su estado/historia; no hay ejecución concurrente ni se cambia la regla general de una rama por plan. El propietario pide una entrega conjunta al terminar y una sola imagen real, sin informes de cada iteración; resumen técnico final en FE-02. Se conservan regresión final, pruebas, autoridad humana y merge manual.
+
+### H-009 — Coordinación de varios agentes en paralelo
+
+* **Estado:** `Aprobada` el 2026-12-02. **Responsable:** propietario de MiMiniApp.
+* **Aprobación:** el propietario indica «las reglas de coordinación me parecen bien», tras revisar la propuesta de cuatro reglas preparada en una sesión de Claude Code el 2026-12-02. En ese momento Codex no tenía trabajo en curso. Efectiva desde esa indicación, sin efectos retroactivos.
+* **Motivo:** el propietario avanza el proyecto con más de un agente (Codex y Claude Code). H-003 ya permite planes paralelos independientes, pero no evita que dos agentes ejecuten el mismo plan, reutilicen un mismo identificador o pisen los archivos compartidos.
+* **Decisión:**
+  1. **Agente ejecutor.** Cada ExecPlan declara en Control qué agente lo ejecuta. Dos agentes no trabajan a la vez en el mismo plan, rama o miniapp. Cambiar de agente se registra en el plan antes de continuar.
+  2. **Reserva de identificadores.** Los identificadores nuevos de plan, ADR-MMA y H se reservan al integrar en staging el documento que los crea, antes de empezar el trabajo que dependa de ellos. Ante una colisión, conserva el número quien integró primero.
+  3. **Sincronización antes de entregar.** Antes de abrir o actualizar una PR, la rama del plan se actualiza desde staging y se repiten las verificaciones que correspondan; en cambios de producto, `npm run verify`.
+  4. **Archivos compartidos.** En registros e índices comunes (`src/miniapps/registry.ts`, `scripts/publication/public-assets.json`, roadmap e índices documentales), cada plan modifica solo sus propias entradas.
+* **Sin cambios:** autoridad humana, estados, una rama por plan (H-007), merge manual y publicación. No activa automatizaciones ni herramientas nuevas.
+* **Aplicación:** [PLANS.md](PLANS.md#cierre-obligatorio-de-regresión-y-análisis), [CONTRIBUTING.md](../CONTRIBUTING.md#aprobaciones) y la [plantilla de planes](exec-plans/_template.md).

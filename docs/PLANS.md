@@ -59,6 +59,8 @@ Una prueba material fallida, una degradación reproducible sin resolver o una co
 
 Varios ExecPlans pueden estar autorizados o en curso a la vez si son independientes y cada uno tiene su responsable ([H-003](harness-decisions.md#h-003--colaboración-entre-varias-personas-y-documentos-vivos)). Los trabajos que modifican el mismo contrato, subsistema o decisión se ordenan o se coordinan antes de empezar. Pueden prepararse borradores futuros sin ejecutarlos. Al terminar un plan, registra `Verificado` solo si se cumplen las condiciones canónicas y entrega la evidencia para aceptación humana. No comiences un ExecPlan mientras dependa de otro sin aceptar; cada plan requiere su propia aprobación y autorización. Si una dependencia se cancela, el responsable debe revisar expresamente las dependencias y el alcance antes de autorizar la continuación. Las iteraciones internas siguen las condiciones del mismo plan; las correcciones locales cubiertas no necesitan planes redundantes.
 
+Cuando trabaja más de un agente, se aplica además [H-009](harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo): cada plan declara su agente ejecutor y dos agentes no ejecutan a la vez el mismo plan, rama o miniapp; los identificadores nuevos se reservan al integrar en staging su documento; la rama se sincroniza desde staging y se verifica antes de cada PR; y en registros e índices comunes cada plan modifica solo sus propias entradas.
+
 ## Contenido de un plan
 
 Un plan no trivial debe indicar:
