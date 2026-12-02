@@ -12,7 +12,7 @@ export const metadata = {
     es: {
       title: 'Receta a medida',
       description:
-        'Ajusta una receta a tus raciones o a la cantidad que tienes de un ingrediente.',
+        'Ajusta una receta a tus porciones o a la cantidad que tienes de un ingrediente.',
     },
     en: {
       title: 'Recipe Resizer',

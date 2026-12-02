@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { es as commonEs } from '../../src/i18n/common/es';
 import { es as planBEs } from '../../src/miniapps/plan-b/i18n/es';
 import { metadata as planB } from '../../src/miniapps/plan-b/metadata';
+import {
+  examples as recipeExamples,
+  labels as recipeLabels,
+} from '../../src/miniapps/receta-a-medida/copy';
+import { metadata as recipe } from '../../src/miniapps/receta-a-medida/metadata';
 
 // Visible Spanish must be neutral Latin American Spanish: docs/standards/LANGUAGE.md.
 // Each miniapp adds its Spanish dictionaries here.
@@ -9,6 +14,11 @@ const sources: Readonly<Record<string, unknown>> = {
   'src/i18n/common/es.ts': commonEs,
   'src/miniapps/plan-b/i18n/es.ts': planBEs,
   'src/miniapps/plan-b/metadata.ts': planB.copy.es,
+  'src/miniapps/receta-a-medida/copy.ts': {
+    examples: recipeExamples.es,
+    labels: recipeLabels.es,
+  },
+  'src/miniapps/receta-a-medida/metadata.ts': recipe.copy.es,
 };
 
 const terms = [

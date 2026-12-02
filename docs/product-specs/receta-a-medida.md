@@ -2,6 +2,14 @@
 
 **Ficha v03 · Aprobada · 27 de noviembre de 2026.** El propietario de MiMiniApp confirma el alcance funcional y autoriza I1 de RM-01 con «Vale, perfecto. Vamos con la primera iteración». El 28 de noviembre valida la dirección de I1 con el marco compacto. El 29 de noviembre aprueba la recuperación de sesión mediante ADR-MMA-026. La ficha parte del borrador v02 aportado en la conversación.
 
+## Enmienda v04 — aprobada el 2026-12-02
+
+Aprobada por el propietario con [ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; cálculo, analizador, separador decimal y almacenamiento se conservan. Donde esta ficha cite textos ES anteriores, prevalece esta enmienda.
+
+* Sustituciones RM-2 a RM-18 del [inventario](../reports/es01/inventory.md#receta-a-medida--srcminiappsreceta-a-medidacopyts): «raciones» pasa a «porciones» en interfaz, copia e imagen («Por porciones», «Volver a 8 porciones», «Rinde ≈ 5,3 porciones»); «bote» pasa a «frasco»; «Pulsa» pasa a «Toca»; comillas “ ”.
+* **Ejemplo ES.** `2 tazas de harina · 1 taza de azúcar · 3 huevos · 1 taza de leche · ½ taza de aceite · 2 cdtas de polvo para hornear · una pizca de sal`, con 8 porciones de partida. Ajustado a 2 huevos (×⅔): 1⅓ tazas de harina, ⅔ taza de azúcar, 2 huevos, ⅔ taza de leche, ⅓ taza de aceite, 1⅓ cdtas de polvo para hornear, una pizca de sal; rinde ≈ 5,3 porciones.
+* El analizador sigue aceptando medidas de España («vaso de yogur», «bote», «sobre») y de Latinoamérica.
+
 ## Identificación y propósito
 
 | Campo | Propuesta |

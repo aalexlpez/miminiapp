@@ -89,7 +89,7 @@ describe('recipe resizer interface', () => {
     fireEvent.change(source, {
       target: { value: '4 huevos\n200 g de harina' },
     });
-    expect(screen.getByText(/Se ha quitado la referencia/)).toBeInTheDocument();
+    expect(screen.getByText(/Se quitó la referencia/)).toBeInTheDocument();
     expect(screen.getByText('×1')).toBeInTheDocument();
   });
 
@@ -125,12 +125,40 @@ describe('recipe resizer interface', () => {
     });
   });
 
-  it('explains fractional eggs and packets at 13 servings and keeps the copied recipe literal', async () => {
+  it('loads the neutral Spanish cup example and scales it from 8 to 13 servings', async () => {
     renderRecipe('es');
     fireEvent.click(
       screen.getByRole('button', { name: 'Probar con 2 huevos' }),
     );
-    const target = screen.getByLabelText('Raciones que quiero');
+    fireEvent.change(screen.getByLabelText('Porciones que quiero'), {
+      target: { value: '13' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Copiar ingredientes' }),
+    );
+    // 13/8 = 1⅝: 2 → 3¼, 1 → 1⅝, 3 → 4⅞, ½ → 13/16.
+    expect(
+      await screen.findByLabelText('Ingredientes listos para copiar'),
+    ).toHaveValue(
+      'Ingredientes ajustados · ×1⅝ · 13 porciones\n\n' +
+        '3¼ tazas de harina\n1⅝ taza de azúcar\n4⅞ huevos\n1⅝ taza de leche\n' +
+        '13/16 taza de aceite\n3¼ cdtas de polvo para hornear\nuna pizca de sal',
+    );
+  });
+
+  it('explains fractional eggs and packets at 13 servings and keeps the copied recipe literal', async () => {
+    renderRecipe('es');
+    fireEvent.change(screen.getByLabelText('Pega los ingredientes'), {
+      target: {
+        value:
+          '1 yogur natural\n3 huevos\n1 vaso de yogur de aceite\n2 vasos de yogur de azúcar\n3 vasos de yogur de harina\n1 sobre de levadura química (16 g por sobre)\nuna pizca de sal',
+      },
+    });
+    fireEvent.change(
+      screen.getByLabelText('Porciones de la receta (opcional)'),
+      { target: { value: '8' } },
+    );
+    const target = screen.getByLabelText('Porciones que quiero');
     fireEvent.change(target, { target: { value: '13' } });
 
     const eggs = screen.getByRole('button', {
@@ -152,7 +180,7 @@ describe('recipe resizer interface', () => {
     expect(
       await screen.findByLabelText('Ingredientes listos para copiar'),
     ).toHaveValue(
-      'Ingredientes ajustados · ×1⅝ · 13 raciones\n\n' +
+      'Ingredientes ajustados · ×1⅝ · 13 porciones\n\n' +
         '1⅝ yogur natural\n4⅞ huevos\n1⅝ vaso de yogur de aceite\n3¼ vasos de yogur de azúcar\n' +
         '4⅞ vasos de yogur de harina\n1⅝ sobre de levadura química (16 g por sobre)\nuna pizca de sal',
     );
@@ -254,10 +282,10 @@ describe('recipe resizer interface', () => {
         },
       });
       fireEvent.change(
-        screen.getByLabelText('Raciones de la receta (opcional)'),
+        screen.getByLabelText('Porciones de la receta (opcional)'),
         { target: { value: '3' } },
       );
-      fireEvent.change(screen.getByLabelText('Raciones que quiero'), {
+      fireEvent.change(screen.getByLabelText('Porciones que quiero'), {
         target: { value: '1' },
       });
       fireEvent.click(
@@ -268,7 +296,7 @@ describe('recipe resizer interface', () => {
         'Ingredientes listos para copiar',
       );
       const expected =
-        'Ingredientes ajustados · ×⅓ · 1 ración\n' +
+        'Ingredientes ajustados · ×⅓ · 1 porción\n' +
         'Las líneas marcadas para revisar se conservaron sin ajustar.\n\n' +
         '  - ≈ 33,33 g harina\n1 huevos\nuna pizca de sal\n1,500 g azúcar';
       expect(writeText).toHaveBeenCalledExactlyOnceWith(expected);

@@ -4,7 +4,7 @@ import { expect, test } from '../../../../tests/e2e/fixtures';
 const locales = {
   es: {
     example: 'Probar con 2 huevos',
-    target: 'Raciones que quiero',
+    target: 'Porciones que quiero',
     download: 'Descargar imagen',
     copy: 'Copiar ingredientes',
     pending: 'Copiando…',
