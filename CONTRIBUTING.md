@@ -83,6 +83,8 @@ Las reglas siguientes proceden de [H-003](docs/harness-decisions.md#h-003--colab
 
 Varios planes pueden avanzar en paralelo si son independientes y cada uno tiene su responsable. Un mismo ExecPlan puede contener iteraciones internas ordenadas, con un único estado y autorización; su avance sigue las condiciones y revisiones previstas en el plan. Los trabajos que tocan el mismo contrato se ordenan o se coordinan antes de empezar. Detalle en [PLANS.md](docs/PLANS.md#iteraciones-de-miminiapp).
 
+Con varios agentes en paralelo ([H-009](docs/harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo)): cada plan declara su agente ejecutor, nunca dos agentes en el mismo plan, rama o miniapp; reserva los identificadores nuevos integrándolos en staging antes de usarlos; sincroniza desde staging y verifica antes de cada PR; y en `registry.ts`, `public-assets.json`, roadmap e índices toca solo tus entradas.
+
 ## Incorporar a otra persona
 
 Lo hace el propietario, en este orden:
