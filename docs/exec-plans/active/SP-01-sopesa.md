@@ -2,14 +2,14 @@
 
 ## Control
 
-* **Estado:** `Borrador`
+* **Estado:** `En curso`
 * **ID del plan:** SP-01.
 * **Rama de trabajo estable:** `feature/sp01-sopesa`, creada desde `staging` en `fbe460f`.
-* **Iteración actual:** I1 — pendiente de autorización.
+* **Iteración actual:** I1 · Dominio.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan, su rama y la miniapp `sopesa`, según H-009. Codex no trabaja en Sopesa mientras el plan siga abierto.
 * **Creado / última actualización:** 2026-12-02 / 2026-12-02.
-* **Dependencias / bloqueos de inicio:** aprobación de la [ficha v02](../../product-specs/sopesa.md), de la [experiencia v01](../../product-specs/sopesa-experiencia.md) y de ADR-MMA-027; autorización de este plan. No depende de otros planes abiertos.
+* **Autorización vigente:** el 2026-12-02 el propietario responde «apruebo y autorizo»: aprueba la [ficha v02](../../product-specs/sopesa.md), la [experiencia v01](../../product-specs/sopesa-experiencia.md), ADR-MMA-027 y este plan, y autoriza I1–I4 con alta en el catálogo de staging. No depende de otros planes abiertos.
 
 ## Objetivo y resultado esperado
 
@@ -34,9 +34,9 @@ Las de la ficha. Además: promoción a producción, cambios en otras miniapps o 
 
 | # | Cuestión | Propuesta | Bloquea |
 | --- | --- | --- | --- |
-| Q1 | ADR-MMA-027: `sessionStorage` bajo `miminiapp.sopesa.v1`, enlaces `?ejemplo=` con tres identificadores fijos y compartir el resumen como texto con el menú nativo. | Aprobar. | I3 |
-| Q2 | Icono. | El agente prepara uno propio y local; el propietario puede sustituirlo cuando quiera. | I3, solo el recurso |
-| Q3 | D-E2 a D-E5 de la experiencia. | Adoptarlas como se recomiendan, como ya hace la ficha. | No |
+| Q1 | ADR-MMA-027: `sessionStorage` bajo `miminiapp.sopesa.v1`, enlaces `?ejemplo=` con tres identificadores fijos y compartir el resumen como texto con el menú nativo. | Aprobada el 2026-12-02. | — |
+| Q2 | Icono. | Lo prepara el agente; el propietario puede sustituirlo. Aprobado el 2026-12-02. | — |
+| Q3 | D-E2 a D-E5 de la experiencia. | Adoptadas como se recomiendan. Aprobado el 2026-12-02. | — |
 
 ## Cadencia
 
@@ -86,7 +86,7 @@ Tras I4 se entrega la PR con la evidencia de SP-01 a SP-08. El propietario decid
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Dominio | — | — | — | Aprobación y autorización. |
+| I1 · Dominio | 2026-12-02 | — | — | En curso. |
 | I2 · Interfaz | — | — | — | I1. |
 | I3 · Salidas, sesión, catálogo | — | — | — | I2 y ADR-MMA-027. |
 | I4 · Regresión | — | — | — | I3. |
@@ -96,3 +96,5 @@ Tras I4 se entrega la PR con la evidencia de SP-01 a SP-08. El propietario decid
 | Fecha | Estado | Actor | Evidencia o motivo |
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` | Propietario / Claude Code | El propietario aporta la experiencia de Sopesa y pide al agente hacer el resto. Claude Code prepara la ficha v02, ADR-MMA-027 y este plan para su aprobación. |
+| 2026-12-02 | `Aprobado` → `Autorizado` | Propietario | «apruebo y autorizo». Aprueba ficha, experiencia, ADR-MMA-027 y plan, y autoriza I1–I4. |
+| 2026-12-02 | `En curso` | Claude Code | Empieza I1 sobre la base `fbe460f`. |

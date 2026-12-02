@@ -1,6 +1,6 @@
 # Sopesa · Weigh It Up
 
-**Ficha v02 · `Borrador` · 2 de diciembre de 2026.** Contrato funcional preparado por el agente a petición del propietario («te di lo que quiero, lo demás hazlo tú»), a partir de la [definición de experiencia v01](sopesa-experiencia.md). Fija cálculos, límites, salidas y criterios de prueba. Ya incorpora los cambios E1–E9 de la experiencia, que no necesitan una enmienda aparte. No está aprobada ni autoriza implementación; la aprobación corresponde al propietario.
+**Ficha v02 · Aprobada · 2 de diciembre de 2026.** Contrato funcional preparado por el agente a petición del propietario («te di lo que quiero, lo demás hazlo tú»), a partir de la [definición de experiencia v01](sopesa-experiencia.md). Fija cálculos, límites, salidas y criterios de prueba. Ya incorpora los cambios E1–E9 de la experiencia, que no necesitan una enmienda aparte. El propietario la aprueba el mismo día con «apruebo y autorizo», junto con la experiencia v01, ADR-MMA-027 y el ExecPlan SP-01, cuya ejecución autoriza.
 
 Si esta ficha y la definición de experiencia difieren en un cálculo, un límite o un dato, prevalece esta ficha. En tono, voz y lenguaje visual prevalece la experiencia.
 
@@ -183,15 +183,18 @@ Fuera de esta versión: plantillas guardadas, historial, varias decisiones a la 
 
 **Plan de ejecución.** [ExecPlan SP-01](../exec-plans/active/SP-01-sopesa.md).
 
-## Pendientes de aprobación
+## Decisiones resueltas
+
+Aprobadas por el propietario el 2026-12-02 con «apruebo y autorizo»:
 
 * Esta ficha v02 y la [definición de experiencia v01](sopesa-experiencia.md).
 * ADR-MMA-027: sesión temporal, enlaces `?ejemplo=` y compartir el resumen como texto.
-* D-E2 a D-E5 de la experiencia, que esta ficha adopta tal como se recomiendan.
-* Icono: aportado por el propietario o preparado por el agente.
+* D-E1 a D-E5 de la experiencia, tal como se recomiendan.
+* Icono preparado por el agente, sustituible por el propietario.
 
 ## Historial
 
 | Fecha | Estado | Actor | Motivo |
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` v02 | Agente (Claude Code), a petición del propietario | El propietario aporta la experiencia y pide al agente completar el resto. Se fijan cálculos, límites, salidas y criterios, con E1–E9 incorporados. |
+| 2026-12-02 | Aprobada v02 | Propietario | «apruebo y autorizo». Aprueba ficha, experiencia, ADR-MMA-027 y SP-01, y autoriza su ejecución. |

@@ -1,9 +1,9 @@
 # Sopesa · Weigh It Up — definición de producto: experiencia
 
-* **Estado:** `Borrador`. Propuesta preparada por el agente para revisión del propietario. No está aprobada, no selecciona la miniapp y no autoriza implementación.
+* **Estado:** `Aprobada`. El propietario la aprueba el 2026-12-02 con «apruebo y autorizo», junto con la [ficha funcional v02](sopesa.md), que ya incorpora E1–E9 y adopta D-E1 a D-E5 como se recomiendan.
 * **Fecha:** 2026-12-02.
 * **Responsable de decisión:** propietario de MiMiniApp.
-* **Qué es este documento:** describe **cómo debe sentirse, cómo debe ser y cómo debe llegar al público** Sopesa. Complementa la definición funcional (`sopesa.md` v02), que fija cálculos, límites y criterios de prueba. Si alguna propuesta de aquí cambia ese contrato, se marca en §14 para actualizarlo.
+* **Qué es este documento:** describe **cómo debe sentirse, cómo debe ser y cómo debe llegar al público** Sopesa. Complementa la [definición funcional](sopesa.md) (`sopesa.md` v02), que fija cálculos, límites y criterios de prueba. Si alguna propuesta de aquí cambia ese contrato, se marca en §14 para actualizarlo.
 * **Idioma:** español latinoamericano neutro.
 
 ---
@@ -421,3 +421,4 @@ Las observaciones con otras personas son opcionales; la aprobación del propieta
 | Fecha | Estado | Actor | Motivo |
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` v01 | Agente, a petición del propietario | El propietario pide la definición de producto centrada en cómo debe sentirse, cómo debe ser y cómo debe llegar al público, con la mejor experiencia UI/UX posible. Complementa `sopesa.md` v02. Sin aprobación ni ejecución. |
+| 2026-12-02 | `Aprobada` | Propietario | «apruebo y autorizo», con la ficha v02, ADR-MMA-027 y SP-01. |
