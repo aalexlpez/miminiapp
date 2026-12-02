@@ -118,6 +118,10 @@ El propietario selecciona Plan B y solicita comenzar su primera iteración el 20
 
 El 2026-11-27, el propietario elige Receta a medida como siguiente miniapp. Aprueba la [ficha v03](receta-a-medida.md) y el [ExecPlan RM-01](../exec-plans/active/RM-01-receta-a-medida.md), y autoriza la maqueta y la base de comparación de I1. Valida la dirección de pantalla al revisar la maqueta. El 2026-11-29 aprueba la recuperación de sesión de ADR-MMA-026 y autoriza el alta en el catálogo de la rama candidata.
 
+## Nueva miniapp · Cuentas claras
+
+El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pide una rama desde `staging`. La [ficha funcional](cuentas-claras.md) y el [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md) quedan en `Borrador` para revisión.
+
 ## Estado de las decisiones
 
 Consulta el [registro técnico](../design-docs/index.md). Ninguna entrada se declara aprobada por la sola recepción del dossier.
