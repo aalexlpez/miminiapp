@@ -2,15 +2,15 @@
 
 ## Control
 
-* **Estado:** `Borrador`
+* **Estado:** `Aprobado`. Ejecución pendiente de autorización expresa.
 * **ID del plan:** ES-01.
 * **Rama de trabajo estable:** `feature/es01-espanol-neutro`, creada desde staging `468a41c` el 2026-12-02. Única para todas las iteraciones.
-* **Iteración actual:** fase 1 (inventario y propuesta) entregada; I1 pendiente de aprobación y autorización.
+* **Iteración actual:** fase 1 entregada y aprobada; I1 pendiente de autorización.
 * **Responsable de aprobación, autorización, aceptación y cancelación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Único a la vez para este plan, según H-009 ([PR #47](https://github.com/aalexlpez/miminiapp/pull/47), pendiente de merge).
 * **Creado:** 2026-12-02.
 * **Última actualización:** 2026-12-02.
-* **Dependencias / bloqueos de inicio:** aprobación de la enmienda de PROD-03 y de las decisiones D1–D7 del [paquete de aprobación](../../design-docs/es01-approval-proposal.md). Antes de I2 e I3, confirmar que ningún otro plan (PB-01, FE-01, FE-02 para Plan B; RM-01, RM-02 para Receta a medida) tiene cambios sin integrar en esa miniapp.
+* **Dependencias / bloqueos de inicio:** autorización expresa de la ejecución. Antes de I2 e I3, confirmar que ningún otro plan (PB-01, FE-01, FE-02 para Plan B; RM-01, RM-02 para Receta a medida) tiene cambios sin integrar en esa miniapp.
 
 ## Objetivo y resultado esperado
 
@@ -21,7 +21,7 @@ Que todo el español visible de la web (`/es/…`) y de las salidas de cada mini
 * Diccionarios en español de la plataforma común, Plan B y Receta a medida, incluidos errores, etiquetas accesibles y anuncios.
 * Metadatos en español de cada miniapp.
 * Salidas generadas: PNG de Plan B y de Receta a medida, texto del `.ics` y de Google Calendar, texto copiado o compartido.
-* Formato de hora visible de Plan B y contenido de los ejemplos, según D2 y D3.
+* Contenido del ejemplo de Receta a medida (D3).
 * Norma de idioma, enmienda de PROD-03 y enmiendas de las fichas.
 * Prueba automática de términos prohibidos, solo si se aprueba D5.
 * Actualización de las pruebas que fijan textos en español.
@@ -29,7 +29,7 @@ Que todo el español visible de la web (`/es/…`) y de las salidas de cada mini
 ## Exclusiones relevantes
 
 * Texto en inglés, nombres propios, slugs, rutas, IDs, claves de almacenamiento e identificadores de código.
-* Etiqueta de idioma y separador decimal, salvo que el propietario decida algo distinto en D1 y D6.
+* Cualquier cambio de lógica: etiqueta de idioma, formato de hora, separador decimal, cálculo y analizador.
 * Vocabulario del analizador de recetas: sigue aceptando medidas de España y de Latinoamérica.
 * Documentación interna del repositorio (D7).
 * Dependencias nuevas, automatizaciones, despliegue a producción y merge.
@@ -42,9 +42,21 @@ Que todo el español visible de la web (`/es/…`) y de las salidas de cada mini
 * ADR-MMA-022: estándar frontend y revisión visual.
 * H-005: última iteración de regresión y análisis. H-007: una rama por plan y commits `tipo(ES-01/Ix)`. H-009: coordinación entre agentes.
 
+## Decisiones del propietario (2026-12-02)
+
+El propietario aprueba la propuesta con una condición: **solo cambian textos; no se modifica la lógica de cálculo ni ninguna otra lógica.** También confirma que la documentación interna no se toca. Resultado:
+
+* **D1:** se mantiene `es`.
+* **D2:** se mantiene la hora de 24 h («20:00»); `hourCycle: 'h12'` cambiaría código y queda descartado.
+* **D3:** Receta a medida cambia su ejemplo a la receta en tazas (solo texto del diccionario). Plan B conserva «después de las 20:00» (PB-20 sin cambio).
+* **D4:** norma `docs/standards/LANGUAGE.md`, enmienda de PROD-03 y enmiendas de las fichas, como registro canónico de la aprobación.
+* **D5:** prueba unitaria de términos prohibidos, sin dependencias; no altera lógica de la aplicación.
+* **D6:** se conserva la coma decimal.
+* **D7:** la documentación interna existente no se modifica, salvo los registros canónicos de D4 y el progreso de este plan.
+
 ## Cuestiones pendientes
 
-D1–D7 del [paquete de aprobación](../../design-docs/es01-approval-proposal.md#decisiones-pendientes). Recomendaciones: mantener `es`; hora de 12 h en Plan B; ejemplo de Receta a medida en tazas; norma en `docs/standards/LANGUAGE.md`; prueba de términos sin dependencias; conservar la coma decimal; no tocar la documentación interna.
+Ninguna que bloquee la autorización.
 
 ## Trabajo previsto
 
@@ -52,19 +64,19 @@ Las tablas de cambios están en el [inventario](../../reports/es01/inventory.md)
 
 ### I1 — Norma y plataforma común
 
-* **Entrada:** plan aprobado y autorizado; D1, D4, D5 y D7 decididas.
+* **Entrada:** plan autorizado.
 * **Trabajo:** crear `docs/standards/LANGUAGE.md`; aplicar la enmienda de PROD-03 en `docs/product-specs/index.md`; enlazar la norma desde la guía de miniapps y su lista de comprobación. Revisar de nuevo la plataforma común: el inventario no prevé cambios de texto. Si D5 se aprueba, añadir `tests/unit/spanish-variant.test.ts` cubriendo `src/i18n/common/es.ts`.
 * **Salida:** norma y definición enmendadas; prueba en verde; `npm run verify` en verde.
 
 ### I2 — Plan B
 
-* **Entrada:** I1 completada; D2 y D3 decididas; sin cambios ajenos pendientes en Plan B.
-* **Trabajo:** aplicar PB-1 a PB-20; si D2 es 12 h, añadir `hourCycle: 'h12'` a la hora visible; actualizar las pruebas afectadas; ampliar la prueba de D5 a Plan B; añadir la enmienda v09 a la ficha.
+* **Entrada:** I1 completada; sin cambios ajenos pendientes en Plan B.
+* **Trabajo:** aplicar PB-1 a PB-19 (PB-20 no cambia, D2); actualizar las pruebas afectadas; ampliar la prueba de D5 a Plan B; añadir la enmienda v09 a la ficha.
 * **Salida:** `npm run verify` en verde; PNG y `.ics` generados y revisados en español.
 
 ### I3 — Receta a medida
 
-* **Entrada:** I2 completada; D3 y D6 decididas; sin cambios ajenos pendientes en Receta a medida.
+* **Entrada:** I2 completada; sin cambios ajenos pendientes en Receta a medida.
 * **Trabajo:** aplicar RM-1 a RM-18; comprobar el recorrido del ejemplo nuevo, su guía visual de taza y su imagen; actualizar las pruebas afectadas sin tocar las entradas del analizador; ampliar la prueba de D5; añadir la enmienda v04 a la ficha con el resultado real del ejemplo.
 * **Salida:** `npm run verify` en verde; PNG y texto copiado revisados en español.
 
@@ -85,7 +97,7 @@ Las tablas de cambios están en el [inventario](../../reports/es01/inventory.md)
 * **ES-AC-01.** Todos los cambios aprobados del inventario están aplicados y ningún texto en inglés cambia (`git diff` de los diccionarios EN vacío).
 * **ES-AC-02.** Ningún diccionario en español contiene « », vosotros ni términos de la lista prohibida de la norma; si se aprueba D5, la prueba lo comprueba.
 * **ES-AC-03.** Slugs, rutas, IDs, claves de almacenamiento, nombres de archivo y nombres propios no cambian.
-* **ES-AC-04.** La hora y los ejemplos coinciden con lo decidido en D2 y D3.
+* **ES-AC-04.** Ningún archivo de lógica cambia: solo diccionarios, metadatos, pruebas y documentos canónicos de D4. La hora sigue en 24 h y el ejemplo de Receta a medida es el aprobado.
 * **ES-AC-05.** El PNG de Plan B, su `.ics`, su URL de Google Calendar, el PNG de Receta a medida y su texto copiado están en la variante aprobada.
 * **ES-AC-06.** Las pruebas que fijaban textos esperan el texto nuevo; ninguna se elimina, omite ni debilita.
 * **ES-AC-07.** `npm run verify` pasa; sin recortes ni scroll horizontal en 393 px y 1440 px, en claro y oscuro.
@@ -106,7 +118,7 @@ Las tablas de cambios están en el [inventario](../../reports/es01/inventory.md)
 
 * **Base:** staging `468a41c`, árbol del inventario.
 * **Se conserva:** comportamiento, cálculo, rutas, almacenamiento, inglés y accesibilidad.
-* **Cambia:** textos ES aprobados, hora visible de Plan B (D2) y ejemplos (D3).
+* **Cambia:** textos ES aprobados y el ejemplo de Receta a medida (D3).
 * **Regresión detectable por:** paridad de traducciones, prueba de términos, pruebas E2E en ES y EN, axe y revisión de reflujo.
 
 ## Riesgos y recuperación
@@ -123,7 +135,7 @@ Fase 1: entregar inventario, propuesta y este plan, y esperar aprobación. Despu
 
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
-| Fase 1 — inventario y propuesta | 2026-12-02 | 2026-12-02 | [Inventario](../../reports/es01/inventory.md), [paquete de aprobación](../../design-docs/es01-approval-proposal.md) y este plan. Sin cambios de código ni de texto de la aplicación. | Aprobación del propietario. |
+| Fase 1 — inventario y propuesta | 2026-12-02 | 2026-12-02 | [Inventario](../../reports/es01/inventory.md), [paquete de aprobación](../../design-docs/es01-approval-proposal.md) y este plan. Sin cambios de código ni de texto de la aplicación. Aprobada con la condición de solo textos. | Autorización de I1. |
 | I1 — Norma y plataforma común | — | — | — | Pendiente de autorización. |
 | I2 — Plan B | — | — | — | — |
 | I3 — Receta a medida | — | — | — | — |
@@ -134,3 +146,4 @@ Fase 1: entregar inventario, propuesta y este plan, y esperar aprobación. Despu
 | Fecha | Estado | Actor | Evidencia o motivo |
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` | Agente (Claude Code) | Creación del plan a petición del propietario, con inventario y propuesta de la fase 1. |
+| 2026-12-02 | `Aprobado` | Propietario de MiMiniApp | «No, todo bien excepto cambia logica de calculo ni logica de nada. Solo textos principalmente» y «La documentación interna tampoco hace falta tocarla». Aprueba la propuesta con D2 en 24 h y sin cambios de lógica. La ejecución aún no está autorizada. |

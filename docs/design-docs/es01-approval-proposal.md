@@ -1,6 +1,6 @@
 # ES-01 · Paquete de aprobación: español latinoamericano neutro
 
-**Estado:** `Propuesta`. Nada de este documento está aprobado. Una decisión solo queda aprobada cuando figura así en su fuente canónica: [definición](../product-specs/index.md), [registro técnico](index.md), fichas de miniapps o [ExecPlan ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md).
+**Estado:** `Resuelta` el 2026-12-02 (véase abajo). Las enmiendas se aplican en sus fuentes canónicas durante ES-01. Una decisión solo queda aprobada cuando figura así en su fuente canónica: [definición](../product-specs/index.md), [registro técnico](index.md), fichas de miniapps o [ExecPlan ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md).
 **Responsable de aprobación:** propietario de MiMiniApp.
 **Preparado:** 2026-12-02, por el agente (Claude Code), a petición del propietario.
 **Inventario completo:** [tabla de cambios](../reports/es01/inventory.md).
@@ -8,6 +8,10 @@
 ## Resumen
 
 El español de la web ya es mayoritariamente neutro. De 334 textos en español revisados, cambian 35, y otros 2 dependen de decisiones: 19 de Plan B, 15 de Receta a medida y 1 de su descripción en el catálogo. La plataforma común no necesita cambios. Las diferencias de variante se concentran en cinco palabras (móvil, añadir, ración, ajustes, bote), en el pretérito perfecto compuesto de España, en las comillas « » y en dos ejemplos.
+
+## Resolución del propietario (2026-12-02)
+
+Aprobado salvo cualquier cambio de lógica: solo textos. D2 se resuelve en **24 h sin cambios** y el ejemplo de Plan B no cambia; el resto, según las recomendaciones. La documentación interna existente no se toca (D7). Registro canónico en el [ExecPlan](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md#decisiones-del-propietario-2026-12-02).
 
 ## Decisiones pendientes
 
