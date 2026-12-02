@@ -58,7 +58,7 @@ test('copies the confirmed recipe on the candidate and restores it on reload and
   await expect(page).toHaveTitle(/Receta a medida/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'Ajusta una receta a tus raciones o a la cantidad que tienes de un ingrediente.',
+    'Ajusta una receta a tus porciones o a la cantidad que tienes de un ingrediente.',
   );
   await expect(page.locator('.rm-workspace')).toHaveAttribute(
     'data-ready',
@@ -68,8 +68,8 @@ test('copies the confirmed recipe on the candidate and restores it on reload and
   const recipe =
     '3 huevos\n100 g harina\n1,500 g azúcar\nPreparación:\nMezclar';
   await page.getByLabel('Pega los ingredientes').fill(recipe);
-  await page.getByLabel('Raciones de la receta (opcional)').fill('8');
-  await page.getByLabel('Raciones que quiero').fill('6');
+  await page.getByLabel('Porciones de la receta (opcional)').fill('8');
+  await page.getByLabel('Porciones que quiero').fill('6');
   const copy = page.getByRole('button', { name: 'Copiar ingredientes' });
   await page
     .getByRole('button', { name: 'Ajustar receta usando huevos' })
@@ -86,7 +86,7 @@ test('copies the confirmed recipe on the candidate and restores it on reload and
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe(
-      'Ingredientes ajustados · ×⅔ · Rinde ≈ 5,3 raciones\n' +
+      'Ingredientes ajustados · ×⅔ · Rinde ≈ 5,3 porciones\n' +
         'Las líneas marcadas para revisar se conservaron sin ajustar.\n\n' +
         '2 huevos\n≈ 66,67 g harina\n1,500 g azúcar',
     );

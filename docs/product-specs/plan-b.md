@@ -8,6 +8,14 @@
 * **Plan único:** [PB-01](../exec-plans/active/PB-01-plan-b.md), aprobado el 2026-11-16 y con I1–I5 integradas e I6 autorizada y revisada técnicamente, con seis iteraciones internas desde base lógica hasta [regresión global](../exec-plans/active/PB-01-plan-b.md#iteración-6--regresión-y-análisis-global). **Decisiones de Plan B:** [ADR-MMA-020/021](../design-docs/plan-b-contracts.md).
 * **Revisión agrupada:** [paquete de aprobación](../design-docs/plan-b-approval.md). Tras integrar PR #24, el propietario solicita continuar con I6: revisión global, correcciones locales, commit/push/PR en la misma rama. Registro de I5 autorizado y staging integrado/validado; quedan pruebas físicas de I4, revisión humana/compatibilidad de I5 y staging del candidato corregido. No es aceptación del producto ni autorización de merge por el agente.
 
+## Enmienda v09 — aprobada el 2026-12-02
+
+Aprobada por el propietario con [ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; comportamiento, claves, slug, almacenamiento, `.ics`, privacidad y formato de hora (24 h con `Intl` y `es`) se conservan.
+
+* Sustituciones PB-1 a PB-19 del [inventario](../reports/es01/inventory.md#plan-b--srcminiappsplan-bi18nests). El ejemplo conserva «después de las 20:00».
+* En la tabla de textos (§6), estos valores ES quedan sustituidos: `p1_sugerencias` termina en «Usar menos el celular»; `rec_sin_hora` es «Agrega una hora para crear el recordatorio.»; `rec_nota` es «El aviso depende de la configuración de tu calendario.»; `fondo_android` usa comillas “ ”.
+* Las preguntas del obstáculo usan pretérito simple: «Es {month} y ya abandonaste tu propósito.» e «Imagina que es 1 de {month} y lo dejaste. ¿Qué pasó?».
+
 ## Enmienda v08 — aprobada el 2026-11-18
 
 El propietario acepta la propuesta de simplificación y añade selección simple con opción personalizada para situación/acción, logo de Plan B e identidad MiMiniApp en el PNG. Aprueba ADR-MMA-024 y autoriza [FE-02](../exec-plans/active/FE-02-plan-b-seleccion-y-marca.md). Esta enmienda prevalece sobre la descripción v07 histórica siguiente en los puntos modificados; el resto del dominio, sesión v1 y exportaciones sigue vigente.

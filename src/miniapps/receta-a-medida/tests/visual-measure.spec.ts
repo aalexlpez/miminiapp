@@ -61,7 +61,7 @@ test('recognizes eggs, a spoon and a butter bar at six and eight servings', asyn
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe(
       [
-        'Ingredientes ajustados · ×1⅓ · 8 raciones',
+        'Ingredientes ajustados · ×1⅓ · 8 porciones',
         '',
         '1⅓ taza de harina',
         '5⅓ huevos',

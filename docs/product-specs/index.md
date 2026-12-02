@@ -5,7 +5,7 @@
 **Estado de la definición:** Aprobada.
 **Responsable de aprobación:** Propietario de MiMiniApp (rol identificado).
 **Aprobación canónica:** 2026-11-04, por el propietario, mediante «Bloque A: definición canónica del producto MiMiniApp». No autoriza implementación.
-**Última actualización:** 2026-11-29 (alta de Receta a medida en la rama candidata).
+**Última actualización:** 2026-12-02 (enmienda de PROD-03: español latinoamericano neutro, ES-01).
 
 ## Procedencia y alcance de esta definición
 
@@ -35,7 +35,7 @@ Requisitos trasladados del dossier y aprobados canónicamente por el propietario
 | --- | --- |
 | PROD-01 | Catálogo público y enlace estable por miniapp. |
 | PROD-02 | Libertad temática, equilibrando utilidad y atractivo audiovisual. |
-| PROD-03 | Español e inglés completos desde lanzamiento, incluidos errores y metadatos. |
+| PROD-03 | Español e inglés completos desde lanzamiento, incluidos errores y metadatos. El español visible es latinoamericano neutro: trato de tú, vocabulario comprensible en México, Centroamérica, el Caribe y Sudamérica, sin modismos de España ni regionalismos de un país concreto, y comillas “ ”. Incluye interfaz, errores, etiquetas accesibles, metadatos y salidas generadas. Reglas y glosario en la [norma de idioma](../standards/LANGUAGE.md). Enmienda aprobada el 2026-12-02 (ES-01). |
 | PROD-04 | Sin cuentas, registro, sesiones de producto ni suscripciones iniciales. |
 | PROD-05 | Sin backend, base de datos ni servicios externos por defecto. |
 | PROD-06 | Persistencia local opcional en el dispositivo, sin sincronización. |
@@ -136,3 +136,4 @@ La definición solo se considera aprobada tras una indicación expresa del respo
 | Fecha | Estado | Actor | Evidencia |
 | --- | --- | --- | --- |
 | 2026-11-04 | Aprobada | Propietario de MiMiniApp | Aprobación expresa del Bloque A de la propuesta consolidada. Se conservan PROD-01–14, CAT-01–08, alcance y exclusiones; implementación todavía no autorizada. |
+| 2026-12-02 | Aprobada (enmienda) | Propietario de MiMiniApp | Enmienda de PROD-03 a español latinoamericano neutro, aprobada con la propuesta de [ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md): solo textos, sin cambios de lógica. |

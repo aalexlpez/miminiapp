@@ -576,7 +576,7 @@ test('reveals Other without stealing focus or scrolling and only removes a typed
   await field.fill('Si llego tarde');
   await expect(field).toHaveValue('Si llego tarde');
   await page
-    .getByRole('button', { name: 'Quitar «Si» repetido', exact: true })
+    .getByRole('button', { name: 'Quitar “Si” repetido', exact: true })
     .click();
   await expect(field).toHaveValue('llego tarde');
 });
