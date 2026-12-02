@@ -504,9 +504,6 @@
   color: var(--color-link);
   text-align: start;
 }
-.sp-ask[aria-pressed='true'] {
-  background: var(--color-tint);
-}
 .sp-where {
   display: grid;
   gap: 0.375rem;
@@ -528,10 +525,8 @@
   font-size: 0.875rem;
 }
 .sp-div-name {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   text-align: end;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .sp-div-track {
   position: relative;
@@ -604,6 +599,13 @@
   border-bottom: 1px solid var(--color-decorative-line);
   padding: 0.5rem 0.25rem;
   background: var(--color-canvas);
+  transition:
+    opacity 160ms var(--sp-ease),
+    visibility 160ms;
+}
+[data-balance-seen] .sp-mini {
+  visibility: hidden;
+  opacity: 0;
 }
 .sp-mini[data-preview] {
   border-bottom-style: dashed;

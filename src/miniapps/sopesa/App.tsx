@@ -323,6 +323,15 @@ export default function App({ locale, labels, examples }: AppProps) {
         setCanShare(typeof navigator.share === 'function');
       }
       node.dataset.ready = 'true';
+      // On phones the compact ranking steps aside once the full one shows.
+      const aside = node.querySelector('.sp-balance');
+      if (!aside || typeof IntersectionObserver !== 'function') return;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry)
+          node.toggleAttribute('data-balance-seen', entry.isIntersecting);
+      });
+      observer.observe(aside);
+      return () => observer.disconnect();
     },
     [examples, labels.replaced],
   );
@@ -579,9 +588,6 @@ export default function App({ locale, labels, examples }: AppProps) {
               <button
                 type="button"
                 className="sp-ask"
-                aria-pressed={
-                  preview?.criterionId === result.tieBreak.criterionId
-                }
                 onClick={() =>
                   result.tieBreak &&
                   setPreview({
@@ -636,7 +642,6 @@ export default function App({ locale, labels, examples }: AppProps) {
             <button
               type="button"
               className="sp-ask"
-              aria-pressed={preview?.criterionId === change.criterionId}
               onClick={() =>
                 setPreview({
                   criterionId: change.criterionId,
@@ -654,7 +659,6 @@ export default function App({ locale, labels, examples }: AppProps) {
             <button
               type="button"
               className="sp-link"
-              aria-pressed={preview?.criterionId === change.criterionId}
               onClick={() =>
                 setPreview({
                   criterionId: change.criterionId,

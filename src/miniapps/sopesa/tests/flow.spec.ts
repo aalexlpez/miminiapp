@@ -129,6 +129,21 @@ test('reduced motion still shows the result at once', async ({ page }) => {
   await expect(balance(page).getByText('Gana Mudarme.')).toBeVisible();
 });
 
+test('the compact ranking steps aside when the full result is in view', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The compact ranking only exists on phones.');
+  await open(page, '/es/apps/sopesa/?ejemplo=mudanza');
+  const mini = page.locator('.sp-mini');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(mini).toBeVisible();
+  await balance(page).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await expect(mini).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(mini).toBeVisible();
+});
+
 test('example link, reload and language switch keep the same dilemma', async ({
   page,
 }) => {
