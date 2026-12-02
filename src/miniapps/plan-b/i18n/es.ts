@@ -7,8 +7,8 @@ export const es = {
     customChoice: 'Escribir la mía',
     situationPlaceholder: 'Por ejemplo: llego tarde a casa',
     actionPlaceholder: 'Por ejemplo: leo una página',
-    prefixHint: 'Escribe solo lo que sigue a «{prefix}».',
-    removePrefix: 'Quitar «{prefix}» repetido',
+    prefixHint: 'Escribe solo lo que sigue a “{prefix}”.',
+    removePrefix: 'Quitar “{prefix}” repetido',
     footerAbout: 'Acerca de Plan B',
     quickActions: {
       exercise: ['hago dos minutos de estiramientos', 'camino cinco minutos'],
@@ -16,11 +16,11 @@ export const es = {
       saving: ['guardo una cantidad pequeña', 'reviso un gasto del día'],
       language: ['practico una palabra nueva', 'repaso durante dos minutos'],
       sleep: [
-        'dejo el móvil fuera de la cama',
+        'dejo el celular fuera de la cama',
         'adelanto cinco minutos la hora de acostarme',
       ],
       phone: [
-        'dejo el móvil en otra habitación',
+        'dejo el celular en otra habitación',
         'desactivo las notificaciones durante diez minutos',
       ],
     },
@@ -52,7 +52,7 @@ export const es = {
     resultHint: 'Una forma de seguir, incluso en un mal día.',
     calendarHint:
       'Elige hora y días. Se repetirá durante 4 semanas; los avisos dependen de tu calendario.',
-    calendarOptional: 'Añadir recordatorio',
+    calendarOptional: 'Agregar recordatorio',
     scheduleHint:
       'El horario se conserva al preparar el recordatorio. Recargar antes recupera el último horario preparado.',
     schedulePrepare: 'Preparar recordatorio',
@@ -64,11 +64,10 @@ export const es = {
   },
   ui: {
     subtitle: 'Un plan para seguir, incluso en un mal día.',
-    headline: 'Es {month} y ya has abandonado tu propósito.',
+    headline: 'Es {month} y ya abandonaste tu propósito.',
     question: '¿Qué quieres lograr?',
     januaryQuestion: '¿Qué quieres lograr este año?',
-    obstacleQuestion:
-      'Imagina que es 1 de {month} y lo has dejado. ¿Qué ha pasado?',
+    obstacleQuestion: 'Imagina que es 1 de {month} y lo dejaste. ¿Qué pasó?',
     planTitle: 'Tu plan para ese día',
     loading: 'Preparando tu plan…',
     start: 'Empezar',
@@ -95,12 +94,12 @@ export const es = {
     counterTemplate: '{current} de {max} caracteres',
     exampleTag: 'Ejemplo',
     privacy:
-      'Gratis y sin cuenta. Tu texto se procesa en este navegador y se guarda temporalmente si el navegador lo permite. Puedes borrarlo con «Empezar otra vez». Solo sale si lo exportas a Google o compartes la imagen.',
+      'Gratis y sin cuenta. Tu texto se procesa en este navegador y se guarda temporalmente si el navegador lo permite. Puedes borrarlo con “Empezar otra vez”. Solo sale si lo exportas a Google o compartes la imagen.',
     memory:
       'Tu navegador no permite guardar el progreso. Se conservará mientras esta página siga abierta.',
     invalid: 'No se pudo recuperar el progreso guardado. Empieza de nuevo.',
     deleteFailed:
-      'No se pudo borrar la copia guardada. Puedes eliminar los datos de este sitio en los ajustes del navegador.',
+      'No se pudo borrar la copia guardada. Puedes eliminar los datos de este sitio en la configuración del navegador.',
     languageLoss:
       'Al cambiar de idioma se perderá el progreso porque el navegador no permite guardarlo.',
     errorLength: 'Escribe entre {min} y {max} caracteres.',
@@ -115,9 +114,9 @@ export const es = {
     calendarSummary: '{days} a las {time}, durante 4 semanas',
     allDays: 'Todos los días',
     workingDays: 'De lunes a viernes',
-    noTime: 'Añade una hora para crear el recordatorio.',
-    addTime: 'Añadir hora',
-    calendarHint: 'El aviso depende de los ajustes de tu calendario.',
+    noTime: 'Agrega una hora para crear el recordatorio.',
+    addTime: 'Agregar hora',
+    calendarHint: 'El aviso depende de la configuración de tu calendario.',
     catalogue: 'Más miniapps',
     noScript:
       'Activa JavaScript para preparar tu plan. Tu texto se procesa en este navegador.',
@@ -132,7 +131,7 @@ export const es = {
       'Se compartirá un enlace limpio de Plan B, sin tu frase ni tu horario.',
     calendarTitle: 'Recuérdamelo',
     calendarDownload: 'Descargar calendario (.ics)',
-    google: 'Añadir a Google Calendar',
+    google: 'Agregar a Google Calendar',
     continue: 'Continuar',
     cancel: 'Cancelar',
     googleWarning:
@@ -148,7 +147,7 @@ export const es = {
     imagePreparing: 'Preparando imagen…',
     imageReady: 'Imagen del plan lista',
     imageInstructions:
-      'Comprueba la descarga o el destino elegido. También puedes abrir la imagen para guardarla manualmente; las opciones dependen del navegador y del sistema. Después, elige la imagen desde los ajustes de fondo de pantalla.',
+      'Revisa la descarga o el destino elegido. También puedes abrir la imagen para guardarla manualmente; las opciones dependen del navegador y del sistema. Después, elige la imagen desde la configuración del fondo de pantalla.',
     retryImage: 'Preparar imagen de nuevo',
     shareTitle: 'Compartir Plan B',
     share: 'Compartir',
@@ -157,7 +156,7 @@ export const es = {
     copied: 'Enlace copiado',
     shared: 'Enlace compartido',
     filePrepared:
-      'Archivo preparado. Comprueba la descarga o la aplicación de destino.',
+      'Archivo preparado. Revisa la descarga o la aplicación de destino.',
     googleOpened: 'Revisa y guarda el evento en Google Calendar.',
     offline: 'Necesitas conexión para esto. Tu plan sigue aquí.',
     offlineNote:
@@ -191,18 +190,18 @@ export const es = {
       'Ahorrar',
       'Aprender un idioma',
       'Dormir mejor',
-      'Usar menos el móvil',
+      'Usar menos el celular',
     ],
     situation: {
       other: ['el día se complica', 'cambia mi rutina'],
       time: ['llego tarde a casa', 'tengo el día lleno de reuniones'],
-      motivation: ['no me apetece nada', 'llego sin energía'],
+      motivation: ['no tengo ganas de nada', 'llego sin energía'],
       unexpected: ['surge un imprevisto', 'cambian mis planes'],
       overload: ['me parece demasiado', 'llevo varios días sin hacerlo'],
-      forgetting: ['llega la hora y no me he acordado', 'salgo de mi rutina'],
+      forgetting: ['llega la hora y no me acordé', 'salgo de mi rutina'],
     },
     action: {
-      time: ['hago una versión de 5 minutos', 'lo hago nada más levantarme'],
+      time: ['hago una versión de 5 minutos', 'lo hago al levantarme'],
       motivation: [
         'empiezo solo 2 minutos y luego decido',
         'preparo lo que necesito y empiezo por lo más fácil',
