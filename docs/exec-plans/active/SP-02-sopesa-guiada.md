@@ -5,7 +5,7 @@
 * **Estado:** `En curso`
 * **ID del plan:** SP-02.
 * **Rama de trabajo estable:** `feature/sp02-sopesa-guiada`, creada desde `staging` en `8daa3dd` (merge de SP-01).
-* **Iteración actual:** I3 · Movimiento y acabado.
+* **Iteración actual:** I4 · Regresión y análisis final.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan, su rama y la miniapp `sopesa`, según H-009.
 * **Creado / última actualización:** 2026-12-03 / 2026-12-03.
@@ -124,6 +124,33 @@ Cada iteración termina con su verificación local y un commit `tipo(SP-02/Ix): 
 
 Los de la ficha v03: SP-01 a SP-08 conservados con los ajustes v03, y SP-09 y SP-10 nuevos.
 
+## Evidencia de I4
+
+Candidato `0343c63` y siguientes en `feature/sp02-sopesa-guiada`, sincronizada con `staging` (`13dc866`). Capturas mínimas en [`docs/review/sp02-i4/`](../../review/sp02-i4/manifest.json).
+
+| Criterio | Evidencia |
+| --- | --- |
+| SP-01 | Pruebas de dominio sin cambios de resultado: 29 de `domain.test.ts`, incluida una comparación de firmeza y desempate contra el recálculo completo en 400 decisiones aleatorias, que detecta una mutación deliberada (6 fallos). |
+| SP-02 | Sin cambios de textos ni de reglas en I2–I4; resumen y cifras cubiertos por `summary.test.ts` y el E2E del portapapeles. |
+| SP-03 | Componentes: nombres repetidos, vacíos y de más de 40 caracteres; límites de 5 opciones y 8 criterios; borrado con deshacer y foco devuelto. E2E ES/EN con teclado: lo mismo, «Faltan {n}», pasos bloqueados y avance automático del foco. |
+| SP-04 | E2E ES/EN: `?ejemplo=` desconocido ignorado y retirado, sustitución deshacible; dominio en tabla: el ejemplo abre en Resultado y cada arranque en Importancia, en ES y EN. |
+| SP-05 | E2E: texto exacto en el portapapeles (EN); ES/EN: menú nativo simulado, cancelación sin error y copia manual con el mismo texto. |
+| SP-06 | E2E ES/EN: estado ilegible y almacenamiento bloqueado; «Empezar otra vez» con deshacer que restaura la clave; recarga y cambio de idioma; sin red ni datos en URL o título; sin conexión tras cargar. |
+| SP-07 | Sin desplazamiento horizontal a 320 px, 393 px (también durante el movimiento) y 1440 px, ni con texto al 200 %. axe sin infracciones en los cuatro pasos y la hoja, ES/EN, claro y oscuro, con movimiento reducido. Foco visible y nunca bajo las barras fijas. Dianas de 48 px medidas con el punto que alcanza el dedo. Cálculo 5 × 8 con CPU 4×: mediana 0,1–0,2 ms, p95 ≤ 1,4 ms (antes de I3: 1,1 y 2,0 ms). Del clic al siguiente fotograma con CPU 4×: 33–55 ms al cambiar de criterio. |
+| SP-08 | `npm run verify` completo (Plan B, Receta a medida, catálogo, 404, carga aislada y CI de staging tras el merge). |
+| SP-09 | Dominio en tabla del paso inicial; componentes y E2E ES/EN con toque y teclado; altura natural a 393 × 851 con 5 × 8: Opciones 544 px, Importancia 738 px, Califica 578 px (≤ 851); panel lateral a 1440 × 900 en capturas. |
+| SP-10 | E2E del contrato: paso 280/160 ms, criterio 240/160 ms sin reinicio, salida de fila 120 ms y reacomodo 200 ms, revelación con barras de 480 ms y escalonado que termina antes de 800 ms, solo `transform` y `opacity`. Medido además: añadir 160 ms, toque 120 ms, hoja 280/180 ms con velo de 200/180 ms; sin saltos de diseño ajenos a la acción (CLS 0); fotograma peor con CPU 4× ≤ 67 ms y casi siempre ≤ 33 ms, también con el desenfoque. Vídeos normal y reducido. |
+
+**Peso frente a la base** (`13dc866`): el módulo de Sopesa pasa de 30 955 a 31 908 bytes (9 855 → 10 135 gzip); la hoja de estilo de la miniapp, de 26 426 a 27 847 bytes de fuente. El resto de módulos no cambia.
+
+**Límites declarados.**
+
+* Los campos de texto conservan 44 px de diana, el tamaño visible que fija la ficha; un campo no admite el anillo invisible. Cumple WCAG 2.5.8 (24 px).
+* Los bloques de importancia (32 px), los puntos de calificación (40 px) y los puntos de criterio (20 px) son segmentos contiguos de un mismo grupo con 48 px de alto. Los puntos de criterio tienen como alternativa equivalente las flechas con nombre.
+* El tiempo que mide el navegador para un toque sintético en un cambio de paso con CPU 4× oscila entre 64 y 128 ms. Incluye el despacho del toque emulado: medido en la página, del clic al fotograma, son 33–55 ms. La respuesta de pulsación (`:active`) se pinta antes.
+* No se han probado dispositivos físicos ni lectores de pantalla (requieren al propietario).
+* El logotipo de la plataforma se monta al entrar en vista también con movimiento reducido, conforme a ADR-MMA-018; no forma parte de SP-02.
+
 ## Riesgos y recuperación
 
 * **Que no se sienta mejor.** El punto de parada de I1 existe para eso: la dirección se aprueba sobre algo visible antes de invertir en estados y pruebas.
@@ -144,8 +171,8 @@ Dos paradas:
 | --- | --- | --- | --- | --- |
 | I1 · Prototipo | 2026-12-03 | 2026-12-03 | `7a719c2`. Recorrido de cuatro pasos con `domain/flow.ts`, «Hasta ahora», panel lateral, hoja «¿Y si…?» con velo desenfocado y revelación. Lint y `astro check` sin errores; 672 pruebas unitarias en verde; detector de Impeccable sin hallazgos. Las 15 pruebas de componente de la pantalla única de SP-01 fallan, como prevé I1, y se sustituyen en I2. Capturas en 393 × 851 y 1440 × 900 (claro y oscuro en ES, claro en EN) y vídeos en movimiento normal y reducido, enviados al propietario. Hallazgo: la plataforma usa `data-motion` para pausar su arte animado; la miniapp usa `data-move`. Publicado en staging ([PR #52](https://github.com/aalexlpez/miminiapp/pull/52)) y aprobado por el propietario el 2026-12-03 («si, aprobado»). | I2. |
 | I2 · Recorrido completo | 2026-12-03 | 2026-12-03 | `359386f`. Inventario de la ficha frente a la interfaz: los estados ya existían salvo el foco al borrar y deshacer, que caía en la página; ahora pasa a la fila vecina o al campo de añadir, y «Deshacer» lo devuelve al elemento restaurado. Pruebas de tabla de `domain/flow.ts` (paso inicial según datos, ejemplo y arranques ES/EN). Componentes: límites de 40 caracteres y 8 criterios, foco tras borrar y deshacer. E2E ES/EN: nombres, límites, pasos bloqueados, «Faltan {n}», «Atrás» sin perder datos y anuncio de paso con teclado; almacenamiento ilegible y bloqueado; «Empezar otra vez» con deshacer; `?ejemplo=` desconocido y con sustitución deshacible; recorrido por toque en el celular; compartir con menú nativo simulado, cancelación y copia manual; geometría a 393 × 851 con 5 × 8 (Opciones 544 px, Importancia 738 px, Califica 578 px). `npm run verify` en verde: 697 unitarias, 68 de componentes y 276 E2E (4 omitidas por proyecto). | I3. |
-| I3 · Movimiento y acabado | 2026-12-03 | — | — | En curso. |
-| I4 · Regresión | — | — | — | I3. |
+| I3 · Movimiento y acabado | 2026-12-03 | 2026-12-03 | `0343c63`. Medido en Chromium con CPU 4× (detalle en [Evidencia de I4](#evidencia-de-i4)). Corregido: el reacomodo FLIP de 200 ms nunca se ejecutaba (React recreaba la referencia de cada fila y se perdía su posición; ahora una referencia estable por clave y posiciones anotadas en cada render, también para la clasificación); el deslizamiento de criterio se reiniciaba como entrada de paso a los 180 ms; dos transiciones de tamaño (letra y ancho de punto) pasan a instantáneas; «De dónde sale» limita el escalonado para acabar antes de 800 ms con 8 criterios; el panel que viaja 24 px desbordaba 4 px a 393 px y ahora se recorta dentro del margen; los controles compactos tienen dianas de 48 px con anillo invisible; el foco ya no queda bajo las barras fijas; firmeza y desempate suman un término en vez de recalcular la tabla. Detector de Impeccable sin hallazgos; auditoría y Web Design Guidelines aplicadas con comprobaciones medibles. Vídeos de movimiento normal y reducido enviados al propietario. | I4. |
+| I4 · Regresión | 2026-12-03 | — | — | En curso: `npm run verify`, PR y fusión en `staging`. |
 
 ## Historial de estado
 
@@ -159,3 +186,4 @@ Dos paradas:
 | 2026-12-03 | `En curso` | Claude Code | [PR #52](https://github.com/aalexlpez/miminiapp/pull/52) fusionada en `staging` (`55829d2`) por indicación del propietario. El flujo «Staging» (ejecución 47099138938) pasa `npm run verify`, publica el Worker de staging y pasa las pruebas remotas. Espera la aprobación visual del propietario. |
 | 2026-12-03 | `En curso` | Propietario / Claude Code | A «¿Apruebas el diseño de su primera iteración, el que ya está en staging, para empezar la segunda?» el propietario responde «si, aprobado». Termina la parada de I1 y empieza I2 desde `staging` (rama sincronizada). |
 | 2026-12-03 | `En curso` | Propietario / Claude Code | A «y ahora que sigue?» el propietario responde «Vale, avanza todas las iteraciones y al final subimos a staging, no hace falta subir una a una»: I2–I4 avanzan seguidas sin publicar cada iteración, y al final de I4 se abre la PR a `staging` y se fusiona con `npm run verify` en verde. Producción no está autorizada. I2 se cierra (`359386f`) y empieza I3. |
+| 2026-12-03 | `En curso` | Claude Code | I3 cerrada (`0343c63`) con el contrato de movimiento medido y los hallazgos corregidos o declarados. Empieza I4: evidencia y capturas en `docs/review/sp02-i4/`. |
