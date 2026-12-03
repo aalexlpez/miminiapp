@@ -1,6 +1,6 @@
 # Sopesa · Weigh It Up
 
-**Ficha v03 · Propuesta · 3 de diciembre de 2026.** La v03 aplica la [experiencia v02](sopesa-experiencia.md) (§14.1, G1–G8): recorrido por pasos, clasificación «Hasta ahora», densidad y contrato de movimiento. Los cálculos, límites, salidas y la persistencia de v02 se conservan, salvo lo marcado «v03». Hasta su aprobación rige v02, que es lo construido en SP-01.
+**Ficha v03 · Aprobada · 3 de diciembre de 2026.** La v03 aplica la [experiencia v02](sopesa-experiencia.md) (§14.1, G1–G8): recorrido por pasos, clasificación «Hasta ahora», densidad y contrato de movimiento. Los cálculos, límites, salidas y la persistencia de v02 se conservan, salvo lo marcado «v03». El propietario la aprueba el mismo día con «apruebo y autorizo», junto con la experiencia v02, D-G1–D-G5 y el ExecPlan SP-02, cuya ejecución autoriza. Lo construido en SP-01 sigue v02 hasta que SP-02 se integre.
 
 **Ficha v02 · Aprobada · 2 de diciembre de 2026.** Contrato funcional preparado por el agente a petición del propietario («te di lo que quiero, lo demás hazlo tú»), a partir de la [definición de experiencia v01](sopesa-experiencia.md). Fija cálculos, límites, salidas y criterios de prueba. Ya incorpora los cambios E1–E9 de la experiencia, que no necesitan una enmienda aparte. El propietario la aprueba el mismo día con «apruebo y autorizo», junto con la experiencia v01, ADR-MMA-027 y el ExecPlan SP-01, cuya ejecución autoriza.
 
@@ -207,7 +207,7 @@ Fuera de esta versión: plantillas guardadas, historial, varias decisiones a la 
 | SP-10 | v03. Movimiento y acabado: duraciones del contrato, animaciones interrumpibles, variante reducida, desenfoque acotado sin caída de fotogramas y sin saltos de diseño. Aprobación del prototipo por el propietario antes de completar el resto. | Capturas de movimiento normal y reducido de paso, criterio, entrada y salida, revelación y panel; perfil con CPU 4×; revisión del propietario. |
 | SP-08 | Rutas, catálogo, metadatos, icono y carga aislada del módulo; Plan B y Receta a medida conservan su recorrido. | `npm run verify`, CI y staging tras el merge humano. |
 
-**Plan de ejecución.** [ExecPlan SP-01](../exec-plans/active/SP-01-sopesa.md).
+**Plan de ejecución.** [ExecPlan SP-01](../exec-plans/completed/SP-01-sopesa.md) para v02 y [ExecPlan SP-02](../exec-plans/active/SP-02-sopesa-guiada.md) para v03.
 
 ## Decisiones resueltas
 
@@ -226,3 +226,4 @@ Aprobadas por el propietario el 2026-12-02 con «apruebo y autorizo»:
 | 2026-12-02 | Aprobada v02 | Propietario | «apruebo y autorizo». Aprueba ficha, experiencia, ADR-MMA-027 y SP-01, y autoriza su ejecución. |
 | 2026-12-02 | Aprobada v02, con tres ajustes propuestos | Agente (Claude Code), SP-01/I4 | Se ajustan a lo construido y quedan a la espera de que el propietario los acepte al revisar la PR de SP-01: «Pantalla» (la tabla de escritorio pide puntero preciso y 5 × 8 cabe a lo ancho de 1440 px, no entero en 900 px de alto), «El foco avanza solo» (las flechas solo cambian el valor) y «Metadatos de la página» (título de plataforma; el título propio queda para un cambio de contrato común). Si no los acepta, se corrige la rama. |
 | 2026-12-03 | v03 `Propuesta` | Agente (Claude Code), a petición del propietario | Aplica la experiencia v02 (G1–G8): recorrido por pasos, «Hasta ahora», dónde se abre, panel «¿Y si…?», densidad, movimiento y computadora. Añade SP-09 y SP-10. Pendiente de aprobación con el ExecPlan SP-02. |
+| 2026-12-03 | Aprobada v03 | Propietario | «apruebo y autorizo», con la experiencia v02, D-G1–D-G5 y SP-02. |

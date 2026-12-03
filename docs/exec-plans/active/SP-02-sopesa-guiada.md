@@ -2,14 +2,15 @@
 
 ## Control
 
-* **Estado:** `Borrador`
+* **Estado:** `En curso`
 * **ID del plan:** SP-02.
 * **Rama de trabajo estable:** `feature/sp02-sopesa-guiada`, creada desde `staging` en `8daa3dd` (merge de SP-01).
-* **Iteración actual:** I1 — pendiente de aprobación y autorización.
+* **Iteración actual:** I1 · Prototipo.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan, su rama y la miniapp `sopesa`, según H-009.
 * **Creado / última actualización:** 2026-12-03 / 2026-12-03.
-* **Dependencias / bloqueos de inicio:** SP-01 está `Verificado` y desplegado en staging, pero no aceptado. Según PLANS.md, SP-02 no empieza hasta que el propietario acepte SP-01 o decida expresamente cómo queda. Recomendación: aceptarlo como base funcional, porque SP-02 reutiliza su dominio, textos, salidas y sesión, y rehace solo la interfaz. La [PR #51](https://github.com/aalexlpez/miminiapp/pull/51), que registra `Verificado`, sigue abierta en la rama de SP-01.
+* **Dependencias / bloqueos de inicio:** ninguno. El propietario acepta SP-01 como base funcional el 2026-12-03; su cierre se registra en la [PR #51](https://github.com/aalexlpez/miminiapp/pull/51), en la rama de SP-01.
+* **Autorización vigente:** el 2026-12-03 el propietario responde «apruebo y autorizo»: aprueba la experiencia v02, la ficha v03, D-G1–D-G5 y este plan, y autoriza I1–I4, con parada para su aprobación visual tras I1. Producción no está autorizada.
 
 ## Objetivo y resultado esperado
 
@@ -42,12 +43,11 @@ El propietario aprueba la dirección visual sobre un prototipo antes de que se c
 * ADR-MMA-017/019/022/023/025: identidad, apariencia, calidad, marco `focused` e icono.
 * ADR-MMA-027: sesión, `?ejemplo=` y compartir; sin cambios de clave ni esquema.
 * FRONTEND FE-Q04/FE-Q05/FE-M06 y H-008, para las skills Impeccable y Web Design Guidelines.
-* Al aprobarse este plan: experiencia v02 con D-G1–D-G5 y ficha v03.
+* Experiencia v02 con D-G1–D-G5 y ficha v03, aprobadas el 2026-12-03.
 
 ## Cuestiones pendientes
 
-* Aceptación de SP-01 (dependencia de inicio).
-* Aprobación de la experiencia v02, la ficha v03, D-G1–D-G5 y este plan, y su autorización.
+* Ninguna antes de I1. La aprobación visual del prototipo es la parada de I1.
 
 ## Método de diseño
 
@@ -142,7 +142,7 @@ Dos paradas:
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo | — | — | — | Aprobación y autorización del plan; SP-01 aceptado. |
+| I1 · Prototipo | 2026-12-03 | — | — | En curso. |
 | I2 · Recorrido completo | — | — | — | Prototipo aprobado por el propietario. |
 | I3 · Movimiento y acabado | — | — | — | I2. |
 | I4 · Regresión | — | — | — | I3. |
@@ -152,3 +152,5 @@ Dos paradas:
 | Fecha | Estado | Actor | Evidencia o motivo |
 | --- | --- | --- | --- |
 | 2026-12-03 | `Borrador` | Propietario / Claude Code | El propietario revisa SP-01 en staging y pide más acabado, un recorrido tipo wizard sin scroll que crece y controles menos grandes. Aprueba preparar la experiencia v02, la ficha v03 y este plan con un prototipo primero («Aprobado, vamos a ello»), y elige en una ronda de *shape* la estructura por pasos con resultado vivo, la revelación al final y el panel en la computadora. |
+| 2026-12-03 | `Aprobado` → `Autorizado` | Propietario | «apruebo y autorizo»: aprueba la experiencia v02, la ficha v03, D-G1–D-G5 y este plan, autoriza I1–I4 y acepta SP-01 como base funcional. |
+| 2026-12-03 | `En curso` | Claude Code | Empieza I1 sobre la base `8daa3dd`. |

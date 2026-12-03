@@ -1,6 +1,6 @@
 # Sopesa · Weigh It Up — definición de producto: experiencia
 
-* **Estado:** v02 `Propuesta`, pendiente de aprobación. La v01 está `Aprobada` desde el 2026-12-02 («apruebo y autorizo», con la [ficha funcional v02](sopesa.md)) y rige lo construido en SP-01 hasta que se apruebe esta versión.
+* **Estado:** v02 `Aprobada`. El propietario la aprueba el 2026-12-03 con «apruebo y autorizo», junto con la [ficha v03](sopesa.md), D-G1–D-G5 tal como se recomiendan y el ExecPlan SP-02. La v01 se aprobó el 2026-12-02 y es lo construido en SP-01.
 * **Qué cambia en v02:** tras usar SP-01 en staging, el propietario pide una experiencia más pulida y guiada, sin una página que crece con cada cosa que se agrega. El 2026-12-03 aprueba preparar esta versión y elige: recorrido por pasos con resultado vivo, resultado vivo arriba con revelación al final, y en la computadora el recorrido con el panel de resultado al lado. Cambian §2, §5, §6, §7.3, §8, §9, §12.2 y §13; §14 y §16 recogen los cambios a la ficha y las decisiones nuevas. El resto de v01 se conserva.
 * **Fecha:** 2026-12-02 (v01) · 2026-12-03 (v02).
 * **Responsable de decisión:** propietario de MiMiniApp.
@@ -424,7 +424,7 @@ Las observaciones con otras personas son opcionales; la aprobación del propieta
 | D-E4 | Abrir en modo oscuro por defecto. | No: se respeta la preferencia del sistema (ADR-MMA-019). Se cuida que el oscuro sea igual de bueno. |
 | D-E5 | Serie de videos «Tú decides el próximo». | Sí, como formato recurrente, con sugerencias por comentarios (PROD-11), sin formularios internos. |
 
-### 16.1 Decisiones de v02
+### 16.1 Decisiones de v02 (aprobadas el 2026-12-03 como se recomiendan)
 
 | # | Decisión | Recomendación |
 | --- | --- | --- |
@@ -443,3 +443,4 @@ Las observaciones con otras personas son opcionales; la aprobación del propieta
 | 2026-12-02 | `Borrador` v01 | Agente, a petición del propietario | El propietario pide la definición de producto centrada en cómo debe sentirse, cómo debe ser y cómo debe llegar al público, con la mejor experiencia UI/UX posible. Complementa `sopesa.md` v02. Sin aprobación ni ejecución. |
 | 2026-12-02 | `Aprobada` | Propietario | «apruebo y autorizo», con la ficha v02, ADR-MMA-027 y SP-01. |
 | 2026-12-03 | v02 `Propuesta` | Agente (Claude Code), a petición del propietario | Tras usar SP-01 en staging, el propietario pide más acabado, un recorrido guiado sin scroll que crece y controles menos grandes. Aprueba preparar v02 y elige estructura, resultado y escritorio. Diseño en modo Operate de Impeccable (shape y animate), revisión de un solo contexto. Pendiente de aprobación. |
+| 2026-12-03 | v02 `Aprobada` | Propietario | «apruebo y autorizo»: aprueba v02, la ficha v03, D-G1–D-G5 y SP-02, y acepta SP-01 como base funcional. |
