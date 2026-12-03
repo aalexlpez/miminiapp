@@ -1,5 +1,7 @@
 # Sopesa · Weigh It Up
 
+**Ficha v03 · Propuesta · 3 de diciembre de 2026.** La v03 aplica la [experiencia v02](sopesa-experiencia.md) (§14.1, G1–G8): recorrido por pasos, clasificación «Hasta ahora», densidad y contrato de movimiento. Los cálculos, límites, salidas y la persistencia de v02 se conservan, salvo lo marcado «v03». Hasta su aprobación rige v02, que es lo construido en SP-01.
+
 **Ficha v02 · Aprobada · 2 de diciembre de 2026.** Contrato funcional preparado por el agente a petición del propietario («te di lo que quiero, lo demás hazlo tú»), a partir de la [definición de experiencia v01](sopesa-experiencia.md). Fija cálculos, límites, salidas y criterios de prueba. Ya incorpora los cambios E1–E9 de la experiencia, que no necesitan una enmienda aparte. El propietario la aprueba el mismo día con «apruebo y autorizo», junto con la experiencia v01, ADR-MMA-027 y el ExecPlan SP-01, cuya ejecución autoriza.
 
 Si esta ficha y la definición de experiencia difieren en un cálculo, un límite o un dato, prevalece esta ficha. En tono, voz y lenguaje visual prevalece la experiencia.
@@ -54,6 +56,7 @@ puntaje(o) = 100 · puntos(o) / máximo
 
 * **Ganadora.** La única opción con más puntos. Si dos o más comparten los puntos máximos, hay **empate** entre ellas.
 * **De dónde sale.** Compara la ganadora con la segunda. Para cada criterio, `aporte(c) = w(c) · (r(ganadora, c) − r(segunda, c))`. Las barras divergentes muestran los aportes distintos de cero: a favor en lima y en contra en coral, con el nombre del criterio. «Lo que más pesa a favor» es el mayor aporte positivo y «lo que más pesa en contra» el más negativo. Si coinciden en valor, se elige el primer criterio creado. Sin aportes negativos se dice «Nada pesa en contra».
+* **Hasta ahora** (v03, D-G1). Mientras falten calificaciones, una clasificación provisional usa solo los criterios completos (con importancia y todas sus calificaciones), con las mismas fórmulas, el mismo redondeo y el mismo orden. Se rotula «Hasta ahora». No tiene ganadora anunciada, firmeza, «De dónde sale», corazonada ni resumen. Con ningún criterio completo no se muestra.
 * **Empate.** «Empate. Tú eliges el desempate: ¿qué criterio te importa un poco más?». Se resalta el primer criterio, en orden de creación, que cumpla dos cosas: su importancia puede subir un paso y ese paso deja una sola ganadora entre las empatadas. Tocarlo abre la vista previa. Si ningún criterio lo consigue (por ejemplo, porque las opciones empatadas tienen las mismas calificaciones), se dice: «Empatan en todo. ¿Falta algo que te importe?» con acceso a «+ Criterio».
 
 ### Firmeza y «¿Y si…?»
@@ -92,6 +95,7 @@ La firmeza mide qué tanto haría falta cambiar la importancia de **un solo crit
 
   Resultado esperado, calculado aparte: máximo 72; Mudarme 42 puntos (58), Quedarme 40 puntos (56). A favor: Tiempo de traslado (+12). En contra: Barrio (−12). Nivel ajustado, con la sugerencia «¿Y si Barrio te importara un poco más?»: con Barrio en 5, el máximo pasa a 76, Quedarme a 44 puntos (58) y Mudarme a 43 (57).
 
+* **Dónde se abre** (v03, G4). Un dilema de arranque abre el paso Importancia. El ejemplo completo y `?ejemplo=mudanza` abren Resultado, con la revelación. Al restaurar la sesión se abre el primer paso incompleto, o Resultado si todo está completo.
 * **Sustituir el trabajo actual.** Un dilema de arranque o el ejemplo solo se cargan directamente si no hay nada escrito. Si lo hay, reemplazan el contenido y ofrecen «Deshacer» durante 6 s. El contenido se carga en el idioma de la página; después es texto de la persona y no cambia al cambiar de idioma.
 * **Criterios sugeridos** como etiquetas: Costo, Tiempo, Ubicación, Espacio, Tranquilidad, Futuro y Me emociona. «Me emociona» aparece siempre. Una etiqueta cuyo nombre ya existe no se muestra.
 * **Corazonada.** Con resultado completo y sin empate: «¿Cómo te sientes con este resultado?» → Bien · Me da lo mismo · Me decepciona. «Me decepciona» muestra «A veces la corazonada sabe algo que la tabla no. ¿Falta algo que te importe?», con «+ Criterio» y «Revisar importancias». La respuesta se olvida cuando cambia la ganadora. No entra en el resumen.
@@ -118,7 +122,7 @@ La firmeza mide qué tanto haría falta cambiar la importancia de **un solo crit
 
 ### Persistencia y privacidad
 
-**Propuesta ADR-MMA-027.** Guardar la pregunta, opciones, criterios, importancias y calificaciones en `sessionStorage` bajo `miminiapp.sopesa.v1`, con esquema validado. Se conserva al recargar y al cambiar de idioma en la misma pestaña. La vista previa, la corazonada y «Deshacer» viven en memoria. Si el almacenamiento está bloqueado: «Tu navegador no permite guardar el progreso. Se conservará mientras esta página siga abierta». Si el estado guardado es ilegible o incompatible, se empieza vacío con una línea que lo explica. «Empezar otra vez» borra la clave y ofrece «Deshacer».
+**Propuesta ADR-MMA-027.** Guardar la pregunta, opciones, criterios, importancias y calificaciones en `sessionStorage` bajo `miminiapp.sopesa.v1`, con esquema validado. Se conserva al recargar y al cambiar de idioma en la misma pestaña. La vista previa, la corazonada y «Deshacer» viven en memoria. Si el almacenamiento está bloqueado: «Tu navegador no permite guardar el progreso. Se conservará mientras esta página siga abierta». Si el estado guardado es ilegible o incompatible, se empieza vacío con una línea que lo explica. «Empezar otra vez» borra la clave y ofrece «Deshacer». En v03 el paso actual no se guarda: se deriva de los datos (D-G4), así que la clave y el esquema no cambian.
 
 Todo se calcula en el navegador. Los datos de la persona quedan fuera de la URL, del título, del registro y de las peticiones de red. Solo salen del dispositivo con «Copiar resumen» o «Compartir», que son acciones explícitas. Tras cargar, funciona sin conexión. Pie fijo: «Gratis y sin cuenta. Lo que escribes se queda en este navegador. Solo sale si lo copias o compartes».
 
@@ -126,13 +130,30 @@ Todo se calcula en el navegador. Los datos de la persona quedan fuera de la URL,
 
 La [definición de experiencia](sopesa-experiencia.md) fija la voz, los momentos, el lenguaje visual y el movimiento. Desde aquí se concretan los puntos que se verifican.
 
-* **Pantalla.** Una sola pantalla. En el celular: pregunta y clasificación compacta arriba, que se queda a la vista con resultado; opciones; una tarjeta por criterio con sus calificaciones; «+ Criterio» al final de la matriz; después la balanza con «De dónde sale». En la computadora con puntero preciso (desde 1100 px): matriz en tabla con las opciones como columnas a la izquierda y balanza fija a la derecha; 5 opciones y 8 criterios caben a lo ancho de 1440 px. Una pantalla táctil ancha conserva las dianas de 48 px. En ningún ancho, desde 320 px, hay desplazamiento horizontal.
+* **Recorrido por pasos** (v03, G1). Cuatro pasos: Opciones, Importancia, Califica y Resultado.
+  - Arriba, fijas: la barra de pasos, con los completos tocables, y la clasificación «Hasta ahora» cuando existe.
+  - Abajo: «Siguiente» (en Califica, «Ver resultado») y «Atrás».
+  - Opciones pide 2 opciones, Importancia pide al menos 1 criterio con importancia en todos, y Califica muestra un criterio por pantalla.
+  - Un paso futuro solo se alcanza con los anteriores completos. Volver nunca borra nada. Si un cambio deja incompleto el resultado, Resultado se desactiva hasta completarlo.
+* **Cabe en pantalla** (v03). En el celular, el área de la miniapp, desde la barra de pasos hasta la acción principal, cabe en 393 × 851 en Opciones, Importancia y Califica con 5 opciones y 8 criterios, con el teclado cerrado. En Resultado, la clasificación y la frase de la ganadora se ven sin desplazarse; «De dónde sale» y lo demás pueden seguir debajo.
+* **Computadora** (v03, G8). Desde 1100 px: el recorrido en una columna central y el panel de resultado fijo a la derecha, con «Hasta ahora» y, en Resultado, la clasificación final, la firmeza y «¿Y si…?». La columna central de Resultado no repite la clasificación. En ningún ancho, desde 320 px, hay desplazamiento horizontal.
 * **Importancia visible** (E3). Cinco bloques por criterio. El nombre del criterio crece con su importancia en una escala fija de cinco tamaños, sin mover los controles de calificación.
-* **El foco avanza solo** (E2). Al calificar una celda con un toque, Enter o la barra espaciadora, el foco pasa a la siguiente celda vacía en orden de lectura (criterio por criterio, opción por opción), y si no quedan se queda donde está. Las flechas solo cambian el valor, para no saltar mientras se recorre la escala.
+* **El foco avanza solo** (E2, v03 G3). En Califica, calificar con un toque, Enter o la barra espaciadora pasa el foco a la siguiente opción sin calificar del criterio. Al completar el criterio, tras ≈ 400 ms, se pasa al siguiente criterio pendiente. Al completar el último, se pasa a Resultado con la revelación. Corregir una calificación ya hecha no hace avanzar. Las flechas solo cambian el valor. Las flechas ‹ ›, el gesto de deslizar y la fila de puntos permiten moverse entre criterios a mano.
 * **Escritura encadenada.** Enter en «+ Opción» o «+ Criterio» crea el elemento y deja el campo listo para el siguiente. Escape cancela el campo.
-* **Revelación** (E4). Al completarse el resultado por primera vez, o tras volver a estar incompleto, las barras crecen desde cero en ≈ 320 ms con asentamiento ≤ 2 % (D-E3), solo con `transform`. Los demás cambios duran 140–200 ms y un cambio de orden desplaza la fila en 200 ms. Con `prefers-reduced-motion`, todo cambia al instante.
+* **Movimiento** (v03, G7). El contrato de duraciones de la [experiencia §8](sopesa-experiencia.md#8-movimiento-con-significado), verificable en captura:
+  - cambio de paso: entra en 280 ms y sale en 160 ms;
+  - cambio de criterio: 240 ms;
+  - elementos: entran en 160 ms, salen en 120 ms y los vecinos se reacomodan en 200 ms;
+  - respuesta al toque: 120 ms;
+  - cambio de orden: 200 ms;
+  - revelación: barras escalonadas en ≈ 480 ms con sobrepaso ≤ 2 % y «De dónde sale» en 240 ms, en total menos de 800 ms;
+  - panel «¿Y si…?»: 280 ms al abrir y 180 ms al cerrar.
+
+  Solo `transform` y `opacity`, salvo el desenfoque de D-G2. Toda animación es interrumpible y ninguna bloquea un toque. Con `prefers-reduced-motion` no hay desplazamientos: fundidos de 120 ms o cambios al instante.
+* **Panel «¿Y si…?»** (v03, G5). Sube desde abajo en el celular y se abre dentro del panel lateral en la computadora. Muestra la importancia propuesta y la clasificación resultante, con «Aplicar» y «Cancelar». Escape o tocar fuera lo cierran y el foco vuelve a la sugerencia. El fondo se vela y se desenfoca (D-G2), con una alternativa opaca si el navegador no lo admite.
 * **Respuesta.** Cada toque cambia algo visible en menos de 100 ms. El cálculo completo con 5 opciones y 8 criterios tarda menos de 2 ms con la CPU ralentizada 4×.
-* **Accesibilidad.** Dianas de al menos 48 px. Importancia y calificación son grupos de opciones con nombre accesible («Importancia de Barrio», «Mudarme en Barrio») y flechas para cambiar el valor. Un único anuncio cortés con la ganadora y el nivel tras cada cambio que modifique el resultado. Foco visible y devuelto al lugar lógico al borrar, deshacer o cerrar la vista previa. Reflujo a 320 px y zoom al 200 %. [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+* **Densidad** (v03, G6). Áreas táctiles de al menos 48 px con controles visibles compactos: campos de 44 px, fichas de 36 px, puntos de 24–28 px y bloques de 28 × 20 px. El nombre del valor elegido se escribe una sola vez, junto a su fila.
+* **Accesibilidad.** Dianas de al menos 48 px. Importancia y calificación son grupos de opciones con nombre accesible («Importancia de Barrio», «Mudarme en Barrio») y flechas para cambiar el valor. Un único anuncio cortés con la ganadora y el nivel tras cada cambio que modifique el resultado. Al cambiar de paso, el foco va al título del paso y se anuncia «Paso {n} de 4: {paso}»; «Hasta ahora» no se anuncia en cada toque. Foco visible y devuelto al lugar lógico al borrar, deshacer o cerrar la vista previa. Reflujo a 320 px y zoom al 200 %. [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 * **Identidad** (E9). Tokens claro, oscuro y sistema de Laboratorio creativo (ADR-MMA-017/019); se respeta la preferencia del sistema (D-E4). Violeta para lo activo, lima para la ganadora y lo que suma, coral con texto para lo que resta. Space Grotesk en pregunta, nombres y puntajes con cifras tabulares; DM Sans en el resto. Revisión con el mismo nivel de exigencia en ambos temas.
 * **Icono** (D7). Dos formas en equilibrio ligeramente desigual. Si el propietario no aporta uno, el agente prepara un icono propio y local según ADR-MMA-025, que el propietario puede sustituir.
 * **Metadatos de la página.** La plataforma da a cada miniapp el título «{nombre} · MiMiniApp» y usa la descripción del catálogo, así que Sopesa usa «Sopesa · MiMiniApp» y «Compara opciones según lo que te importa». El título propio para compartir («Sopesa — tus razones, a la vista») y su descripción quedan para cuando la plataforma admita metadatos por miniapp, que es un cambio de contrato común fuera de este plan.
@@ -147,6 +168,9 @@ La [definición de experiencia](sopesa-experiencia.md) fija la voz, los momentos
 | Importancia | ¿Qué tanto te importa {criterio}? · Poco, Algo, Bastante, Mucho, Muchísimo | How much does {criterion} matter to you? · A little, Some, Quite a bit, A lot, A great deal |
 | Calificación | Muy mal, Mal, Regular, Bien, Muy bien | Very poor, Poor, Okay, Good, Very good |
 | Progreso | Faltan {n} | {n} to go |
+| Pasos (v03) | Opciones · Importancia · Califica · Resultado · Paso {n} de 4: {paso} | Options · Importance · Rate · Result · Step {n} of 4: {step} |
+| Navegación (v03) | Siguiente / Atrás / Ver resultado · {criterio} · {i} de {n} | Next / Back / See result · {criterion} · {i} of {n} |
+| Provisional (v03) | Hasta ahora | So far |
 | Resultado | Gana {opción}. | {option} wins. |
 | De dónde sale | De dónde sale · Lo que más pesa a favor: {criterio}. Lo que más pesa en contra: {criterio}. | Where it comes from · Weighs most in favor: {criterion}. Weighs most against: {criterion}. |
 | Vista previa | Aplicar / Cancelar | Apply / Cancel |
@@ -174,11 +198,13 @@ Fuera de esta versión: plantillas guardadas, historial, varias decisiones a la 
 | --- | --- | --- |
 | SP-01 | El puntaje, la clasificación, los empates y el redondeo visible siguen las fórmulas. El ejemplo da 58/56, a favor Tiempo de traslado, en contra Barrio. | Pruebas de tabla con expectativas calculadas aparte, incluidos empates, decimales que coinciden al redondear y el máximo de 5 × 8. |
 | SP-02 | Firmeza, sugerencia y desempate siguen sus reglas. El ejemplo es «ajustado» y sugiere Barrio un poco más; aplicarla da Quedarme 58 a 57. | Pruebas de dominio con casos ajustado, claro, firme, empate con y sin desempate posible. |
-| SP-03 | Límites, nombres repetidos o vacíos, borrado con deshacer, resultado incompleto con «Faltan {n}» y foco que avanza solo. | Componentes y E2E ES/EN, con teclado. |
+| SP-03 | Límites, nombres repetidos o vacíos, borrado con deshacer, resultado incompleto con «Faltan {n}» y foco que avanza solo; en v03, también entre criterios y hacia Resultado. | Componentes y E2E ES/EN, con teclado. |
 | SP-04 | Dilemas de arranque, ejemplo completo, enlaces `?ejemplo=` con sustitución deshacible y parámetro retirado; valores desconocidos ignorados. | E2E ES/EN y prueba de URL tras cargar. |
 | SP-05 | Resumen copiado con el formato exacto, alternativa manual, compartir solo si existe y sin error al cancelar. | Prueba del texto en ES/EN, portapapeles real y simulado, y menú nativo simulado. |
 | SP-06 | Sesión conservada al recargar y cambiar de idioma; almacenamiento bloqueado o corrupto; «Empezar otra vez» con deshacer. Ninguna petición de red ni dato en URL o título durante el uso; funciona sin conexión tras cargar. | E2E con almacenamiento bloqueado y corrupto, registro de red y navegador desconectado. |
 | SP-07 | Sin desplazamiento horizontal desde 320 px; 5 × 8 a lo ancho de 1440 px; teclado completo, nombres accesibles, anuncio único, movimiento reducido, ambos temas. Respuesta < 100 ms y cálculo < 2 ms con CPU 4×. | Capturas claro/oscuro a 320/393/1440 px, axe, perfil de interacción y revisión del propietario. |
+| SP-09 | v03. Recorrido por pasos: requisitos de cada paso, navegación que conserva datos, pasos futuros bloqueados, apertura según dilema, ejemplo o sesión, «Hasta ahora» con los criterios completos y panel lateral en la computadora. Opciones, Importancia y Califica caben en 393 × 851 con 5 × 8. | Dominio, componentes y E2E ES/EN con toque y teclado; geometría a 393 × 851 y 1440 × 900. |
+| SP-10 | v03. Movimiento y acabado: duraciones del contrato, animaciones interrumpibles, variante reducida, desenfoque acotado sin caída de fotogramas y sin saltos de diseño. Aprobación del prototipo por el propietario antes de completar el resto. | Capturas de movimiento normal y reducido de paso, criterio, entrada y salida, revelación y panel; perfil con CPU 4×; revisión del propietario. |
 | SP-08 | Rutas, catálogo, metadatos, icono y carga aislada del módulo; Plan B y Receta a medida conservan su recorrido. | `npm run verify`, CI y staging tras el merge humano. |
 
 **Plan de ejecución.** [ExecPlan SP-01](../exec-plans/active/SP-01-sopesa.md).
@@ -199,3 +225,4 @@ Aprobadas por el propietario el 2026-12-02 con «apruebo y autorizo»:
 | 2026-12-02 | `Borrador` v02 | Agente (Claude Code), a petición del propietario | El propietario aporta la experiencia y pide al agente completar el resto. Se fijan cálculos, límites, salidas y criterios, con E1–E9 incorporados. |
 | 2026-12-02 | Aprobada v02 | Propietario | «apruebo y autorizo». Aprueba ficha, experiencia, ADR-MMA-027 y SP-01, y autoriza su ejecución. |
 | 2026-12-02 | Aprobada v02, con tres ajustes propuestos | Agente (Claude Code), SP-01/I4 | Se ajustan a lo construido y quedan a la espera de que el propietario los acepte al revisar la PR de SP-01: «Pantalla» (la tabla de escritorio pide puntero preciso y 5 × 8 cabe a lo ancho de 1440 px, no entero en 900 px de alto), «El foco avanza solo» (las flechas solo cambian el valor) y «Metadatos de la página» (título de plataforma; el título propio queda para un cambio de contrato común). Si no los acepta, se corrige la rama. |
+| 2026-12-03 | v03 `Propuesta` | Agente (Claude Code), a petición del propietario | Aplica la experiencia v02 (G1–G8): recorrido por pasos, «Hasta ahora», dónde se abre, panel «¿Y si…?», densidad, movimiento y computadora. Añade SP-09 y SP-10. Pendiente de aprobación con el ExecPlan SP-02. |

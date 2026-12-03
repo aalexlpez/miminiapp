@@ -1,7 +1,8 @@
 # Sopesa · Weigh It Up — definición de producto: experiencia
 
-* **Estado:** `Aprobada`. El propietario la aprueba el 2026-12-02 con «apruebo y autorizo», junto con la [ficha funcional v02](sopesa.md), que ya incorpora E1–E9 y adopta D-E1 a D-E5 como se recomiendan.
-* **Fecha:** 2026-12-02.
+* **Estado:** v02 `Propuesta`, pendiente de aprobación. La v01 está `Aprobada` desde el 2026-12-02 («apruebo y autorizo», con la [ficha funcional v02](sopesa.md)) y rige lo construido en SP-01 hasta que se apruebe esta versión.
+* **Qué cambia en v02:** tras usar SP-01 en staging, el propietario pide una experiencia más pulida y guiada, sin una página que crece con cada cosa que se agrega. El 2026-12-03 aprueba preparar esta versión y elige: recorrido por pasos con resultado vivo, resultado vivo arriba con revelación al final, y en la computadora el recorrido con el panel de resultado al lado. Cambian §2, §5, §6, §7.3, §8, §9, §12.2 y §13; §14 y §16 recogen los cambios a la ficha y las decisiones nuevas. El resto de v01 se conserva.
+* **Fecha:** 2026-12-02 (v01) · 2026-12-03 (v02).
 * **Responsable de decisión:** propietario de MiMiniApp.
 * **Qué es este documento:** describe **cómo debe sentirse, cómo debe ser y cómo debe llegar al público** Sopesa. Complementa la [definición funcional](sopesa.md) (`sopesa.md` v02), que fija cálculos, límites y criterios de prueba. Si alguna propuesta de aquí cambia ese contrato, se marca en §14 para actualizarlo.
 * **Idioma:** español latinoamericano neutro.
@@ -27,7 +28,7 @@ Sopesa no se usa en frío. Se usa en momentos con carga emocional, y la experien
 | **23:40, en la cama, con el celular** | Alguien que lleva días dándole vueltas a mudarse o cambiar de trabajo. | Cansancio, ansiedad, ruido mental. | Empezar sin esfuerzo, una pantalla oscura y tranquila, y una salida clara en pocos minutos. |
 | **En la mesa, con su pareja o una amistad** | Dos personas mirando el mismo celular. | Ganas de conversar sin pelear. | Algo visual y neutral que ordene la conversación: “a ti te pesa más el barrio, a mí el costo”. |
 | **Llega desde un video** | Alguien que vio “¿Me mudo o no?” en TikTok, Reels o Shorts. | Curiosidad, cero compromiso. | Que el enlace abra algo que se entiende en 5 segundos y que en 60 ya le dé algo. |
-| **En la computadora, decidiendo una compra** | Alguien comparando 3 o 4 laptops, departamentos u ofertas. | Indecisión, exceso de pestañas abiertas. | Una matriz cómoda con teclado, para ver todo de un vistazo. |
+| **En la computadora, decidiendo una compra** | Alguien comparando 3 o 4 laptops, departamentos u ofertas. | Indecisión, exceso de pestañas abiertas. | Un recorrido rápido con teclado y la clasificación siempre a la vista, al lado. |
 
 **Consecuencia de diseño:** tiene que funcionar perfecto con una sola mano, de noche y con poca energía, sin dejar de lucirse en una computadora.
 
@@ -93,66 +94,52 @@ Sopesa habla como **una amiga sensata**: alguien que escucha, hace buenas pregun
 5. **El pulgar manda.** En el celular, todo lo frecuente se alcanza con el pulgar y se resuelve tocando, no escribiendo.
 6. **Deshacer en lugar de confirmar.** Nada pregunta «¿Estás seguro?». Todo se puede deshacer durante unos segundos.
 7. **Jugar sin miedo.** Probar «¿y si el barrio pesara más?» se muestra antes de aplicarse; explorar nunca rompe lo que ya está hecho.
-8. **Silencio respetuoso.** Sin notificaciones, sin pop-ups, sin confeti, sin banners de cookies (no hay cookies) y sin pedir reseñas. La herramienta aparece cuando se le necesita y se aparta después.
+8. **Una cosa a la vez, sin una página que crece** (v02). Cada paso cabe en la pantalla del celular. Agregar opciones o criterios no alarga el recorrido: lo reparte en pasos.
+9. **Silencio respetuoso.** Sin notificaciones, sin pop-ups, sin confeti, sin banners de cookies (no hay cookies) y sin pedir reseñas. La herramienta aparece cuando se le necesita y se aparta después.
 
 ---
 
-## 6. El recorrido: momentos clave
+## 6. El recorrido: cuatro pasos, siete momentos
 
-No hay pasos numerados. Hay una sola pantalla que va cobrando vida. Aun así, la persona atraviesa siete momentos, y cada uno tiene una emoción objetivo.
+**v02.** El recorrido se divide en cuatro pasos. Arriba quedan siempre una barra de pasos y, en cuanto hay algo que mostrar, la clasificación «Hasta ahora». Cada paso cabe en la pantalla del celular: lo que crece con más opciones o criterios se reparte en pantallas, no en scroll. Los siete momentos de v01 se conservan dentro de los pasos.
 
-### Momento 1 — Llegada (0–5 s) · *«Ah, esto es para mí»*
+```
+Opciones ──▸ Importancia ──▸ Califica ──▸ Resultado
+(M1, M2)     (M2, M3)        (M4)         (M5, M6, M7)
+```
 
-* **Lo primero que se ve:** una pregunta grande, «¿Qué estás decidiendo?», con el campo listo para escribir.
-* **Debajo, tres dilemas para empezar,** que se tocan:
-  - «¿Me mudo o no?»
-  - «¿Acepto la oferta de trabajo?»
-  - «¿Qué laptop compro?»
-* **Qué hace el toque:** llena la pregunta, crea las opciones típicas y sugiere criterios. **Los pesos y las calificaciones quedan vacíos**, porque son de la persona.
-* **Para quien solo quiere mirar,** sigue estando «Ver un ejemplo completo».
-* **Emoción objetivo:** reconocimiento y cero esfuerzo.
+**Moverse entre pasos.**
+* La barra de pasos muestra los cuatro, con el actual resaltado y los completos tocables. Un paso futuro solo se puede tocar si los anteriores están completos.
+* Abajo, al alcance del pulgar, «Siguiente» (o «Ver resultado») y «Atrás». «Siguiente» se activa cuando el paso tiene lo mínimo; si no, una línea dice qué falta.
+* Volver atrás nunca borra nada. Si un cambio deja incompleto el resultado (por ejemplo, un criterio nuevo), el paso Resultado se apaga hasta completarlo y la barra lo muestra.
+* Al recargar o volver a la pestaña, se abre el primer paso incompleto, o Resultado si todo está completo.
 
-### Momento 2 — Armar el dilema (30–60 s) · *«Qué rápido»*
+### Paso 1 — Opciones · Momentos 1 y 2
 
-* **Escribir encadena:** escribes una opción, presionas Enter y ya estás en la siguiente. Lo mismo con los criterios.
-* **Criterios sugeridos** como etiquetas que se tocan: Costo, Tiempo, Ubicación, Espacio, Tranquilidad, Futuro, Me emociona…
-* **Criterio humano:** «Me emociona» aparece siempre entre las sugerencias. Es un recordatorio de que lo emocional también cuenta.
-* **Emoción objetivo:** fluidez; la sensación de ordenar el caos con muy poco.
+* **Llegada (0–5 s) · *«Ah, esto es para mí»*.** La pregunta grande, «¿Qué estás decidiendo?», con el campo listo. Debajo, los tres dilemas para empezar y «Ver un ejemplo completo».
+  - Un dilema llena la pregunta, las opciones y criterios sugeridos, y lleva directo a **Importancia**, porque los pesos y las calificaciones son de la persona.
+  - El ejemplo completo lleva directo a **Resultado**, con la revelación.
+* **Armar las opciones (30 s) · *«Qué rápido»*.** Las opciones son fichas compactas en filas que se agregan escribiendo y presionando Enter. Una ficha nueva entra desde el campo; una borrada sale y deja «Deshacer».
+* **Siguiente** con al menos dos opciones.
 
-### Momento 3 — Pesar (20–40 s) · *«Esto es lo que de verdad me importa»*
+### Paso 2 — Importancia · Momentos 2 y 3
 
-* **El corazón emocional del producto.** Para cada criterio, la pregunta es «¿Qué tanto te importa?».
-* **El peso se ve:** el control son cinco bloques que se llenan, y el criterio crece visualmente según su peso. Un criterio que importa «Muchísimo» se nota más grande en la pantalla que uno que importa «Poco».
-* **Emoción objetivo:** introspección; nombrar prioridades ya ordena la cabeza.
+* **Qué te importa.** Lista densa de criterios: el nombre a la izquierda y cinco bloques de importancia a la derecha, en una sola fila. Encima, el campo «+ Criterio» y las etiquetas sugeridas, incluida siempre «Me emociona».
+* **Pesar · *«Esto es lo que de verdad me importa»*.** Tocar un bloque fija la importancia y el nombre crece con ella. El paso se lee de un vistazo como una lista de prioridades.
+* **Siguiente** cuando hay al menos un criterio y todos tienen importancia.
 
-### Momento 4 — Calificar (30–60 s) · *«Esto avanza solo»*
+### Paso 3 — Califica · Momento 4 · *«Esto avanza solo»*
 
-* **Calificar es tocar:** cinco puntos, de «Muy mal» a «Muy bien».
-* **El foco avanza solo:** al calificar una celda, pasa a la siguiente sin calificar. Se puede calificar todo con una serie de toques, casi como un ritmo.
-* **Un anillo de progreso discreto** muestra cuánto falta («Faltan 3»). No es una barra de trámite.
-* **Emoción objetivo:** ritmo y anticipación; ya se intuye que algo va a aparecer.
+* **Un criterio por pantalla**, como una tarjeta: «Barrio · 3 de 5», con su importancia visible. Debajo, una fila por opción con cinco puntos, de «Muy mal» a «Muy bien»; solo se escribe el nombre del valor elegido.
+* **Avanza solo.** Al calificar, el foco pasa a la siguiente opción sin calificar. Al completar el criterio, la tarjeta se desliza al siguiente criterio pendiente tras una pausa breve para ver la elección. Al completar el último, se pasa a Resultado con la revelación.
+* **Moverse a mano.** Flechas ‹ › con el nombre del criterio anterior y siguiente, deslizar con el dedo, y una fila de puntos que marca los criterios completos. Cambiar una calificación ya hecha no hace avanzar.
+* **Hasta ahora.** En cuanto un criterio está completo, arriba aparece la clasificación provisional con los criterios completos, rotulada «Hasta ahora». Se mueve con cada calificación: se ve cómo cada respuesta inclina la balanza, sin anunciar todavía una ganadora.
 
-### Momento 5 — La revelación · *«Ah, entonces era eso»*
+### Paso 4 — Resultado · Momentos 5, 6 y 7
 
-* **El único momento con un poco más de ceremonia.** Al completar la última calificación, las barras de la clasificación crecen desde cero y se acomodan, como una balanza que se asienta (≈ 320 ms). La ganadora toma el color lima.
-* **Debajo, de inmediato,** la frase en palabras: «Gana Mudarme. Lo que más pesa a favor: el tiempo de traslado. Lo que más pesa en contra: el barrio».
-* **Emoción objetivo:** claridad, la emoción central de todo el producto. Es también el momento del video.
-
-### Momento 6 — Jugar con la balanza · *«¿Y si…?»*
-
-* **El juguete.** La firmeza del resultado se presenta como una pregunta abierta: «Ganas por poco. ¿Y si el barrio te importara un poco más?».
-* **Tocar la sugerencia** muestra la balanza inclinándose en vivo, con contorno punteado (vista previa). «Aplicar» la deja así.
-* **Exploración libre:** cualquier peso o calificación se puede tocar y ver cómo se mueve todo.
-* **Emoción objetivo:** control y curiosidad; la persona entiende su decisión jugando con ella.
-
-### Momento 7 — La corazonada y el cierre · *«Me quedo tranquila»*
-
-* **Una línea discreta:** «¿Cómo te sientes con este resultado?» → Bien · Me da lo mismo · Me decepciona.
-* **Si decepciona:** «A veces la corazonada sabe algo que la tabla no. ¿Falta algo que te importe?». Es el giro humano del producto: la tabla no manda, la persona sí.
-* **Cierre:**
-  - Copiar el resumen para mandarlo por WhatsApp a alguien de confianza.
-  - Una última frase: «Esto ordena tus razones. La decisión es tuya».
-* **Emoción objetivo:** alivio y autonomía.
+* **La revelación · *«Ah, entonces era eso»*.** El único momento con ceremonia: «Hasta ahora» se convierte en el resultado, las barras crecen en secuencia y se asientan, la ganadora toma el color lima y aparece la frase «Gana Mudarme». Después, «De dónde sale» abre sus barras desde el centro. Dura menos de un segundo y no bloquea nada.
+* **Jugar con la balanza · *«¿Y si…?»*.** La firmeza llega como pregunta. Tocarla abre un panel desde abajo, con el fondo desenfocado, que muestra la importancia propuesta y cómo quedaría la clasificación. «Aplicar» la deja así; «Cancelar», Escape o tocar fuera la cierran. Tocar un criterio en «De dónde sale» lleva a calificarlo de nuevo.
+* **La corazonada y el cierre · *«Me quedo tranquila»*.** «¿Cómo te sientes con este resultado?» → Bien · Me da lo mismo · Me decepciona, con la misma respuesta de v01. Luego copiar o compartir el resumen, «Empezar otra vez» y la frase «Esto ordena tus razones. La decisión es tuya».
 
 **Tiempo total objetivo:** con un dilema de ejemplo, menos de 1 minuto hasta la revelación. Con un dilema propio de 2 opciones y 4 criterios, unos 3 minutos.
 
@@ -187,65 +174,69 @@ Laboratorio creativo de MiMiniApp, sin estilo nuevo.
 
 ### 7.3 Composición
 
-**Celular: una columna que respira, con lo importante arriba.**
+**v02.** Lo fijo arriba orienta, el paso en el centro hace la tarea y la acción queda abajo. Las superficies se distinguen por capa y no por bordes de color a un lado.
+
+**Celular: un paso por pantalla.**
 
 ```
 ┌─────────────────────────────┐
-│ ¿Me mudo o no?              │  ← la pregunta, grande
-│ ▓▓▓▓▓▓▓▓▓▓░  Mudarme   58   │  ← mini clasificación fija
-│ ▓▓▓▓▓▓▓▓▓░░  Quedarme  56   │     (aparece con el resultado)
+│ ● ● ◉ ○  Califica           │  ← barra de pasos (fija, se desenfoca
+│ Hasta ahora                 │     lo que pasa por debajo)
+│ Mudarme   ▓▓▓▓▓▓▓░░   34    │  ← clasificación provisional,
+│ Quedarme  ▓▓▓▓▓▓░░░   31    │     compacta
 ├─────────────────────────────┤
-│ Costo mensual      ■■■■■    │  ← criterio + peso visible
-│   Quedarme   ● ● ● ● ○      │
-│   Mudarme    ● ● ○ ○ ○      │
+│ BARRIO · 3 de 5      ■■■■□  │  ← la tarjeta del criterio
 │                             │
-│ Tiempo de traslado ■■■■□    │
-│   Quedarme   ● ● ○ ○ ○      │
-│   Mudarme    ● ● ● ● ●      │
-│ …                           │
+│ Quedarme   ○ ○ ○ ○ ●  Muy b.│  ← una fila por opción
+│ Mudarme    ○ ● ○ ○ ○  Mal   │
+│                             │
+│ ‹ Espacio   • • ● ○ ○  Luz ›│  ← criterios completos y vecinos
 ├─────────────────────────────┤
-│ De dónde sale               │
-│      Traslado ▓▓▓▓▓▓│       │
-│        Barrio       │▓▓▓▓▓▓ │
-│ Ganas por poco. ¿Y si…?     │
-├─────────────────────────────┤
-│ [+ Opción] [+ Criterio]     │  ← al alcance del pulgar
+│ [Atrás]         [Siguiente] │  ← al alcance del pulgar
 └─────────────────────────────┘
 ```
 
-**Computadora: la matriz a la izquierda y la balanza siempre visible a la derecha.**
+**Computadora: el recorrido en el centro y la balanza a la derecha.**
 
 ```
-┌──────────────────────────────────────┬───────────────────────────┐
-│ ¿Me mudo o no?                       │ Gana Mudarme · 58 a 56    │
-│                    Quedarme  Mudarme │ ▓▓▓▓▓▓▓▓▓▓░ Mudarme       │
-│ Costo     ■■■■■    ●●●●○     ●●○○○   │ ▓▓▓▓▓▓▓▓▓░░ Quedarme      │
-│ Traslado  ■■■■□    ●●○○○     ●●●●●   │                           │
-│ Espacio   ■■■□□    ●●○○○     ●●●●○   │ De dónde sale             │
-│ Barrio    ■■■■□    ●●●●●     ●●○○○   │ Traslado  ▓▓▓▓▓▓│         │
-│ Luz       ■■□□□    ●●○○○     ●●●●●   │ Barrio          │▓▓▓▓▓▓   │
-│ [+ Criterio]                         │ Ganas por poco. ¿Y si…?   │
-└──────────────────────────────────────┴───────────────────────────┘
+┌────────────────────────────────────────────┬──────────────────────┐
+│ ● ● ◉ ○   Opciones · Importancia · Califica│ Hasta ahora          │
+│                                            │ Mudarme   ▓▓▓▓▓▓░ 34 │
+│ BARRIO · 3 de 5                    ■■■■□   │ Quedarme  ▓▓▓▓▓░░ 31 │
+│                                            │                      │
+│ Quedarme   ○ ○ ○ ○ ●   Muy bien            │ (en Resultado:       │
+│ Mudarme    ○ ● ○ ○ ○   Mal                 │  ganadora, firmeza y │
+│                                            │  ¿Y si…?)            │
+│ ‹ Espacio                         Luz ›    │                      │
+│                       [Atrás] [Siguiente]  │                      │
+└────────────────────────────────────────────┴──────────────────────┘
 ```
 
-**Densidad:** en la computadora todo cabe en una pantalla de 1440 × 900 con 5 opciones y 8 criterios, sin desplazamiento horizontal. En el celular, el desplazamiento vertical es natural, pero la clasificación se queda siempre a la vista.
+En Resultado, la columna central muestra la frase, «De dónde sale», la corazonada y las acciones, y el panel lateral conserva la clasificación, sin repetirla.
+
+**Densidad (v02).** Controles compactos, con el área táctil completa (§9): campos de 44 px de alto, fichas de 36 px, puntos de 24–28 px y bloques de importancia de 28 × 20 px. Escala tipográfica corta (1,125–1,2) y una sola línea por fila siempre que el nombre quepa. Nada de etiquetas repetidas: el valor elegido se nombra una vez, junto a su fila.
 
 ---
 
 ## 8. Movimiento con significado
 
-El movimiento no decora: **cuenta qué cambió y por qué**.
+El movimiento no decora: **cuenta qué cambió y por qué**. En v02 hay más movimiento, pero cada animación explica un paso, una relación o una respuesta. Se aplica con `transform` y `opacity` (FE-M06), salvo el desenfoque aprobado en D-G2.
+
+**Momento principal.** La revelación del resultado: la balanza que se asienta.
 
 | Principio | Cómo se ve |
 | --- | --- |
-| **La balanza se asienta** | Las barras llegan a su valor con una desaceleración suave y un asentamiento mínimo (sobrepaso ≤ 2 %), como un platillo que deja de oscilar. Solo con `transform`. |
-| **El orden cambia en su lugar** | Si la segunda pasa a ser la primera, la fila sube físicamente (200 ms). La persona ve el adelantamiento, no un salto. |
-| **Lo nuevo entra desde donde se creó** | Una opción nueva aparece desde el campo donde se escribió (160 ms). |
-| **La revelación es el único momento grande** | ≈ 320 ms de crecimiento de barras. El resto de animaciones duran 140–200 ms. |
-| **Nada hace esperar** | Ninguna animación bloquea un toque. Si llegan cambios rápidos, manda el último valor. |
-| **Menos movimiento, la misma claridad** | Con `prefers-reduced-motion`, todo cambia al instante y la claridad no se pierde: el texto explica lo que el movimiento mostraba. |
+| **Los pasos tienen dirección** | Al avanzar, el paso nuevo entra desde la derecha (≈ 24 px y opacidad, 280 ms) y el anterior sale más rápido (160 ms). Al volver, al revés. La barra de pasos rellena el tramo recorrido. |
+| **Los criterios se deslizan** | En Califica, la tarjeta del criterio se desliza a la siguiente en 240 ms, en la dirección del avance o del gesto. |
+| **Lo nuevo entra y lo borrado sale** | Una ficha o un criterio nuevo entra con escala de 0,96 a 1 y opacidad (160 ms). Uno borrado sale en 120 ms y los vecinos se reacomodan en 200 ms, sin saltos. |
+| **Cada toque responde** | El punto o bloque elegido se llena en 120 ms. La fila calificada se marca sin moverse. |
+| **El orden cambia en su lugar** | Si la segunda pasa a ser la primera en «Hasta ahora» o en el resultado, la fila sube físicamente (200 ms). |
+| **La revelación es el único momento grande** | Las barras crecen desde cero, una tras otra con 60 ms de diferencia, en ≈ 480 ms, con desaceleración suave y sobrepaso ≤ 2 %. Después, «De dónde sale» abre sus barras desde el centro (240 ms). Todo junto dura menos de 800 ms. |
+| **Profundidad solo para enfocar** | El panel «¿Y si…?» sube desde abajo en 280 ms, el fondo se vela y se desenfoca en 200 ms, y al cerrar todo vuelve en 180 ms. La barra superior fija desenfoca lo que pasa por debajo. |
+| **Nada hace esperar** | Ninguna animación bloquea un toque. Una acción nueva interrumpe la anterior y manda el último estado. |
+| **Menos movimiento, la misma claridad** | Con `prefers-reduced-motion` no hay desplazamientos: pasos, criterios y revelación cambian con un fundido de 120 ms o al instante, el desenfoque aparece sin animar y el texto sigue explicando lo que el movimiento mostraba. |
 
-**Prohibido:** confeti, bucles, rebotes exagerados, efectos al hacer scroll, *shimmer* de carga y transiciones de página completa.
+**Prohibido:** confeti, bucles, rebotes, efectos al hacer scroll, *shimmer* de carga, coreografías al cargar la página y movimiento que no explique un cambio.
 
 ---
 
@@ -253,13 +244,15 @@ El movimiento no decora: **cuenta qué cambió y por qué**.
 
 * **Respuesta inmediata:** todo toque cambia algo visible en menos de 100 ms. El cálculo tarda menos de 2 ms, así que no hay excusa.
 * **Sin indicadores de carga, nunca.** No hay nada que esperar.
-* **Áreas táctiles de al menos 48 px.** Los puntos de calificación son grandes aunque se vean finos.
-* **Zona del pulgar:** «+ Opción», «+ Criterio» y las acciones frecuentes, abajo. Las lecturas (pregunta y clasificación), arriba.
+* **Áreas táctiles de al menos 48 px; lo visible, compacto** (v02). El área que responde al toque mide 48 px aunque el control se vea más fino (§7.3). La v01 agrandaba también lo visible y hacía la pantalla pesada.
+* **Zona del pulgar:** «Siguiente», «Atrás» y las acciones frecuentes, abajo. Las lecturas (pasos y clasificación), arriba.
 * **Teclado de primera clase en la computadora:**
-  - Tab recorre la matriz en orden lógico.
-  - Las flechas cambian valores.
-  - Enter encadena la creación.
-  - Escape cancela.
+  - Tab recorre el paso en orden lógico.
+  - Las flechas cambian valores sin mover el foco.
+  - Enter o la barra espaciadora confirman una calificación y pasan a la siguiente opción; en la última, al siguiente criterio.
+  - Enter encadena la creación de opciones y criterios.
+  - Escape cancela un campo o cierra el panel «¿Y si…?».
+  - Al cambiar de paso, el foco va al título del paso y se anuncia «Paso 3 de 4: Califica».
 * **El teclado del celular nunca tapa** el campo que se está escribiendo ni la acción de confirmar.
 * **Estabilidad:** nada salta de lugar. Los espacios se reservan y las cifras tienen ancho fijo.
 
@@ -304,6 +297,7 @@ Nunca aparecen banners de cookies (no hay cookies de seguimiento), pop-ups de pr
 
 ### 12.2 Cuando se comparte el enlace
 
+* **v02:** por ahora rige el título de la plataforma, «Sopesa · MiMiniApp», y la descripción del catálogo. El título y la descripción propios de abajo quedan para cuando la plataforma admita metadatos por miniapp (D-G5).
 * **Título:** «Sopesa — tus razones, a la vista».
 * **Descripción:** «¿No sabes qué decidir? Compara tus opciones según lo que te importa y mira de dónde sale el resultado».
 * **El enlace compartido nunca contiene datos de la persona.**
@@ -357,6 +351,7 @@ Sin emojis ni signos de exclamación: sobrio y personal.
 * Pedir registro, correo o permisos.
 * Mostrar jerga técnica en la interfaz.
 * Tablas con desplazamiento horizontal en el celular.
+* Una página que se alarga con cada opción o criterio que se agrega (v02).
 * Un botón «Calcular» o cualquier espera.
 * Confeti, insignias, rachas, puntos o cualquier mecánica de juego que trivialice una decisión seria.
 * Perder lo escrito sin avisar.
@@ -383,6 +378,19 @@ Si se aprueba, la definición funcional `sopesa.md` v02 se actualiza con:
 | E8 | **Tono de errores** reescrito como ayuda («¿Le pones otro?»). | §6 |
 | E9 | **Modo oscuro como protagonista** en la revisión visual: capturas y aprobación en ambos temas con el mismo nivel de exigencia. | §9 |
 
+### 14.1 Cambios de v02 a la ficha (v03)
+
+| # | Cambio | Sección de la ficha |
+| --- | --- | --- |
+| G1 | **Recorrido por pasos** (Opciones, Importancia, Califica, Resultado) en lugar de pantalla única, con barra de pasos, «Siguiente» y «Atrás». | Experiencia |
+| G2 | **Hasta ahora:** clasificación provisional con los criterios completos mientras se califica. | Cálculo, Experiencia |
+| G3 | **Avance automático** dentro de un criterio, entre criterios y al resultado. | Experiencia |
+| G4 | **Dónde se abre:** dilemas en Importancia, ejemplo completo en Resultado y restauración en el primer paso incompleto, sin guardar el paso. | Arranque, Persistencia |
+| G5 | **Panel «¿Y si…?»** desde abajo con fondo desenfocado. | Experiencia |
+| G6 | **Densidad:** área táctil de 48 px con controles visibles compactos. | Experiencia |
+| G7 | **Contrato de movimiento** de §8 con duraciones verificables. | Experiencia, Aceptación |
+| G8 | **Computadora:** recorrido con panel de resultado; desaparece la tabla de 5 × 8. | Experiencia |
+
 ---
 
 ## 15. Cómo sabremos que la experiencia funciona
@@ -395,7 +403,9 @@ No hay analítica (PROD-04/05), así que la evidencia es de revisión y observac
 | Valor inmediato | Desde que se abre hasta ver la revelación con un dilema de ejemplo. | < 60 s. |
 | Dilema propio | 2 opciones y 4 criterios, de principio a fin, en el celular. | ≈ 3 min, sin bloquearse. |
 | Se siente tranquila | Revisión del propietario a medianoche, en modo oscuro, con una mano. | «Me dio calma, no me agobió». |
-| Fluidez | Toques rápidos seguidos, cambios de orden y la revelación grabados en video a 60 fps. | Sin saltos ni esperas; INP ≤ 200 ms. |
+| Fluidez | Toques rápidos seguidos, cambios de paso, el avance entre criterios, el panel «¿Y si…?» y la revelación grabados en video a 60 fps, también con movimiento reducido. | Sin saltos ni esperas; INP ≤ 200 ms. |
+| Sin scroll que crece (v02) | Recorrido completo con 5 opciones y 8 criterios a 393 × 851. | Opciones, Importancia y Califica caben sin desplazarse; en Resultado, la ganadora y su frase se ven sin desplazarse. |
+| Acabado (v02) | Revisión del propietario con capturas y un video corto del prototipo, en ambos temas. | «Se siente pulida y profesional», antes de completar el resto. |
 | Explica | Tras ver el resultado, la persona puede decir por qué ganó una opción. | Lo explica con sus palabras. |
 | Video | La revelación y el «¿y si…?» se entienden sin narración en 9:16. | Sí. |
 | Idioma | Lectura de todos los textos contra la guía de español latinoamericano. | Ningún modismo de España ni jerga técnica. |
@@ -414,6 +424,16 @@ Las observaciones con otras personas son opcionales; la aprobación del propieta
 | D-E4 | Abrir en modo oscuro por defecto. | No: se respeta la preferencia del sistema (ADR-MMA-019). Se cuida que el oscuro sea igual de bueno. |
 | D-E5 | Serie de videos «Tú decides el próximo». | Sí, como formato recurrente, con sugerencias por comentarios (PROD-11), sin formularios internos. |
 
+### 16.1 Decisiones de v02
+
+| # | Decisión | Recomendación |
+| --- | --- | --- |
+| D-G1 | Clasificación «Hasta ahora» con los criterios completos. | Sí: hace que el resultado se vea vivo sin inventar valores para las celdas vacías. No muestra firmeza, ganadora ni corazonada hasta el final. |
+| D-G2 | Desenfoque de fondo (`backdrop-filter`) en el velo del panel «¿Y si…?» y en la barra superior fija. Es un efecto fuera de `transform`/`opacity` y FE-M06 pide aprobarlo expresamente. | Sí, acotado a esas dos superficies, con alternativa opaca sin soporte y medido sin caída de fotogramas con CPU 4×. |
+| D-G3 | Avance automático al completar un criterio y al completar todo. | Sí, con una pausa de ≈ 400 ms para ver la elección y sin avanzar cuando se corrige algo ya calificado. |
+| D-G4 | No guardar el paso actual; derivarlo de los datos al restaurar. | Sí: no cambia la clave ni el esquema de ADR-MMA-027. |
+| D-G5 | Título de la página. | Mantener «Sopesa · MiMiniApp» de la plataforma; el título propio necesita un cambio de contrato común, fuera de SP-02. Resuelve el ajuste propuesto en SP-01. |
+
 ---
 
 ## 17. Historial
@@ -422,3 +442,4 @@ Las observaciones con otras personas son opcionales; la aprobación del propieta
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` v01 | Agente, a petición del propietario | El propietario pide la definición de producto centrada en cómo debe sentirse, cómo debe ser y cómo debe llegar al público, con la mejor experiencia UI/UX posible. Complementa `sopesa.md` v02. Sin aprobación ni ejecución. |
 | 2026-12-02 | `Aprobada` | Propietario | «apruebo y autorizo», con la ficha v02, ADR-MMA-027 y SP-01. |
+| 2026-12-03 | v02 `Propuesta` | Agente (Claude Code), a petición del propietario | Tras usar SP-01 en staging, el propietario pide más acabado, un recorrido guiado sin scroll que crece y controles menos grandes. Aprueba preparar v02 y elige estructura, resultado y escritorio. Diseño en modo Operate de Impeccable (shape y animate), revisión de un solo contexto. Pendiente de aprobación. |
