@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `Verificado`
+* **Estado:** `Aceptado`
 * **ID del plan:** SP-01.
 * **Rama de trabajo estable:** `feature/sp01-sopesa`, creada desde `staging` en `fbe460f`.
-* **Iteración actual:** ninguna; I1–I4 completadas y desplegadas en staging. Pendiente de la aceptación del propietario.
+* **Iteración actual:** ninguna; plan cerrado. La interfaz sigue en [SP-02](../active/SP-02-sopesa-guiada.md).
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan, su rama y la miniapp `sopesa`, según H-009. Codex no trabaja en Sopesa mientras el plan siga abierto.
 * **Creado / última actualización:** 2026-12-02 / 2026-12-02.
@@ -140,3 +140,4 @@ Resultados locales con Node 24.22.2, npm 11.19.1 y Chromium 156 de Playwright so
 | 2026-12-02 | `En curso` | Claude Code | Empieza I1 sobre la base `fbe460f`. |
 | 2026-12-03 | `En curso` | Propietario / Claude Code | El propietario pide «sube a staging y mantenme al tanto». Claude Code fusiona la PR [#50](https://github.com/aalexlpez/miminiapp/pull/50) por esa indicación expresa (merge `8daa3dd`, CI `quality` en verde); las PR anteriores las fusionó el propietario. |
 | 2026-12-03 | `Verificado` | Claude Code | El [run de staging 47074041331](https://github.com/aalexlpez/miminiapp/actions/runs/47074041331) publica el SHA exacto y sus 34 pruebas remotas pasan, entre ellas el catálogo derivado del registro con la tarjeta de Sopesa. Quedan sin comprobar el recorrido de Sopesa sobre staging (la red de este entorno no alcanza el dominio y la batería remota no lo incluye), los dispositivos físicos y los lectores de pantalla. El propietario decide además los tres ajustes de la ficha. |
+| 2026-12-03 | `Aceptado` | Propietario | Tras revisar Sopesa en staging, el propietario pide más acabado y un recorrido guiado, y acepta SP-01 como base funcional con «apruebo y autorizo», junto con la experiencia v02, la ficha v03 y SP-02. Se aceptan el dominio, los textos, las salidas, la sesión y la integración; la interfaz se rehace en SP-02. Quedan sin comprobar los dispositivos físicos y los lectores de pantalla. Los tres ajustes propuestos de la ficha se resuelven en la ficha v03 y en D-G5. |

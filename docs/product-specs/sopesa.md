@@ -181,7 +181,7 @@ Fuera de esta versión: plantillas guardadas, historial, varias decisiones a la 
 | SP-07 | Sin desplazamiento horizontal desde 320 px; 5 × 8 a lo ancho de 1440 px; teclado completo, nombres accesibles, anuncio único, movimiento reducido, ambos temas. Respuesta < 100 ms y cálculo < 2 ms con CPU 4×. | Capturas claro/oscuro a 320/393/1440 px, axe, perfil de interacción y revisión del propietario. |
 | SP-08 | Rutas, catálogo, metadatos, icono y carga aislada del módulo; Plan B y Receta a medida conservan su recorrido. | `npm run verify`, CI y staging tras el merge humano. |
 
-**Plan de ejecución.** [ExecPlan SP-01](../exec-plans/active/SP-01-sopesa.md).
+**Plan de ejecución.** [ExecPlan SP-01](../exec-plans/completed/SP-01-sopesa.md).
 
 ## Decisiones resueltas
 
