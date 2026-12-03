@@ -1,0 +1,20 @@
+---
+/**
+ * D-CA2 on every page, first in <head>. The opt-in has to be known before
+ * the head's pre-paint script runs: declared only in the bundled stylesheet,
+ * which Astro links at the end of the head, Chromium sometimes evaluated the
+ * page as not opted in and aborted the transition. The expect link holds the
+ * first paint until the element the icon travels to has been parsed.
+ */
+interface Props {
+  target: string;
+}
+const { target } = Astro.props;
+---
+
+<link rel="expect" href={`#${target}`} blocking="render" />
+<style is:inline>
+  @view-transition {
+    navigation: auto;
+  }
+</style>

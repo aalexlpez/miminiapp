@@ -1,17 +1,26 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 
-for (const locale of ['es', 'en']) {
-  test(`has no detected WCAG 2.2 AA violations on the ${locale} home and catalogue`, async ({
+for (const [locale, scheme] of [
+  ['es', 'light'],
+  ['en', 'light'],
+  ['es', 'dark'],
+  ['en', 'dark'],
+] as const) {
+  test(`has no detected WCAG 2.2 AA violations on the ${locale} home and catalogue in ${scheme}`, async ({
     page,
   }) => {
+    await page.emulateMedia({ colorScheme: scheme });
     await page.goto(`/${locale}/`);
+    // Let the rows finish their entrance before measuring contrast.
+    await page.locator('#catalogo').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(
       results.violations,
-      `Accessibility violations on /${locale}/`,
+      `Accessibility violations on /${locale}/ (${scheme})`,
     ).toEqual([]);
   });
 }

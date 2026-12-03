@@ -26,11 +26,17 @@ export const en = {
     cta: 'Explore the catalogue',
   },
   catalogue: {
-    eyebrow: 'Room to explore',
     title: 'The catalogue',
     quietLines: ['Small tools.', 'At their own pace.'],
     open: 'Open tool',
-    information: 'What it does',
+    categories: {
+      calculator: 'Calculators',
+      productivity: 'Productivity',
+      everyday: 'Everyday',
+      science: 'Science',
+      game: 'Games',
+      experience: 'Experiences',
+    },
     emptyTitleLines: ['A place for', 'what comes next.'],
     emptyDescription:
       'No miniapps are published yet. Tools will appear here once they’re ready.',
