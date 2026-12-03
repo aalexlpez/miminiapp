@@ -7,6 +7,11 @@ import {
   labels as recipeLabels,
 } from '../../src/miniapps/receta-a-medida/copy';
 import { metadata as recipe } from '../../src/miniapps/receta-a-medida/metadata';
+import { exampleCopy } from '../../src/miniapps/sopesa/examples';
+import {
+  examples as sopesaExamples,
+  labels as sopesaLabels,
+} from '../../src/miniapps/sopesa/i18n/es';
 
 // Visible Spanish must be neutral Latin American Spanish: docs/standards/LANGUAGE.md.
 // Each miniapp adds its Spanish dictionaries here.
@@ -19,6 +24,10 @@ const sources: Readonly<Record<string, unknown>> = {
     labels: recipeLabels.es,
   },
   'src/miniapps/receta-a-medida/metadata.ts': recipe.copy.es,
+  'src/miniapps/sopesa/i18n/es.ts': {
+    examples: exampleCopy(sopesaExamples),
+    labels: sopesaLabels,
+  },
 };
 
 const terms = [

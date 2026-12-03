@@ -118,6 +118,10 @@ El propietario selecciona Plan B y solicita comenzar su primera iteración el 20
 
 El 2026-11-27, el propietario elige Receta a medida como siguiente miniapp. Aprueba la [ficha v03](receta-a-medida.md) y el [ExecPlan RM-01](../exec-plans/active/RM-01-receta-a-medida.md), y autoriza la maqueta y la base de comparación de I1. Valida la dirección de pantalla al revisar la maqueta. El 2026-11-29 aprueba la recuperación de sesión de ADR-MMA-026 y autoriza el alta en el catálogo de la rama candidata.
 
+## Siguiente miniapp · Sopesa
+
+El 2026-12-02, el propietario aporta la [experiencia de Sopesa](sopesa-experiencia.md) y pide al agente completar el resto. Aprueba con «apruebo y autorizo» la [ficha v02](sopesa.md), ADR-MMA-027 y el [ExecPlan SP-01](../exec-plans/active/SP-01-sopesa.md), y autoriza su ejecución con alta en el catálogo de staging. Producción no está autorizada.
+
 ## Estado de las decisiones
 
 Consulta el [registro técnico](../design-docs/index.md). Ninguna entrada se declara aprobada por la sola recepción del dossier.

@@ -3,6 +3,7 @@
   "shared": ["favicon.svg", "_redirects", "fonts/**", "brand/*.svg"],
   "miniapps": {
     "plan-b": ["brand/plan-b/**"],
-    "receta-a-medida": ["brand/receta-a-medida/**"]
+    "receta-a-medida": ["brand/receta-a-medida/**"],
+    "sopesa": ["brand/sopesa/**"]
   }
 }

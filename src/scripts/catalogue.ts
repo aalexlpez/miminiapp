@@ -53,6 +53,15 @@ export function initCatalogueHints() {
       if (hint.matches(':popover-open')) place();
     });
     window.addEventListener('resize', close);
-    window.addEventListener('scroll', close, { passive: true });
+    // Focusing a tile can scroll it into view: keep a focused hint open.
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!hint.matches(':popover-open')) return;
+        if (card.matches(':focus-within')) place();
+        else close();
+      },
+      { passive: true },
+    );
   }
 }
