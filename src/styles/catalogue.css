@@ -51,6 +51,7 @@
     color: var(--color-ink);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     transition:
       transform 220ms var(--cat-out),
       border-color 220ms var(--cat-out);
