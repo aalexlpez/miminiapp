@@ -1,5 +1,6 @@
 import type { RecipeLabels } from '../copy';
 import type { Ingredient, RecipeLine } from '../domain/recipe';
+import { metadata } from '../metadata';
 
 type Words = RecipeLabels['image'];
 
@@ -81,7 +82,8 @@ let assets:
 export function prepareImageAssets() {
   assets ??= Promise.all([
     loadImage('/brand/wordmark-compact.svg'),
-    loadImage('/brand/receta-a-medida/icon.webp'),
+    // The same icon as the catalogue and the header (PEND-011).
+    loadImage(metadata.icon),
     document.fonts?.load('700 52px "Space Grotesk"'),
     document.fonts?.load(ingredient),
     document.fonts?.load(regular),
@@ -357,9 +359,11 @@ function drawHeader(
   rectangle(ctx, -17, -17, 34, 34, palette.coral, 5);
   ctx.restore();
   ctx.save();
-  ctx.translate(425, 126);
+  // The tall measuring jug fills its box, so it is drawn smaller than the
+  // old wide cup to keep the lime sun and the coral tile in view.
+  ctx.translate(418, 122);
   ctx.rotate(-Math.PI / 16);
-  ctx.drawImage(icon, -86, -86, 172, 172);
+  ctx.drawImage(icon, -64, -64, 128, 128);
   ctx.restore();
   ctx.strokeStyle = palette.muted;
   for (const [x, y] of [
