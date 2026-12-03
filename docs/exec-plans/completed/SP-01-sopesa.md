@@ -5,7 +5,7 @@
 * **Estado:** `Aceptado`
 * **ID del plan:** SP-01.
 * **Rama de trabajo estable:** `feature/sp01-sopesa`, creada desde `staging` en `fbe460f`.
-* **Iteración actual:** ninguna; plan cerrado. La interfaz sigue en [SP-02](../active/SP-02-sopesa-guiada.md).
+* **Iteración actual:** ninguna; plan cerrado. La interfaz sigue en [SP-02](SP-02-sopesa-guiada.md).
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan, su rama y la miniapp `sopesa`, según H-009. Codex no trabaja en Sopesa mientras el plan siga abierto.
 * **Creado / última actualización:** 2026-12-02 / 2026-12-02.
