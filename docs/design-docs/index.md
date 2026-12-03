@@ -258,3 +258,11 @@ El violeta de los iconos (`#622DF0`) contrasta 2,7:1 sobre el fondo oscuro (`#17
 * **Familia de siluetas.** Receta a medida y Sopesa adoptan el lenguaje de Plan B: forma violeta sin fondo, una zona blanca grande y un acento lima. Receta pasa a un vaso medidor más alto, lleno de líquido blanco con marcas violetas (R1); Sopesa, a una balanza violeta inclinada con un peso blanco y un bloque lima (S1). Ambos se entregan como SVG locales.
 
 Alternativas descartadas: un único violeta `#7950F2` (3,7:1 en oscuro y 4,5:1 en claro, margen escaso y retoque del PNG de Plan B) y un icono por tema (dos archivos por app, cambio del descriptor y contraste interno pobre en oscuro).
+
+## Propuestas del 2026-12-03 — Catálogo vivo (CA-01)
+
+**Estado:** `Propuesta`. Las prepara el agente para el [ExecPlan CA-01](../exec-plans/active/CA-01-catalogo-vivo.md), tras la elección del catálogo en filas por el propietario («La opción uno», enmienda de CAT-09) y su petición de «transiciones, entradas, animaciones en bucle, hazlo sorprendente». No autorizan implementación hasta su aprobación expresa.
+
+* **D-CA1 · Iconos en línea.** El descriptor conserva `icon` como archivo local. Para animar partes del icono, el catálogo y la cabecera de la miniapp insertan en línea el SVG local, leído en build y sin datos de terceros. Los iconos raster, como el de Plan B, siguen como imagen y se animan enteros. Alternativa descartada: animación dentro del archivo SVG cargado como imagen, porque no puede obedecer la pausa de la plataforma (ADR-MMA-018).
+* **D-CA2 · Viaje del icono entre catálogo y miniapp.** Transiciones de vista entre documentos (`@view-transition { navigation: auto }`) con un nombre de transición por app. Es mejora progresiva: sin soporte, la navegación no cambia. Con movimiento reducido, solo un fundido breve.
+* **D-CA3 · Brillo que sigue al puntero.** Excepción medida a FE-M06, limitada a las filas del catálogo con puntero fino: un degradado suave cuya posición se mueve con variables CSS. Se mide con CPU 4× y se retira si degrada la fluidez.
