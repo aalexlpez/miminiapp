@@ -5,11 +5,11 @@
 * **Estado:** `En curso`
 * **ID del plan:** SP-02.
 * **Rama de trabajo estable:** `feature/sp02-sopesa-guiada`, creada desde `staging` en `8daa3dd` (merge de SP-01).
-* **Iteración actual:** I1 · Prototipo.
+* **Iteración actual:** I2 · Recorrido completo.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan, su rama y la miniapp `sopesa`, según H-009.
 * **Creado / última actualización:** 2026-12-03 / 2026-12-03.
-* **Dependencias / bloqueos de inicio:** ninguno. El propietario acepta SP-01 como base funcional el 2026-12-03; su cierre se registra en la [PR #51](https://github.com/aalexlpez/miminiapp/pull/51), en la rama de SP-01.
+* **Dependencias / bloqueos de inicio:** ninguno. El propietario acepta SP-01 como base funcional el 2026-12-03; su cierre se registra en la [PR #51](https://github.com/aalexlpez/miminiapp/pull/51), fusionada en `staging` el 2026-12-03.
 * **Autorización vigente:** el 2026-12-03 el propietario responde «apruebo y autorizo»: aprueba la experiencia v02, la ficha v03, D-G1–D-G5 y este plan, y autoriza I1–I4, con parada para su aprobación visual tras I1. Producción no está autorizada.
 
 ## Objetivo y resultado esperado
@@ -142,8 +142,8 @@ Dos paradas:
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo | 2026-12-03 | — | `7a719c2`. Recorrido de cuatro pasos con `domain/flow.ts`, «Hasta ahora», panel lateral, hoja «¿Y si…?» con velo desenfocado y revelación. Lint y `astro check` sin errores; 672 pruebas unitarias en verde; detector de Impeccable sin hallazgos. Las 15 pruebas de componente de la pantalla única de SP-01 fallan, como prevé I1, y se sustituyen en I2. Capturas en 393 × 851 y 1440 × 900 (claro y oscuro en ES, claro en EN) y vídeos en movimiento normal y reducido, enviados al propietario. Hallazgo: la plataforma usa `data-motion` para pausar su arte animado; la miniapp usa `data-move`. | Parada: aprobación visual del propietario. |
-| I2 · Recorrido completo | — | — | — | Prototipo aprobado por el propietario. |
+| I1 · Prototipo | 2026-12-03 | 2026-12-03 | `7a719c2`. Recorrido de cuatro pasos con `domain/flow.ts`, «Hasta ahora», panel lateral, hoja «¿Y si…?» con velo desenfocado y revelación. Lint y `astro check` sin errores; 672 pruebas unitarias en verde; detector de Impeccable sin hallazgos. Las 15 pruebas de componente de la pantalla única de SP-01 fallan, como prevé I1, y se sustituyen en I2. Capturas en 393 × 851 y 1440 × 900 (claro y oscuro en ES, claro en EN) y vídeos en movimiento normal y reducido, enviados al propietario. Hallazgo: la plataforma usa `data-motion` para pausar su arte animado; la miniapp usa `data-move`. Publicado en staging ([PR #52](https://github.com/aalexlpez/miminiapp/pull/52)) y aprobado por el propietario el 2026-12-03 («si, aprobado»). | I2. |
+| I2 · Recorrido completo | 2026-12-03 | — | — | En curso. |
 | I3 · Movimiento y acabado | — | — | — | I2. |
 | I4 · Regresión | — | — | — | I3. |
 
@@ -157,3 +157,4 @@ Dos paradas:
 | 2026-12-03 | `En curso` | Claude Code | Prototipo de I1 entregado (`7a719c2`); espera la aprobación visual del propietario. |
 | 2026-12-03 | `En curso` | Propietario / Claude Code | Tras ver capturas y vídeos, el propietario pide publicar el prototipo en staging para revisarlo él mismo («haz push a staging para verificarlo yo mismo en la web»). Como staging solo publica commits de una PR fusionada con `npm run verify` en verde, se adelanta de I2 la sustitución de las pruebas de la pantalla única (componente y E2E) y se añaden pruebas de `domain/flow.ts`. La PR del prototipo a `staging` se fusiona por indicación expresa del propietario. La parada de aprobación visual sigue vigente: I2 no empieza hasta que el propietario apruebe la dirección. Producción no está autorizada. |
 | 2026-12-03 | `En curso` | Claude Code | [PR #52](https://github.com/aalexlpez/miminiapp/pull/52) fusionada en `staging` (`55829d2`) por indicación del propietario. El flujo «Staging» (ejecución 47099138938) pasa `npm run verify`, publica el Worker de staging y pasa las pruebas remotas. Espera la aprobación visual del propietario. |
+| 2026-12-03 | `En curso` | Propietario / Claude Code | A «¿Apruebas el diseño de su primera iteración, el que ya está en staging, para empezar la segunda?» el propietario responde «si, aprobado». Termina la parada de I1 y empieza I2 desde `staging` (rama sincronizada). |
