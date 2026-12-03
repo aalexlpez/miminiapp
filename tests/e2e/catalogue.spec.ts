@@ -330,16 +330,33 @@ test('icons breathe only while seen and stop with the pause button', async ({
     await expect(part).toHaveCSS('animation-play-state', 'paused');
 });
 
-test('the «Nueva» badge twinkles, pauses with the button and rests when asked', async ({
+test('the «Nueva» sticker pops on the corner, pauses with the button and rests when asked', async ({
   page,
 }) => {
   await page.goto('/es/');
   await page.locator('#catalogo').scrollIntoViewIfNeeded();
   const pill = page.locator('.new-badge-pill');
-  await expect(pill).toHaveCSS('animation-name', 'new-twinkle');
+  const gloss = (property: string) =>
+    pill.evaluate(
+      (node, name) => getComputedStyle(node, '::after').getPropertyValue(name),
+      property,
+    );
+  await expect(pill).toHaveCSS('animation-name', 'new-pop');
   await expect(pill).toHaveCSS('animation-play-state', 'running');
+  expect(await gloss('animation-name')).toBe('new-gloss');
+  expect(await gloss('animation-play-state')).toBe('running');
+
+  // Stuck on the card's top-left corner, overhanging it.
+  const card = await page.locator('[data-new-until] .card-link').boundingBox();
+  const sticker = await page.locator('.new-badge').boundingBox();
+  expect(sticker!.y).toBeLessThan(card!.y);
+  expect(sticker!.x).toBeLessThan(card!.x);
+  expect(sticker!.x + sticker!.width).toBeGreaterThan(card!.x);
+  expect(sticker!.y + sticker!.height).toBeGreaterThan(card!.y);
+
   await page.locator('[data-motion-control]').click();
   await expect(pill).toHaveCSS('animation-play-state', 'paused');
+  expect(await gloss('animation-play-state')).toBe('paused');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
