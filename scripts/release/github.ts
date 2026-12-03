@@ -440,23 +440,55 @@ export async function checkPromotion(policy: DeploymentPolicy) {
   return result;
 }
 
-export async function checkMerged(policy: DeploymentPolicy, target: Target) {
+/** GitHub may index a merge commit's pull request a few minutes late. */
+export const MERGED_LOOKUP_RETRY_DELAYS_MS: readonly number[] = [
+  5_000, 10_000, 20_000, 30_000, 45_000,
+];
+
+export interface MergedLookupOptions {
+  retryDelaysMs?: readonly number[];
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const sleepFor = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export async function checkMerged(
+  policy: DeploymentPolicy,
+  target: Target,
+  options: MergedLookupOptions = {},
+) {
   const { client, event } = await githubContext(policy, target);
   const sha = process.env.GITHUB_SHA ?? '';
   const branch = policy.targets[target].branch;
-  const [commit, currentRef, pulls] = await Promise.all([
+  const eligible = async () =>
+    (
+      await client.get<PullRequestSummary[]>(
+        `commits/${sha}/pulls?per_page=100`,
+      )
+    ).filter(
+      (pr) =>
+        pr.state === 'closed' &&
+        typeof pr.merged_at === 'string' &&
+        Number.isFinite(Date.parse(pr.merged_at)) &&
+        pr.merge_commit_sha === sha &&
+        pr.base.ref === branch,
+    );
+  const [commit, currentRef, firstLookup] = await Promise.all([
     client.commit(sha),
     client.ref(branch),
-    client.get<PullRequestSummary[]>(`commits/${sha}/pulls?per_page=100`),
+    eligible(),
   ]);
-  const matching = pulls.filter(
-    (pr) =>
-      pr.state === 'closed' &&
-      typeof pr.merged_at === 'string' &&
-      Number.isFinite(Date.parse(pr.merged_at)) &&
-      pr.merge_commit_sha === sha &&
-      pr.base.ref === branch,
-  );
+  // Only an empty answer is retried: it is what a late index looks like. Two
+  // or more candidates stay ambiguous and fail at once; every later control
+  // still applies to the pull request that is found.
+  let matching = firstLookup;
+  const sleep = options.sleep ?? sleepFor;
+  for (const delay of options.retryDelaysMs ?? MERGED_LOOKUP_RETRY_DELAYS_MS) {
+    if (matching.length !== 0) break;
+    await sleep(delay);
+    matching = await eligible();
+  }
   if (matching.length !== 1)
     throw new Error(
       'Exactly one merged pull request is required for a deployment.',

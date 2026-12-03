@@ -2,7 +2,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { checkMerged } from '../../scripts/release/github.ts';
+import {
+  checkMerged,
+  MERGED_LOOKUP_RETRY_DELAYS_MS,
+} from '../../scripts/release/github.ts';
 import { type DeploymentPolicy } from '../../scripts/release/gate.ts';
 import {
   CI_WORKFLOW_BLOB_SHA,
@@ -82,6 +85,18 @@ const qualityRun = {
   pull_requests: [{ number: 3 }],
 };
 const temporary: string[] = [];
+// Retries without waiting: records each delay instead.
+function instant() {
+  const delays: number[] = [];
+  return {
+    delays,
+    options: {
+      sleep: async (ms: number) => {
+        delays.push(ms);
+      },
+    },
+  };
+}
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -97,6 +112,8 @@ afterEach(async () => {
 async function setup(
   options: {
     summaries?: unknown[];
+    /** One answer per lookup of the merge commit's pull requests. */
+    summaryLookups?: unknown[][];
     detail?: unknown;
     runs?: unknown[];
     jobs?: unknown[];
@@ -133,6 +150,7 @@ async function setup(
     vi.stubEnv(key, value);
   const requests: string[] = [];
   let refReads = 0;
+  let summaryReads = 0;
   const fetcher = vi.fn(async (input: string | URL, init?: RequestInit) => {
     const url = new URL(String(input));
     expect(url.origin).toBe('https://api.github.com');
@@ -150,8 +168,14 @@ async function setup(
       const sha = refs[Math.min(refReads++, refs.length - 1)];
       return Response.json({ object: { sha } });
     }
-    if (path === `commits/${mergeSha}/pulls`)
+    if (path === `commits/${mergeSha}/pulls`) {
+      const lookups = options.summaryLookups;
+      if (lookups)
+        return Response.json(
+          lookups[Math.min(summaryReads++, lookups.length - 1)],
+        );
       return Response.json(options.summaries ?? [summary]);
+    }
     if (path === 'pulls/3') return Response.json(options.detail ?? detail);
     if (path === 'actions/runs') {
       expect(url.searchParams.get('event')).toBe('pull_request');
@@ -257,9 +281,9 @@ describe('merged pull request lookup with GitHub summary responses', () => {
     ],
   ])('rejects an ineligible summary: %s', async (_label, value) => {
     const { requests } = await setup({ summaries: [value] });
-    await expect(checkMerged(policy, 'staging')).rejects.toThrow(
-      'Exactly one merged pull request',
-    );
+    await expect(
+      checkMerged(policy, 'staging', instant().options),
+    ).rejects.toThrow('Exactly one merged pull request');
     expect(requests.some((path) => /\/pulls\/\d+$/.test(path))).toBe(false);
   });
 
@@ -268,9 +292,71 @@ describe('merged pull request lookup with GitHub summary responses', () => {
     { summaries: [summary, { ...summary, number: 4 }] },
   ])('rejects absent or ambiguous associated PRs', async ({ summaries }) => {
     await setup({ summaries });
-    await expect(checkMerged(policy, 'staging')).rejects.toThrow(
-      'Exactly one merged pull request',
-    );
+    await expect(
+      checkMerged(policy, 'staging', instant().options),
+    ).rejects.toThrow('Exactly one merged pull request');
+  });
+
+  describe('a late GitHub index of the merge commit', () => {
+    const lookupPath = `/repos/${policy.repository}/commits/${mergeSha}/pulls?per_page=100`;
+
+    it('waits and asks again until the merged PR appears, then checks it fully', async () => {
+      const { requests } = await setup({
+        summaryLookups: [[], [], [summary]],
+      });
+      const { delays, options } = instant();
+      const result = await checkMerged(policy, 'staging', options);
+      expect(delays).toEqual(MERGED_LOOKUP_RETRY_DELAYS_MS.slice(0, 2));
+      expect(requests.filter((path) => path === lookupPath)).toHaveLength(3);
+      expect(result.evidence.pr.merged).toBe(true);
+      expect(result.evidence.checks.quality).toBe('success');
+    });
+
+    it('gives up after the bounded waits with the same error', async () => {
+      const { requests } = await setup({ summaries: [] });
+      const { delays, options } = instant();
+      await expect(checkMerged(policy, 'staging', options)).rejects.toThrow(
+        'Exactly one merged pull request',
+      );
+      expect(delays).toEqual(MERGED_LOOKUP_RETRY_DELAYS_MS);
+      expect(requests.filter((path) => path === lookupPath)).toHaveLength(
+        MERGED_LOOKUP_RETRY_DELAYS_MS.length + 1,
+      );
+      expect(requests.some((path) => /\/pulls\/\d+$/.test(path))).toBe(false);
+    });
+
+    it('keeps the bounded waits short of the job timeout', () => {
+      const total = MERGED_LOOKUP_RETRY_DELAYS_MS.reduce((a, b) => a + b, 0);
+      expect(total).toBeGreaterThan(60_000);
+      expect(total).toBeLessThanOrEqual(3 * 60_000);
+    });
+
+    it('never waits when the PR is found at once or the answer is ambiguous', async () => {
+      await setup();
+      const found = instant();
+      await expect(
+        checkMerged(policy, 'staging', found.options),
+      ).resolves.toBeDefined();
+      expect(found.delays).toEqual([]);
+
+      vi.unstubAllGlobals();
+      await setup({ summaries: [summary, { ...summary, number: 4 }] });
+      const ambiguous = instant();
+      await expect(
+        checkMerged(policy, 'staging', ambiguous.options),
+      ).rejects.toThrow('Exactly one merged pull request');
+      expect(ambiguous.delays).toEqual([]);
+    });
+
+    it('rejects a PR that appears late but fails the later controls', async () => {
+      await setup({
+        summaryLookups: [[], [summary]],
+        detail: { ...detail, merged: false },
+      });
+      await expect(
+        checkMerged(policy, 'staging', instant().options),
+      ).rejects.toThrow('Detailed pull request does not confirm');
+    });
   });
 
   it.each([0, 1.5, Number.MAX_SAFE_INTEGER + 1])(
