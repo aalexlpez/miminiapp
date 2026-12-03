@@ -42,7 +42,6 @@
     gap: 1rem;
     box-sizing: border-box;
     height: 100%;
-    overflow: hidden;
     isolation: isolate;
     border: 1px solid var(--color-panel-border);
     border-radius: var(--radius-card);
@@ -61,6 +60,8 @@
     position: absolute;
     inset: 0;
     z-index: -1;
+    /* Clipped by its own corners, so the «Nueva» sticker can overhang. */
+    border-radius: inherit;
     background: radial-gradient(
       14rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
       color-mix(in srgb, var(--color-brand) 18%, transparent),
@@ -152,28 +153,52 @@
   }
 
   /* ---- The newest app: first, full width, highlighted (CAT-09) ---- */
+  /* A sticker stuck on the card's top-left corner, like a new offer. It
+     stays in the link, so the row's name still says «Nueva». */
   .new-badge {
+    position: absolute;
+    top: -0.8125rem;
+    left: -0.625rem;
+    z-index: 1;
     display: none;
-    align-self: flex-start;
-    /* Room for the tilt and the twinkle without moving the title. */
-    padding: 0.125rem 0.25rem;
   }
-  /* Tilted like a sticker; the twinkle grows and shrinks it, never blinks. */
   .new-badge-pill {
+    position: relative;
     display: inline-flex;
+    overflow: hidden;
     border-radius: 999px;
-    padding: 0.3125rem 0.6875rem;
+    padding: 0.4375rem 0.875rem;
     background: #c5f44d;
-    box-shadow: 0 0.125rem 0.375rem rgb(29 26 40 / 0.18);
+    box-shadow:
+      0 0 0 2px var(--color-panel),
+      0 0.375rem 0.875rem rgb(29 26 40 / 0.28);
     color: #1d1a28;
-    font-size: 0.75rem;
-    font-weight: 750;
+    font-size: 0.8125rem;
+    font-weight: 800;
     line-height: 1;
-    letter-spacing: 0.02em;
-    transform: rotate(-6deg);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transform: rotate(-10deg);
+    transform-origin: 50% 60%;
+  }
+  /* The gloss that sweeps across it when it pops. */
+  .new-badge-pill::after {
+    position: absolute;
+    inset: -0.5rem auto -0.5rem 0;
+    width: 1.25rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.75),
+      transparent
+    );
+    content: '';
+    transform: translateX(-2.5rem) skewX(-20deg);
   }
   [data-new-until] {
     grid-column: 1 / -1;
+    /* Room above for the sticker's overhang. */
+    margin-top: 0.75rem;
   }
   [data-new-until] .new-badge {
     display: inline-flex;
@@ -202,6 +227,13 @@
   [data-new-until] .app-icon-row {
     width: 4.5rem;
     height: 4.5rem;
+  }
+  /* A shorter row on wide screens: room so the sticker never touches the
+     icon. */
+  @media (min-width: 48rem) {
+    [data-new-until] .card-link {
+      padding-block: 1.625rem 1.125rem;
+    }
   }
 
   /* ---- Icons: plate in dark, own art inside ---- */
@@ -306,13 +338,20 @@
   .motion-ready [data-motion-seen='true'][data-icon='plan-b'] img {
     animation: icon-leap 7.2s ease-in-out var(--relay-delay) infinite;
   }
-  /* «Nueva» twinkles while on screen; the pause button and reduced motion
-     stop it (the tilt stays). */
+  /* «Nueva» pops (grows, settles, rests) with a gloss while on screen; the
+     pause button and reduced motion stop it, and the tilt stays. */
   @media (prefers-reduced-motion: no-preference) {
     .motion-ready
       [data-motion-seen='true'][data-motion='new-badge']
       .new-badge-pill {
-      animation: new-twinkle 1.6s ease-in-out infinite;
+      animation: new-pop 2.6s ease-in-out infinite;
+    }
+    .motion-ready
+      [data-motion-seen='true'][data-motion='new-badge']
+      .new-badge-pill::after {
+      animation: new-gloss 2.6s ease-in-out infinite;
+      /* Pauses with its pill: the pause rule only reaches elements. */
+      animation-play-state: inherit;
     }
   }
 
@@ -506,14 +545,28 @@
     transform: translateY(-11px);
   }
 }
-/* Grows and shrinks around its tilt: a twinkle, not a blink. */
-@keyframes new-twinkle {
+/* Grows and shrinks around its tilt, then rests: a pop, never a blink. */
+@keyframes new-pop {
   0%,
+  46%,
   100% {
-    transform: rotate(-6deg) scale(1);
+    transform: rotate(-10deg) scale(1);
   }
-  50% {
-    transform: rotate(-4deg) scale(1.16);
+  18% {
+    transform: rotate(-13deg) scale(1.18);
+  }
+  32% {
+    transform: rotate(-9deg) scale(0.97);
+  }
+}
+@keyframes new-gloss {
+  0%,
+  10% {
+    transform: translateX(-2.5rem) skewX(-20deg);
+  }
+  34%,
+  100% {
+    transform: translateX(7rem) skewX(-20deg);
   }
 }
 @keyframes icon-leap {
