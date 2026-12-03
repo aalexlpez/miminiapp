@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <title>Sopesa</title>
+  <path d="M40 46 27 71h26z" fill="#622DF0" stroke="#622DF0" stroke-width="6" stroke-linejoin="round"/>
+  <g transform="rotate(-11 40 44)">
+    <g class="icon-beam">
+      <rect x="3" y="39" width="74" height="10" rx="5" fill="#622DF0"/>
+      <circle class="icon-weight" cx="20" cy="24" r="14" fill="#FAF7F5" stroke="#622DF0" stroke-width="5"/>
+      <rect class="icon-block" x="50" y="23" width="22" height="16" rx="4" fill="#C5F44D" stroke="#622DF0" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

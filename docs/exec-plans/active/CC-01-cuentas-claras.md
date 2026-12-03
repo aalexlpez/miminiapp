@@ -10,7 +10,7 @@
 | Iteración actual | I1, pendiente de iniciar. |
 | Responsable de aprobación, autorización y aceptación | Propietario de MiMiniApp. |
 | Agente ejecutor | Codex. |
-| Creado y actualizado | 2026-12-02. |
+| Creado y actualizado | 2026-12-02 / 2026-12-03. |
 | Entrada | Aprobación de la ficha y del plan y autorización de I1. Las decisiones de persistencia y enlace se resuelven antes de implementar esas capacidades. El alta en catálogo requiere su autorización en la rama candidata. |
 
 ## Objetivo y alcance
@@ -21,7 +21,7 @@ El módulo se concentra en `src/miniapps/cuentas-claras/`, con dominio puro, int
 
 ## Decisiones aplicables
 
-* ADR-MMA-005/006 permiten procesamiento local y persistencia justificada. La modalidad para estas cuentas y los ejemplos en URL figuran como propuesta en ADR-MMA-027.
+* ADR-MMA-005/006 permiten procesamiento local y persistencia justificada. La modalidad para estas cuentas y los ejemplos en URL figuran como propuesta en ADR-MMA-028.
 * ADR-MMA-008/011/016 definen pruebas, modularidad, rutas y traducciones ES/EN.
 * ADR-MMA-017/019/022/023/025 aportan identidad, temas, revisión frontend, opción de marco compacto y criterio de catálogo e icono. [Registro técnico](../../design-docs/index.md).
 * [Guía de miniapps](../../guides/miniapps.md) y [publicación selectiva](../../guides/selective-publication.md) para integrar una candidata dentro del circuito existente.
@@ -53,3 +53,4 @@ Para hasta 15 diferencias no nulas, proponer programación dinámica sobre subco
 | Fecha | Estado | Actor | Evidencia |
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` | Codex | Rama creada desde el `staging` remoto verificado. Ficha funcional y plan preparados a partir de la definición de experiencia. I1 espera revisión y autorización. |
+| 2026-12-03 | `Borrador` | Codex | Rama sincronizada con `staging` en `1ff9c43`. Sopesa ya usa ADR-MMA-027. La propuesta de Cuentas claras pasa a ADR-MMA-028. |

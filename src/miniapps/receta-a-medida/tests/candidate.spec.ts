@@ -1,6 +1,5 @@
 import { expect, test } from '../../../../tests/e2e/fixtures';
 import { sessionKey } from '../browser/session';
-import { metadata } from '../metadata';
 
 test('shows the measuring cup and keeps the mobile summary and first two ingredients in view', async ({
   page,
@@ -8,10 +7,12 @@ test('shows the measuring cup and keeps the mobile summary and first two ingredi
   await page.setViewportSize({ width: 393, height: 850 });
   await page.goto('/es/');
   const card = page.getByRole('link', { name: 'Receta a medida' });
-  await expect(card.locator('img')).toHaveAttribute('src', metadata.icon);
+  await expect(card.locator('[data-icon="receta-a-medida"] svg')).toBeVisible();
   await card.click();
   await expect(page.locator('.rm-workspace[data-ready]')).toBeVisible();
-  await expect(page.locator('h1 img')).toHaveAttribute('src', metadata.icon);
+  await expect(
+    page.locator('h1 [data-icon="receta-a-medida"] svg'),
+  ).toBeVisible();
 
   const summaryAndRows = async () => {
     const summary = await page.locator('.rm-adjustment').boundingBox();

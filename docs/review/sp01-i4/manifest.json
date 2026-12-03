@@ -1,0 +1,43 @@
+{
+  "purpose": "SP-01 I4: capturas mínimas para la revisión visual de Sopesa por el propietario; build local con movimiento reducido para fijar el estado final.",
+  "base": "fbe460f",
+  "generator": "Playwright Chromium, móvil a deviceScaleFactor 2 con toque, escritorio a 1",
+  "files": [
+    {
+      "file": "start-320-light-es.png",
+      "shows": "Arranque vacío a 320 px, claro, ES: dilemas, ejemplo completo, ideas y progreso (página completa).",
+      "bytes": 247906,
+      "sha256": "4c80dd2a85199752a98398ffc3b389c26c81448fc5293ab482a09b9bc85c9c2b"
+    },
+    {
+      "file": "result-393-light-es.png",
+      "shows": "Ejemplo completo a 393 px, claro, ES: clasificación compacta fija y matriz por criterio.",
+      "bytes": 133290,
+      "sha256": "ad079a8a0d8bbffb1212eaa949023ef31db6c3fb520a59a299d7e352ade201a8"
+    },
+    {
+      "file": "result-393-dark-es.png",
+      "shows": "Lo mismo en oscuro.",
+      "bytes": 135500,
+      "sha256": "47432b3a360bcd2232ae2291a42e48e30e9f1cff827f371d4ead025e78f403a9"
+    },
+    {
+      "file": "whatif-393-light-es.png",
+      "shows": "¿Y si…? a 393 px: vista previa de Barrio en «Muchísimo», Quedarme 58 frente a Mudarme 57; la clasificación compacta se aparta.",
+      "bytes": 151846,
+      "sha256": "8875a3dedea555c2e1707c97b7eb92f840d69a0571e4a652f1800f07bc6ab929"
+    },
+    {
+      "file": "result-1440-light-es.png",
+      "shows": "Ejemplo completo a 1440 × 900, claro, ES: tabla de opciones por criterio y balanza fija a la derecha.",
+      "bytes": 133729,
+      "sha256": "30122fc01bcbcdf826652a6a721bc7c75076a53c77ad6eb7c6297b10210f1dd9"
+    },
+    {
+      "file": "result-1440-dark-en.png",
+      "shows": "Lo mismo en oscuro e inglés (Weigh It Up).",
+      "bytes": 132847,
+      "sha256": "274a6247813697651a2be2cbd91e3b41453f4d0bbf501a22f58e7c6d9795f168"
+    }
+  ]
+}
