@@ -122,7 +122,7 @@ El 2026-11-27, el propietario elige Receta a medida como siguiente miniapp. Apru
 
 El 2026-12-02, el propietario aporta la [experiencia de Sopesa](sopesa-experiencia.md) y pide al agente completar el resto. Aprueba con «apruebo y autorizo» la [ficha v02](sopesa.md), ADR-MMA-027 y el [ExecPlan SP-01](../exec-plans/completed/SP-01-sopesa.md), y autoriza su ejecución con alta en el catálogo de staging. Producción no está autorizada.
 
-El 2026-12-03, tras revisar SP-01 en staging, el propietario pide una experiencia más pulida y guiada. Ese día, con «apruebo y autorizo», acepta SP-01 como base funcional y aprueba la [experiencia v02](sopesa-experiencia.md), la [ficha v03](sopesa.md) y el [ExecPlan SP-02](../exec-plans/active/SP-02-sopesa-guiada.md), cuya ejecución autoriza. SP-02 empieza con un prototipo para su aprobación visual.
+El 2026-12-03, tras revisar SP-01 en staging, el propietario pide una experiencia más pulida y guiada. Ese día, con «apruebo y autorizo», acepta SP-01 como base funcional y aprueba la [experiencia v02](sopesa-experiencia.md), la [ficha v03](sopesa.md) y el [ExecPlan SP-02](../exec-plans/completed/SP-02-sopesa-guiada.md), cuya ejecución autoriza. SP-02 empieza con un prototipo para su aprobación visual. Se publica en `staging` con la [PR #56](https://github.com/aalexlpez/miminiapp/pull/56) y el propietario lo acepta el mismo día («Acepto»); producción no está autorizada.
 
 ## Estado de las decisiones
 

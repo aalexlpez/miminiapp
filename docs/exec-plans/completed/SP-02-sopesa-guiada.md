@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `Verificado`
+* **Estado:** `Aceptado`
 * **ID del plan:** SP-02.
 * **Rama de trabajo estable:** `feature/sp02-sopesa-guiada`, creada desde `staging` en `8daa3dd` (merge de SP-01).
-* **Iteración actual:** ninguna; I1–I4 completadas. Espera la aceptación del propietario.
+* **Iteración actual:** ninguna; plan cerrado.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan, su rama y la miniapp `sopesa`, según H-009.
 * **Creado / última actualización:** 2026-12-03 / 2026-12-03.
@@ -188,3 +188,4 @@ Dos paradas:
 | 2026-12-03 | `En curso` | Propietario / Claude Code | A «y ahora que sigue?» el propietario responde «Vale, avanza todas las iteraciones y al final subimos a staging, no hace falta subir una a una»: I2–I4 avanzan seguidas sin publicar cada iteración, y al final de I4 se abre la PR a `staging` y se fusiona con `npm run verify` en verde. Producción no está autorizada. I2 se cierra (`359386f`) y empieza I3. |
 | 2026-12-03 | `En curso` | Claude Code | I3 cerrada (`0343c63`) con el contrato de movimiento medido y los hallazgos corregidos o declarados. Empieza I4: evidencia y capturas en `docs/review/sp02-i4/`. |
 | 2026-12-03 | `En curso` → `Verificado` | Claude Code | Con el check `quality` en verde, la [PR #56](https://github.com/aalexlpez/miminiapp/pull/56) se fusiona en `staging` (`c43ec45`) por la indicación del propietario de subir al final de I4. El flujo «Staging» (ejecución 47153279422) pasa `prepare` y `remote-test`. Espera la aceptación del propietario; producción no está autorizada. |
+| 2026-12-03 | `Verificado` → `Aceptado` | Propietario / Claude Code | A «¿Aceptas SP-02 (Sopesa guiada) tal como está en staging? Si me dices que sí, cierro el plan.» el propietario responde «Acepto». El plan pasa a `completed/` y se actualizan sus enlaces. Producción no está autorizada. |
