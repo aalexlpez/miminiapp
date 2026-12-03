@@ -207,7 +207,7 @@ Fuera de esta versión: plantillas guardadas, historial, varias decisiones a la 
 | SP-10 | v03. Movimiento y acabado: duraciones del contrato, animaciones interrumpibles, variante reducida, desenfoque acotado sin caída de fotogramas y sin saltos de diseño. Aprobación del prototipo por el propietario antes de completar el resto. | Capturas de movimiento normal y reducido de paso, criterio, entrada y salida, revelación y panel; perfil con CPU 4×; revisión del propietario. |
 | SP-08 | Rutas, catálogo, metadatos, icono y carga aislada del módulo; Plan B y Receta a medida conservan su recorrido. | `npm run verify`, CI y staging tras el merge humano. |
 
-**Plan de ejecución.** [ExecPlan SP-01](../exec-plans/completed/SP-01-sopesa.md) para v02 y [ExecPlan SP-02](../exec-plans/active/SP-02-sopesa-guiada.md) para v03.
+**Plan de ejecución.** [ExecPlan SP-01](../exec-plans/completed/SP-01-sopesa.md) para v02 y [ExecPlan SP-02](../exec-plans/completed/SP-02-sopesa-guiada.md) para v03.
 
 ## Decisiones resueltas
 
@@ -227,3 +227,4 @@ Aprobadas por el propietario el 2026-12-02 con «apruebo y autorizo»:
 | 2026-12-02 | Aprobada v02, con tres ajustes propuestos | Agente (Claude Code), SP-01/I4 | Se ajustan a lo construido y quedan a la espera de que el propietario los acepte al revisar la PR de SP-01: «Pantalla» (la tabla de escritorio pide puntero preciso y 5 × 8 cabe a lo ancho de 1440 px, no entero en 900 px de alto), «El foco avanza solo» (las flechas solo cambian el valor) y «Metadatos de la página» (título de plataforma; el título propio queda para un cambio de contrato común). Si no los acepta, se corrige la rama. |
 | 2026-12-03 | v03 `Propuesta` | Agente (Claude Code), a petición del propietario | Aplica la experiencia v02 (G1–G8): recorrido por pasos, «Hasta ahora», dónde se abre, panel «¿Y si…?», densidad, movimiento y computadora. Añade SP-09 y SP-10. Pendiente de aprobación con el ExecPlan SP-02. |
 | 2026-12-03 | Aprobada v03 | Propietario | «apruebo y autorizo», con la experiencia v02, D-G1–D-G5 y SP-02. |
+| 2026-12-03 | Aprobada v03, implementada | Propietario | Acepta SP-02 tal como está en `staging` («Acepto»). Producción no está autorizada. |
