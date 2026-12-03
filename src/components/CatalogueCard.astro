@@ -8,13 +8,19 @@ interface Props {
   locale: Locale;
   app: MiniappDescriptor;
   index: number;
+  /** Set on the newest app while it is new (CAT-09, 2026-12-03). */
+  newUntil?: string | undefined;
 }
-const { locale, app, index } = Astro.props;
+const { locale, app, index, newUntil } = Astro.props;
 const copy = getCommon(locale);
 const metadata = app.copy[locale];
 ---
 
-<article class="catalogue-card" style={`--card-index: ${index}`}>
+<article
+  class="catalogue-card"
+  style={`--card-index: ${index}`}
+  data-new-until={newUntil}
+>
   {/* The row's name is its visible text: title, category and use (WCAG 2.5.3). */}
   <a class="card-link" href={miniappPath(locale, app.slug)}>
     <AppIcon
@@ -25,6 +31,7 @@ const metadata = app.copy[locale];
     />
     <div class="card-text">
       <div class="card-title-row">
+        {newUntil && <span class="new-badge">{copy.catalogue.new}</span>}
         <h3>{metadata.title}</h3>
         <span class="card-category">
           {copy.catalogue.categories[app.category]}
