@@ -142,7 +142,7 @@ Dos paradas:
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo | 2026-12-03 | — | — | En curso. |
+| I1 · Prototipo | 2026-12-03 | — | `7a719c2`. Recorrido de cuatro pasos con `domain/flow.ts`, «Hasta ahora», panel lateral, hoja «¿Y si…?» con velo desenfocado y revelación. Lint y `astro check` sin errores; 672 pruebas unitarias en verde; detector de Impeccable sin hallazgos. Las 15 pruebas de componente de la pantalla única de SP-01 fallan, como prevé I1, y se sustituyen en I2. Capturas en 393 × 851 y 1440 × 900 (claro y oscuro en ES, claro en EN) y vídeos en movimiento normal y reducido, enviados al propietario. Hallazgo: la plataforma usa `data-motion` para pausar su arte animado; la miniapp usa `data-move`. | Parada: aprobación visual del propietario. |
 | I2 · Recorrido completo | — | — | — | Prototipo aprobado por el propietario. |
 | I3 · Movimiento y acabado | — | — | — | I2. |
 | I4 · Regresión | — | — | — | I3. |
@@ -154,3 +154,4 @@ Dos paradas:
 | 2026-12-03 | `Borrador` | Propietario / Claude Code | El propietario revisa SP-01 en staging y pide más acabado, un recorrido tipo wizard sin scroll que crece y controles menos grandes. Aprueba preparar la experiencia v02, la ficha v03 y este plan con un prototipo primero («Aprobado, vamos a ello»), y elige en una ronda de *shape* la estructura por pasos con resultado vivo, la revelación al final y el panel en la computadora. |
 | 2026-12-03 | `Aprobado` → `Autorizado` | Propietario | «apruebo y autorizo»: aprueba la experiencia v02, la ficha v03, D-G1–D-G5 y este plan, autoriza I1–I4 y acepta SP-01 como base funcional. |
 | 2026-12-03 | `En curso` | Claude Code | Empieza I1 sobre la base `8daa3dd`. |
+| 2026-12-03 | `En curso` | Claude Code | Prototipo de I1 entregado (`7a719c2`); espera la aprobación visual del propietario. |
