@@ -40,9 +40,27 @@ export function initCatalogue() {
 const home = /^\/(?:es|en)\/?$/u;
 const app = /^\/(?:es|en)\/apps\/[^/]+\/?$/u;
 
+interface Transition {
+  readonly ready: Promise<void>;
+  readonly finished: Promise<void>;
+  readonly updateCallbackDone: Promise<void>;
+  skipTransition(): void;
+}
+
 interface SwapEvent extends Event {
-  readonly viewTransition: { skipTransition(): void } | null;
+  readonly viewTransition: Transition | null;
   readonly activation: { readonly entry: { readonly url: string } } | null;
+}
+
+/** A skipped transition rejects its promises; that is expected. */
+function settle(transition: Transition | null) {
+  if (!transition) return;
+  for (const promise of [
+    transition.ready,
+    transition.finished,
+    transition.updateCallbackDone,
+  ])
+    promise?.catch(() => undefined);
 }
 
 /** Keep the icon's journey for catalogue ↔ miniapp only; skip the rest. */
@@ -50,6 +68,7 @@ export function limitViewTransitions() {
   window.addEventListener('pageswap', (event) => {
     const { viewTransition, activation } = event as SwapEvent;
     if (!viewTransition) return;
+    settle(viewTransition);
     const from = location.pathname;
     const to = activation ? new URL(activation.entry.url).pathname : '';
     const journey =

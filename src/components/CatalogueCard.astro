@@ -12,17 +12,11 @@ interface Props {
 const { locale, app, index } = Astro.props;
 const copy = getCommon(locale);
 const metadata = app.copy[locale];
-const titleId = `app-title-${app.id}`;
-const descriptionId = `app-description-${app.id}`;
 ---
 
 <article class="catalogue-card" style={`--card-index: ${index}`}>
-  <a
-    class="card-link"
-    href={miniappPath(locale, app.slug)}
-    aria-labelledby={titleId}
-    aria-describedby={descriptionId}
-  >
+  {/* The row's name is its visible text: title, category and use (WCAG 2.5.3). */}
+  <a class="card-link" href={miniappPath(locale, app.slug)}>
     <AppIcon
       slug={app.slug}
       title={metadata.title}
@@ -31,12 +25,12 @@ const descriptionId = `app-description-${app.id}`;
     />
     <div class="card-text">
       <div class="card-title-row">
-        <h3 id={titleId}>{metadata.title}</h3>
+        <h3>{metadata.title}</h3>
         <span class="card-category">
           {copy.catalogue.categories[app.category]}
         </span>
       </div>
-      <p id={descriptionId}>{metadata.description}</p>
+      <p>{metadata.description}</p>
     </div>
     <svg class="card-arrow" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M6 3.5 10.5 8 6 12.5" />

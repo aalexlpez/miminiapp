@@ -2,24 +2,22 @@
    the motion contract. Loops join the platform's motion system (ADR-MMA-018):
    they wait to be seen, stop off screen, with a hidden tab or the pause button. */
 
-@view-transition {
-  navigation: auto;
-}
+/* The view-transition opt-in lives in ViewTransitionInit, first in <head>. */
 
 @layer components {
   :root {
     --icon-plate: transparent;
-    --icon-art: 100%;
+    --icon-scale: 1;
     --cat-out: cubic-bezier(0.16, 1, 0.3, 1);
   }
   :root[data-theme='dark'] {
     --icon-plate: #f7f5f0;
-    --icon-art: 74%;
+    --icon-scale: 0.74;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
       --icon-plate: #f7f5f0;
-      --icon-art: 74%;
+      --icon-scale: 0.74;
     }
   }
 
@@ -170,10 +168,12 @@
     height: 2.25rem;
     border-radius: 0.625rem;
   }
+  /* Scaled, not resized: switching theme moves nothing in the layout. */
   .app-icon-art {
     display: block;
-    width: var(--icon-art);
-    height: var(--icon-art);
+    width: 100%;
+    height: 100%;
+    scale: var(--icon-scale);
   }
   .app-icon-art svg,
   .app-icon-art img {
