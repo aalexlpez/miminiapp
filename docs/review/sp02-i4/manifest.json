@@ -1,0 +1,49 @@
+{
+  "purpose": "SP-02 I4: capturas mínimas de Sopesa guiada para la revisión del propietario; build local con movimiento reducido para fijar el estado final.",
+  "base": "0343c63",
+  "generator": "Playwright Chromium; móvil 393 × 851 a deviceScaleFactor 2 con toque, escritorio 1440 × 900 a 1",
+  "files": [
+    {
+      "file": "options-393-light-es.png",
+      "shows": "Opciones a 393 × 851, claro, ES: ejemplo completo, barra de pasos y «Resultado» compacto arriba.",
+      "bytes": 145135,
+      "sha256": "273bd7b98272e4d19b40249f2240882d578c7bbe86949443c013e252015b686f"
+    },
+    {
+      "file": "importance-393-light-es.png",
+      "shows": "Importancia a 393 × 851, claro, ES: bloques compactos con dianas de 48 px y sugerencias.",
+      "bytes": 164225,
+      "sha256": "6761702815f22f6457b76f0eb84a783e44b116dc3f4dc682288fac89829c4dd0"
+    },
+    {
+      "file": "rate-393-dark-es.png",
+      "shows": "Califica a 393 × 851, oscuro, ES: un criterio, puntos por opción, flechas y puntos de criterio.",
+      "bytes": 156252,
+      "sha256": "deb7cbf896833ad22aa78ab8eb38e798de14a55da999bc72797664d6c41a29b8"
+    },
+    {
+      "file": "result-393-light-es.png",
+      "shows": "Resultado a 393 × 851, claro, ES: clasificación, ganadora, firmeza y «De dónde sale».",
+      "bytes": 151351,
+      "sha256": "ca11e849a4bbbc3061fffdc2546b57ebbae5fd21892535ca0c906fd9ec8bbec7"
+    },
+    {
+      "file": "whatif-393-light-es.png",
+      "shows": "«¿Y si…?» a 393 × 851, claro, ES: hoja inferior sobre el velo desenfocado.",
+      "bytes": 258285,
+      "sha256": "fd7a582b1d1dea5376f3f131bbaf4dba0d7621f347891165bea4447e3c1430d8"
+    },
+    {
+      "file": "rate-1440-light-es.png",
+      "shows": "Califica a 1440 × 900, claro, ES: panel lateral con el resultado vivo.",
+      "bytes": 91167,
+      "sha256": "fc97ee45783c8046edeb6fa5cd97af4e9401c83d0129dedfa25a3eac7821566e"
+    },
+    {
+      "file": "result-1440-dark-en.png",
+      "shows": "Resultado a 1440 × 900, oscuro, EN.",
+      "bytes": 102100,
+      "sha256": "136ba5d087ec2bfa0bebfc5ba24cb0ae741c6708df36ce29e8c7f676173b0753"
+    }
+  ]
+}

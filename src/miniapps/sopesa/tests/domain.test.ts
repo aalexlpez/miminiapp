@@ -467,3 +467,86 @@ describe('Sopesa session data', () => {
     expect(parseDecision(value)).toBeNull();
   });
 });
+
+describe('Sopesa what-if shortcut (SP-07, < 2 ms)', () => {
+  // Brute force: recount the whole table for every one-criterion change.
+  const leadersAfter = (
+    decision: Decision,
+    criterionId: string,
+    weight: Level,
+  ) => evaluate(decision, { criterionId, weight })?.winners ?? [];
+  const random = (seed: number) => () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+
+  it('matches recounting the table for firmness and tie-breaks', () => {
+    const next = random(7);
+    const pick = () => (1 + Math.floor(next() * 5)) as Level;
+    for (let run = 0; run < 400; run += 1) {
+      const options = 2 + Math.floor(next() * 4);
+      const criteria = 1 + Math.floor(next() * 8);
+      const decision = fromData({
+        question: '',
+        options: Array.from({ length: options }, (_, i) => `O${i}`),
+        criteria: Array.from({ length: criteria }, (_, i) => ({
+          name: `C${i}`,
+          weight: pick(),
+        })),
+        ratings: Array.from({ length: criteria }, () =>
+          Array.from({ length: options }, () => (next() < 0.5 ? 3 : pick())),
+        ),
+      });
+      const result = evaluate(decision);
+      if (!result) throw new Error('A complete decision has a result.');
+      if (result.tie) {
+        const expected = decision.criteria
+          .filter((c) => c.weight !== null && c.weight < 5)
+          .map((c) => ({
+            criterionId: c.id,
+            weight: ((c.weight ?? 0) + 1) as Level,
+            top: leadersAfter(decision, c.id, ((c.weight ?? 0) + 1) as Level),
+          }))
+          .find(
+            ({ top }) =>
+              top.length === 1 && result.winners.includes(top[0] ?? ''),
+          );
+        expect(result.tieBreak?.criterionId ?? null).toBe(
+          expected?.criterionId ?? null,
+        );
+        if (expected) expect(result.tieBreak?.leader).toBe(expected.top[0]);
+        continue;
+      }
+      const winner = result.winners[0] ?? '';
+      // Every change the firmness reports turns the winner over, and none
+      // with fewer steps does.
+      const turns = decision.criteria.flatMap((c) =>
+        ([1, 2, 3, 4, 5] as const)
+          .filter((w) => w !== c.weight)
+          .map((w) => ({
+            id: c.id,
+            weight: w,
+            steps: Math.abs(w - (c.weight ?? 0)),
+            top: leadersAfter(decision, c.id, w),
+          }))
+          .filter(({ top }) => !(top.length === 1 && top[0] === winner)),
+      );
+      const fewest = Math.min(...turns.map((t) => t.steps));
+      const change = result.firmness?.change;
+      if (!change) {
+        expect(turns).toEqual([]);
+        expect(result.firmness?.level).toBe('firm');
+        continue;
+      }
+      const turn = turns.find(
+        (t) => t.id === change.criterionId && t.weight === change.weight,
+      );
+      expect(turn?.steps).toBe(fewest);
+      expect(change.flips).toBe(turn?.top.length === 1);
+      expect(change.leader).toBe(
+        turn?.top.find((id) => id !== winner) ?? winner,
+      );
+      expect(result.firmness?.level).toBe(fewest === 1 ? 'tight' : 'clear');
+    }
+  });
+});

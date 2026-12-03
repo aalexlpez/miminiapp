@@ -7,6 +7,9 @@ import {
   nextOpenCriterion,
   provisional,
 } from '../domain/flow';
+import { starterDecision, starterIds } from '../examples';
+import * as en from '../i18n/en';
+import * as es from '../i18n/es';
 
 const decide = (
   options: string[],
@@ -24,24 +27,51 @@ const decide = (
   });
 
 describe('Sopesa guided flow (ficha v03, D-G4)', () => {
-  it('opens the first step still missing something', () => {
-    expect(firstOpenStep(decide([], []))).toBe(0);
-    expect(firstOpenStep(decide(['A'], []))).toBe(0);
-    expect(firstOpenStep(decide(['A', 'B'], []))).toBe(1);
-    expect(firstOpenStep(decide(['A', 'B'], [3, null]))).toBe(1);
-    expect(firstOpenStep(decide(['A', 'B'], [3, 2], [[4, 2]]))).toBe(2);
-    expect(
-      firstOpenStep(
-        decide(
-          ['A', 'B'],
-          [3, 2],
-          [
-            [4, 2],
-            [1, 5],
-          ],
-        ),
+  it.each([
+    ['nothing yet', decide([], []), 0],
+    ['one option', decide(['A'], []), 0],
+    ['two options, no criteria', decide(['A', 'B'], []), 1],
+    ['a criterion without importance', decide(['A', 'B'], [3, null]), 1],
+    ['a rating missing', decide(['A', 'B'], [3, 2], [[4, 2]]), 2],
+    [
+      'everything rated',
+      decide(
+        ['A', 'B'],
+        [3, 2],
+        [
+          [4, 2],
+          [1, 5],
+        ],
       ),
-    ).toBe(3);
+      3,
+    ],
+    ['everything rated but one option short', decide(['A'], [3], [[4]]), 0],
+  ] as const)(
+    'opens the first step still missing something: %s',
+    (_, decision, step) => {
+      expect(firstOpenStep(decision)).toBe(step);
+    },
+  );
+
+  // Where Sopesa opens (G4): from what the person brings, never a stored step.
+  it.each(
+    (['es', 'en'] as const).flatMap((locale) => {
+      const { examples } = locale === 'es' ? es : en;
+      return [
+        [locale, 'the full example', 3, fromData(examples.full)] as const,
+        ...starterIds.map(
+          (id) =>
+            [
+              locale,
+              `the “${id}” starter`,
+              1,
+              starterDecision(examples.starters[id]),
+            ] as const,
+        ),
+      ];
+    }),
+  )('%s: %s opens on step %i', (_, __, step, decision) => {
+    expect(firstOpenStep(decision)).toBe(step);
   });
 
   it('lets every step up to the first open one be visited', () => {
