@@ -69,14 +69,19 @@ export interface AppProps {
   examples: ExampleSet;
 }
 
-type Undo = { readonly snapshot: Decision; readonly message: string };
+type Undo = {
+  readonly snapshot: Decision;
+  readonly message: string;
+  /** Replaced or cleared work: undoing returns to where it stood. */
+  readonly jump?: boolean;
+};
 type Gut = { readonly winner: string; readonly value: 0 | 1 | 2 };
 type Place = { readonly step: Step; readonly criterion: number };
 type View = Place & {
   readonly dir: 1 | -1;
   readonly leaving: Place | null;
   readonly seq: number;
-  readonly focus: 'title' | 'rating' | null;
+  readonly focus: 'title' | 'rating' | 'add' | null;
 };
 
 const undoMs = 6000;
@@ -408,7 +413,11 @@ export default function App({ locale, labels, examples }: AppProps) {
         }
         if (example) {
           if (!isEmpty(current))
-            setUndo({ snapshot: current, message: labels.replaced });
+            setUndo({
+              snapshot: current,
+              message: labels.replaced,
+              jump: true,
+            });
           current = example;
           if (!saveSession(current)) setWarning('unavailable');
         }
@@ -441,7 +450,8 @@ export default function App({ locale, labels, examples }: AppProps) {
     [decision],
   );
   const open = firstOpenStep(decision);
-  const { step } = view;
+  // Never show a step whose earlier steps became incomplete (D-G4).
+  const step = Math.min(view.step, open) as Step;
   const criterionIndex = Math.min(
     view.criterion,
     Math.max(decision.criteria.length - 1, 0),
@@ -476,7 +486,10 @@ export default function App({ locale, labels, examples }: AppProps) {
           step: target.step,
           criterion: target.criterion,
           dir,
-          leaving: { step: v.step, criterion: v.criterion },
+          // Reduced motion: no travel, so nothing to keep while it leaves.
+          leaving: reducedMotion()
+            ? null
+            : { step: v.step, criterion: v.criterion },
           seq: v.seq + 1,
           focus,
         };
@@ -500,7 +513,11 @@ export default function App({ locale, labels, examples }: AppProps) {
   useEffect(() => {
     if (!view.focus || view.seq === 0) return;
     const panel = stage.current?.querySelector('.sp-panel:not(.sp-leaving)');
-    if (view.focus === 'rating') {
+    if (view.focus === 'add')
+      panel
+        ?.querySelector<HTMLInputElement>('#sp-add-criterion')
+        ?.focus({ preventScroll: true });
+    else if (view.focus === 'rating') {
       const group = [
         ...(panel?.querySelectorAll<HTMLElement>('.sp-rating') ?? []),
       ].find((node) => !node.dataset.value);
@@ -520,7 +537,8 @@ export default function App({ locale, labels, examples }: AppProps) {
   }, [view.seq, view.focus]);
 
   const offerUndo = useCallback(
-    (snapshot: Decision, message: string) => setUndo({ snapshot, message }),
+    (snapshot: Decision, message: string, jump = false) =>
+      setUndo({ snapshot, message, jump }),
     [],
   );
   useEffect(() => {
@@ -537,7 +555,7 @@ export default function App({ locale, labels, examples }: AppProps) {
   );
 
   const replaceWith = (next: Decision) => {
-    if (!isEmpty(decision)) offerUndo(decision, labels.replaced);
+    if (!isEmpty(decision)) offerUndo(decision, labels.replaced, true);
     update(next);
     setGut(null);
     revealed.current = false;
@@ -565,7 +583,10 @@ export default function App({ locale, labels, examples }: AppProps) {
       delete dialog.dataset.closing;
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
-    } else if (!preview && dialog.open) dialog.close();
+    } else if (!preview && dialog.open) {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    }
   }, [preview]);
 
   const closeSheet = useCallback(() => {
@@ -653,12 +674,18 @@ export default function App({ locale, labels, examples }: AppProps) {
     value: Level,
     advance: boolean,
   ) => {
-    window.clearTimeout(advanceTimer.current);
     const key = ratingKey(optionId, criterion.id);
     const wasEmpty = decision.ratings[key] === undefined;
-    const next = setRating(decision, optionId, criterion.id, value);
-    update(next);
-    if (wasEmpty && criterionComplete(next, criterion)) {
+    // Confirming the same value (Enter after the arrows) keeps a pending move.
+    const same = decision.ratings[key] === value;
+    const next = same
+      ? decision
+      : setRating(decision, optionId, criterion.id, value);
+    if (!same) {
+      window.clearTimeout(advanceTimer.current);
+      update(next);
+    }
+    if (!same && wasEmpty && criterionComplete(next, criterion)) {
       // A pause to see the choice, then on to the next criterion or the result.
       advanceTimer.current = window.setTimeout(() => {
         const index = nextOpenCriterion(next, criterionIndex + 1);
@@ -686,7 +713,7 @@ export default function App({ locale, labels, examples }: AppProps) {
 
   const reset = () => {
     if (isEmpty(decision)) return;
-    offerUndo(decision, labels.cleared);
+    offerUndo(decision, labels.cleared, true);
     update(emptyDecision);
     setGut(null);
     go({ step: 0, criterion: 0 });
@@ -788,7 +815,9 @@ export default function App({ locale, labels, examples }: AppProps) {
               <button
                 type="button"
                 className="sp-button"
-                onClick={() => go({ step: 1, criterion: criterionIndex })}
+                onClick={() =>
+                  go({ step: 1, criterion: criterionIndex }, 'add')
+                }
               >
                 {labels.addCriterion}
               </button>
@@ -1277,7 +1306,9 @@ export default function App({ locale, labels, examples }: AppProps) {
                   <button
                     type="button"
                     className="sp-button"
-                    onClick={() => go({ step: 1, criterion: criterionIndex })}
+                    onClick={() =>
+                      go({ step: 1, criterion: criterionIndex }, 'add')
+                    }
                   >
                     {labels.addCriterion}
                   </button>
@@ -1562,6 +1593,11 @@ export default function App({ locale, labels, examples }: AppProps) {
               onClick={() => {
                 update(undo.snapshot);
                 setUndo(null);
+                if (undo.jump)
+                  go({
+                    step: firstOpenStep(undo.snapshot),
+                    criterion: Math.max(0, nextOpenCriterion(undo.snapshot)),
+                  });
               }}
             >
               {labels.undo}

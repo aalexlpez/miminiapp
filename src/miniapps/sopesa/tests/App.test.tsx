@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import * as en from '../i18n/en';
 import * as es from '../i18n/es';
@@ -19,130 +19,167 @@ function pick(group: string, option: string) {
   );
 }
 
-const balance = () => screen.getByRole('complementary');
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const side = () => screen.getByRole('complementary');
+const currentStep = () =>
+  document
+    .querySelector('.sp-steps [aria-current="step"]')
+    ?.getAttribute('aria-label');
+
+// Steps swap at once with reduced motion, so only one copy is in the page.
+beforeEach(() => {
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: query.includes('reduce'),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  );
+});
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   sessionStorage.clear();
 });
 
-describe('Sopesa interface', () => {
-  it('starts a dilemma with names only and counts what is missing', () => {
+describe('Sopesa guided steps', () => {
+  it('starts on Options and walks forward only when each step is ready', () => {
     renderSopesa();
+    expect(currentStep()).toBe('1. Opciones');
     expect(screen.getByPlaceholderText('¿Qué estás decidiendo?')).toHaveValue(
       '',
     );
-    expect(balance()).toHaveTextContent(
-      'Escribe al menos dos opciones para comparar.',
+    expect(button('3. Califica')).toBeDisabled();
+    fireEvent.click(button('Siguiente'));
+    expect(
+      screen.getByText('Escribe al menos dos opciones para comparar.', {
+        selector: '.sp-nav-hint',
+      }),
+    ).toBeVisible();
+    expect(currentStep()).toBe('1. Opciones');
+
+    const option = screen.getByPlaceholderText('Escribe una opción');
+    for (const name of ['A', 'B']) {
+      fireEvent.change(option, { target: { value: name } });
+      fireEvent.submit(option);
+    }
+    fireEvent.click(button('Siguiente'));
+    expect(currentStep()).toBe('2. Importancia');
+    expect(
+      screen.getByRole('heading', { name: '¿Qué te importa?' }),
+    ).toHaveFocus();
+    expect(screen.getByText('Paso 2 de 4: Importancia')).toHaveAttribute(
+      'aria-live',
+      'polite',
     );
-    fireEvent.click(screen.getByRole('button', { name: '¿Me mudo o no?' }));
-    expect(screen.getByPlaceholderText('¿Qué estás decidiendo?')).toHaveValue(
-      '¿Me mudo o no?',
+
+    const criterion = screen.getByPlaceholderText(
+      'Escribe algo que te importe',
     );
+    fireEvent.change(criterion, { target: { value: 'X' } });
+    fireEvent.submit(criterion);
+    fireEvent.click(button('Siguiente'));
+    expect(
+      screen.getByText('Falta decir qué tanto te importa cada cosa.'),
+    ).toBeVisible();
+    pick('¿Qué tanto te importa X?', 'Algo');
+    fireEvent.click(button('Siguiente'));
+    expect(currentStep()).toBe('3. Califica');
+    expect(screen.getByRole('heading', { name: 'X' })).toHaveFocus();
+    expect(button('Ver resultado')).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(button('Atrás'));
+    expect(currentStep()).toBe('2. Importancia');
+  });
+
+  it('opens a starter on Importance with nothing rated', () => {
+    renderSopesa();
+    fireEvent.click(button('¿Me mudo o no?'));
+    expect(currentStep()).toBe('2. Importancia');
     expect(
       screen.getByRole('radiogroup', { name: '¿Qué tanto te importa Barrio?' }),
     ).toBeVisible();
     expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(0);
-    // 4 importances + 4 × 2 ratings.
-    expect(balance()).toHaveTextContent('Faltan 12');
+    fireEvent.click(button('1. Opciones'));
+    expect(screen.getByPlaceholderText('¿Qué estás decidiendo?')).toHaveValue(
+      '¿Me mudo o no?',
+    );
     expect(
       screen.queryByRole('button', { name: 'Ver un ejemplo completo' }),
     ).toBeNull();
   });
 
-  it('reveals the result once complete and explains where it comes from', () => {
+  it('rates one criterion at a time and moves on by itself', () => {
+    vi.useFakeTimers();
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    const panel = balance();
-    expect(within(panel).getByText('Gana Mudarme.')).toBeVisible();
+    fireEvent.click(button('¿Me mudo o no?'));
+    for (const name of ['Costo mensual', 'Tiempo de traslado', 'Espacio'])
+      pick(`¿Qué tanto te importa ${name}?`, 'Mucho');
+    pick('¿Qué tanto te importa Barrio?', 'Algo');
+    fireEvent.click(button('Siguiente'));
     expect(
-      within(panel)
-        .getAllByRole('listitem')
-        .map((item) => item.getAttribute('aria-label')),
-    ).toContain('Mudarme: 58 de 100');
-    expect(panel).toHaveTextContent(
-      'Lo que más pesa a favor: Tiempo de traslado.',
-    );
-    expect(panel).toHaveTextContent('Lo que más pesa en contra: Barrio.');
-    expect(panel).toHaveTextContent('Ganas por poco.');
-    expect(screen.getByText('Gana Mudarme. Ganas por poco.')).toHaveAttribute(
-      'aria-live',
-      'polite',
-    );
-  });
+      screen.getByRole('heading', { name: 'Costo mensual' }),
+    ).toBeVisible();
+    expect(screen.getByText('1 de 4')).toBeVisible();
 
-  it('previews the what-if without changing anything until applied, and undoes it', () => {
-    renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: '¿Y si Barrio te importara un poco más?',
-      }),
-    );
-    expect(balance()).toHaveAttribute('data-preview');
-    expect(within(balance()).getByText('Gana Quedarme.')).toBeVisible();
-    expect(balance()).toHaveTextContent(
-      'Vista previa: Barrio pasa a “Muchísimo”.',
-    );
-    const barrio = screen.getByRole('radiogroup', {
-      name: '¿Qué tanto te importa Barrio?',
-    });
-    expect(within(barrio).getByRole('radio', { name: 'Mucho' })).toBeChecked();
-    // Escape returns to the real state.
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(balance()).not.toHaveAttribute('data-preview');
-    expect(within(balance()).getByText('Gana Mudarme.')).toBeVisible();
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: '¿Y si Barrio te importara un poco más?',
-      }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
-    expect(
-      within(barrio).getByRole('radio', { name: 'Muchísimo' }),
-    ).toBeChecked();
-    expect(within(balance()).getByText('Gana Quedarme.')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
-    expect(within(barrio).getByRole('radio', { name: 'Mucho' })).toBeChecked();
-  });
-
-  it('cancels a preview when something is edited directly', () => {
-    renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: '¿Y si Barrio te importara un poco más?',
-      }),
-    );
-    pick('Quedarme en Luz', 'Regular');
-    expect(balance()).not.toHaveAttribute('data-preview');
-  });
-
-  it('moves the focus to the next empty rating after a tap', () => {
-    renderSopesa();
-    fireEvent.click(screen.getByRole('button', { name: '¿Me mudo o no?' }));
-    const group = screen.getByRole('radiogroup', {
+    // A tap moves the focus to the next option still to rate.
+    const first = screen.getByRole('radiogroup', {
       name: 'Quedarme en Costo mensual',
     });
-    fireEvent.pointerDown(group);
-    fireEvent.click(within(group).getByRole('radio', { name: 'Bien' }));
+    fireEvent.pointerDown(first);
+    fireEvent.click(within(first).getByRole('radio', { name: 'Bien' }));
     expect(
       within(
         screen.getByRole('radiogroup', { name: 'Mudarme en Costo mensual' }),
       ).getAllByRole('radio')[0],
     ).toHaveFocus();
+    pick('Mudarme en Costo mensual', 'Mal');
+    act(() => vi.advanceTimersByTime(400));
+    expect(
+      screen.getByRole('heading', { name: 'Tiempo de traslado' }),
+    ).toBeVisible();
+    expect(
+      within(side()).getByRole('heading', { name: 'Hasta ahora' }),
+    ).toBeVisible();
+
+    // Correcting an earlier rating does not move on.
+    fireEvent.click(button('Anterior: Costo mensual'));
+    pick('Mudarme en Costo mensual', 'Regular');
+    act(() => vi.advanceTimersByTime(800));
+    expect(
+      screen.getByRole('heading', { name: 'Costo mensual' }),
+    ).toBeVisible();
+
+    fireEvent.click(button('Ir a Barrio'));
+    pick('Quedarme en Barrio', 'Muy bien');
+    pick('Mudarme en Barrio', 'Mal');
+    act(() => vi.advanceTimersByTime(400));
+    // Wraps around to the first criterion still missing ratings.
+    expect(
+      screen.getByRole('heading', { name: 'Tiempo de traslado' }),
+    ).toBeVisible();
+    pick('Quedarme en Tiempo de traslado', 'Mal');
+    pick('Mudarme en Tiempo de traslado', 'Muy bien');
+    act(() => vi.advanceTimersByTime(400));
+    pick('Quedarme en Espacio', 'Regular');
+    pick('Mudarme en Espacio', 'Bien');
+    act(() => vi.advanceTimersByTime(400));
+    expect(currentStep()).toBe('4. Resultado');
+    expect(
+      screen.getByRole('heading', { name: /^Gana (Quedarme|Mudarme)\.$/ }),
+    ).toHaveFocus();
   });
 
   it('keeps the focus in place when a rating changes with the arrows', () => {
     renderSopesa();
-    fireEvent.click(screen.getByRole('button', { name: '¿Me mudo o no?' }));
+    fireEvent.click(button('¿Me mudo o no?'));
+    for (const name of ['Costo mensual', 'Tiempo de traslado', 'Espacio'])
+      pick(`¿Qué tanto te importa ${name}?`, 'Algo');
+    pick('¿Qué tanto te importa Barrio?', 'Algo');
+    fireEvent.click(button('3. Califica'));
     const radio = within(
       screen.getByRole('radiogroup', { name: 'Quedarme en Costo mensual' }),
     ).getByRole('radio', { name: 'Bien' });
@@ -152,6 +189,90 @@ describe('Sopesa interface', () => {
     expect(radio).toHaveFocus();
   });
 
+  it('reveals the result and explains where it comes from', () => {
+    renderSopesa();
+    fireEvent.click(button('Ver un ejemplo completo'));
+    expect(currentStep()).toBe('4. Resultado');
+    expect(
+      screen.getByRole('heading', { name: 'Gana Mudarme.' }),
+    ).toBeVisible();
+    expect(
+      within(side())
+        .getAllByRole('listitem')
+        .map((item) => item.getAttribute('aria-label')),
+    ).toEqual(['Mudarme: 58 de 100', 'Quedarme: 56 de 100']);
+    expect(document.body).toHaveTextContent(
+      'Lo que más pesa a favor: Tiempo de traslado.',
+    );
+    expect(document.body).toHaveTextContent(
+      'Lo que más pesa en contra: Barrio.',
+    );
+    expect(within(side()).getByText('Ganas por poco.')).toBeVisible();
+    expect(screen.getByText('Gana Mudarme. Ganas por poco.')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
+    // A criterion in «De dónde sale» opens it for rating.
+    fireEvent.click(button('Barrio. Cambiar calificaciones'));
+    expect(currentStep()).toBe('3. Califica');
+    expect(screen.getByRole('heading', { name: 'Barrio' })).toBeVisible();
+  });
+
+  it('previews the what-if without changing anything until applied, and undoes it', () => {
+    renderSopesa();
+    fireEvent.click(button('Ver un ejemplo completo'));
+    fireEvent.click(
+      within(side()).getByRole('button', {
+        name: '¿Y si Barrio te importara un poco más?',
+      }),
+    );
+    const sheet = screen.getByRole('dialog', { name: '¿Y si…?' });
+    expect(sheet).toHaveTextContent('Vista previa: Barrio pasa a “Muchísimo”.');
+    expect(within(sheet).getByText('Gana Quedarme.')).toBeVisible();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Gana Mudarme.' }),
+    ).toBeVisible();
+    fireEvent(sheet, new Event('cancel', { cancelable: true }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(
+      within(side()).getByRole('button', {
+        name: '¿Y si Barrio te importara un poco más?',
+      }),
+    );
+    fireEvent.click(button('Aplicar'));
+    expect(
+      screen.getByRole('heading', { name: 'Gana Quedarme.' }),
+    ).toBeVisible();
+    fireEvent.click(button('2. Importancia'));
+    expect(
+      within(
+        screen.getByRole('radiogroup', {
+          name: '¿Qué tanto te importa Barrio?',
+        }),
+      ).getByRole('radio', { name: 'Muchísimo' }),
+    ).toBeChecked();
+    fireEvent.click(button('Deshacer'));
+    expect(
+      within(
+        screen.getByRole('radiogroup', {
+          name: '¿Qué tanto te importa Barrio?',
+        }),
+      ).getByRole('radio', { name: 'Mucho' }),
+    ).toBeChecked();
+  });
+
+  it('goes back to the first incomplete step when an earlier one empties', () => {
+    renderSopesa();
+    fireEvent.click(button('Ver un ejemplo completo'));
+    fireEvent.click(button('1. Opciones'));
+    fireEvent.click(button('Quitar Quedarme'));
+    expect(currentStep()).toBe('1. Opciones');
+    expect(button('2. Importancia')).toBeDisabled();
+  });
+});
+
+describe('Sopesa lists and names', () => {
   it('rejects repeated and empty names kindly and enforces the option limit', () => {
     renderSopesa();
     const input = screen.getByPlaceholderText('Escribe una opción');
@@ -175,9 +296,8 @@ describe('Sopesa interface', () => {
 
   it('renames in place and keeps the old name when the new one is taken', () => {
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
+    fireEvent.click(button('Ver un ejemplo completo'));
+    fireEvent.click(button('2. Importancia'));
     const field = screen.getByRole('textbox', { name: 'Nombre de Luz' });
     fireEvent.change(field, { target: { value: 'barrio' } });
     fireEvent.blur(field);
@@ -194,62 +314,60 @@ describe('Sopesa interface', () => {
   it('removes with a six-second undo and offers suggestions not used yet', () => {
     vi.useFakeTimers();
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    expect(screen.queryByRole('button', { name: 'Espacio' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Me emociona' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Quitar Espacio' }));
+    fireEvent.click(button('Ver un ejemplo completo'));
+    fireEvent.click(button('2. Importancia'));
+    expect(screen.queryByRole('button', { name: '+ Espacio' })).toBeNull();
+    expect(button('+ Me emociona')).toBeVisible();
+    fireEvent.click(button('Quitar Espacio'));
     expect(screen.getByText('Se quitó “Espacio”.')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
+    fireEvent.click(button('Deshacer'));
     expect(
       screen.getByRole('textbox', { name: 'Nombre de Espacio' }),
     ).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Quitar Luz' }));
+    fireEvent.click(button('Quitar Luz'));
     act(() => vi.advanceTimersByTime(6000));
     expect(screen.queryByRole('button', { name: 'Deshacer' })).toBeNull();
   });
 
-  it('replaces work only with an undo and starts over the same way', () => {
+  it('starts over with an undo that returns to the result', () => {
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar otra vez' }));
+    fireEvent.click(button('Ver un ejemplo completo'));
+    fireEvent.click(button('Empezar otra vez'));
     expect(screen.getByText('Se borró todo.')).toBeVisible();
+    expect(currentStep()).toBe('1. Opciones');
+    expect(button('¿Qué laptop compro?')).toBeVisible();
+    fireEvent.click(button('Deshacer'));
+    expect(currentStep()).toBe('4. Resultado');
     expect(
-      screen.getByRole('button', { name: '¿Qué laptop compro?' }),
+      screen.getByRole('heading', { name: 'Gana Mudarme.' }),
     ).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
-    expect(within(balance()).getByText('Gana Mudarme.')).toBeVisible();
   });
 
   it('asks how the result feels and validates a disappointing gut feeling', () => {
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Me decepciona' }));
+    fireEvent.click(button('Ver un ejemplo completo'));
+    fireEvent.click(button('Me decepciona'));
     expect(
       screen.getByText(
         'A veces la corazonada sabe algo que la tabla no. ¿Falta algo que te importe?',
       ),
     ).toBeVisible();
-    fireEvent.click(
-      within(balance()).getByRole('button', { name: '+ Criterio' }),
-    );
+    fireEvent.click(button('+ Criterio'));
+    expect(currentStep()).toBe('2. Importancia');
     expect(
       screen.getByPlaceholderText('Escribe algo que te importe'),
     ).toHaveFocus();
   });
 
   it('offers a tie-break and reports a tie with nothing to separate it', () => {
+    vi.useFakeTimers();
     renderSopesa();
     const option = screen.getByPlaceholderText('Escribe una opción');
     for (const name of ['A', 'B']) {
       fireEvent.change(option, { target: { value: name } });
       fireEvent.submit(option);
     }
+    fireEvent.click(button('Siguiente'));
     const criterion = screen.getByPlaceholderText(
       'Escribe algo que te importe',
     );
@@ -259,32 +377,47 @@ describe('Sopesa interface', () => {
     }
     pick('¿Qué tanto te importa X?', 'Algo');
     pick('¿Qué tanto te importa Y?', 'Algo');
+    fireEvent.click(button('Siguiente'));
     pick('A en X', 'Muy bien');
     pick('B en X', 'Muy mal');
+    act(() => vi.advanceTimersByTime(400));
     pick('A en Y', 'Muy mal');
     pick('B en Y', 'Muy bien');
-    expect(balance()).toHaveTextContent('Empate.');
-    fireEvent.click(screen.getByRole('button', { name: 'X un poco más' }));
-    expect(within(balance()).getByText('Gana A.')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-    pick('A en X', 'Muy mal');
-    pick('A en Y', 'Muy bien');
-    pick('B en X', 'Muy mal');
-    expect(balance()).toHaveTextContent(
-      'Empatan en todo. ¿Falta algo que te importe?',
+    act(() => vi.advanceTimersByTime(400));
+    expect(screen.getByRole('heading', { name: 'Empate.' })).toBeVisible();
+    fireEvent.click(
+      within(side()).getByRole('button', { name: 'X un poco más' }),
     );
+    expect(
+      within(screen.getByRole('dialog')).getByText('Gana A.'),
+    ).toBeVisible();
+    fireEvent.click(button('Cancelar'));
+    fireEvent.click(button('3. Califica'));
+    fireEvent.click(button('Ir a X'));
+    pick('A en X', 'Muy mal');
+    fireEvent.click(button('Ir a Y'));
+    pick('A en Y', 'Muy bien');
+    fireEvent.click(button('Ir a X'));
+    pick('B en X', 'Muy mal');
+    fireEvent.click(button('Ver resultado'));
+    expect(
+      within(side()).getByText('Empatan en todo. ¿Falta algo que te importe?'),
+    ).toBeVisible();
   });
 
   it('speaks English with the same numbers', () => {
     renderSopesa('en');
-    fireEvent.click(screen.getByRole('button', { name: 'See a full example' }));
-    expect(within(balance()).getByText('Move wins.')).toBeVisible();
-    expect(balance()).toHaveTextContent('Weighs most in favor: Commute time.');
+    fireEvent.click(button('See a full example'));
+    expect(screen.getByRole('heading', { name: 'Move wins.' })).toBeVisible();
+    expect(document.body).toHaveTextContent(
+      'Weighs most in favor: Commute time.',
+    );
     expect(
-      screen.getByRole('button', {
+      within(side()).getByRole('button', {
         name: 'What if Neighborhood mattered a bit more?',
       }),
     ).toBeVisible();
+    expect(currentStep()).toBe('4. Result');
   });
 });
 
@@ -304,10 +437,8 @@ describe('Sopesa outputs and session', () => {
       value: { writeText },
     });
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Copiar resumen' }));
+    fireEvent.click(button('Ver un ejemplo completo'));
+    fireEvent.click(button('Copiar resumen'));
     expect(await screen.findByText('Resumen copiado.')).toBeVisible();
     expect(writeText).toHaveBeenCalledWith(
       expect.stringContaining('1. Mudarme — 58\n2. Quedarme — 56'),
@@ -320,10 +451,8 @@ describe('Sopesa outputs and session', () => {
       value: { writeText: vi.fn().mockRejectedValue(new Error('blocked')) },
     });
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Copiar resumen' }));
+    fireEvent.click(button('Ver un ejemplo completo'));
+    fireEvent.click(button('Copiar resumen'));
     const manual = await screen.findByRole('textbox', {
       name: 'Resumen para copiar',
     });
@@ -342,13 +471,11 @@ describe('Sopesa outputs and session', () => {
       value: share,
     });
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
+    fireEvent.click(button('Ver un ejemplo completo'));
     expect(
       screen.getByText('La app que elijas recibirá el resumen.'),
     ).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Compartir' }));
+    fireEvent.click(button('Compartir'));
     expect(share).toHaveBeenCalledWith({
       text: expect.stringContaining('¿Me mudo o no?'),
     });
@@ -358,25 +485,40 @@ describe('Sopesa outputs and session', () => {
 
   it('has no share button when the browser lacks one', () => {
     renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
+    fireEvent.click(button('Ver un ejemplo completo'));
     expect(screen.queryByRole('button', { name: 'Compartir' })).toBeNull();
   });
 
-  it('restores the tab session and removes it when starting over', () => {
+  it('restores the tab session on its first open step', () => {
     const { unmount } = renderSopesa();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
+    fireEvent.click(button('¿Me mudo o no?'));
+    pick('¿Qué tanto te importa Costo mensual?', 'Algo');
     expect(JSON.parse(sessionStorage.getItem(key) ?? '{}')).toMatchObject({
       question: '¿Me mudo o no?',
     });
     unmount();
     renderSopesa('en');
     // The person's text is kept as written when the language changes.
-    expect(within(balance()).getByText('Mudarme wins.')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(currentStep()).toBe('2. Importance');
+    expect(
+      within(
+        screen.getByRole('radiogroup', {
+          name: 'How much does Costo mensual matter to you?',
+        }),
+      ).getByRole('radio', { name: 'Some' }),
+    ).toBeChecked();
+  });
+
+  it('restores a finished decision on its result and starts over from there', () => {
+    const { unmount } = renderSopesa();
+    fireEvent.click(button('Ver un ejemplo completo'));
+    unmount();
+    renderSopesa('en');
+    expect(currentStep()).toBe('4. Result');
+    expect(
+      screen.getByRole('heading', { name: 'Mudarme wins.' }),
+    ).toBeVisible();
+    fireEvent.click(button('Start over'));
     expect(sessionStorage.getItem(key)).toBeNull();
   });
 
@@ -402,10 +544,10 @@ describe('Sopesa outputs and session', () => {
     expect(
       screen.getByText(/Tu navegador no permite guardar el progreso/),
     ).toBeVisible();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    );
-    expect(within(balance()).getByText('Gana Mudarme.')).toBeVisible();
+    fireEvent.click(button('Ver un ejemplo completo'));
+    expect(
+      screen.getByRole('heading', { name: 'Gana Mudarme.' }),
+    ).toBeVisible();
   });
 
   it('opens a fixed example from the link, keeps an undo and clears the parameter', () => {
@@ -425,9 +567,13 @@ describe('Sopesa outputs and session', () => {
       '/es/apps/sopesa/?ejemplo=mudanza&x=1',
     );
     renderSopesa();
-    expect(within(balance()).getByText('Gana Mudarme.')).toBeVisible();
+    expect(currentStep()).toBe('4. Resultado');
+    expect(
+      screen.getByRole('heading', { name: 'Gana Mudarme.' }),
+    ).toBeVisible();
     expect(window.location.search).toBe('?x=1');
-    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
+    fireEvent.click(button('Deshacer'));
+    expect(currentStep()).toBe('1. Opciones');
     expect(screen.getByPlaceholderText('¿Qué estás decidiendo?')).toHaveValue(
       'Lo mío',
     );
@@ -436,9 +582,7 @@ describe('Sopesa outputs and session', () => {
   it('ignores an unknown example id', () => {
     window.history.replaceState(null, '', '/es/apps/sopesa/?ejemplo=Mudarme');
     renderSopesa();
-    expect(
-      screen.getByRole('button', { name: 'Ver un ejemplo completo' }),
-    ).toBeVisible();
+    expect(button('Ver un ejemplo completo')).toBeVisible();
     expect(window.location.search).toBe('');
   });
 });
