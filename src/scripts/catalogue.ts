@@ -1,67 +1,55 @@
-/** Native hints share the existing platform module; never import a miniapp UI. */
-export function initCatalogueHints() {
-  for (const card of document.querySelectorAll<HTMLElement>(
-    '.catalogue-card',
-  )) {
-    const link = card.querySelector('.card-link');
-    const hint = card.querySelector('.app-tooltip');
-    if (!(link instanceof HTMLElement) || !(hint instanceof HTMLElement))
-      continue;
-    let closeTimer: number | undefined;
-    const cancelClose = () => window.clearTimeout(closeTimer);
-    const close = () => {
-      cancelClose();
-      if (hint.matches(':popover-open')) hint.hidePopover();
-    };
-    const place = () => {
-      const rect = link.getBoundingClientRect();
-      const margin = 12;
-      const left = Math.max(
-        margin,
-        Math.min(rect.left, innerWidth - hint.offsetWidth - margin),
-      );
-      const below = rect.bottom + 8;
-      const top =
-        below + hint.offsetHeight <= innerHeight - margin
-          ? below
-          : Math.max(margin, rect.top - hint.offsetHeight - 8);
-      hint.style.left = `${left}px`;
-      hint.style.top = `${top}px`;
-    };
-    const open = () => {
-      cancelClose();
-      if (!hint.matches(':popover-open')) hint.showPopover();
-      place();
-    };
-    const deferClose = () => {
-      cancelClose();
-      closeTimer = window.setTimeout(() => {
-        if (!card.matches(':focus-within') && !hint.matches(':hover')) close();
-      }, 140);
-    };
-    card.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse') open();
-    });
-    card.addEventListener('pointerleave', deferClose);
-    link.addEventListener('focus', () => {
-      if (link.matches(':focus-visible')) open();
-    });
-    card.addEventListener('focusout', deferClose);
-    hint.addEventListener('pointerenter', cancelClose);
-    hint.addEventListener('pointerleave', deferClose);
-    hint.addEventListener('toggle', () => {
-      if (hint.matches(':popover-open')) place();
-    });
-    window.addEventListener('resize', close);
-    // Focusing a tile can scroll it into view: keep a focused hint open.
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (!hint.matches(':popover-open')) return;
-        if (card.matches(':focus-within')) place();
-        else close();
+/**
+ * CA-01: the living catalogue. A progressive enhancement over plain links:
+ * rows enter once when the catalogue comes into view, a soft light follows a
+ * fine pointer, and only catalogue ↔ miniapp navigations keep their view
+ * transition (D-CA2). Never imports a miniapp UI.
+ */
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function initCatalogue() {
+  const list = document.querySelector<HTMLElement>('[data-catalogue-list]');
+  if (list && !reduced() && 'IntersectionObserver' in window) {
+    list.dataset.catalogueMotion = 'waiting';
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        list.dataset.catalogueMotion = 'entered';
+        observer.disconnect();
       },
-      { passive: true },
+      { threshold: 0.12 },
     );
+    observer.observe(list);
   }
+
+  // D-CA3: the light's position lives in two custom properties.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches)
+    for (const link of document.querySelectorAll<HTMLElement>(
+      '.catalogue-card .card-link',
+    ))
+      link.addEventListener('pointermove', (event) => {
+        const box = link.getBoundingClientRect();
+        link.style.setProperty('--spot-x', `${event.clientX - box.left}px`);
+        link.style.setProperty('--spot-y', `${event.clientY - box.top}px`);
+      });
+}
+
+const home = /^\/(?:es|en)\/?$/u;
+const app = /^\/(?:es|en)\/apps\/[^/]+\/?$/u;
+
+interface SwapEvent extends Event {
+  readonly viewTransition: { skipTransition(): void } | null;
+  readonly activation: { readonly entry: { readonly url: string } } | null;
+}
+
+/** Keep the icon's journey for catalogue ↔ miniapp only; skip the rest. */
+export function limitViewTransitions() {
+  window.addEventListener('pageswap', (event) => {
+    const { viewTransition, activation } = event as SwapEvent;
+    if (!viewTransition) return;
+    const from = location.pathname;
+    const to = activation ? new URL(activation.entry.url).pathname : '';
+    const journey =
+      (home.test(from) && app.test(to)) || (app.test(from) && home.test(to));
+    if (!journey) viewTransition.skipTransition();
+  });
 }

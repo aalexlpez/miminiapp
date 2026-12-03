@@ -26,11 +26,17 @@ export const es = {
     cta: 'Ver el catálogo',
   },
   catalogue: {
-    eyebrow: 'Por explorar',
     title: 'El catálogo',
     quietLines: ['Pequeñas herramientas.', 'A su ritmo.'],
     open: 'Abrir herramienta',
-    information: 'Para qué sirve',
+    categories: {
+      calculator: 'Calculadoras',
+      productivity: 'Productividad',
+      everyday: 'Día a día',
+      science: 'Ciencia',
+      game: 'Juegos',
+      experience: 'Experiencias',
+    },
     emptyTitleLines: ['Un espacio para', 'lo que viene.'],
     emptyDescription:
       'Aún no hay miniapps publicadas. Aquí aparecerán las herramientas cuando estén listas.',

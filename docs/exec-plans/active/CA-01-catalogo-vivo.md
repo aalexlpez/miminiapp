@@ -96,7 +96,7 @@ Lógica e interfaz interna de las miniapps; nuevas categorías o filtros; búsqu
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo | 2026-12-03 | — | — | En curso. |
+| I1 · Prototipo | 2026-12-03 | — | Prototipo en la portada real: filas, iconos R1 y S1 en línea, placa en oscuro, entrada, bucles, gesto al pasar, brillo y viaje del icono (inicio ↔ miniapp; se omite al cambiar de idioma o entre miniapps). Capturas 393 × 851 y 1440 × 900 en claro y oscuro (ES y EN) y vídeos normal y reducido. Build, lint, `astro check`, formato y detector de Impeccable sin hallazgos; unitarias y de componentes 744/744. Tres E2E fallan como estaba previsto (tamaño de la ficha compacta, globo «i» e `img` del icono de Sopesa) y se reescriben en I2. El navegador de Playwright por defecto (headless shell) no hace transiciones de vista entre documentos; con Chromium completo sí. | Aprobación visual del propietario. |
 | I2 · Accesibilidad y pruebas | — | — | — | Prototipo aprobado. |
 | I3 · Acabado y medición | — | — | — | I2. |
 | I4 · Regresión y PR | — | — | — | I3. |
