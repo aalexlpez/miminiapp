@@ -64,7 +64,7 @@ Quedan fuera perfiles, login, pagos, administración, votaciones, formularios in
 | CAT-06 | Móvil y escritorio utilizables, sin recortes ni scroll horizontal accidental. |
 | CAT-07 | Objetivo de catálogo estático generado en build, sujeto a la decisión técnica correspondiente. |
 | CAT-08 | Enlaces reales a GitHub/redes; sin simular comunidad o funciones inexistentes. |
-| CAT-09 | Catálogo compacto: icono propio y nombre pequeño enlazados a cada herramienta, sin tarjetas grandes ni descripción permanente. Utilidad breve al hover/foco y mediante información táctil. Aprobado por el propietario el 2026-11-18; Plan B usará la imagen suministrada sin reinterpretarla. |
+| CAT-09 | Catálogo en filas: cada herramienta es una fila enlazada con su icono, nombre, categoría y una frase de utilidad permanente, en dos columnas en la computadora y una en el móvil, sin botón de información. Iconos de una misma familia con contraste ≥ 3:1 en ambos temas; en oscuro, sobre una placa clara. Movimiento propio según el [ExecPlan CA-01](../exec-plans/active/CA-01-catalogo-vivo.md). Enmienda aprobada por el propietario el 2026-12-03 («La opción uno»), que sustituye la versión compacta del 2026-11-18; Plan B conserva la imagen suministrada sin reinterpretarla. **Etiqueta «Nueva»** (enmienda aprobada por el propietario el 2026-12-03: «Me había gustado el badge de aplicación nueva… ¿puede variar automáticamente?», con las opciones «Destacada arriba» y «La más reciente, 30 días»): la última herramienta publicada según `publishedAt` encabeza el catálogo en una fila destacada de ancho completo con la etiqueta lima «Nueva» / «New» durante 30 días; al publicar otra, la etiqueta pasa a ella, y si en 30 días no hay ninguna nueva, desaparece sin volver a desplegar. |
 
 Cada miniapp se definirá con la [ficha funcional](miniapp-template.md) antes de implementar: entradas, resultados esperados independientes, errores, límites, privacidad, idiomas, demo, pruebas y exclusiones. El diseño debe permitir grabar una interacción auténtica y legible en vertical sin convertir la web en una interfaz exclusiva para vídeo. El equipo de grabación no pertenece al runtime.
 
@@ -121,6 +121,8 @@ El 2026-11-27, el propietario elige Receta a medida como siguiente miniapp. Apru
 ## Siguiente miniapp · Sopesa
 
 El 2026-12-02, el propietario aporta la [experiencia de Sopesa](sopesa-experiencia.md) y pide al agente completar el resto. Aprueba con «apruebo y autorizo» la [ficha v02](sopesa.md), ADR-MMA-027 y el [ExecPlan SP-01](../exec-plans/completed/SP-01-sopesa.md), y autoriza su ejecución con alta en el catálogo de staging. Producción no está autorizada.
+
+El 2026-12-03, tras revisar SP-01 en staging, el propietario pide una experiencia más pulida y guiada. Ese día, con «apruebo y autorizo», acepta SP-01 como base funcional y aprueba la [experiencia v02](sopesa-experiencia.md), la [ficha v03](sopesa.md) y el [ExecPlan SP-02](../exec-plans/active/SP-02-sopesa-guiada.md), cuya ejecución autoriza. SP-02 empieza con un prototipo para su aprobación visual.
 
 ## Estado de las decisiones
 
