@@ -261,7 +261,7 @@ Alternativas descartadas: un único violeta `#7950F2` (3,7:1 en oscuro y 4,5:1 e
 
 ## Decisiones del 2026-12-03 — Catálogo vivo (CA-01)
 
-**Estado:** `Aprobada`, 2026-12-03 por el propietario («si, comienza»), junto con el [ExecPlan CA-01](../exec-plans/active/CA-01-catalogo-vivo.md) y la autorización de I1–I4. Las prepara el agente tras la elección del catálogo en filas («La opción uno», enmienda de CAT-09) y la petición de «transiciones, entradas, animaciones en bucle, hazlo sorprendente».
+**Estado:** `Aprobada`, 2026-12-03 por el propietario («si, comienza»), junto con el [ExecPlan CA-01](../exec-plans/completed/CA-01-catalogo-vivo.md) y la autorización de I1–I4. Las prepara el agente tras la elección del catálogo en filas («La opción uno», enmienda de CAT-09) y la petición de «transiciones, entradas, animaciones en bucle, hazlo sorprendente».
 
 * **D-CA1 · Iconos en línea.** El descriptor conserva `icon` como archivo local. Para animar partes del icono, el catálogo y la cabecera de la miniapp insertan en línea el SVG local, leído en build y sin datos de terceros. Los iconos raster, como el de Plan B, siguen como imagen y se animan enteros. Alternativa descartada: animación dentro del archivo SVG cargado como imagen, porque no puede obedecer la pausa de la plataforma (ADR-MMA-018).
 * **D-CA2 · Viaje del icono entre catálogo y miniapp.** Transiciones de vista entre documentos (`@view-transition { navigation: auto }`) con un nombre de transición por app. Es mejora progresiva: sin soporte, la navegación no cambia. Con movimiento reducido, solo un fundido breve.
