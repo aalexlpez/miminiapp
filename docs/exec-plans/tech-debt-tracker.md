@@ -69,3 +69,7 @@ Registrado el 2026-11-13. Son acciones que solo puede hacer el propietario o dec
 ## PEND-010 — Documentos que aún acumulan historia
 
 Registrado el 2026-11-13. MT-01 reescribió README, ARCHITECTURE y el roadmap como descripción del presente. Siguen mezclando estado actual e historia de iteraciones: [FRONTEND.md](../standards/FRONTEND.md), [QUALITY_SCORE.md](../standards/QUALITY_SCORE.md), [SECURITY.md](../standards/SECURITY.md), [RELIABILITY.md](../standards/RELIABILITY.md), la [definición del producto](../product-specs/index.md), la [arquitectura objetivo](../design-docs/architecture-target.md) y las secciones narrativas del [registro técnico](../design-docs/index.md). Además, `docs/` contiene unos 19 MB de capturas y vídeo de iteraciones cerradas. Reescribirlos o moverlos toca fuentes canónicas y evidencia aceptada: requiere un plan propio.
+
+## PEND-011 — Icono de Receta a medida en el PNG exportado
+
+Registrado el 2026-12-03 al cerrar [CA-01](completed/CA-01-catalogo-vivo.md). El catálogo y la cabecera usan el icono nuevo de Receta a medida (`public/brand/receta-a-medida/icon.svg`), pero la imagen PNG que exporta la herramienta sigue dibujando `icon.webp` (`src/miniapps/receta-a-medida/browser/recipe-image.ts`). Cambiarlo toca la interfaz interna de la miniapp, fuera del alcance de CA-01. Requiere la aprobación del propietario; el archivo antiguo se conserva mientras tanto.
