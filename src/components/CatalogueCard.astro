@@ -31,7 +31,11 @@ const metadata = app.copy[locale];
     />
     <div class="card-text">
       <div class="card-title-row">
-        {newUntil && <span class="new-badge">{copy.catalogue.new}</span>}
+        {newUntil && (
+          <span class="new-badge" data-motion="new-badge">
+            <span class="new-badge-pill">{copy.catalogue.new}</span>
+          </span>
+        )}
         <h3>{metadata.title}</h3>
         <span class="card-category">
           {copy.catalogue.categories[app.category]}

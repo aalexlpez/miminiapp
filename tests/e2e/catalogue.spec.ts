@@ -330,6 +330,27 @@ test('icons breathe only while seen and stop with the pause button', async ({
     await expect(part).toHaveCSS('animation-play-state', 'paused');
 });
 
+test('the «Nueva» badge twinkles, pauses with the button and rests when asked', async ({
+  page,
+}) => {
+  await page.goto('/es/');
+  await page.locator('#catalogo').scrollIntoViewIfNeeded();
+  const pill = page.locator('.new-badge-pill');
+  await expect(pill).toHaveCSS('animation-name', 'new-twinkle');
+  await expect(pill).toHaveCSS('animation-play-state', 'running');
+  await page.locator('[data-motion-control]').click();
+  await expect(pill).toHaveCSS('animation-play-state', 'paused');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.locator('#catalogo').scrollIntoViewIfNeeded();
+  await expect(pill).toHaveCSS('animation-name', 'none');
+  // Still tilted, so it still reads as a sticker.
+  expect(
+    await pill.evaluate((node) => getComputedStyle(node).transform),
+  ).not.toBe('none');
+});
+
 test('reduced motion shows the rows at once, still and in place', async ({
   page,
 }) => {
