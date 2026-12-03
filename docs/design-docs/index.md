@@ -247,3 +247,22 @@ Concreción de PS-02/I1: el esquema común pasa a `scripts/promotion/miniapp-man
 Preparar una candidata coherente de configuración que reúna controles revisados, snapshot completo de un staging elegible, consumidor, manifiesto vacío e identidad verificable. Coordinar una pausa temporal de Workers Builds y su configuración explícita de producción antes del merge humano de instalación. Sustituir los bloqueos de pruebas por un contrato operativo revisado que, durante esta fase, rechace toda alta. Desactivar el preparador legacy antes de habilitar el selectivo, conservar escritor sin ejecución importada, `quality`/strict, selección acumulativa e historiales independientes. Comprobar una promoción real mediante un cambio documental necesario, sin aplicaciones sintéticas ni Plan B; publicar únicamente mediante el merge humano y Workers Builds. La identidad y evidencia remota deben acreditar el catálogo vacío realmente servido.
 
 La decisión conserva el límite de staging vivo y la falta de equivalencia binaria, embargo o versiones por app. El [plan PS-03](../exec-plans/active/PS-03-instalacion-selectiva-catalogo-vacio.md) está aprobado y autorizado. Las acciones de Cloudflare, dispatch y merges se presentarán al propietario de forma secuencial, con una candidata verificada y recuperación preparada. Plan B no tiene autorización de alta.
+
+## Enmienda del 2026-12-03 — Iconos de Receta y Sopesa y contraste en oscuro
+
+**Estado:** `Aprobada`, 2026-12-03 por el propietario («Vale, si. me gusta la recomendación que me das»). Enmienda ADR-MMA-025. Implementación autorizada en el ExecPlan CA-01 el mismo día.
+
+El violeta de los iconos (`#622DF0`) contrasta 2,7:1 sobre el fondo oscuro (`#171421`), por debajo del 3:1 para gráficos de WCAG 1.4.11; en claro llega a 6,1:1. Se aprueba:
+
+* **Placa clara en oscuro.** En tema oscuro, la plataforma presenta cada icono de miniapp sobre una loseta clara redondeada, en el catálogo y en la cabecera de la miniapp; el tema claro no cambia. La placa sigue el tema elegido en la web (claro, oscuro o sistema, ADR-MMA-019). Los archivos de icono no cambian por el tema, y el original de Plan B se conserva sin redibujar.
+* **Familia de siluetas.** Receta a medida y Sopesa adoptan el lenguaje de Plan B: forma violeta sin fondo, una zona blanca grande y un acento lima. Receta pasa a un vaso medidor más alto, lleno de líquido blanco con marcas violetas (R1); Sopesa, a una balanza violeta inclinada con un peso blanco y un bloque lima (S1). Ambos se entregan como SVG locales.
+
+Alternativas descartadas: un único violeta `#7950F2` (3,7:1 en oscuro y 4,5:1 en claro, margen escaso y retoque del PNG de Plan B) y un icono por tema (dos archivos por app, cambio del descriptor y contraste interno pobre en oscuro).
+
+## Decisiones del 2026-12-03 — Catálogo vivo (CA-01)
+
+**Estado:** `Aprobada`, 2026-12-03 por el propietario («si, comienza»), junto con el [ExecPlan CA-01](../exec-plans/completed/CA-01-catalogo-vivo.md) y la autorización de I1–I4. Las prepara el agente tras la elección del catálogo en filas («La opción uno», enmienda de CAT-09) y la petición de «transiciones, entradas, animaciones en bucle, hazlo sorprendente».
+
+* **D-CA1 · Iconos en línea.** El descriptor conserva `icon` como archivo local. Para animar partes del icono, el catálogo y la cabecera de la miniapp insertan en línea el SVG local, leído en build y sin datos de terceros. Los iconos raster, como el de Plan B, siguen como imagen y se animan enteros. Alternativa descartada: animación dentro del archivo SVG cargado como imagen, porque no puede obedecer la pausa de la plataforma (ADR-MMA-018).
+* **D-CA2 · Viaje del icono entre catálogo y miniapp.** Transiciones de vista entre documentos (`@view-transition { navigation: auto }`) con un nombre de transición por app. Es mejora progresiva: sin soporte, la navegación no cambia. Con movimiento reducido, solo un fundido breve.
+* **D-CA3 · Brillo que sigue al puntero.** Excepción medida a FE-M06, limitada a las filas del catálogo con puntero fino: un degradado suave cuya posición se mueve con variables CSS. Se mide con CPU 4× y se retira si degrada la fluidez.

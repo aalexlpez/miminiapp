@@ -7,7 +7,7 @@ export const metadata = {
   publishedAt: '2026-11-29',
   category: 'calculator',
   presentation: 'focused',
-  icon: '/brand/receta-a-medida/icon.webp',
+  icon: '/brand/receta-a-medida/icon.svg',
   copy: {
     es: {
       title: 'Receta a medida',

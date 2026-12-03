@@ -245,10 +245,7 @@ test('the catalogue shows the Sopesa icon and opens the tool', async ({
 }) => {
   await page.goto('/es/');
   const link = page.getByRole('link', { name: 'Sopesa' });
-  await expect(link.locator('img')).toHaveAttribute(
-    'src',
-    '/brand/sopesa/icon.svg',
-  );
+  await expect(link.locator('[data-icon="sopesa"] svg')).toBeVisible();
   await link.click();
   await expect(page.locator('.sp-app')).toHaveAttribute('data-ready', 'true');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sopesa');

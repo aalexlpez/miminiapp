@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../../../layouts/SiteLayout.astro';
+import AppIcon from '../../../components/AppIcon.astro';
 import { isLocale } from '../../../lib/locales';
 import { getMiniappPaths, findPublished } from '../../../lib/miniapp-registry';
 import { miniappRegistry } from '../../../miniapps/registry';
@@ -36,12 +37,11 @@ const { default: Entry } = await registration.loadEntry();
     <header class="miniapp-heading">
       <h1 id="miniapp-title">
         {descriptor.icon && (
-          <img
-            src={descriptor.icon}
-            width="32"
-            height="32"
-            alt=""
-            decoding="async"
+          <AppIcon
+            slug={descriptor.slug}
+            title={copy.title}
+            icon={descriptor.icon}
+            size="heading"
           />
         )}
         {copy.title}
@@ -67,10 +67,6 @@ const { default: Entry } = await registration.loadEntry();
     font-family: var(--font-heading);
     font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1.1;
-  }
-  h1 img {
-    flex: 0 0 auto;
-    object-fit: contain;
   }
   p {
     margin-top: 1rem;

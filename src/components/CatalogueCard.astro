@@ -2,50 +2,45 @@
 import type { MiniappDescriptor } from '../lib/miniapp-registry';
 import { miniappPath, type Locale } from '../lib/locales';
 import { getCommon } from '../i18n/common';
+import AppIcon from './AppIcon.astro';
 
 interface Props {
   locale: Locale;
   app: MiniappDescriptor;
+  index: number;
+  /** Set on the newest app while it is new (CAT-09, 2026-12-03). */
+  newUntil?: string | undefined;
 }
-const { locale, app } = Astro.props;
+const { locale, app, index, newUntil } = Astro.props;
 const copy = getCommon(locale);
 const metadata = app.copy[locale];
-const hintId = `app-hint-${app.id}`;
 ---
 
-<article class="catalogue-card">
-  <a
-    class="card-link"
-    href={miniappPath(locale, app.slug)}
-    aria-describedby={hintId}
-  >
-    <span class="app-icon" aria-hidden="true">
-      {app.icon ? (
-        <img src={app.icon} alt="" width="80" height="80" decoding="async" />
-      ) : (
-        <span class="app-icon-placeholder">{metadata.title.slice(0, 1)}</span>
-      )}
-    </span>
-    <h3>{metadata.title}</h3>
-  </a>
-  <button
-    type="button"
-    class="app-info"
-    popovertarget={hintId}
-    aria-label={`${copy.catalogue.information}: ${metadata.title}`}
-  >
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v6M12 7v1" />
+<article
+  class="catalogue-card"
+  style={`--card-index: ${index}`}
+  data-new-until={newUntil}
+>
+  {/* The row's name is its visible text: title, category and use (WCAG 2.5.3). */}
+  <a class="card-link" href={miniappPath(locale, app.slug)}>
+    <AppIcon
+      slug={app.slug}
+      title={metadata.title}
+      icon={app.icon}
+      size="row"
+    />
+    <div class="card-text">
+      <div class="card-title-row">
+        {newUntil && <span class="new-badge">{copy.catalogue.new}</span>}
+        <h3>{metadata.title}</h3>
+        <span class="card-category">
+          {copy.catalogue.categories[app.category]}
+        </span>
+      </div>
+      <p>{metadata.description}</p>
+    </div>
+    <svg class="card-arrow" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M6 3.5 10.5 8 6 12.5" />
     </svg>
-  </button>
-  <p class="app-tooltip" id={hintId} popover="auto" role="tooltip">
-    {metadata.description}
-  </p>
+  </a>
 </article>

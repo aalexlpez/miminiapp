@@ -74,7 +74,7 @@ try {
             canvas: color('html', 'background-color'),
             muted: color('.hero-lead', 'color'),
             panel: color(
-              '.empty-catalogue, .catalogue-card',
+              '.empty-catalogue, .catalogue-card .card-link',
               'background-color',
             ),
             buttonText: color('.primary-action', 'color'),
