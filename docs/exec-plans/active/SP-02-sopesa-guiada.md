@@ -5,7 +5,7 @@
 * **Estado:** `En curso`
 * **ID del plan:** SP-02.
 * **Rama de trabajo estable:** `feature/sp02-sopesa-guiada`, creada desde `staging` en `8daa3dd` (merge de SP-01).
-* **Iteración actual:** I2 · Recorrido completo.
+* **Iteración actual:** I3 · Movimiento y acabado.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan, su rama y la miniapp `sopesa`, según H-009.
 * **Creado / última actualización:** 2026-12-03 / 2026-12-03.
@@ -143,8 +143,8 @@ Dos paradas:
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
 | I1 · Prototipo | 2026-12-03 | 2026-12-03 | `7a719c2`. Recorrido de cuatro pasos con `domain/flow.ts`, «Hasta ahora», panel lateral, hoja «¿Y si…?» con velo desenfocado y revelación. Lint y `astro check` sin errores; 672 pruebas unitarias en verde; detector de Impeccable sin hallazgos. Las 15 pruebas de componente de la pantalla única de SP-01 fallan, como prevé I1, y se sustituyen en I2. Capturas en 393 × 851 y 1440 × 900 (claro y oscuro en ES, claro en EN) y vídeos en movimiento normal y reducido, enviados al propietario. Hallazgo: la plataforma usa `data-motion` para pausar su arte animado; la miniapp usa `data-move`. Publicado en staging ([PR #52](https://github.com/aalexlpez/miminiapp/pull/52)) y aprobado por el propietario el 2026-12-03 («si, aprobado»). | I2. |
-| I2 · Recorrido completo | 2026-12-03 | — | — | En curso. |
-| I3 · Movimiento y acabado | — | — | — | I2. |
+| I2 · Recorrido completo | 2026-12-03 | 2026-12-03 | `359386f`. Inventario de la ficha frente a la interfaz: los estados ya existían salvo el foco al borrar y deshacer, que caía en la página; ahora pasa a la fila vecina o al campo de añadir, y «Deshacer» lo devuelve al elemento restaurado. Pruebas de tabla de `domain/flow.ts` (paso inicial según datos, ejemplo y arranques ES/EN). Componentes: límites de 40 caracteres y 8 criterios, foco tras borrar y deshacer. E2E ES/EN: nombres, límites, pasos bloqueados, «Faltan {n}», «Atrás» sin perder datos y anuncio de paso con teclado; almacenamiento ilegible y bloqueado; «Empezar otra vez» con deshacer; `?ejemplo=` desconocido y con sustitución deshacible; recorrido por toque en el celular; compartir con menú nativo simulado, cancelación y copia manual; geometría a 393 × 851 con 5 × 8 (Opciones 544 px, Importancia 738 px, Califica 578 px). `npm run verify` en verde: 697 unitarias, 68 de componentes y 276 E2E (4 omitidas por proyecto). | I3. |
+| I3 · Movimiento y acabado | 2026-12-03 | — | — | En curso. |
 | I4 · Regresión | — | — | — | I3. |
 
 ## Historial de estado
@@ -158,3 +158,4 @@ Dos paradas:
 | 2026-12-03 | `En curso` | Propietario / Claude Code | Tras ver capturas y vídeos, el propietario pide publicar el prototipo en staging para revisarlo él mismo («haz push a staging para verificarlo yo mismo en la web»). Como staging solo publica commits de una PR fusionada con `npm run verify` en verde, se adelanta de I2 la sustitución de las pruebas de la pantalla única (componente y E2E) y se añaden pruebas de `domain/flow.ts`. La PR del prototipo a `staging` se fusiona por indicación expresa del propietario. La parada de aprobación visual sigue vigente: I2 no empieza hasta que el propietario apruebe la dirección. Producción no está autorizada. |
 | 2026-12-03 | `En curso` | Claude Code | [PR #52](https://github.com/aalexlpez/miminiapp/pull/52) fusionada en `staging` (`55829d2`) por indicación del propietario. El flujo «Staging» (ejecución 47099138938) pasa `npm run verify`, publica el Worker de staging y pasa las pruebas remotas. Espera la aprobación visual del propietario. |
 | 2026-12-03 | `En curso` | Propietario / Claude Code | A «¿Apruebas el diseño de su primera iteración, el que ya está en staging, para empezar la segunda?» el propietario responde «si, aprobado». Termina la parada de I1 y empieza I2 desde `staging` (rama sincronizada). |
+| 2026-12-03 | `En curso` | Propietario / Claude Code | A «y ahora que sigue?» el propietario responde «Vale, avanza todas las iteraciones y al final subimos a staging, no hace falta subir una a una»: I2–I4 avanzan seguidas sin publicar cada iteración, y al final de I4 se abre la PR a `staging` y se fusiona con `npm run verify` en verde. Producción no está autorizada. I2 se cierra (`359386f`) y empieza I3. |

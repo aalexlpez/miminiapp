@@ -310,15 +310,10 @@ export interface Result {
   readonly tieBreak: (WeightChange & { readonly leader: string }) | null;
 }
 
-const weightOf = (criterion: Criterion, change?: WeightChange) =>
-  change && change.criterionId === criterion.id
-    ? change.weight
-    : criterion.weight;
-
-function points(decision: Decision, change?: WeightChange) {
+function points(decision: Decision) {
   return decision.options.map((option) =>
     decision.criteria.reduce((sum, criterion) => {
-      const weight = weightOf(criterion, change) ?? 0;
+      const weight = criterion.weight ?? 0;
       const rating = decision.ratings[ratingKey(option.id, criterion.id)] ?? 1;
       return sum + weight * (rating - 1);
     }, 0),
@@ -329,23 +324,39 @@ function points(decision: Decision, change?: WeightChange) {
 const rounded = (p: number, max: number, scale: 1 | 10) =>
   Math.floor((200 * scale * p + max) / (2 * max)) / scale;
 
-function leaders(decision: Decision, change?: WeightChange) {
-  const values = points(decision, change);
-  const best = Math.max(...values);
-  return decision.options
-    .filter((_option, index) => values[index] === best)
-    .map((option) => option.id);
+/**
+ * What-if leaders without recounting the table: changing one criterion's
+ * weight by `delta` only moves its own term, `delta · (r − 1)` (SP-07 < 2 ms).
+ */
+function whatIf(decision: Decision) {
+  const base = points(decision);
+  const gains = decision.options.map((option) =>
+    decision.criteria.map(
+      (criterion) =>
+        (decision.ratings[ratingKey(option.id, criterion.id)] ?? 1) - 1,
+    ),
+  );
+  return (criterionIndex: number, delta: number) => {
+    const values = base.map(
+      (p, option) => p + delta * (gains[option]?.[criterionIndex] ?? 0),
+    );
+    const best = Math.max(...values);
+    return decision.options
+      .filter((_option, index) => values[index] === best)
+      .map((option) => option.id);
+  };
 }
 
 function firmness(decision: Decision, winner: string): Firmness {
   type Candidate = Firmness & { level: 'tight' | 'clear' };
   let best: { steps: number; candidate: Candidate['change'] } | null = null;
-  for (const criterion of decision.criteria) {
+  const leaders = whatIf(decision);
+  for (const [index, criterion] of decision.criteria.entries()) {
     const current = criterion.weight;
     if (current === null) continue;
     for (const weight of levels) {
       if (weight === current) continue;
-      const top = leaders(decision, { criterionId: criterion.id, weight });
+      const top = leaders(index, weight - current);
       if (top.length === 1 && top[0] === winner) continue;
       const steps = Math.abs(weight - current);
       const flips = top.length === 1;
@@ -375,11 +386,12 @@ function firmness(decision: Decision, winner: string): Firmness {
 }
 
 function tieBreak(decision: Decision, tied: readonly string[]) {
-  for (const criterion of decision.criteria) {
+  const leaders = whatIf(decision);
+  for (const [index, criterion] of decision.criteria.entries()) {
     const weight = criterion.weight;
     if (weight === null || weight === 5) continue;
     const change = { criterionId: criterion.id, weight: (weight + 1) as Level };
-    const top = leaders(decision, change);
+    const top = leaders(index, 1);
     const [leader] = top;
     if (top.length === 1 && leader !== undefined && tied.includes(leader))
       return { ...change, leader };

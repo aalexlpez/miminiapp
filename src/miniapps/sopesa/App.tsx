@@ -81,6 +81,8 @@ type Gut = { readonly winner: string; readonly value: 0 | 1 | 2 };
 type Place = { readonly step: Step; readonly criterion: number };
 type View = Place & {
   readonly dir: 1 | -1;
+  /** Kept for the whole move, so its animation never restarts mid-way. */
+  readonly move: 'step' | 'slide';
   readonly leaving: Place | null;
   readonly seq: number;
   readonly focus: 'title' | 'rating' | 'add' | null;
@@ -98,32 +100,51 @@ const reducedMotion = () =>
 /** Animate rows that change place (FLIP), 200 ms, transform only. */
 function useReorder(keys: readonly string[]) {
   const signature = keys.join('|');
+  const last = useRef(signature);
   const nodes = useRef(new Map<string, HTMLElement>());
   const tops = useRef(new Map<string, number>());
+  // Every render notes where rows are; only a change of rows animates them.
   useLayoutEffect(() => {
+    const moved = last.current !== signature;
+    last.current = signature;
     const reduce = reducedMotion();
     for (const [key, node] of nodes.current) {
-      const top = node.getBoundingClientRect().top;
+      // Layout position, so scrolling or a running transform never counts.
+      const top = node.offsetTop;
       const before = tops.current.get(key);
       tops.current.set(key, top);
-      if (reduce || before === undefined || before === top || !node.animate)
+      if (
+        !moved ||
+        reduce ||
+        before === undefined ||
+        before === top ||
+        !node.animate
+      )
         continue;
       node.animate(
         [{ transform: `translateY(${before - top}px)` }, { transform: 'none' }],
         { duration: 200, easing: easeOut },
       );
     }
-  }, [signature]);
-  return useCallback(
-    (key: string) => (node: HTMLElement | null) => {
-      if (node) nodes.current.set(key, node);
-      else {
-        nodes.current.delete(key);
-        tops.current.delete(key);
-      }
-    },
-    [],
-  );
+  });
+  // One stable callback per key: a new one each render would make React
+  // detach and reattach the row, forgetting where it was.
+  const refs = useRef(new Map<string, (node: HTMLElement | null) => void>());
+  return useCallback((key: string) => {
+    let ref = refs.current.get(key);
+    if (!ref) {
+      ref = (node: HTMLElement | null) => {
+        if (node) nodes.current.set(key, node);
+        else {
+          nodes.current.delete(key);
+          tops.current.delete(key);
+          refs.current.delete(key);
+        }
+      };
+      refs.current.set(key, ref);
+    }
+    return ref;
+  }, []);
 }
 
 function NameField({
@@ -214,6 +235,7 @@ function AddForm({
         id={id}
         ref={ref}
         value={draft}
+        autoComplete="off"
         placeholder={placeholder}
         aria-label={placeholder}
         aria-invalid={error ? true : undefined}
@@ -357,6 +379,7 @@ export default function App({ locale, labels, examples }: AppProps) {
     step: 0,
     criterion: 0,
     dir: 1,
+    move: 'step',
     leaving: null,
     seq: 0,
     focus: null,
@@ -442,6 +465,11 @@ export default function App({ locale, labels, examples }: AppProps) {
 
   const state = progress(decision);
   const actual = useMemo(() => evaluate(decision), [decision]);
+  // Neighbours close the gap of a removed row in 200 ms (G7).
+  const optionRow = useReorder(decision.options.map((option) => option.id));
+  const criterionRow = useReorder(
+    decision.criteria.map((criterion) => criterion.id),
+  );
   const soFar = useMemo(() => provisional(decision), [decision]);
   const previewed = useMemo(
     () => (preview ? evaluate(decision, preview) : null),
@@ -490,6 +518,7 @@ export default function App({ locale, labels, examples }: AppProps) {
           step: target.step,
           criterion: target.criterion,
           dir,
+          move: target.step === v.step ? 'slide' : 'step',
           // Reduced motion: no travel, so nothing to keep while it leaves.
           leaving: reducedMotion()
             ? null
@@ -968,6 +997,7 @@ export default function App({ locale, labels, examples }: AppProps) {
           <input
             value={decision.question}
             placeholder={labels.questionPlaceholder}
+            autoComplete="off"
             maxLength={limits.question}
             enterKeyHint="next"
             onChange={(event) =>
@@ -1005,6 +1035,7 @@ export default function App({ locale, labels, examples }: AppProps) {
           {labels.optionsTitle}
         </h2>
         {itemList({
+          ghost,
           kind: 'options',
           items: decision.options,
           render: (option) => (
@@ -1043,16 +1074,23 @@ export default function App({ locale, labels, examples }: AppProps) {
     items,
     render,
     extra,
+    ghost,
   }: {
     kind: 'options' | 'criteria';
     items: readonly Item[];
     render: (item: Item) => ReactNode;
     extra?: (item: Item) => ReactNode;
+    ghost: boolean;
   }) => (
     <ul className={`sp-list sp-list-${kind}`}>
       {items.map((item) => (
         <li
           key={item.id}
+          ref={
+            ghost
+              ? undefined
+              : (kind === 'options' ? optionRow : criterionRow)(item.id)
+          }
           className="sp-item"
           data-item={item.id}
           data-fresh={fresh === item.id ? true : undefined}
@@ -1090,6 +1128,7 @@ export default function App({ locale, labels, examples }: AppProps) {
         </h2>
         <p className="sp-caption">{labels.weightHelp}</p>
         {itemList({
+          ghost,
           kind: 'criteria',
           items: decision.criteria,
           render: (criterion) => (
@@ -1161,6 +1200,9 @@ export default function App({ locale, labels, examples }: AppProps) {
         className="sp-rate"
         onPointerDown={(event: ReactPointerEvent) => {
           swipe.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerCancel={() => {
+          swipe.current = null;
         }}
         onPointerUp={(event: ReactPointerEvent) => {
           const start = swipe.current;
@@ -1395,7 +1437,6 @@ export default function App({ locale, labels, examples }: AppProps) {
   const placeKey = (place: Place) =>
     place.step === 2 ? `2-${place.criterion}` : `${place.step}`;
   const dirName = view.dir > 0 ? 'fwd' : 'back';
-  const sameStep = view.leaving?.step === view.step;
   const live: Place = { step, criterion: criterionIndex };
   const strip = actual ?? soFar;
 
@@ -1471,7 +1512,7 @@ export default function App({ locale, labels, examples }: AppProps) {
           className="sp-stage"
           ref={stage}
           data-dir={dirName}
-          data-move={moved ? (sameStep ? 'slide' : 'step') : undefined}
+          data-move={moved ? view.move : undefined}
         >
           {view.leaving && (
             <div

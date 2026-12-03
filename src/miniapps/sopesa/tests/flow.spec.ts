@@ -552,7 +552,25 @@ test('steps fit a 393 × 851 phone with five options and eight criteria', async 
     await group.getByRole('radio', { name: 'Bastante' }).check();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   expect(await span()).toBeLessThanOrEqual(851);
+  // Sample every frame of the move: the travelling panel must stay clipped.
+  const widest = page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let most = 0;
+        const end = performance.now() + 600;
+        const sample = () => {
+          most = Math.max(
+            most,
+            document.documentElement.scrollWidth - window.innerWidth,
+          );
+          if (performance.now() < end) requestAnimationFrame(sample);
+          else resolve(most);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
   await primary(page).click();
+  expect(await widest).toBe(0);
   await expect(headline(page)).toHaveText('Costo mensual total');
   expect(await span()).toBeLessThanOrEqual(851);
   expect(await overflow(page)).toBe(0);
@@ -596,3 +614,244 @@ for (const { locale, path, labels } of locales)
       page.getByRole('textbox', { name: labels.manualLabel }),
     ).toHaveValue(shared[0] ?? '');
   });
+
+test('motion follows the contract and never restarts mid-way', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Timings are the same on both layouts.');
+  // Every animation that starts, with its timing and animated properties.
+  await page.addInitScript(() => {
+    const log: string[] = [];
+    Object.assign(window, { motionLog: log });
+    const seen = new WeakSet<Animation>();
+    const sweep = () => {
+      for (const animation of document.getAnimations()) {
+        if (seen.has(animation)) continue;
+        seen.add(animation);
+        const effect = animation.effect as KeyframeEffect;
+        const target = effect.target as HTMLElement | null;
+        if (!target?.closest('.sp-app')) continue;
+        const timing = effect.getComputedTiming();
+        const props = new Set(
+          effect
+            .getKeyframes()
+            .flatMap((frame) => Object.keys(frame))
+            .filter(
+              (key) =>
+                !['offset', 'computedOffset', 'easing', 'composite'].includes(
+                  key,
+                ),
+            ),
+        );
+        const name =
+          (animation as CSSAnimation).animationName ??
+          (animation as CSSTransition).transitionProperty ??
+          'script';
+        log.push(
+          `${name} ${Math.round(Number(timing.duration))} ${Math.round(Number(timing.endTime))} ${[...props].join('+')}`,
+        );
+      }
+      requestAnimationFrame(sweep);
+    };
+    requestAnimationFrame(sweep);
+  });
+  const take = async () => {
+    await page.waitForTimeout(900);
+    return page.evaluate(() => {
+      const log = (window as unknown as { motionLog: string[] }).motionLog;
+      return log.splice(0, log.length);
+    });
+  };
+  await open(page, '/es/apps/sopesa/?ejemplo=mudanza');
+  const reveal = await take();
+  expect(reveal.some((line) => line.startsWith('sp-grow 480'))).toBe(true);
+  expect(reveal.some((line) => line.startsWith('sp-from-centre 240'))).toBe(
+    true,
+  );
+  for (const line of reveal)
+    expect(Number(line.split(' ')[2]), line).toBeLessThan(800);
+
+  await page
+    .locator('.sp-steps')
+    .getByRole('button', { name: '3. Califica' })
+    .click();
+  const step = await take();
+  expect(step).toContain('sp-out-back 160 160 transform+opacity');
+  expect(step).toContain('sp-in-back 280 280 transform+opacity');
+
+  await stage(page)
+    .getByRole('button', { name: /^Siguiente: / })
+    .click();
+  const slide = await take();
+  expect(slide).toContain('sp-slide-in-fwd 240 240 transform+opacity');
+  expect(slide).toContain('sp-slide-out-fwd 160 160 transform+opacity');
+  // The step entrance must not take over once the leaving copy is gone.
+  expect(slide.filter((line) => line.startsWith('sp-in-'))).toEqual([]);
+
+  await page
+    .locator('.sp-steps')
+    .getByRole('button', { name: '1. Opciones' })
+    .click();
+  await take();
+  await page.getByRole('button', { name: 'Quitar Quedarme' }).click();
+  const removal = await take();
+  // Out in 120 ms, then the neighbour closes the gap in 200 ms.
+  expect(removal).toContain('script 120 120 transform+opacity');
+  expect(removal).toContain('script 200 200 transform');
+  for (const line of [...step, ...slide, ...removal]) {
+    const props = line.split(' ')[3] ?? '';
+    if (/^(sp-|script)/.test(line))
+      expect(props, line).toMatch(
+        /^(transform|opacity)(\+(transform|opacity))*$/,
+      );
+  }
+});
+
+for (const { locale, path, labels } of locales)
+  for (const colorScheme of ['light', 'dark'] as const)
+    test(`${locale}/${colorScheme}: every step and the what-if pass axe`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, 'Contrast does not depend on the layout.');
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await open(page, `${path}?ejemplo=mudanza`);
+      // Contrast is read at rest, never halfway through a fade.
+      const settled = () =>
+        page.waitForFunction(() =>
+          document
+            .getAnimations()
+            .every(
+              (animation) =>
+                animation.playState !== 'running' ||
+                !(
+                  (animation.effect as KeyframeEffect | null)
+                    ?.target as Element | null
+                )?.closest('.sp-app, .sp-sheet'),
+            ),
+        );
+      const check = async (where: string) => {
+        await settled();
+        const axe = await new AxeBuilder({ page }).include('.sp-app').analyze();
+        expect(axe.violations, where).toEqual([]);
+      };
+      await check(labels.steps[3] ?? '');
+      for (const step of [0, 1, 2]) {
+        await page
+          .locator('.sp-steps')
+          .getByRole('button', { name: `${step + 1}. ${labels.steps[step]}` })
+          .click();
+        await expect(headline(page)).toBeFocused();
+        await check(labels.steps[step] ?? '');
+      }
+      await page
+        .locator('.sp-steps')
+        .getByRole('button', { name: `4. ${labels.steps[3]}` })
+        .click();
+      await page.locator('.sp-ask:visible').first().click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await settled();
+      const axe = await new AxeBuilder({ page }).include('.sp-sheet').analyze();
+      expect(axe.violations, labels.whatIf).toEqual([]);
+    });
+
+test('every control offers at least a 48 px touch target', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Touch targets are measured on the phone.');
+  await open(page, '/es/apps/sopesa/?ejemplo=mudanza');
+  const small: string[] = [];
+  for (const step of ['1. Opciones', '2. Importancia', '3. Califica']) {
+    await page.locator('.sp-steps').getByRole('button', { name: step }).click();
+    await expect(headline(page)).toBeVisible();
+    await page.waitForTimeout(400);
+    small.push(
+      ...(await page.evaluate(() => {
+        // What a finger actually hits 24 px from the centre, invisible
+        // rings included. Scale steps and dots sit side by side in one
+        // group (with arrows as an equivalent), so only their height counts.
+        const found: string[] = [];
+        const reaches = (node: Element, x: number, y: number) => {
+          const hit = document.elementFromPoint(x, y);
+          const own = node.closest('label') ?? node;
+          return !!hit && (own === hit || own.contains(hit));
+        };
+        for (const node of document.querySelectorAll<HTMLElement>(
+          '.sp-app .sp-panel:not(.sp-leaving) :is(button, input), .sp-app .sp-nav button',
+        )) {
+          const own = node.closest('label') ?? node;
+          if (
+            !own.getBoundingClientRect().width ||
+            getComputedStyle(node).visibility === 'hidden'
+          )
+            continue;
+          // Away from the sticky bars, as a finger would reach it.
+          own.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const box = own.getBoundingClientRect();
+          const x = box.left + box.width / 2;
+          const y = box.top + box.height / 2;
+          const inRow = !!node.closest('.sp-scale, .sp-dots');
+          const field = node.matches('input:not([type="radio"])');
+          // Text fields keep the 44 px the ficha sets for them (G6).
+          const half = field ? 21.5 : 23.5;
+          const ok =
+            reaches(node, x, y - half) &&
+            reaches(node, x, y + half) &&
+            (inRow ||
+              (reaches(node, x - half, y) && reaches(node, x + half, y)));
+          if (!ok)
+            found.push(
+              `${node.getAttribute('aria-label') ?? node.textContent ?? ''} ${node.className} ${Math.round(box.width)}×${Math.round(box.height)}`,
+            );
+        }
+        return found;
+      })),
+    );
+  }
+  expect(small).toEqual([]);
+});
+
+test('text at 200 % still reflows without sideways scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 900 });
+  await open(page, '/es/apps/sopesa/?ejemplo=mudanza');
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  for (const step of ['1. Opciones', '2. Importancia', '3. Califica']) {
+    await page.locator('.sp-steps').getByRole('button', { name: step }).click();
+    await expect(headline(page)).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(await overflow(page), step).toBe(0);
+  }
+});
+
+test('the sticky bars never cover the focused control', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The bars are sticky on the phone.');
+  await open(page, '/es/apps/sopesa/?ejemplo=mudanza');
+  for (const step of ['2. Importancia', '3. Califica']) {
+    await page.locator('.sp-steps').getByRole('button', { name: step }).click();
+    await expect(headline(page)).toBeFocused();
+    const covered: string[] = [];
+    for (let press = 0; press < 30; press += 1) {
+      await page.keyboard.press('Tab');
+      const hidden = await page.evaluate(() => {
+        const node = document.activeElement as HTMLElement | null;
+        if (!node?.closest('.sp-main')) return '';
+        const box = node.getBoundingClientRect();
+        const top = document.querySelector('.sp-top')?.getBoundingClientRect();
+        const nav = document.querySelector('.sp-nav')?.getBoundingClientRect();
+        if (!top || !nav || node.closest('.sp-nav')) return '';
+        return box.top < top.bottom - 1 || box.bottom > nav.top + 1
+          ? (node.getAttribute('aria-label') ?? node.textContent ?? '')
+          : '';
+      });
+      if (hidden) covered.push(hidden);
+    }
+    expect(covered, step).toEqual([]);
+  }
+});
