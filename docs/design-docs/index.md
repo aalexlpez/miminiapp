@@ -250,7 +250,7 @@ La decisión conserva el límite de staging vivo y la falta de equivalencia bina
 
 ## Enmienda del 2026-12-03 — Iconos de Receta y Sopesa y contraste en oscuro
 
-**Estado:** `Aprobada`, 2026-12-03 por el propietario («Vale, si. me gusta la recomendación que me das»). Enmienda ADR-MMA-025. Implementación todavía no autorizada.
+**Estado:** `Aprobada`, 2026-12-03 por el propietario («Vale, si. me gusta la recomendación que me das»). Enmienda ADR-MMA-025. Implementación autorizada en el ExecPlan CA-01 el mismo día.
 
 El violeta de los iconos (`#622DF0`) contrasta 2,7:1 sobre el fondo oscuro (`#171421`), por debajo del 3:1 para gráficos de WCAG 1.4.11; en claro llega a 6,1:1. Se aprueba:
 
@@ -259,9 +259,9 @@ El violeta de los iconos (`#622DF0`) contrasta 2,7:1 sobre el fondo oscuro (`#17
 
 Alternativas descartadas: un único violeta `#7950F2` (3,7:1 en oscuro y 4,5:1 en claro, margen escaso y retoque del PNG de Plan B) y un icono por tema (dos archivos por app, cambio del descriptor y contraste interno pobre en oscuro).
 
-## Propuestas del 2026-12-03 — Catálogo vivo (CA-01)
+## Decisiones del 2026-12-03 — Catálogo vivo (CA-01)
 
-**Estado:** `Propuesta`. Las prepara el agente para el [ExecPlan CA-01](../exec-plans/active/CA-01-catalogo-vivo.md), tras la elección del catálogo en filas por el propietario («La opción uno», enmienda de CAT-09) y su petición de «transiciones, entradas, animaciones en bucle, hazlo sorprendente». No autorizan implementación hasta su aprobación expresa.
+**Estado:** `Aprobada`, 2026-12-03 por el propietario («si, comienza»), junto con el [ExecPlan CA-01](../exec-plans/active/CA-01-catalogo-vivo.md) y la autorización de I1–I4. Las prepara el agente tras la elección del catálogo en filas («La opción uno», enmienda de CAT-09) y la petición de «transiciones, entradas, animaciones en bucle, hazlo sorprendente».
 
 * **D-CA1 · Iconos en línea.** El descriptor conserva `icon` como archivo local. Para animar partes del icono, el catálogo y la cabecera de la miniapp insertan en línea el SVG local, leído en build y sin datos de terceros. Los iconos raster, como el de Plan B, siguen como imagen y se animan enteros. Alternativa descartada: animación dentro del archivo SVG cargado como imagen, porque no puede obedecer la pausa de la plataforma (ADR-MMA-018).
 * **D-CA2 · Viaje del icono entre catálogo y miniapp.** Transiciones de vista entre documentos (`@view-transition { navigation: auto }`) con un nombre de transición por app. Es mejora progresiva: sin soporte, la navegación no cambia. Con movimiento reducido, solo un fundido breve.

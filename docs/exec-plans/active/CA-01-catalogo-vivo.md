@@ -2,10 +2,11 @@
 
 ## Control
 
-* **Estado:** `Borrador`
+* **Estado:** `En curso`
 * **ID del plan:** CA-01.
 * **Rama de trabajo estable:** `feature/cat-iconos-catalogo`, creada desde `staging` en `55829d2`.
-* **Iteración actual:** I1 · Prototipo, pendiente de autorización.
+* **Iteración actual:** I1 · Prototipo.
+* **Autorización vigente:** el 2026-12-03 el propietario responde «si, comienza» a la petición de aprobar D-CA1–D-CA3 y este plan y autorizar I1–I4 con parada tras I1. Producción no está autorizada.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code; único para este plan y su rama, según H-009.
 * **Creado / última actualización:** 2026-12-03 / 2026-12-03.
@@ -42,7 +43,7 @@ Un solo lenguaje para todo: ease-out exponencial, nada que tape el contenido y t
 
 Aprobadas: ADR-MMA-018 y su enmienda (movimiento decorativo con pausa), ADR-MMA-019 (apariencia), ADR-MMA-025 y su enmienda del 2026-12-03 (iconos R1 y S1, placa clara en oscuro), y la elección del catálogo en filas (enmienda de CAT-09, 2026-12-03).
 
-Propuestas que este plan pide aprobar (en [decisiones técnicas](../../design-docs/index.md)):
+Aprobadas con este plan el 2026-12-03 (en [decisiones técnicas](../../design-docs/index.md)):
 
 * **D-CA1 · Iconos en línea.** El descriptor de cada miniapp conserva `icon` (archivo local); para animar sus partes, la plataforma inserta en el catálogo y en la cabecera el SVG local en línea, leído en build. Plan B, raster, se muestra como imagen y se anima entero.
 * **D-CA2 · Viaje del icono.** Transiciones de vista entre documentos (`@view-transition { navigation: auto }`) entre el catálogo y las miniapps, con nombre de transición por app. Mejora progresiva: sin soporte, la navegación es la de siempre.
@@ -95,7 +96,7 @@ Lógica e interfaz interna de las miniapps; nuevas categorías o filtros; búsqu
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo | — | — | — | Plan aprobado y autorizado. |
+| I1 · Prototipo | 2026-12-03 | — | — | En curso. |
 | I2 · Accesibilidad y pruebas | — | — | — | Prototipo aprobado. |
 | I3 · Acabado y medición | — | — | — | I2. |
 | I4 · Regresión y PR | — | — | — | I3. |
@@ -105,3 +106,4 @@ Lógica e interfaz interna de las miniapps; nuevas categorías o filtros; búsqu
 | Fecha | Estado | Actor | Evidencia o motivo |
 | --- | --- | --- | --- |
 | 2026-12-03 | `Borrador` | Propietario / Claude Code | El propietario aprueba la recomendación de iconos (placa clara en oscuro, R1 y S1) y elige el catálogo en filas («La opción uno»), pidiendo «transiciones, entradas, animaciones en bucle, hazlo sorprendente». El agente prepara este plan y el contrato de movimiento para su aprobación. |
+| 2026-12-03 | `Aprobado` → `Autorizado` → `En curso` | Propietario / Claude Code | «si, comienza»: aprueba D-CA1–D-CA3 y el plan y autoriza I1–I4, con parada tras I1. Empieza I1. |
