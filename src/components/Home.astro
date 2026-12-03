@@ -6,6 +6,7 @@ import EmptyCatalogue from './EmptyCatalogue.astro';
 import { getCommon } from '../i18n/common';
 import type { Locale } from '../lib/locales';
 import type { MiniappDescriptor } from '../lib/miniapp-registry';
+import { featureNewest } from '../lib/catalogue-news';
 
 interface Props {
   locale: Locale;
@@ -13,6 +14,7 @@ interface Props {
 }
 const { locale, apps } = Astro.props;
 const copy = getCommon(locale);
+const catalogue = featureNewest(apps);
 ---
 
 <SiteLayout locale={locale}>
@@ -61,8 +63,17 @@ const copy = getCommon(locale);
       <EmptyCatalogue locale={locale} />
     ) : (
       <div class="catalogue-grid" data-catalogue-list>
-        {apps.map((app, index) => (
-          <CatalogueCard locale={locale} app={app} index={index} />
+        {catalogue.apps.map((app, index) => (
+          <CatalogueCard
+            locale={locale}
+            app={app}
+            index={index}
+            newUntil={
+              app.slug === catalogue.newApp?.slug
+                ? catalogue.newApp.until
+                : undefined
+            }
+          />
         ))}
       </div>
     )}

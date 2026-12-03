@@ -29,6 +29,7 @@ export const en = {
     title: 'The catalogue',
     quietLines: ['Small tools.', 'At their own pace.'],
     open: 'Open tool',
+    new: 'New',
     categories: {
       calculator: 'Calculators',
       productivity: 'Productivity',

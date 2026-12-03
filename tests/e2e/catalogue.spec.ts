@@ -3,6 +3,7 @@ import { miniappRegistry } from '../../src/miniapps/registry';
 import { getPublishedMetadata } from '../../src/lib/miniapp-registry';
 import { miniappPath } from '../../src/lib/locales';
 import { getCommon } from '../../src/i18n/common';
+import { newestApp } from '../../src/lib/catalogue-news';
 
 const published = getPublishedMetadata(miniappRegistry);
 
@@ -46,7 +47,8 @@ for (const home of homes) {
         app.copy[home.locale].description,
       ].map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
       await expect(link).toHaveAccessibleName(
-        new RegExp(`^${words.join('\\s+')}$`),
+        // The newest app's row starts with its «new» badge.
+        new RegExp(`^(?:${copy.new}\\s+)?${words.join('\\s+')}$`),
       );
       await expect(card.getByRole('button')).toHaveCount(0);
       await expect(
@@ -77,25 +79,26 @@ for (const home of homes) {
     }
 
     const rows = page.locator('.catalogue-card');
-    // Layout positions, unaffected by the entrance transform.
-    const [first, second] = await rows.evaluateAll((cards) =>
+    // Layout positions, unaffected by the entrance transform; the featured
+    // new app spans both columns, so measure the regular rows.
+    const regular = page.locator('.catalogue-card:not([data-new-until])');
+    const [first, second] = await regular.evaluateAll((cards) =>
       cards.slice(0, 2).map((card) => ({
         top: (card as HTMLElement).offsetTop,
         height: (card as HTMLElement).offsetHeight,
       })),
     );
     // One column on a phone, two side by side from 48rem.
-    if (isMobile)
+    if (second && isMobile)
       expect(second.top).toBeGreaterThanOrEqual(first.top + first.height);
-    else expect(second.top).toBe(first.top);
+    else if (second) expect(second.top).toBe(first.top);
 
     const link = rows.first().getByRole('link');
+    const href = await link.getAttribute('href');
     await link.focus();
     await expect(link).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(
-      new RegExp(`${miniappPath(home.locale, published[0].slug)}$`),
-    );
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
   });
 
   test(`opens the truthful ${home.locale} home and navigates the published catalogue`, async ({
@@ -363,3 +366,38 @@ test('each icon shares its transition name between the row and the tool', async 
     );
   }
 });
+
+for (const locale of ['es', 'en'] as const) {
+  test(`the newest app leads the ${locale} catalogue while new, then the badge expires`, async ({
+    page,
+  }) => {
+    const newApp = newestApp(published);
+    await page.goto(`/${locale}/`);
+    const marked = page.locator('[data-new-until]');
+    if (!newApp) {
+      await expect(marked).toHaveCount(0);
+      return;
+    }
+    const app = published.find((entry) => entry.slug === newApp.slug)!;
+    const first = page.locator('.catalogue-card').first();
+    await expect(first).toHaveAttribute('data-new-until', newApp.until);
+    await expect(first.getByRole('heading')).toHaveText(app.copy[locale].title);
+    await expect(first.locator('.new-badge')).toHaveText(
+      getCommon(locale).catalogue.new,
+    );
+    await expect(page.locator('.new-badge:visible')).toHaveCount(1);
+    const width = await first.evaluate(
+      (card) => card.getBoundingClientRect().width,
+    );
+    const list = await page
+      .locator('[data-catalogue-list]')
+      .evaluate((grid) => grid.getBoundingClientRect().width);
+    expect(width).toBeCloseTo(list, 0);
+
+    // The browser re-checks the date: no deploy needed for it to expire.
+    await page.clock.setFixedTime(new Date(`${newApp.until}T00:00:00Z`));
+    await page.reload();
+    await expect(marked).toHaveCount(0);
+    await expect(page.locator('.new-badge:visible')).toHaveCount(0);
+  });
+}

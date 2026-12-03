@@ -29,6 +29,7 @@ export const es = {
     title: 'El catálogo',
     quietLines: ['Pequeñas herramientas.', 'A su ritmo.'],
     open: 'Abrir herramienta',
+    new: 'Nueva',
     categories: {
       calculator: 'Calculadoras',
       productivity: 'Productividad',

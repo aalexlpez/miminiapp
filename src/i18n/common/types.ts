@@ -23,6 +23,8 @@ export interface CommonCopy {
     title: string;
     quietLines: readonly string[];
     open: string;
+    /** Badge on the newest app while it is new. */
+    new: string;
     /** Short names of the kinds of tool, shown on each catalogue row. */
     categories: Readonly<Record<MiniappCategory, string>>;
     emptyTitleLines: readonly string[];
