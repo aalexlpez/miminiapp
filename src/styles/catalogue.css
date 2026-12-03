@@ -210,34 +210,75 @@
     animation-delay: calc(min(var(--card-index, 0), 8) * 70ms + 90ms);
   }
 
-  /* ---- Each icon's own loop, out of step with the others ---- */
+  /* ---- Loops: each icon breathes on its own, and every few seconds one of
+     them does its gesture, in turn down the list (a relay). Perceptible on a
+     phone, where there is no hover. ---- */
   .app-icon-art .icon-beam {
     transform-box: view-box;
     transform-origin: 40px 44px;
   }
+  .app-icon-art .icon-block,
   .app-icon-art .icon-bubble {
     transform-box: fill-box;
-    transform-origin: center;
+    transform-origin: 50% 100%;
+  }
+  .app-icon-art img {
+    transform-origin: 50% 90%;
+  }
+  [data-motion='app-icon'] {
+    --relay-delay: calc(var(--card-index, 0) * 2.4s + 1.4s);
   }
   .motion-ready [data-motion-seen='true'][data-icon='sopesa'] .icon-beam {
-    animation: icon-teeter 5.2s ease-in-out -1.3s infinite;
+    animation: icon-teeter 3.6s ease-in-out -0.9s infinite;
+  }
+  .motion-ready [data-motion-seen='true'][data-icon='sopesa'] .icon-block {
+    animation: icon-drop 7.2s var(--cat-out) var(--relay-delay) infinite;
   }
   .motion-ready
     [data-motion-seen='true'][data-icon='receta-a-medida']
     .icon-wave {
-    animation: icon-wave 3.6s linear infinite;
+    animation: icon-wave 2.4s linear infinite;
   }
   .motion-ready
     [data-motion-seen='true'][data-icon='receta-a-medida']
     .icon-bubble {
-    animation: icon-bubble 4.2s ease-in -2s infinite;
+    animation: icon-bubble 2.8s ease-in -1.2s infinite;
+  }
+  .motion-ready
+    [data-motion-seen='true'][data-icon='receta-a-medida']
+    .icon-liquid {
+    animation: icon-pour 7.2s var(--cat-out) var(--relay-delay) infinite;
   }
   .motion-ready [data-motion-seen='true'][data-icon='plan-b'] img {
-    animation: icon-float 6.4s ease-in-out -0.8s infinite;
+    animation: icon-leap 7.2s ease-in-out var(--relay-delay) infinite;
   }
 
-  /* ---- A bigger gesture on hover or keyboard focus ---- */
-  @media (hover: hover) and (pointer: fine) {
+  /* ---- A bigger gesture on hover, keyboard focus or touch ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    .card-link:active::before {
+      opacity: 1;
+      transition-duration: 80ms;
+    }
+    .motion-ready
+      .card-link:is(:focus-visible, :active)
+      [data-motion-seen='true'][data-icon='sopesa']
+      .icon-beam {
+      animation: icon-tip 820ms var(--cat-out);
+    }
+    .motion-ready
+      .card-link:is(:focus-visible, :active)
+      [data-motion-seen='true'][data-icon='receta-a-medida']
+      .icon-liquid {
+      animation: icon-fill 900ms var(--cat-out);
+    }
+    .motion-ready
+      .card-link:is(:focus-visible, :active)
+      [data-motion-seen='true'][data-icon='plan-b']
+      img {
+      animation: icon-hop 560ms var(--cat-out);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .motion-ready
       .card-link:hover
       [data-motion-seen='true'][data-icon='sopesa']
@@ -256,24 +297,6 @@
       img {
       animation: icon-hop 560ms var(--cat-out);
     }
-  }
-  .motion-ready
-    .card-link:focus-visible
-    [data-motion-seen='true'][data-icon='sopesa']
-    .icon-beam {
-    animation: icon-tip 820ms var(--cat-out);
-  }
-  .motion-ready
-    .card-link:focus-visible
-    [data-motion-seen='true'][data-icon='receta-a-medida']
-    .icon-liquid {
-    animation: icon-fill 900ms var(--cat-out);
-  }
-  .motion-ready
-    .card-link:focus-visible
-    [data-motion-seen='true'][data-icon='plan-b']
-    img {
-    animation: icon-hop 560ms var(--cat-out);
   }
 
   /* Reduced motion: no entrance, lift, light or gesture; loops follow the
@@ -294,24 +317,6 @@
     .card-link:hover .card-arrow,
     .card-link:focus-visible .card-arrow {
       transform: none;
-    }
-    .motion-ready .card-link:hover [data-motion-seen='true'] .icon-beam,
-    .motion-ready
-      .card-link:focus-visible
-      [data-motion-seen='true']
-      .icon-beam {
-      animation: icon-teeter 5.2s ease-in-out -1.3s infinite;
-    }
-    .motion-ready .card-link:hover [data-motion-seen='true'] .icon-liquid,
-    .motion-ready
-      .card-link:focus-visible
-      [data-motion-seen='true']
-      .icon-liquid {
-      animation: none;
-    }
-    .motion-ready .card-link:hover [data-motion-seen='true'] img,
-    .motion-ready .card-link:focus-visible [data-motion-seen='true'] img {
-      animation: icon-float 6.4s ease-in-out -0.8s infinite;
     }
     .app-icon {
       view-transition-name: none !important;
@@ -358,10 +363,10 @@
 @keyframes icon-teeter {
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: rotate(-7deg);
   }
   50% {
-    transform: rotate(6deg);
+    transform: rotate(8deg);
   }
 }
 @keyframes icon-tip {
@@ -410,13 +415,53 @@
     transform: translateY(-8px);
   }
 }
-@keyframes icon-float {
+/* Relay keyframes: the gesture lives in the first 15 % of a 7.2 s cycle. */
+@keyframes icon-drop {
+  0%,
+  15%,
+  100% {
+    transform: none;
+  }
+  5% {
+    transform: translateY(-14px) rotate(-10deg);
+  }
+  10% {
+    transform: translateY(0) scale(1.12, 0.84);
+  }
+  12.5% {
+    transform: translateY(-3px) scale(0.96, 1.05);
+  }
+}
+@keyframes icon-pour {
+  0%,
+  16%,
+  100% {
+    transform: none;
+  }
+  6%,
+  9% {
+    transform: translateY(-11px);
+  }
+}
+@keyframes icon-leap {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: none;
   }
-  50% {
-    transform: translateY(-2px) rotate(-1.5deg);
+  4% {
+    transform: translateY(-9px) rotate(-8deg) scale(1.06);
+  }
+  8% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+  11% {
+    transform: translateY(-2px) rotate(3deg) scale(0.98, 1.03);
+  }
+  14% {
+    transform: none;
+  }
+  55% {
+    transform: translateY(-3px) rotate(-3deg);
   }
 }
 @keyframes icon-hop {

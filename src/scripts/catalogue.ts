@@ -21,16 +21,20 @@ export function initCatalogue() {
     observer.observe(list);
   }
 
-  // D-CA3: the light's position lives in two custom properties.
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches)
-    for (const link of document.querySelectorAll<HTMLElement>(
-      '.catalogue-card .card-link',
-    ))
-      link.addEventListener('pointermove', (event) => {
-        const box = link.getBoundingClientRect();
-        link.style.setProperty('--spot-x', `${event.clientX - box.left}px`);
-        link.style.setProperty('--spot-y', `${event.clientY - box.top}px`);
-      });
+  // D-CA3: the light's position lives in two custom properties. It follows
+  // a fine pointer and, on touch, starts where the finger lands.
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  for (const link of document.querySelectorAll<HTMLElement>(
+    '.catalogue-card .card-link',
+  )) {
+    const place = (event: PointerEvent) => {
+      const box = link.getBoundingClientRect();
+      link.style.setProperty('--spot-x', `${event.clientX - box.left}px`);
+      link.style.setProperty('--spot-y', `${event.clientY - box.top}px`);
+    };
+    link.addEventListener('pointerdown', place);
+    if (fine) link.addEventListener('pointermove', place);
+  }
 }
 
 const home = /^\/(?:es|en)\/?$/u;
