@@ -1,6 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../tests/e2e/fixtures';
+import * as en from '../i18n/en';
+import * as es from '../i18n/es';
+import { fill } from '../summary';
+
+const locales = [
+  { locale: 'es', path: '/es/apps/sopesa/', labels: es.labels },
+  { locale: 'en', path: '/en/apps/sopesa/', labels: en.labels },
+] as const;
+const storageKey = 'miminiapp.sopesa.v1';
 
 async function open(page: Page, path = '/es/apps/sopesa/') {
   await page.goto(path);
@@ -250,3 +259,340 @@ test('the catalogue shows the Sopesa icon and opens the tool', async ({
   await expect(page.locator('.sp-app')).toHaveAttribute('data-ready', 'true');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sopesa');
 });
+
+for (const { locale, path, labels } of locales) {
+  test(`${locale}: names, limits, locked steps and undo with the keyboard`, async ({
+    page,
+  }) => {
+    await open(page, path);
+    const steps = page.locator('.sp-steps');
+    const stepButton = (n: number) =>
+      steps.getByRole('button', { name: `${n + 1}. ${labels.steps[n]}` });
+    const option = page.getByPlaceholder(labels.optionPlaceholder);
+    const alert = stage(page).getByRole('alert');
+
+    await option.fill('Quedarme');
+    await option.press('Enter');
+    await expect(option).toBeFocused();
+    await option.fill('  QUÉDARME ');
+    await option.press('Enter');
+    await expect(alert).toHaveText(labels.nameErrors.duplicate);
+    await expect(option).toHaveAttribute('aria-invalid', 'true');
+    await option.fill('   ');
+    await option.press('Enter');
+    await expect(alert).toHaveText(labels.nameErrors.empty);
+    await option.fill('x'.repeat(41));
+    await option.press('Enter');
+    await expect(alert).toHaveText(labels.nameErrors.tooLong);
+    await option.press('Escape');
+    await expect(option).toHaveValue('');
+    await expect(alert).toHaveCount(0);
+
+    // One option is not enough: later steps stay locked and Next explains why.
+    for (const n of [1, 2, 3]) await expect(stepButton(n)).toBeDisabled();
+    // Blocked on purpose (aria-disabled): pressing it says why.
+    await primary(page).click({ force: true });
+    await expect(page.locator('.sp-nav-hint')).toHaveText(labels.needOptions);
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `1. ${labels.steps[0]}`,
+    );
+
+    await option.fill('Mudarme');
+    await option.press('Enter');
+    await expect(stepButton(1)).toBeEnabled();
+    await expect(stepButton(2)).toBeDisabled();
+
+    // Removing keeps the focus on the page; undoing brings it back.
+    const removeMudarme = page.getByRole('button', {
+      name: fill(labels.remove, { name: 'Mudarme' }),
+    });
+    await removeMudarme.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByText(fill(labels.removed, { name: 'Mudarme' })),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', {
+        name: fill(labels.remove, { name: 'Quedarme' }),
+      }),
+    ).toBeFocused();
+    await expect(stepButton(1)).toBeDisabled();
+    await page.getByRole('button', { name: labels.undo }).focus();
+    await page.keyboard.press('Enter');
+    await expect(removeMudarme).toBeFocused();
+
+    await primary(page).click();
+    await expect(headline(page)).toBeFocused();
+    await expect(page.locator('.sp-app [aria-live="polite"]')).toHaveText(
+      fill(labels.stepAnnounce, { n: 2, step: labels.steps[1] }),
+    );
+    const criterion = page.getByPlaceholder(labels.criterionPlaceholder);
+    await criterion.fill('Costo');
+    await criterion.press('Enter');
+    const weights = stage(page).getByRole('radiogroup', {
+      name: fill(labels.weightQuestion, { name: 'Costo' }),
+    });
+    await weights.getByRole('radio', { name: labels.weights[0] }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(
+      weights.getByRole('radio', { name: labels.weights[1] }),
+    ).toBeChecked();
+    await primary(page).click();
+
+    // Rating step: the result waits until every cell is filled.
+    await expect(headline(page)).toHaveText('Costo');
+    // Blocked on purpose (aria-disabled): pressing it says why.
+    await primary(page).click({ force: true });
+    await expect(page.locator('.sp-nav-hint')).toHaveText(
+      fill(labels.missingOther, { n: 2 }),
+    );
+    await expect(stepButton(3)).toBeDisabled();
+
+    // Going back keeps everything.
+    await page.getByRole('button', { name: labels.back }).click();
+    await expect(
+      weights.getByRole('radio', { name: labels.weights[1] }),
+    ).toBeChecked();
+    await stepButton(0).click();
+    await expect(
+      page.getByRole('textbox', {
+        name: fill(labels.nameLabel, { name: 'Mudarme' }),
+      }),
+    ).toHaveValue('Mudarme');
+    expect(await overflow(page)).toBe(0);
+  });
+
+  test(`${locale}: unreadable saved work starts empty and says so`, async ({
+    page,
+  }) => {
+    await open(page, path);
+    await page.evaluate(
+      (key) => sessionStorage.setItem(key, '{"version":1,"options":'),
+      storageKey,
+    );
+    await page.reload();
+    await expect(page.locator('.sp-app')).toHaveAttribute('data-ready', 'true');
+    await expect(page.getByText(labels.storageInvalid)).toBeVisible();
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `1. ${labels.steps[0]}`,
+    );
+    await expect(stage(page).locator('.sp-item')).toHaveCount(0);
+  });
+
+  test(`${locale}: blocked storage still decides in memory`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'sessionStorage', {
+        get() {
+          throw new DOMException('Blocked', 'SecurityError');
+        },
+      });
+    });
+    await open(page, path);
+    await page.getByRole('button', { name: labels.fullExample }).click();
+    await expect(page.getByText(labels.storageUnavailable)).toBeVisible();
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `4. ${labels.steps[3]}`,
+    );
+    await expect(headline(page)).toHaveText(
+      fill(labels.wins, {
+        option: locale === 'es' ? 'Mudarme' : 'Move',
+      }),
+    );
+  });
+
+  test(`${locale}: starting over can be undone`, async ({ page }) => {
+    await open(page, `${path}?ejemplo=mudanza`);
+    const saved = await page.evaluate(
+      (key) => sessionStorage.getItem(key),
+      storageKey,
+    );
+    expect(saved).not.toBeNull();
+    await page.getByRole('button', { name: labels.reset }).click();
+    await expect(page.getByText(labels.cleared)).toBeVisible();
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `1. ${labels.steps[0]}`,
+    );
+    expect(
+      await page.evaluate((key) => sessionStorage.getItem(key), storageKey),
+    ).toBeNull();
+    await page.getByRole('button', { name: labels.undo }).click();
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `4. ${labels.steps[3]}`,
+    );
+    expect(
+      await page.evaluate((key) => sessionStorage.getItem(key), storageKey),
+    ).toBe(saved);
+  });
+
+  test(`${locale}: example links replace work with an undo; unknown ones are ignored`, async ({
+    page,
+  }) => {
+    await open(page, `${path}?ejemplo=nada`);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `1. ${labels.steps[0]}`,
+    );
+    const option = page.getByPlaceholder(labels.optionPlaceholder);
+    await option.fill('Mía');
+    await option.press('Enter');
+    await open(page, `${path}?ejemplo=trabajo`);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByText(labels.replaced)).toBeVisible();
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `2. ${labels.steps[1]}`,
+    );
+    await page.getByRole('button', { name: labels.undo }).click();
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `1. ${labels.steps[0]}`,
+    );
+    await expect(
+      page.getByRole('textbox', {
+        name: fill(labels.nameLabel, { name: 'Mía' }),
+      }),
+    ).toBeVisible();
+  });
+
+  test(`${locale}: a starter is decided by touch`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'Touch is exercised on the phone.');
+    await open(page, path);
+    const starter = locale === 'es' ? es.examples : en.examples;
+    await page
+      .getByRole('button', { name: starter.starters.laptop.question })
+      .tap();
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `2. ${labels.steps[1]}`,
+    );
+    for (const name of starter.starters.laptop.criteria)
+      await stage(page)
+        .getByRole('radiogroup', {
+          name: fill(labels.weightQuestion, { name }),
+        })
+        .locator('label')
+        .nth(3)
+        .tap();
+    await primary(page).tap();
+    // A tap rates and moves on: next option, next criterion, then the result.
+    for (const name of starter.starters.laptop.criteria) {
+      await expect(headline(page)).toHaveText(name);
+      const groups = stage(page).locator('.sp-rating');
+      const count = await groups.count();
+      for (let index = 0; index < count; index += 1)
+        await groups
+          .nth(index)
+          .locator('label')
+          .nth((index + 2) % 5)
+          .tap();
+    }
+    await expect(current(page)).toHaveAttribute(
+      'aria-label',
+      `4. ${labels.steps[3]}`,
+    );
+    expect(await overflow(page)).toBe(0);
+  });
+}
+
+test('steps fit a 393 × 851 phone with five options and eight criteria', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 851 });
+  await open(page);
+  // Natural height from the step bar to the main action, sticky bars at rest.
+  const span = () =>
+    page.evaluate(() => {
+      const top = document.querySelector<HTMLElement>('.sp-top');
+      const nav = document.querySelector<HTMLElement>('.sp-nav');
+      if (!top || !nav) return Infinity;
+      top.style.position = nav.style.position = 'static';
+      const from = top.getBoundingClientRect().top;
+      const to =
+        nav.querySelector('.sp-primary')?.getBoundingClientRect().bottom ??
+        Infinity;
+      top.style.position = nav.style.position = '';
+      return to - from;
+    });
+  const option = page.getByPlaceholder('Escribe una opción');
+  for (const name of [
+    'Primera opción',
+    'Segunda',
+    'Tercera',
+    'Cuarta',
+    'Quinta',
+  ])
+    await option.fill(name).then(() => option.press('Enter'));
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  expect(await span()).toBeLessThanOrEqual(851);
+  await primary(page).click();
+  const criterion = page.getByPlaceholder('Escribe algo que te importe');
+  for (const name of [
+    'Costo mensual total',
+    'Tiempo',
+    'Ubicación',
+    'Espacio',
+    'Tranquilidad',
+    'Futuro',
+    'Me emociona',
+    'Un criterio con un nombre bastante largo',
+  ])
+    await criterion.fill(name).then(() => criterion.press('Enter'));
+  for (const group of await stage(page).locator('.sp-weight').all())
+    await group.getByRole('radio', { name: 'Bastante' }).check();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  expect(await span()).toBeLessThanOrEqual(851);
+  await primary(page).click();
+  await expect(headline(page)).toHaveText('Costo mensual total');
+  expect(await span()).toBeLessThanOrEqual(851);
+  expect(await overflow(page)).toBe(0);
+});
+
+for (const { locale, path, labels } of locales)
+  test(`${locale}: shares through the native menu and falls back to copying by hand`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const shared: string[] = [];
+      Object.assign(window, { shared });
+      Object.defineProperty(navigator, 'share', {
+        value: async ({ text }: { text: string }) => {
+          shared.push(text);
+          // The person closes the menu the second time.
+          if (shared.length > 1)
+            throw new DOMException('Cancelled', 'AbortError');
+        },
+      });
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new Error('Denied')) },
+      });
+    });
+    await open(page, `${path}?ejemplo=mudanza`);
+    await expect(page.getByText(labels.shareNote)).toBeVisible();
+    const share = page.getByRole('button', { name: labels.share });
+    await share.click();
+    await share.click();
+    const shared = await page.evaluate(
+      () => (window as unknown as { shared: string[] }).shared,
+    );
+    expect(shared).toHaveLength(2);
+    expect(shared[0]).toContain(labels.summary.madeWith);
+    // Cancelling is not an error.
+    await expect(page.locator('.sp-error')).toHaveCount(0);
+
+    await page.getByRole('button', { name: labels.copy }).first().click();
+    await expect(page.getByText(labels.copyFailed)).toBeVisible();
+    await expect(
+      page.getByRole('textbox', { name: labels.manualLabel }),
+    ).toHaveValue(shared[0] ?? '');
+  });

@@ -74,6 +74,8 @@ type Undo = {
   readonly message: string;
   /** Replaced or cleared work: undoing returns to where it stood. */
   readonly jump?: boolean;
+  /** Where focus goes back after undoing, inside the current step. */
+  readonly focus?: string;
 };
 type Gut = { readonly winner: string; readonly value: 0 | 1 | 2 };
 type Place = { readonly step: Step; readonly criterion: number };
@@ -374,6 +376,8 @@ export default function App({ locale, labels, examples }: AppProps) {
   const revealTimer = useRef<number | undefined>(undefined);
   const revealed = useRef(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  // A selector to focus once the next decision renders (remove, undo).
+  const refocus = useRef<string | null>(null);
   const formatScore = useMemo(() => scoreFormatter(locale), [locale]);
 
   const [warning, setWarning] = useState<SessionWarning | null>(null);
@@ -537,10 +541,22 @@ export default function App({ locale, labels, examples }: AppProps) {
   }, [view.seq, view.focus]);
 
   const offerUndo = useCallback(
-    (snapshot: Decision, message: string, jump = false) =>
-      setUndo({ snapshot, message, jump }),
+    (snapshot: Decision, message: string, jump = false, focus?: string) =>
+      setUndo({ snapshot, message, jump, focus }),
     [],
   );
+
+  // Focus never falls to the page when its control goes away (spec SP-07).
+  useEffect(() => {
+    const selector = refocus.current;
+    if (!selector) return;
+    refocus.current = null;
+    const panel = stage.current?.querySelector('.sp-panel:not(.sp-leaving)');
+    (
+      panel?.querySelector<HTMLElement>(selector) ??
+      panel?.querySelector<HTMLElement>('[data-step-title]')
+    )?.focus();
+  }, [decision]);
   useEffect(() => {
     if (!undo) return;
     const timer = window.setTimeout(() => setUndo(null), undoMs);
@@ -634,8 +650,19 @@ export default function App({ locale, labels, examples }: AppProps) {
     item: Item,
     node: HTMLElement | null,
   ) => {
+    const list = kind === 'options' ? decision.options : decision.criteria;
+    const at = list.findIndex((other) => other.id === item.id);
+    const neighbour = list[at + 1] ?? list[at - 1];
     const done = () => {
-      offerUndo(decision, fill(labels.removed, { name: item.name }));
+      offerUndo(
+        decision,
+        fill(labels.removed, { name: item.name }),
+        false,
+        `[data-item="${item.id}"] .sp-remove`,
+      );
+      refocus.current = neighbour
+        ? `[data-item="${neighbour.id}"] .sp-remove`
+        : `#sp-add-${kind === 'options' ? 'option' : 'criterion'}`;
       update(
         kind === 'options'
           ? removeOption(decision, item.id)
@@ -1027,6 +1054,7 @@ export default function App({ locale, labels, examples }: AppProps) {
         <li
           key={item.id}
           className="sp-item"
+          data-item={item.id}
           data-fresh={fresh === item.id ? true : undefined}
           data-weight={
             kind === 'criteria'
@@ -1591,6 +1619,9 @@ export default function App({ locale, labels, examples }: AppProps) {
               type="button"
               className="sp-button"
               onClick={() => {
+                refocus.current = undo.jump
+                  ? null
+                  : (undo.focus ?? '[data-step-title]');
                 update(undo.snapshot);
                 setUndo(null);
                 if (undo.jump)

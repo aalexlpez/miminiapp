@@ -294,6 +294,49 @@ describe('Sopesa lists and names', () => {
     expect(screen.getByText('Llegaste al máximo de 5 opciones.')).toBeVisible();
   });
 
+  it('limits names to 40 characters and criteria to eight', () => {
+    renderSopesa();
+    const input = screen.getByPlaceholderText('Escribe una opción');
+    fireEvent.change(input, { target: { value: 'a'.repeat(41) } });
+    fireEvent.submit(input);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Usa 40 caracteres o menos.',
+    );
+    // Typing again clears the message.
+    fireEvent.change(input, { target: { value: 'a'.repeat(40) } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.submit(input);
+    fireEvent.change(input, { target: { value: 'Otra' } });
+    fireEvent.submit(input);
+    fireEvent.click(button('Siguiente'));
+    const criterion = screen.getByPlaceholderText(
+      'Escribe algo que te importe',
+    );
+    for (const name of ['1', '2', '3', '4', '5', '6', '7', '8']) {
+      fireEvent.change(criterion, { target: { value: name } });
+      fireEvent.submit(criterion);
+    }
+    expect(
+      screen.queryByPlaceholderText('Escribe algo que te importe'),
+    ).toBeNull();
+    expect(
+      screen.getByText('Llegaste al máximo de 8 criterios.'),
+    ).toBeVisible();
+    // No suggestion can go over the limit either.
+    expect(screen.queryByRole('button', { name: '+ Costo' })).toBeNull();
+  });
+
+  it('moves focus to the add field after removing the last item', () => {
+    renderSopesa();
+    const input = screen.getByPlaceholderText('Escribe una opción');
+    fireEvent.change(input, { target: { value: 'Sola' } });
+    fireEvent.submit(input);
+    fireEvent.click(button('Quitar Sola'));
+    expect(document.activeElement).toBe(
+      screen.getByPlaceholderText('Escribe una opción'),
+    );
+  });
+
   it('renames in place and keeps the old name when the new one is taken', () => {
     renderSopesa();
     fireEvent.click(button('Ver un ejemplo completo'));
@@ -320,10 +363,13 @@ describe('Sopesa lists and names', () => {
     expect(button('+ Me emociona')).toBeVisible();
     fireEvent.click(button('Quitar Espacio'));
     expect(screen.getByText('Se quitó “Espacio”.')).toBeVisible();
+    // Focus moves to a neighbour's remove button, never to the page.
+    expect(document.activeElement).toHaveClass('sp-remove');
     fireEvent.click(button('Deshacer'));
     expect(
       screen.getByRole('textbox', { name: 'Nombre de Espacio' }),
     ).toBeVisible();
+    expect(document.activeElement).toBe(button('Quitar Espacio'));
     fireEvent.click(button('Quitar Luz'));
     act(() => vi.advanceTimersByTime(6000));
     expect(screen.queryByRole('button', { name: 'Deshacer' })).toBeNull();
