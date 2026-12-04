@@ -1,7 +1,8 @@
 /**
  * The framing box over the photo (ficha, «Encuadre»): it follows the finger
- * or the mouse, zooms with a pinch, the wheel or the buttons, never leaves
- * the photo, and works with the keyboard.
+ * or the mouse, grows or shrinks from a dot on any corner, zooms with a
+ * pinch, the wheel or the buttons, never leaves the photo, and works with
+ * the keyboard.
  */
 import {
   useEffect,
@@ -16,7 +17,9 @@ import {
   cropRect,
   maxZoom,
   minZoom,
+  resizeView,
   zoomView,
+  type Corner,
   type CropView,
 } from '../domain/geometry';
 import type { Size } from '../domain/requirement';
@@ -38,6 +41,7 @@ export interface CropperProps {
 }
 
 const zoomStep = 1.25;
+const corners: readonly Corner[] = ['nw', 'ne', 'sw', 'se'];
 
 interface Point {
   readonly x: number;
@@ -69,6 +73,13 @@ export function Cropper({
         height: number;
       }
     | { kind: 'pinch'; distance: number; view: CropView }
+    | {
+        kind: 'resize';
+        id: number;
+        corner: Corner;
+        view: CropView;
+        bounds: DOMRect;
+      }
   >(undefined);
   const latest = useRef({ view, source, target, onChange });
   useEffect(() => {
@@ -78,11 +89,18 @@ export function Cropper({
   const pct = (value: number, total: number) => `${(value / total) * 100}%`;
   const centre = (value: number, total: number) =>
     Number((value / total).toFixed(5));
+  const place = {
+    '--mf-fx': centre(rect.x + rect.width / 2, source.width),
+    '--mf-fy': centre(rect.y + rect.height / 2, source.height),
+    width: pct(rect.width, source.width),
+    height: pct(rect.height, source.height),
+  } as CSSProperties;
 
+  // On the box, so the frame and its shade stop easing together.
   const setDragging = (on: boolean) => {
-    if (!frame.current) return;
-    if (on) frame.current.dataset.dragging = '';
-    else delete frame.current.dataset.dragging;
+    if (!box.current) return;
+    if (on) box.current.dataset.dragging = '';
+    else delete box.current.dataset.dragging;
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -100,8 +118,21 @@ export function Cropper({
       setDragging(true);
       return;
     }
-    if (!(event.target as Element).closest('.mf-frame')) return;
+    const hit = event.target as Element;
     const bounds = box.current.getBoundingClientRect();
+    const handle = hit.closest<HTMLElement>('[data-corner]');
+    if (handle) {
+      gesture.current = {
+        kind: 'resize',
+        id: event.pointerId,
+        corner: handle.dataset.corner as Corner,
+        view,
+        bounds,
+      };
+      setDragging(true);
+      return;
+    }
+    if (!hit.closest('.mf-frame')) return;
     gesture.current = {
       kind: 'drag',
       id: event.pointerId,
@@ -127,6 +158,13 @@ export function Cropper({
           cy: now.view.cy + (event.clientY - now.from.y) / now.height,
         }),
       );
+    } else if (now?.kind === 'resize' && now.id === event.pointerId) {
+      onChange(
+        resizeView(source, target, now.view, now.corner, {
+          x: (event.clientX - now.bounds.left) / now.bounds.width,
+          y: (event.clientY - now.bounds.top) / now.bounds.height,
+        }),
+      );
     } else if (now?.kind === 'pinch') {
       const [first, second] = [...pointers.current.values()];
       if (!first || !second) return;
@@ -147,24 +185,24 @@ export function Cropper({
     setDragging(false);
   };
 
-  // The wheel zooms over the photo instead of scrolling the page, so the
-  // listener cannot be passive.
+  // The wheel over the photo zooms the frame. At either limit it has
+  // nothing to do, so the page scrolls instead. Zooming cannot be passive.
   useEffect(() => {
     const element = box.current;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
       if (event.deltaY === 0) return;
-      event.preventDefault();
       const { view, source, target, onChange } = latest.current;
       const lines = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-      onChange(
-        zoomView(
-          source,
-          target,
-          view,
-          view.zoom * Math.exp((-event.deltaY * lines) / 500),
-        ),
+      const next = zoomView(
+        source,
+        target,
+        view,
+        view.zoom * Math.exp((-event.deltaY * lines) / 500),
       );
+      if (next.zoom === view.zoom) return;
+      event.preventDefault();
+      onChange(next);
     };
     element.addEventListener('wheel', onWheel, { passive: false });
     return () => element.removeEventListener('wheel', onWheel);
@@ -209,8 +247,15 @@ export function Cropper({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
+        onDragStart={(event) => event.preventDefault()}
       >
-        <img src={url} alt={alt} draggable={false} />
+        {/* The photo and the shade around the frame are clipped to the
+            rounded box; the frame and its corner dots sit above, so a dot
+            on a corner that touches the photo's edge is never cut. */}
+        <div className="mf-crop-clip">
+          <img src={url} alt={alt} draggable={false} />
+          <span className="mf-shade" style={place} aria-hidden="true" />
+        </div>
         <div
           ref={frame}
           className="mf-frame"
@@ -218,17 +263,18 @@ export function Cropper({
           tabIndex={0}
           aria-label={labels.frameLabel}
           aria-describedby="mf-frame-help"
-          style={
-            {
-              '--mf-fx': centre(rect.x + rect.width / 2, source.width),
-              '--mf-fy': centre(rect.y + rect.height / 2, source.height),
-              width: pct(rect.width, source.width),
-              height: pct(rect.height, source.height),
-            } as CSSProperties
-          }
+          style={place}
           onKeyDown={onKeyDown}
         >
           <span className="mf-frame-grid" aria-hidden="true" />
+          {corners.map((corner) => (
+            <span
+              key={corner}
+              className="mf-handle"
+              data-corner={corner}
+              aria-hidden="true"
+            />
+          ))}
         </div>
       </div>
       <p id="mf-frame-help" className="mf-note">

@@ -270,7 +270,7 @@ test('the frame moves with the keyboard, zooms with + and − and centres again'
   ).toBeDisabled();
 });
 
-test('the frame follows the finger or the mouse and zooms with a pinch or the wheel', async ({
+test('the frame follows the finger or the mouse, grows from its corners and zooms with a pinch or the wheel', async ({
   page,
   isMobile,
   context,
@@ -296,6 +296,47 @@ test('the frame follows the finger or the mouse and zooms with a pinch or the wh
   await page.mouse.move(cx - 40, cy, { steps: 4 });
   await page.mouse.up();
   await expect.poll(async () => (await box()).x).toBeLessThan(start.x - 30);
+
+  // The bottom right dot pulled up and left: smaller, top left corner fixed.
+  const moved = await box();
+  const dot = frame.locator('[data-corner="se"]');
+  const dotBox = await dot.boundingBox();
+  if (!dotBox) throw new Error('No corner dot');
+  // Centred on the frame's corner, even where it meets the photo's edge.
+  expect(
+    Math.abs(dotBox.x + dotBox.width / 2 - (moved.x + moved.width)),
+  ).toBeLessThan(2);
+  expect(
+    Math.abs(dotBox.y + dotBox.height / 2 - (moved.y + moved.height)),
+  ).toBeLessThan(2);
+  await page.mouse.move(
+    dotBox.x + dotBox.width / 2,
+    dotBox.y + dotBox.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(moved.x + moved.width / 2, moved.y + moved.height / 2, {
+    steps: 6,
+  });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await box()).width)
+    .toBeLessThan(moved.width * 0.6);
+  const shrunk = await box();
+  expect(Math.abs(shrunk.x - moved.x)).toBeLessThan(2);
+  expect(Math.abs(shrunk.y - moved.y)).toBeLessThan(2);
+  // And back out to the largest frame.
+  await page.mouse.move(
+    shrunk.x + shrunk.width - 4,
+    shrunk.y + shrunk.height - 4,
+  );
+  await page.mouse.down();
+  await page.mouse.move(moved.x + moved.width * 2, moved.y + moved.height * 2, {
+    steps: 6,
+  });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await box()).width)
+    .toBeGreaterThan(start.width - 2);
 
   if (isMobile) {
     const cdp = await context.newCDPSession(page);
@@ -324,12 +365,20 @@ test('the frame follows the finger or the mouse and zooms with a pinch or the wh
       .poll(async () => (await box()).width)
       .toBeLessThan(now.width / 3);
   } else {
-    await page.mouse.move(cx, cy);
+    // At the largest frame, the wheel away has nothing to zoom: it scrolls.
+    const now = await box();
+    await page.mouse.move(now.x + now.width / 2, now.y + now.height / 2);
+    const top = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top);
+    expect((await box()).width).toBeCloseTo(now.width, 0);
+    // Closer: e^(350 ÷ 500) ≈ 2× closer, about half the frame.
+    const then = await box();
+    await page.mouse.move(then.x + then.width / 2, then.y + then.height / 2);
     await page.mouse.wheel(0, -350);
-    // e^(350 ÷ 500) ≈ 2× closer: about half the frame.
     await expect
       .poll(async () => (await box()).width)
-      .toBeLessThan(start.width * 0.6);
+      .toBeLessThan(then.width * 0.6);
   }
 });
 

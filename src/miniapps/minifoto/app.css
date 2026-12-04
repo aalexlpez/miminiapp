@@ -281,16 +281,30 @@
   gap: 0.5rem;
 }
 .mf-still,
+.mf-crop-clip {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
+}
+.mf-still,
 .mf-crop {
   position: relative;
+  margin-inline: auto;
+}
+.mf-crop {
   /* The frame is placed in units of this box, so moving it is a transform. */
   container-type: size;
   /* Scrolling still works over the photo; the page never zooms, a pinch does. */
   touch-action: pan-x pan-y;
-  margin-inline: auto;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--color-panel);
+  /* A drag never selects: a selection left by one drag would turn the next
+     press into a native drag of it, and the browser cancels the gesture. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Only the photo and the shade are clipped; the frame's corner dots are not. */
+.mf-crop-clip {
+  position: absolute;
+  inset: 0;
 }
 .mf-still img,
 .mf-crop img {
@@ -305,6 +319,7 @@
   display: grid;
   gap: 0.5rem;
 }
+.mf-shade,
 .mf-frame {
   position: absolute;
   top: 0;
@@ -315,16 +330,77 @@
     calc(var(--mf-fx, 0.5) * 100cqw - 50%),
     calc(var(--mf-fy, 0.5) * 100cqh - 50%)
   );
-  box-shadow: 0 0 0 100vmax color-mix(in srgb, #171421 55%, transparent);
-  border: 2px solid #ffffff;
-  border-radius: 2px;
-  cursor: grab;
-  touch-action: none;
   transition: transform 160ms var(--mf-out);
 }
-.mf-frame[data-dragging] {
-  cursor: grabbing;
+.mf-crop[data-dragging] :is(.mf-shade, .mf-frame) {
   transition: none;
+}
+.mf-shade {
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, #171421 55%, transparent);
+}
+.mf-frame {
+  border: 2px solid #ffffff;
+  border-radius: 2px;
+  /* The corner dots measure their reach in units of the frame. */
+  container-type: size;
+  cursor: grab;
+  touch-action: none;
+}
+.mf-crop[data-dragging] .mf-frame {
+  cursor: grabbing;
+}
+/* A dot centred on each corner grows or shrinks the frame; the opposite
+   corner stays. Its reach shrinks with a small frame so the middle can still
+   move it. */
+.mf-handle {
+  --mf-dot: 1.125rem;
+  position: absolute;
+  width: var(--mf-dot);
+  height: var(--mf-dot);
+  border: 2px solid #171421;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+/* The reach reaches only 0.75rem past the corner, mostly into the frame, so
+   near the edge of a narrow screen it never makes the page scroll sideways. */
+.mf-handle::before {
+  content: '';
+  position: absolute;
+  width: min(3rem, 40cqmin);
+  height: min(3rem, 40cqmin);
+}
+.mf-handle[data-corner^='n']::before {
+  top: calc(50% - 0.75rem);
+}
+.mf-handle[data-corner^='s']::before {
+  bottom: calc(50% - 0.75rem);
+}
+.mf-handle[data-corner$='w']::before {
+  left: calc(50% - 0.75rem);
+}
+.mf-handle[data-corner$='e']::before {
+  right: calc(50% - 0.75rem);
+}
+.mf-handle[data-corner='nw'] {
+  top: calc(var(--mf-dot) / -2 - 1px);
+  left: calc(var(--mf-dot) / -2 - 1px);
+  cursor: nwse-resize;
+}
+.mf-handle[data-corner='ne'] {
+  top: calc(var(--mf-dot) / -2 - 1px);
+  right: calc(var(--mf-dot) / -2 - 1px);
+  cursor: nesw-resize;
+}
+.mf-handle[data-corner='sw'] {
+  bottom: calc(var(--mf-dot) / -2 - 1px);
+  left: calc(var(--mf-dot) / -2 - 1px);
+  cursor: nesw-resize;
+}
+.mf-handle[data-corner='se'] {
+  right: calc(var(--mf-dot) / -2 - 1px);
+  bottom: calc(var(--mf-dot) / -2 - 1px);
+  cursor: nwse-resize;
 }
 .mf-frame:focus-visible {
   outline: 3px solid var(--mf-lime);

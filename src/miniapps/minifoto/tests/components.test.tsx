@@ -150,10 +150,43 @@ describe('Cropper', () => {
     expect(last(onChange)?.zoom).toBeCloseTo(4);
     const box = container.querySelector('.mf-crop');
     if (!box) throw new Error('No photo box');
-    fireEvent.wheel(box, { deltaY: 500 });
+    // The wheel zooms, and the page does not scroll meanwhile.
+    expect(fireEvent.wheel(box, { deltaY: 500 })).toBe(false);
     expect(last(onChange)?.zoom).toBeCloseTo(5 / Math.E);
-    fireEvent.wheel(box, { deltaY: -5000 });
-    expect(last(onChange)?.zoom).toBe(5);
+    // Already at 5×, closer has nothing to do: the page scrolls.
+    const calls = onChange.mock.calls.length;
+    expect(fireEvent.wheel(box, { deltaY: -5000 })).toBe(true);
+    expect(onChange).toHaveBeenCalledTimes(calls);
+  });
+
+  it('grows and shrinks from a dot on each corner', () => {
+    const { container, frame, onChange } = setup();
+    const box = container.querySelector<HTMLElement>('.mf-crop');
+    if (!box) throw new Error('No photo box');
+    // The photo box on screen: 400 × 300, like the 4000 × 3000 photo.
+    box.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300);
+    box.setPointerCapture = () => undefined;
+    const dots = frame.querySelectorAll<HTMLElement>('[data-corner]');
+    expect([...dots].map((dot) => dot.dataset.corner)).toEqual([
+      'nw',
+      'ne',
+      'sw',
+      'se',
+    ]);
+    for (const dot of dots) expect(dot).toHaveAttribute('aria-hidden', 'true');
+    const se = frame.querySelector('[data-corner="se"]');
+    if (!se) throw new Error('No corner');
+    // The 295 × 354 frame spans x 75–325 on screen; its bottom right corner
+    // moves to the middle and the top left one stays.
+    fireEvent.pointerDown(se, {
+      pointerId: 1,
+      button: 0,
+      clientX: 325,
+      clientY: 300,
+    });
+    fireEvent.pointerMove(box, { pointerId: 1, clientX: 200, clientY: 150 });
+    fireEvent.pointerUp(box, { pointerId: 1 });
+    expect(last(onChange)).toEqual({ cx: 0.34375, cy: 0.25, zoom: 2 });
   });
 
   it('centres again', () => {
