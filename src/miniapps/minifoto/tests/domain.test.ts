@@ -18,6 +18,7 @@ import {
   halvingSteps,
   panView,
   sameProportion,
+  turnSize,
   workingSize,
   zoomView,
 } from '../domain/geometry';
@@ -99,6 +100,12 @@ describe('requirement', () => {
 });
 
 describe('geometry', () => {
+  it('swaps width and height on a quarter turn, and back on two', () => {
+    const photo = { width: 4000, height: 3000 };
+    expect(turnSize(photo)).toEqual({ width: 3000, height: 4000 });
+    expect(turnSize(turnSize(photo))).toEqual(photo);
+  });
+
   const photo: Size = { width: 4000, height: 3000 };
   const square: Size = { width: 600, height: 600 };
 

@@ -10,6 +10,8 @@ export const labels: MinifotoLabels = {
   exampleName: 'example.jpg',
   opening: 'Opening the photo…',
   photoLabel: 'Your photo',
+  rotate: 'Rotate',
+  rotateLabel: 'Rotate the photo to the right',
   photoInfo: '{size} · {width} × {height}',
   hidden: {
     ldv: 'This photo says where and when you took it, and with which phone.',
@@ -100,6 +102,11 @@ export const labels: MinifotoLabels = {
   share: 'Share',
   another: 'Another photo',
   fileName: 'photo-shrinker.jpg',
+  afterSave: 'Know someone else who needs to shrink a photo?',
+  shareApp: 'Share Photo Shrinker',
+  shareSite: 'Share MiMiniApp',
+  linkCopied: 'Link copied.',
+  linkManual: 'Copy this link:',
   announce: 'Photo ready: {size}, {width} by {height}.',
   errors: {
     heic: "This browser can't open iPhone HEIC photos. Open it in Safari, or on the iPhone choose “Most Compatible” in Settings › Camera › Formats.",

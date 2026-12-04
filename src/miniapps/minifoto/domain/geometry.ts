@@ -142,3 +142,8 @@ export function scaleSize(size: Size, factor: number): Size {
 export function longSide(size: Size) {
   return Math.max(size.width, size.height);
 }
+
+/** A quarter turn swaps width and height. */
+export function turnSize(size: Size): Size {
+  return { width: size.height, height: size.width };
+}

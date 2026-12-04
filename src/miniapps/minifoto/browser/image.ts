@@ -8,7 +8,14 @@ import {
   readHiddenData,
   type HiddenData,
 } from '../domain/exif';
-import { halvingSteps, workingSize, type Rect } from '../domain/geometry';
+import {
+  halvingSteps,
+  longSide,
+  scaleSize,
+  turnSize,
+  workingSize,
+  type Rect,
+} from '../domain/geometry';
 import { limits, type Size } from '../domain/requirement';
 
 export type PhotoProblem = 'heic' | 'unreadable' | 'too-large';
@@ -96,6 +103,44 @@ export async function loadPhoto(file: File): Promise<LoadedPhoto> {
     source,
     url,
     hidden: isJpeg(head) ? readHiddenData(head) : noHiddenData,
+  };
+}
+
+/** What is shown on screen after a turn: light, never the copy itself. */
+const previewLongSide = 2048;
+
+/**
+ * «Girar» (enmienda del 2026-12-04): a quarter turn to the right, applied
+ * before the frame. The caller releases the previous photo once nothing
+ * uses it any more.
+ */
+export async function rotatePhoto(photo: LoadedPhoto): Promise<LoadedPhoto> {
+  const working = turnSize(photo.working);
+  const source = canvas(working);
+  const ctx = context(source);
+  // (x, y) → (height − y, x): 90° clockwise.
+  ctx.translate(working.width, 0);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(photo.source, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const shown = scaleSize(
+    working,
+    Math.min(1, previewLongSide / longSide(working)),
+  );
+  const preview = render(
+    source,
+    { x: 0, y: 0, width: working.width, height: working.height },
+    shown,
+  );
+  const { blob } = await encodeJpeg(preview, 0.9);
+  preview.width = 0;
+  preview.height = 0;
+  return {
+    ...photo,
+    original: turnSize(photo.original),
+    working,
+    source,
+    url: URL.createObjectURL(blob),
   };
 }
 

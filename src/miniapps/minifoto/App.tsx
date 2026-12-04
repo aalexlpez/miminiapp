@@ -45,16 +45,27 @@ import {
   loadPhoto,
   PhotoError,
   releasePhoto,
+  rotatePhoto,
   type LoadedPhoto,
   type PhotoProblem,
 } from './browser/image';
 import { asIsSize, shrink, type ShrinkOutcome } from './browser/shrink';
 import type { MinifotoLabels } from './i18n/es';
 
+/** A page that can be passed on: the miniapp or the whole site. */
+export interface ShareLink {
+  readonly title: string;
+  readonly text: string;
+  readonly path: string;
+}
+
 export interface AppProps {
   readonly locale: Locale;
   readonly labels: MinifotoLabels;
+  readonly links: { readonly app: ShareLink; readonly site: ShareLink };
 }
+
+type LinkNote = { readonly copied: boolean; readonly url: string };
 
 type Step = 0 | 1 | 2;
 
@@ -157,7 +168,7 @@ function CheckIcon() {
   );
 }
 
-export default function App({ locale, labels }: AppProps) {
+export default function App({ locale, labels, links }: AppProps) {
   const wide = useWide();
   const [step, setStep] = useState<Step>(0);
   const [photo, setPhoto] = useState<LoadedPhoto>();
@@ -171,8 +182,12 @@ export default function App({ locale, labels }: AppProps) {
   const [dragging, setDragging] = useState(false);
   const [canShareFiles, setCanShareFiles] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [rotating, setRotating] = useState(false);
+  const [savedUrl, setSavedUrl] = useState<string>();
+  const [linkNote, setLinkNote] = useState<LinkNote>();
   const input = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const afterSaveRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<LoadedPhoto>(undefined);
   const resultUrl = useRef<string>(undefined);
   const lastShown = useRef<number>(undefined);
@@ -198,6 +213,7 @@ export default function App({ locale, labels }: AppProps) {
   // With no complete requirement there is nothing to show, whatever ran last.
   const result: Result = runnable ? stored : { kind: 'idle' };
   const ready = result.kind === 'ready' ? result : undefined;
+  const saved = ready !== undefined && savedUrl === ready.url;
 
   /* ---- Opening a photo ---- */
 
@@ -231,6 +247,29 @@ export default function App({ locale, labels }: AppProps) {
     },
     [revokeResult],
   );
+
+  // A quarter turn to the right, before the frame, which starts centred again.
+  const rotate = async () => {
+    const current = photoRef.current;
+    if (!current || rotating) return;
+    setRotating(true);
+    try {
+      const turned = await rotatePhoto(current);
+      if (photoRef.current !== current) {
+        releasePhoto(turned);
+        return;
+      }
+      photoRef.current = turned;
+      lastShown.current = undefined;
+      setPhoto(turned);
+      setView(centredView);
+      releasePhoto(current);
+    } catch {
+      // The photo stays as it was.
+    } finally {
+      setRotating(false);
+    }
+  };
 
   const another = () => {
     releasePhoto(photoRef.current);
@@ -355,6 +394,45 @@ export default function App({ locale, labels }: AppProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photo, limit, sizeKey, cropKey, runnable, attempt]);
+
+  /* ---- After saving ---- */
+
+  const save = () => {
+    if (!ready) return;
+    setSavedUrl(ready.url);
+    setLinkNote(undefined);
+  };
+
+  // Only the page is shared, never the photo; without a share sheet the
+  // link is copied, or shown to copy by hand.
+  const shareLink = async (link: ShareLink) => {
+    const url = new URL(link.path, location.origin).href;
+    const data = { title: link.title, text: link.text, url };
+    setLinkNote(undefined);
+    if (
+      typeof navigator.share === 'function' &&
+      (typeof navigator.canShare !== 'function' || navigator.canShare(data))
+    ) {
+      await navigator.share(data).catch(() => {
+        // Cancelling the share sheet is not an error.
+      });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkNote({ copied: true, url });
+    } catch {
+      setLinkNote({ copied: false, url });
+    }
+  };
+
+  useEffect(() => {
+    if (!saved || wide) return;
+    afterSaveRef.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: reducedMotion() ? 'instant' : 'smooth',
+    });
+  }, [saved, wide]);
 
   /* ---- Steps on a phone ---- */
 
@@ -530,7 +608,22 @@ export default function App({ locale, labels }: AppProps) {
           <img src={photo.url} alt={labels.photoLabel} />
         </div>
       )}
-      <p className="mf-photo-info">{photoInfo}</p>
+      <div className="mf-photo-bar">
+        <p className="mf-photo-info">{photoInfo}</p>
+        <button
+          type="button"
+          className="mf-button mf-quiet mf-small"
+          aria-label={labels.rotateLabel}
+          title={labels.rotateLabel}
+          disabled={rotating}
+          onClick={() => void rotate()}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M13 7.5A5 5 0 1 1 11.2 4M11.5 1.5V4.5H8.5" />
+          </svg>
+          {labels.rotate}
+        </button>
+      </div>
       {hidden && (
         <p className="mf-hidden">
           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -826,6 +919,7 @@ export default function App({ locale, labels }: AppProps) {
         className="mf-button mf-primary"
         href={ready.url}
         download={labels.fileName}
+        onClick={save}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
@@ -924,6 +1018,36 @@ export default function App({ locale, labels }: AppProps) {
     />
   );
 
+  const afterSave = saved && (
+    <div className="mf-after-save" ref={afterSaveRef}>
+      <p className="mf-after-save-title">{labels.afterSave}</p>
+      <div className="mf-after-save-actions">
+        <button
+          type="button"
+          className="mf-button"
+          onClick={() => void shareLink(links.app)}
+        >
+          {labels.shareApp}
+        </button>
+        <button
+          type="button"
+          className="mf-button"
+          onClick={() => void shareLink(links.site)}
+        >
+          {labels.shareSite}
+        </button>
+      </div>
+      <p className="mf-copied" role="status">
+        {linkNote?.copied ? labels.linkCopied : ''}
+      </p>
+      {linkNote && !linkNote.copied && (
+        <p className="mf-manual-link">
+          {labels.linkManual} <span>{linkNote.url}</span>
+        </p>
+      )}
+    </div>
+  );
+
   const live = (
     <p className="mf-visually-hidden" aria-live="polite">
       {announcement}
@@ -943,6 +1067,7 @@ export default function App({ locale, labels }: AppProps) {
               {form}
               {outcome}
               {actions}
+              {afterSave}
               {compare}
             </>
           ) : (
@@ -1006,6 +1131,7 @@ export default function App({ locale, labels }: AppProps) {
               {stepTitles[2]}
             </h2>
             {outcome}
+            {afterSave}
             {compare}
             {ready && (
               <button
@@ -1060,6 +1186,7 @@ export default function App({ locale, labels }: AppProps) {
                 className="mf-button mf-primary"
                 href={ready.url}
                 download={labels.fileName}
+                onClick={save}
               >
                 {labels.save}
               </a>

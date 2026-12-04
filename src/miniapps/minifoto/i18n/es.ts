@@ -10,6 +10,8 @@ export const labels = {
   exampleName: 'ejemplo.jpg',
   opening: 'Abriendo la foto…',
   photoLabel: 'Tu foto',
+  rotate: 'Girar',
+  rotateLabel: 'Girar la foto a la derecha',
   photoInfo: '{size} · {width} × {height}',
   /** Keyed by what the photo carries: l(ocation), d(ate), v (device). */
   hidden: {
@@ -101,6 +103,11 @@ export const labels = {
   share: 'Compartir',
   another: 'Otra foto',
   fileName: 'minifoto.jpg',
+  afterSave: '¿Alguien más necesita reducir una foto?',
+  shareApp: 'Compartir Minifoto',
+  shareSite: 'Compartir MiMiniApp',
+  linkCopied: 'Enlace copiado.',
+  linkManual: 'Copia este enlace:',
   announce: 'Foto lista: {size}, {width} por {height}.',
   errors: {
     heic: 'Este navegador no abre fotos HEIC del iPhone. Ábrela en Safari, o en el iPhone elige “Más compatible” en Configuración › Cámara › Formatos.',

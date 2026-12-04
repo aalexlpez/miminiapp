@@ -346,6 +346,63 @@
 .mf-crop-tools {
   justify-content: center;
 }
+.mf-photo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+}
+.mf-small {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.9375rem;
+}
+.mf-after-save {
+  /* Clear of the sticky step bar and of the sticky actions below. */
+  scroll-margin-block: 5.5rem 6rem;
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: 1rem;
+  background: var(--color-panel);
+}
+.mf-after-save-title {
+  font-family: var(--font-heading);
+  font-weight: 650;
+}
+.mf-after-save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mf-after-save-actions > .mf-button {
+  flex: 1 1 12rem;
+}
+.mf-copied {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.mf-copied:empty {
+  margin: 0;
+}
+.mf-manual-link span {
+  user-select: all;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mf-after-save {
+    animation: mf-rise 320ms var(--mf-ease) both;
+  }
+}
+@keyframes mf-rise {
+  from {
+    transform: translateY(0.5rem);
+    opacity: 0;
+  }
+}
 .mf-photo-info {
   font-family: var(--font-heading);
   font-size: 0.9375rem;
@@ -638,8 +695,7 @@
   display: none;
 }
 .mf-segments {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   border: 1px solid var(--color-control-border);
   border-radius: var(--radius-control);
   padding: 0.1875rem;
@@ -648,6 +704,7 @@
 .mf-segment {
   position: relative;
   display: grid;
+  flex: 1 1 auto;
 }
 .mf-segment input {
   position: absolute;
@@ -661,10 +718,18 @@
   place-items: center;
   min-height: 2.5rem;
   border-radius: calc(var(--radius-control) - 0.1875rem);
-  padding: 0.25rem 0.5rem;
-  font-size: 0.9375rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-align: center;
+  /* One line each, as the owner asked: «En centímetros». */
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .mf-segment span {
+    padding-inline: 0.375rem;
+    font-size: 0.8125rem;
+  }
 }
 .mf-segment input:checked + span {
   background: var(--color-brand);
