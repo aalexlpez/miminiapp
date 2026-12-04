@@ -1,0 +1,277 @@
+# MF-01 · Minifoto
+
+## Control
+
+* **Estado:** `Borrador`
+* **ID del plan:** MF-01.
+* **Rama de trabajo estable:** `feature/mf01-minifoto`. Se crea desde `staging` actualizado una vez fusionada la [PR #62](https://github.com/aalexlpez/miminiapp/pull/62), que contiene la definición, las aprobaciones y este plan.
+* **Iteración actual:** I1, pendiente de iniciar.
+* **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
+* **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `minifoto`.
+* **Creado / última actualización:** 2026-12-04 / 2026-12-04.
+* **Dependencias / bloqueos de inicio:**
+  - La aprobación y la autorización de este plan.
+  - La fusión de la PR #62 en `staging`, por indicación del propietario.
+  - No depende de otros planes abiertos ni modifica Plan B, Receta a medida ni Sopesa.
+
+## Objetivo y resultado esperado
+
+Entregar Minifoto / Photo Shrinker en ES/EN según la [experiencia v01](../../product-specs/minifoto-experiencia.md) y la [ficha v01](../../product-specs/minifoto.md). La persona:
+
+1. elige una foto;
+2. escribe el peso máximo que le pide el formulario y, si quiere, una medida;
+3. se lleva una copia en JPG que cumple, sin datos ocultos y sin que la foto salga de su dispositivo.
+
+El momento principal es el peso que baja. El propietario aprueba la dirección visual sobre un prototipo antes de completar el resto, como en Sopesa.
+
+## Alcance
+
+* Módulo nuevo en `src/miniapps/minifoto/`:
+  - dominio puro en `domain/`;
+  - interfaz con React (`App.tsx` y componentes);
+  - estilos;
+  - textos ES/EN con paridad;
+  - punto de entrada `entry.astro`.
+* Registro en `src/miniapps/registry.ts`, con descriptor `productivity` (D-M1), `presentation: 'focused'` e icono propio en `public/brand/minifoto/`.
+* Estado `draft` hasta que se autorice el alta en el catálogo de staging (I3).
+* Diccionario de Minifoto en `tests/unit/spanish-variant.test.ts`.
+* Fotos de prueba sintéticas y pequeñas en `tests/fixtures/minifoto/`, nunca de personas reales. Las fotos grandes (48 MP, más de 50 MB) se generan durante la prueba y no se guardan.
+* Pruebas de dominio, componentes y E2E; capturas y videos cortos para la revisión del propietario.
+
+## Exclusiones relevantes
+
+* Todo lo excluido en la ficha:
+  - fondos, caras y retoques;
+  - varias fotos y PDF;
+  - salida PNG o WebP (D-M2);
+  - requisitos por país (D-M3);
+  - mostrar coordenadas (D-M4);
+  - guardar la foto o el requisito.
+* Producción.
+* Cambios en la plataforma, el catálogo, otras miniapps, tokens o fuentes, salvo el registro de la miniapp.
+* Dependencias nuevas, *service worker* y automatizaciones.
+* El merge, que es humano.
+
+## Decisiones aprobadas aplicables
+
+* ADR-MMA-001/002/003/005/006/008/011/015/016: stack, procesamiento local, aislamiento de módulos, herramientas, catálogo e idiomas.
+* ADR-MMA-017/019/022/023/025: identidad, apariencia, estándar frontend, marco `focused` e icono local.
+* **ADR-MMA-028**, aprobada el 2026-12-04, con sus tres precisiones:
+  - «sin conexión» significa con la página ya abierta, con todo el código cargado con ella y sin *service worker*;
+  - 1 KB = 1000 bytes;
+  - el *worker* se decide midiendo en I1.
+* Experiencia v01 con D-M1 a D-M5 y ficha v01, aprobadas el 2026-12-04 («vale, acepto todo lo que propones»).
+* Circuito de entrega según ADR-MMA-004/009/014, PROD-03 y la [norma de idioma](../../standards/LANGUAGE.md).
+* FRONTEND FE-Q04/FE-Q05/FE-M06 y H-008, para las skills Impeccable y Web Design Guidelines.
+* H-005 (regresión final), H-007 (una rama, commits por iteración) y H-009 (coordinación de agentes).
+
+## Cuestiones pendientes
+
+| # | Cuestión | Propuesta | Bloquea |
+| --- | --- | --- | --- |
+| Q1 | Aprobación visual del prototipo. | Parada al final de I1 con capturas y videos. Si el propietario quiere verlo en la web, se publica en `staging` como `draft`, como en SP-02, solo por su indicación y con `npm run verify` en verde. | I2 |
+| Q2 | ¿*Worker* con `OffscreenCanvas` o hilo principal? | Se decide en I1 midiendo con CPU 4× los presupuestos de la ficha. Si el hilo principal cumple, no hay *worker*. La medición y la decisión se registran en Progreso. Cualquiera de las dos opciones está cubierta por ADR-MMA-028. | I2 |
+| Q3 | Tamaño del ejemplo (D-M5). | Se mide su generación en I1. Si impide llegar a «Lista» en menos de 10 s, se reduce a unos 3000 × 2250, como prevé D-M5. | — |
+| Q4 | Alta en el catálogo de staging (`status: 'published'` con `publishedAt`). | Se pide junto con la autorización de este plan. Sin ella, Minifoto se entrega como `draft` y el alta queda para una indicación posterior. | El alta, en I3 |
+| Q5 | Fotos reales de un Android y un iPhone (MF-10). | Las aporta el propietario cuando pueda. Se revisan en local y nunca se guardan en el repositorio. Si no es posible, MF-10 queda como límite declarado. | Solo MF-10 |
+| Q6 | Icono. | Lo prepara el agente con la familia de siluetas; el propietario puede sustituirlo (experiencia §7.2). | — |
+
+## Método de diseño
+
+* **Impeccable** con la adaptación local de H-008, en modo Operate.
+  - El motor se prepara con `.agents/skills/impeccable/scripts/miminiapp-impeccable prepare`, verificado por SHA-256.
+  - En la ejecución:
+    - *craft-floor* antes de cada edición de interfaz;
+    - el detector sobre lo cambiado;
+    - *animate* para el contrato del peso que baja;
+    - *polish* y *audit* en I4.
+  - El contrato de dirección vive en la experiencia v01 (§3–§9). La adaptación local no autoriza crear PRODUCT.md, DESIGN.md ni briefs.
+* **Revisión de un solo contexto, no independiente.** La adaptación no autoriza los subagentes de revisión de Impeccable.
+* **Web Design Guidelines** revisa la implementación con el snapshot local de reglas.
+
+## Cadencia
+
+Cada iteración termina con su verificación local y un commit `tipo(MF-01/Ix): descripción en inglés`.
+
+1. **I1 se detiene en un punto de revisión humana.** Se envían al propietario capturas y videos del prototipo, y se espera su aprobación visual.
+2. Con esa aprobación, I2 a I5 avanzan seguidas, mientras se cumplan sus condiciones de salida y no aparezca una decisión nueva.
+3. Al final de I5 se abre una sola PR hacia `staging`. Se fusiona cuando el propietario lo indique y se espera a que termine el despliegue.
+
+## Trabajo previsto
+
+### I1 · Prototipo navegable de la dirección
+
+* **Entrada.**
+  - Plan autorizado y PR #62 fusionada.
+  - Rama creada desde `staging`.
+  - Base registrada por SHA, con `npm run verify` en verde.
+* **Trabajo.**
+  - Módulo `minifoto` como `draft`, con los tres pasos de la experiencia (§6) en celular y computadora:
+    - elegir foto, también con el ejemplo;
+    - peso con atajos y medida plegada;
+    - «Lista», con el antes y el después.
+  - Núcleo real del cálculo para que las cifras del prototipo sean verdaderas:
+    - decodificación con la orientación correcta;
+    - límite de 16 MP;
+    - búsqueda binaria de calidad entre 0,30 y 0,95 con un máximo de 8 codificaciones;
+    - reducción en «Como está».
+    - El dominio recibe el codificador inyectado, para probarlo sin navegador.
+  - Ejemplo generado con semilla fija y su bloque Exif ficticio (D-M5).
+  - Detección de la presencia de datos ocultos, en su forma mínima.
+  - Encuadre básico con dedo y ratón.
+  - El peso que baja: número y barra de coral a lima en menos de 800 ms, y su variante con movimiento reducido.
+  - Claro y oscuro.
+  - Mediciones en Chromium con CPU 4×, para resolver Q2 y Q3:
+    - generación del ejemplo;
+    - apertura de una foto de 12 MP;
+    - resultado de 600 × 600 y a tamaño completo;
+    - tareas largas durante el encuadre.
+  - Detector de Impeccable sobre lo cambiado.
+* **Salida.**
+  - Capturas a 393 × 851 y 1440 × 900 de cada paso, en claro y oscuro (ES, y EN en uno).
+  - Un video corto del recorrido con el ejemplo, en movimiento normal y reducido.
+  - Mediciones con la decisión de Q2 y Q3.
+  - Pruebas unitarias de la búsqueda de calidad y de la reducción, con un codificador simulado.
+  - Las pruebas existentes siguen pasando.
+  - **Parada:** el propietario aprueba la dirección o pide cambios, que se hacen en I1.
+
+### I2 · Dominio y cálculo completos
+
+* **Entrada.** Prototipo aprobado.
+* **Trabajo.** El contrato de cálculo completo de la ficha:
+  - conversión de centímetros a píxeles (`round(cm ÷ 2,54 × ppp)`, de 72 a 600 ppp);
+  - geometría del encuadre (proporción, zoom de 1× a 5×, nunca fuera de la foto, «Centrar»);
+  - escalado por pasos de mitad;
+  - transparencias sobre blanco;
+  - «No cabe»:
+    - con medida fijada, no se entrega archivo y se propone la mayor medida con la misma proporción que cabe;
+    - en «Como está», se reduce con el factor `0,9 × √(límite ÷ obtenido)` y un mínimo de 320 px;
+  - aviso de calidad baja por debajo de 0,50;
+  - comprobación final: los bytes no superan el límite y, al volver a decodificar, las dimensiones son las esperadas;
+  - recálculo tras 250 ms, descartando el cálculo anterior;
+  - *worker*, si Q2 lo decidió.
+  - Lector Exif propio y acotado: primeros 256 KB y presencia de GPS, `DateTimeOriginal`/`DateTime` y `Make`/`Model`. Un bloque dañado se ignora.
+* **Salida.**
+  - Pruebas unitarias de tabla con expectativas calculadas aparte: 2,5 × 3 cm → 295 × 354 px, encuadres en los bordes, factor de reducción, propuesta de medida y lector Exif con fotos de prueba válidas, dañadas y truncadas.
+  - E2E en Chromium con codificación real (MF-01):
+    - una colección de fotos de distintos tamaños, formatos y orientaciones, con límites de 20 a 2000 KB;
+    - cada resultado ≤ límite en bytes y redecodificado con sus dimensiones;
+    - sin bloques Exif, XMP ni IPTC en los bytes de salida.
+  - Cubre MF-01, MF-02, MF-04 y el dominio de MF-03.
+
+### I3 · Recorrido completo, salidas y catálogo
+
+* **Entrada.** I2 completada.
+* **Trabajo.**
+  - Todos los estados de la ficha y los momentos difíciles de la experiencia (§10):
+    - errores junto al campo;
+    - HEIC no admitido;
+    - archivos que no son imagen, dañados o de más de 50 MB;
+    - fotos de más de 16 MP;
+    - arrastrar y pegar en la computadora.
+  - Encuadre completo: pellizco, rueda, botones, flechas, `+`/`-` y «Centrar».
+  - «Guardar foto» con el nombre por idioma.
+  - «Compartir» solo con `navigator.canShare({ files })`; cancelar no muestra error.
+  - «Otra foto», que conserva el requisito y libera la anterior.
+  - Privacidad: sin almacenamiento, `blob:` liberados, nada en la URL, el título ni el registro, y uso sin conexión tras cargar.
+  - Teclado completo y anuncio accesible al terminar.
+  - Pie de privacidad.
+  - Icono, metadatos de la página y registro.
+  - `published` con `publishedAt` solo si Q4 está autorizado.
+  - Diccionario en la prueba de español neutro.
+* **Salida.**
+  - Componentes y E2E ES/EN con toque y teclado (MF-03, MF-05, MF-06, MF-07, MF-08), entre ellos:
+    - descarga real;
+    - menú nativo simulado;
+    - registro de red vacío;
+    - almacenamiento inspeccionado;
+    - navegador desconectado;
+    - foto de 48 MP medida en tiempo y memoria.
+  - Catálogo, si se autorizó, y ambas rutas en el build.
+  - `npm run verify` en verde.
+  - Revisión de MF-10 con las fotos del propietario, si las ha aportado.
+
+### I4 · Movimiento, rendimiento y acabado
+
+* **Entrada.** I3 completada.
+* **Trabajo.**
+  - Contrato de movimiento completo, solo con `transform` y `opacity`:
+    - paso 280 ms;
+    - encuadre 160 ms;
+    - peso que baja en menos de 800 ms.
+  - Interrupción y variante reducida.
+  - Presupuestos de rendimiento con CPU 4×: abrir 12 MP en menos de 1 s, 600 × 600 en menos de 1,5 s, tamaño completo en menos de 3 s, y sin tareas largas de más de 200 ms durante el encuadre.
+  - «Reduciendo…» solo si tarda más de 400 ms.
+  - Pase de Impeccable *polish* y *audit*, y revisión con Web Design Guidelines.
+* **Salida.**
+  - MF-09 con evidencia: duraciones, ausencia de saltos de diseño, perfil con CPU 4×, áreas táctiles de 48 px y axe en ambos temas.
+  - Videos en movimiento normal y reducido.
+  - Hallazgos corregidos o declarados.
+
+### I5 · Regresión y análisis final
+
+* **Entrada.** I1–I4 completadas, candidato identificado por SHA y rama sincronizada desde `staging`.
+* **Trabajo.**
+  - Contrastar el candidato con MF-01 a MF-11 y con la experiencia v01, incluida la prueba de los 10 segundos con el ejemplo.
+  - Revisar el diff completo, Plan B, Receta a medida, Sopesa, el catálogo, la página 404 y la carga aislada del módulo.
+  - Medir el peso propio y total servido frente a la base.
+  - Axe en ES y EN, ambos temas y movimiento reducido.
+  - Revisar los textos contra la norma de idioma.
+  - Revisar la privacidad sobre el diff: ninguna petición, ningún almacenamiento y ninguna dirección `blob:` sin liberar.
+  - `npm run verify` final y PR a `staging`.
+* **Salida.**
+  - Criterios trazados a evidencia, hallazgos y límites.
+  - Capturas mínimas en `docs/review/mf01-i5/`.
+  - Tras el merge humano, confirmar el despliegue y pasar a `Verificado` para la aceptación del propietario.
+
+## Entorno y herramientas
+
+* Node 24 de `/opt/node24/bin` y Chromium de Playwright, con datos y fotos sintéticos.
+* Comandos:
+  - `npm run test:unit`, `npm run test:components` y `npm run test:e2e`, según la iteración;
+  - `npm run test:integration` para el aislamiento;
+  - `npm run verify` en I3–I5.
+* `npm run verify` tarda unos 6 minutos; no se edita código mientras corre.
+* Antes de las E2E se cierra cualquier vista previa con `pkill -f "astro.mjs preview"`, porque Playwright necesita el puerto 4321.
+* La codificación JPG real solo existe en el navegador. Por eso:
+  - el dominio se prueba con un codificador simulado en las unitarias;
+  - el contrato de bytes y dimensiones (MF-01, MF-04) se prueba en E2E con Chromium.
+* Motor de Impeccable fijado y verificado por SHA-256 en `.local/skills/impeccable`, con el lanzador local.
+* Los dispositivos físicos y los lectores de pantalla requieren al propietario. Incluye Safari en iPhone (límite de Canvas, HEIC, compartir) y Chrome en Android. Si no se prueban, quedan declarados como pendientes.
+
+## Criterios de aceptación
+
+MF-01 a MF-11 de la [ficha v01](../../product-specs/minifoto.md#aceptación-y-evidencia), y los indicadores de la experiencia (§16) que se pueden comprobar sin personas externas.
+
+## Riesgos y recuperación
+
+* **Diferencias entre navegadores al codificar JPG.**
+  - Riesgo: el mismo ajuste de calidad da tamaños distintos en Chromium, Safari y Firefox.
+  - Respuesta: el contrato se basa en comprobar los bytes reales de cada resultado y no en tablas fijas. Ningún archivo que supere el límite se entrega en ningún navegador.
+* **Memoria y límite de Canvas en iPhone.**
+  - Riesgo: fotos grandes que superen la memoria o el límite de Canvas.
+  - Respuesta: el límite de 16 MP se aplica al abrir. La foto de 48 MP se mide en I3. Safari real queda pendiente de la revisión del propietario.
+* **Que el peso que baja no se entienda.** El punto de parada de I1 existe para eso: la dirección se aprueba sobre algo visible antes de invertir en estados y pruebas.
+* **Rendimiento del cálculo en celulares modestos.** Si el hilo principal no cumple, se añade el *worker* (Q2) sin cambiar el resto.
+* **Rollback.**
+  - La miniapp es un módulo aislado: retirarla es quitar su entrada del registro o revertir el merge.
+  - No toca datos persistentes, y producción no cambia en este plan.
+
+## Punto de parada
+
+Dos paradas:
+
+1. Tras I1, la aprobación visual del propietario.
+2. Tras I5, la PR con la evidencia. El propietario decide el merge, revisa staging y acepta el resultado.
+
+## Progreso
+
+| Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
+| --- | --- | --- | --- | --- |
+| I1 · Prototipo | — | — | — | Aprobación y autorización del plan; fusión de la PR #62. |
+
+## Historial de estado
+
+| Fecha | Estado | Actor | Evidencia o motivo |
+| --- | --- | --- | --- |
+| 2026-12-04 | `Borrador` | Propietario / Claude Code | El propietario aprueba la experiencia v01, la ficha v01, ADR-MMA-028 y D-M1 a D-M5 («vale, acepto todo lo que propones») y había pedido preparar el ExecPlan con el formato de SP-02, empezando por un prototipo para su aprobación visual. Pendiente de su aprobación y autorización. |
