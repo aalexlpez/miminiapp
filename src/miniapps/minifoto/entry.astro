@@ -1,0 +1,32 @@
+---
+import { getCommon } from '../../i18n/common';
+import { homePath, miniappPath, type Locale } from '../../lib/locales';
+import { validateTranslationParity } from '../../i18n/validation';
+import App from './App';
+import * as en from './i18n/en';
+import * as es from './i18n/es';
+import { metadata } from './metadata';
+import styles from './app.css?inline';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+validateTranslationParity(es.labels, en.labels);
+const { labels } = { es, en }[locale];
+const site = getCommon(locale).meta;
+// Only the page is shared, never the photo (ficha, «Compartir Minifoto o MiMiniApp»).
+const links = {
+  app: {
+    title: metadata.copy[locale].title,
+    text: metadata.copy[locale].description,
+    path: miniappPath(locale, metadata.slug),
+  },
+  site: { title: site.title, text: site.description, path: homePath(locale) },
+};
+---
+
+<style is:inline set:html={styles} />
+<App client:load locale={locale} labels={labels} links={links} />
+<noscript>
+  <p>{labels.noscript}</p>
+</noscript>

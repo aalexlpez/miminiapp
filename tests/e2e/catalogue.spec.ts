@@ -318,7 +318,7 @@ test('icons breathe only while seen and stop with the pause button', async ({
   await page.goto('/es/');
   const icons = page.locator('.catalogue-card [data-motion="app-icon"]');
   await page.locator('#catalogo').scrollIntoViewIfNeeded();
-  const animated = icons.locator('.icon-beam, .icon-wave, img');
+  const animated = icons.locator('.icon-beam, .icon-wave, .icon-shrink, img');
   await expect(animated).toHaveCount(published.length);
   for (const part of await animated.all())
     await expect(part).not.toHaveCSS('animation-name', 'none');

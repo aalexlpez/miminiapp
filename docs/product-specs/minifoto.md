@@ -2,6 +2,8 @@
 
 **Ficha v01 · `Aprobada` · 4 de diciembre de 2026.** Contrato funcional preparado por el agente (Claude Code) a petición del propietario, a partir de la [definición de experiencia v01](minifoto-experiencia.md). Fija entradas, cálculo, salidas, privacidad y criterios de prueba. Incluye ADR-MMA-028 y las decisiones D-M1 a D-M5 de la experiencia. El propietario la aprueba el mismo día con «vale, acepto todo lo que propones», junto con la experiencia v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 tal como se recomiendan. La aprobación no autoriza implementación: eso corresponde al ExecPlan [MF-01](../exec-plans/active/MF-01-minifoto.md).
 
+**Enmienda del 2026-12-04 (MF-01/I1).** Al revisar el prototipo, el propietario pide tres cambios: «Estos recuadros que sean de una sola línea (En centimetro)», «Luego de guardar foto mostrar opciones de compartir la app o la web» y «Creo que también hay que agregar la opción de girar la foto por si se sube en orientación equivocada». Se incorporan como **Girar** (entradas) y **Compartir Minifoto o MiMiniApp** (salidas), y amplían MF-02 y MF-07. Siguen ADR-MMA-028: el giro ocurre con Canvas en el navegador y el enlace que se comparte no lleva ningún dato de la foto.
+
 Si esta ficha y la definición de experiencia difieren en un cálculo, un límite o un dato, prevalece esta ficha. En tono, voz y lenguaje visual prevalece la experiencia.
 
 ## Identificación y propósito
@@ -30,6 +32,7 @@ Si esta ficha y la definición de experiencia difieren en un cálculo, un límit
 | Medida: «En píxeles» | Ancho × alto, enteros de 16 a 8000. |
 | Medida: «En centímetros» | Ancho × alto de 0,5 a 30 cm, con un decimal, a 300 píxeles por pulgada (editable de 72 a 600). Conversión: `px = round(cm ÷ 2,54 × ppp)`. 2,5 × 3 cm a 300 ppp son 295 × 354 px. |
 | Atajos de medida (D-M3) | «Cuadrada» (lado a elegir, 600 por defecto), «Tamaño carné 2,5 × 3 cm», «Pasaporte común 3,5 × 4,5 cm». Cada uno, con la nota «Confirma la medida que pide tu trámite». |
+| Girar | Botón «Girar» junto a la foto: la gira 90° a la derecha cada vez. Sirve para una foto que quedó de lado; se aplica antes del encuadre, que vuelve a centrarse. La medida mostrada pasa a la girada. |
 | Encuadre | Si la medida tiene otra proporción, un rectángulo con esa proporción sobre la foto. Al principio, el más grande posible y centrado. Se mueve con el dedo o el ratón, se acerca con pellizco, rueda o botones (de 1× a 5×) y funciona con flechas, `+` y `-`. Nunca sale de la foto. «Centrar» lo restablece. |
 
 Las entradas inválidas (vacío, fuera de rango, texto) muestran el error junto al campo y no recalculan.
@@ -62,6 +65,7 @@ Cambiar el peso, la medida o el encuadre recalcula solo, con una espera de 250 m
 | Guardar foto | Descarga `minifoto.jpg` (ES) o `photo-shrinker.jpg` (EN). |
 | Compartir | Solo si el navegador puede compartir ese archivo (`navigator.canShare({ files })`). Abre el menú nativo, para guardarla en la galería o enviarla. Cancelar no muestra error. |
 | Otra foto | Vuelve al primer paso conservando el requisito y libera la foto anterior. |
+| Compartir Minifoto o MiMiniApp | Tras «Guardar foto» aparece una invitación a pasar la herramienta: «Compartir Minifoto» y «Compartir MiMiniApp». Comparten solo el enlace de la página en el idioma actual (`/es/apps/minifoto/` o `/es/`), con su título y descripción; nunca la foto ni datos de ella. Usan el menú nativo si existe; si no, copian el enlace y lo confirman. Cancelar no muestra error. |
 
 ### Persistencia y privacidad
 
@@ -109,6 +113,8 @@ El recorrido, la voz, el movimiento y los momentos difíciles siguen la [experie
 | Requisito | ¿Cuánto puede pesar como máximo? · Medida · Como está · En píxeles · En centímetros | What's the maximum file size? · Dimensions · As is · In pixels · In centimeters |
 | Nota de atajos | Confirma la medida que pide tu trámite. | Check the dimensions your form asks for. |
 | Resultado | Lista · Pesa {n} % menos · Guardar foto · Compartir · Otra foto | Ready · {n}% smaller · Save photo · Share · Another photo |
+| Girar | Girar · Girar la foto a la derecha | Rotate · Rotate the photo to the right |
+| Tras guardar | ¿Alguien más necesita reducir una foto? · Compartir Minifoto · Compartir MiMiniApp · Enlace copiado | Know someone else who needs to shrink a photo? · Share Photo Shrinker · Share MiMiniApp · Link copied |
 | No cabe | Con {ancho} × {alto} no cabe en {límite} sin verse borrosa. ¿La hacemos de {ancho2} × {alto2}? | At {width} × {height} it won't fit in {limit} without blurring. Make it {width2} × {height2}? |
 | Error | No pudimos abrir este archivo como foto. Prueba con un JPG o PNG. | We couldn't open this file as a photo. Try a JPG or PNG. |
 
@@ -141,12 +147,12 @@ El recorrido, la voz, el movimiento y los momentos difíciles siguen la [experie
 | ID | Resultado verificable | Evidencia prevista |
 | --- | --- | --- |
 | MF-01 | El archivo final nunca supera el peso máximo y usa la mayor calidad que cabe dentro del rango. | Pruebas con un conjunto de fotos de distintos tamaños, formatos y orientaciones y límites de 20 a 2000 KB. Se comprueba el tamaño en bytes y se vuelve a decodificar cada resultado. |
-| MF-02 | Medidas en píxeles y centímetros exactas, encuadre con la proporción pedida, fotos giradas por la cámara derechas y transparencias sobre blanco. | Pruebas de dominio de conversión y encuadre; E2E con fotos de prueba que traen orientación Exif. |
+| MF-02 | Medidas en píxeles y centímetros exactas, encuadre con la proporción pedida, fotos giradas por la cámara derechas, «Girar» que gira 90° a la derecha y cambia la medida, y transparencias sobre blanco. | Pruebas de dominio de conversión y encuadre; E2E con fotos de prueba que traen orientación Exif. |
 | MF-03 | «No cabe»: con medida fijada no hay archivo y se propone una que cabe; en «Como está», se reduce y se dice; aviso de calidad baja. | Componentes y E2E ES/EN. |
 | MF-04 | Detecta ubicación, fecha y modelo en fotos de prueba y nunca muestra sus valores. El resultado no lleva bloques Exif, XMP ni IPTC. Un Exif dañado no rompe nada. | Pruebas del lector con fotos de prueba válidas y dañadas; análisis de bytes del resultado. |
 | MF-05 | Formatos admitidos, HEIC no admitido con su mensaje, archivos que no son imágenes, más de 50 MB, fotos de más de 16 MP reducidas sin bloquearse, y arrastrar o pegar en la computadora. | E2E ES/EN y medición de memoria y tiempo con una foto de 48 MP. |
 | MF-06 | Encuadre con dedo, pellizco, ratón y teclado, sin salir de la foto; «Centrar» lo restablece. | Componentes y E2E con toque y teclado. |
-| MF-07 | Guardar descarga el nombre correcto. Compartir aparece solo si se puede compartir el archivo, y cancelar no muestra error. | E2E con descarga real y menú nativo simulado. |
+| MF-07 | Guardar descarga el nombre correcto. Compartir aparece solo si se puede compartir el archivo, y cancelar no muestra error. Tras guardar, «Compartir Minifoto» y «Compartir MiMiniApp» comparten solo el enlace de la página, con menú nativo o copia. | E2E con descarga real y menú nativo simulado. |
 | MF-08 | Ninguna petición de red ni escritura en almacenamiento durante todo el recorrido. Nada en la URL ni en el título. Funciona sin conexión. Las direcciones temporales se liberan. | E2E con registro de red, inspección de almacenamiento y navegador desconectado. |
 | MF-09 | ES/EN completos; sin desplazamiento horizontal desde 320 px; axe en ambos temas; teclado; movimiento reducido; contrato de movimiento; áreas de 48 px; presupuestos de rendimiento con CPU 4×. | Capturas a 320/393/1440 px en claro y oscuro, axe, perfil y revisión del propietario. |
 | MF-10 | Fotos reales de al menos un Android y un iPhone dan un resultado que cumple y queda derecho. | Revisión manual con fotos que aporte el propietario, o límite declarado si no es posible. |
@@ -170,3 +176,4 @@ Queda por aprobar y autorizar el ExecPlan [MF-01](../exec-plans/active/MF-01-min
 | --- | --- | --- | --- |
 | 2026-12-04 | v01 `Propuesta` | Agente (Claude Code), a petición del propietario | El propietario elige la idea («Foto para trámite» con «Quita la ubicación de tus fotos») y el nombre (Minifoto / Photo Shrinker), y pide preparar la experiencia y la ficha. Pendiente de su revisión. |
 | 2026-12-04 | v01 `Aprobada` | Propietario | «vale, acepto todo lo que propones»: aprueba esta ficha, la experiencia v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 como se recomiendan. No autoriza implementación. |
+| 2026-12-04 | v01 `Aprobada`, enmendada | Propietario / Claude Code | Al revisar el prototipo de MF-01/I1, el propietario pide etiquetas de una sola línea, compartir la app o la web tras guardar y girar la foto. Se añaden «Girar» y «Compartir Minifoto o MiMiniApp», y se amplían MF-02 y MF-07. |

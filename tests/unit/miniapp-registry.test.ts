@@ -78,6 +78,13 @@ describe('explicit miniapp registry', () => {
         publishedAt: '2026-12-02',
         category: 'everyday',
       },
+      {
+        id: 'minifoto',
+        slug: 'minifoto',
+        status: 'published',
+        publishedAt: '2026-12-04',
+        category: 'productivity',
+      },
     ];
     expect(getPublishedMetadata(miniappRegistry)).toMatchObject(expected);
     expect(getMiniappPaths(miniappRegistry)).toEqual(
