@@ -3,7 +3,8 @@ import type { MiniappDescriptor } from '../../lib/miniapp-registry';
 export const metadata = {
   id: 'minifoto',
   slug: 'minifoto',
-  status: 'draft',
+  status: 'published',
+  publishedAt: '2026-12-04',
   category: 'productivity',
   presentation: 'focused',
   icon: '/brand/minifoto/icon.svg',

@@ -67,6 +67,20 @@ describe('requirement', () => {
     expect(centimetresToPixels(4.5, 300)).toBe(531);
   });
 
+  // Expectations worked out by hand: px = round(cm ÷ 2,54 × ppp).
+  it.each([
+    [2.5, 300, 295],
+    [3, 300, 354],
+    [3.5, 300, 413],
+    [4.5, 300, 531],
+    [2.5, 600, 591],
+    [3, 600, 709],
+    [5, 72, 142],
+    [30, 600, 7087],
+  ])('%s cm at %s ppp is %s px', (cm, ppi, px) => {
+    expect(centimetresToPixels(cm, ppi)).toBe(px);
+  });
+
   it('checks pixels, centimetres and ppp ranges', () => {
     expect(parsePixels('600')).toEqual({ ok: true, value: 600 });
     expect(parsePixels('600 px')).toEqual({ ok: true, value: 600 });
@@ -144,6 +158,49 @@ describe('geometry', () => {
       zoom: 1,
     });
   });
+
+  // A 2,5 × 3 cm frame on a 4000 × 3000 photo: 2500 × 3000 at 1×.
+  it.each([
+    ['centred', centredView, { x: 750, y: 0, width: 2500, height: 3000 }],
+    [
+      'far left',
+      { cx: -1, cy: 0.5, zoom: 1 },
+      { x: 0, y: 0, width: 2500, height: 3000 },
+    ],
+    [
+      'far right',
+      { cx: 2, cy: 0.5, zoom: 1 },
+      { x: 1500, y: 0, width: 2500, height: 3000 },
+    ],
+    [
+      '5× in the top-left corner',
+      { cx: 0, cy: 0, zoom: 5 },
+      { x: 0, y: 0, width: 500, height: 600 },
+    ],
+    [
+      '5× in the bottom-right corner',
+      { cx: 1, cy: 1, zoom: 5 },
+      { x: 3500, y: 2400, width: 500, height: 600 },
+    ],
+    [
+      'beyond 5×',
+      { cx: 0.5, cy: 0.5, zoom: 50 },
+      { x: 1750, y: 1200, width: 500, height: 600 },
+    ],
+  ] as const)(
+    'frames a portrait inside a landscape photo: %s',
+    (_name, view, rect) => {
+      const target = { width: 295, height: 354 };
+      const result = cropRect(photo, target, view);
+      expect(result.x).toBeCloseTo(rect.x, 6);
+      expect(result.y).toBeCloseTo(rect.y, 6);
+      // 295 × 354 is not exactly 5 : 6, so sizes follow the asked proportion.
+      expect(result.height).toBeCloseTo(rect.height, 6);
+      expect(result.width / result.height).toBeCloseTo(295 / 354, 6);
+      expect(result.x + result.width).toBeLessThanOrEqual(4000 + 1e-9);
+      expect(result.y + result.height).toBeLessThanOrEqual(3000 + 1e-9);
+    },
+  );
 
   it('halves step by step on large reductions', () => {
     expect(
@@ -262,9 +319,46 @@ describe('fit', () => {
     expect(result.kind).toBe('impossible');
   });
 
-  it('uses the ficha factor 0,9 × √(limit ÷ obtained)', () => {
-    expect(reductionFactor(200_000, 800_000)).toBeCloseTo(0.45);
-  });
+  it.each([
+    [200_000, 800_000, 0.45],
+    [100_000, 100_000, 0.9],
+    [50_000, 450_000, 0.3],
+    [20_000, 2_000_000, 0.09],
+  ])(
+    'uses the ficha factor 0,9 × √(%s ÷ %s) = %s',
+    (limit, obtained, factor) => {
+      expect(reductionFactor(limit, obtained)).toBeCloseTo(factor, 10);
+    },
+  );
+
+  it.each([
+    [{ width: 600, height: 600 }, 20_000],
+    [{ width: 295, height: 354 }, 10_000],
+    [{ width: 1920, height: 1080 }, 100_000],
+    [{ width: 413, height: 531 }, 15_000],
+  ])(
+    'proposes a size of %o that keeps the proportion and fits %s bytes',
+    async (size, limit) => {
+      const { encode } = fakeEncoder();
+      const result = await fitPhoto({
+        size,
+        fixed: true,
+        limitBytes: limit,
+        encode,
+      });
+      expect(result.kind).toBe('too-big');
+      if (result.kind !== 'too-big' || !result.proposal)
+        throw new Error('No proposal');
+      const { proposal } = result;
+      expect(proposal.width).toBeLessThan(size.width);
+      expect(
+        Math.abs(proposal.width / proposal.height - size.width / size.height),
+      ).toBeLessThan(2 / proposal.height);
+      expect(
+        (await encode(proposal, qualityRange.min)).bytes,
+      ).toBeLessThanOrEqual(limit);
+    },
+  );
 
   it('stops when a newer change cancels the run', async () => {
     const { encode } = fakeEncoder();
@@ -335,6 +429,49 @@ describe('hidden data', () => {
     });
     expect(hasMetadataBlocks(bareJpeg)).toBe(false);
     expect(readHiddenData(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toEqual({
+      location: false,
+      date: false,
+      device: false,
+    });
+  });
+
+  /** An APP2 block of `length` bytes, as cameras add for colour profiles. */
+  const filler = (length: number) => {
+    const out = new Uint8Array(length + 4);
+    out.set([0xff, 0xe2, (length + 2) >> 8, (length + 2) & 0xff]);
+    return out;
+  };
+  /** A little-endian Exif block with only the model, «Cam», inline. */
+  const littleEndianModel = new Uint8Array([
+    ...[0xff, 0xe1, 0x00, 0x22, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00],
+    ...[0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0x01, 0x00],
+    ...[0x10, 0x01, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00],
+    ...[0x43, 0x61, 0x6d, 0x00, 0x00, 0x00, 0x00, 0x00],
+  ]);
+
+  it('reads little-endian Exif as well as big-endian', () => {
+    const jpg = insertSegment(bareJpeg, littleEndianModel);
+    expect(readHiddenData(jpg)).toEqual({
+      location: false,
+      date: false,
+      device: true,
+    });
+    expect(hasMetadataBlocks(jpg)).toBe(true);
+  });
+
+  it('reads Exif after other blocks, but only within the first 256 KB', () => {
+    const near = insertSegment(
+      bareJpeg,
+      new Uint8Array([...filler(60_000), ...littleEndianModel]),
+    );
+    expect(readHiddenData(near).device).toBe(true);
+    const blocks = Array.from({ length: 5 }, () => [...filler(65_000)]).flat();
+    const far = insertSegment(
+      bareJpeg,
+      new Uint8Array([...blocks, ...littleEndianModel]),
+    );
+    expect(far.length).toBeGreaterThan(256 * 1024);
+    expect(readHiddenData(far)).toEqual({
       location: false,
       date: false,
       device: false,
