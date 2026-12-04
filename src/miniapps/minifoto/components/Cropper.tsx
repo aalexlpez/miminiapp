@@ -6,6 +6,7 @@
 import {
   useEffect,
   useRef,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
@@ -75,6 +76,8 @@ export function Cropper({
   });
   const rect = cropRect(source, target, view);
   const pct = (value: number, total: number) => `${(value / total) * 100}%`;
+  const centre = (value: number, total: number) =>
+    Number((value / total).toFixed(5));
 
   const setDragging = (on: boolean) => {
     if (!frame.current) return;
@@ -215,12 +218,14 @@ export function Cropper({
           tabIndex={0}
           aria-label={labels.frameLabel}
           aria-describedby="mf-frame-help"
-          style={{
-            left: pct(rect.x, source.width),
-            top: pct(rect.y, source.height),
-            width: pct(rect.width, source.width),
-            height: pct(rect.height, source.height),
-          }}
+          style={
+            {
+              '--mf-fx': centre(rect.x + rect.width / 2, source.width),
+              '--mf-fy': centre(rect.y + rect.height / 2, source.height),
+              width: pct(rect.width, source.width),
+              height: pct(rect.height, source.height),
+            } as CSSProperties
+          }
           onKeyDown={onKeyDown}
         >
           <span className="mf-frame-grid" aria-hidden="true" />

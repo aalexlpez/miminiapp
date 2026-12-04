@@ -117,8 +117,10 @@ describe('Cropper', () => {
 
   it('starts with the largest centred frame, described for the keyboard', () => {
     const { frame } = setup();
-    expect(frame.style.left).toBe('18.75%');
+    expect(frame.style.getPropertyValue('--mf-fx')).toBe('0.5');
+    expect(frame.style.getPropertyValue('--mf-fy')).toBe('0.5');
     expect(frame.style.width).toBe('62.5%');
+    expect(frame.style.height).toBe('100%');
     expect(frame).toHaveAttribute('tabindex', '0');
     expect(frame).toHaveAccessibleDescription(es.labels.frameHelp);
     expect(

@@ -283,6 +283,8 @@
 .mf-still,
 .mf-crop {
   position: relative;
+  /* The frame is placed in units of this box, so moving it is a transform. */
+  container-type: size;
   /* Scrolling still works over the photo; the page never zooms, a pinch does. */
   touch-action: pan-x pan-y;
   margin-inline: auto;
@@ -305,16 +307,20 @@
 }
 .mf-frame {
   position: absolute;
+  top: 0;
+  left: 0;
+  /* Centred on (--mf-fx, --mf-fy), fractions of the photo. Zooming keeps
+     the centre, so only moves animate, and only the transform. */
+  transform: translate(
+    calc(var(--mf-fx, 0.5) * 100cqw - 50%),
+    calc(var(--mf-fy, 0.5) * 100cqh - 50%)
+  );
   box-shadow: 0 0 0 100vmax color-mix(in srgb, #171421 55%, transparent);
   border: 2px solid #ffffff;
   border-radius: 2px;
   cursor: grab;
   touch-action: none;
-  transition:
-    left 160ms var(--mf-out),
-    top 160ms var(--mf-out),
-    width 160ms var(--mf-out),
-    height 160ms var(--mf-out);
+  transition: transform 160ms var(--mf-out);
 }
 .mf-frame[data-dragging] {
   cursor: grabbing;
@@ -356,7 +362,7 @@
   gap: 0.25rem 0.75rem;
 }
 .mf-small {
-  min-height: 2.5rem;
+  min-height: var(--mf-control);
   padding: 0.375rem 0.75rem;
   font-size: 0.9375rem;
 }
@@ -718,7 +724,7 @@
 .mf-segment span {
   display: grid;
   place-items: center;
-  min-height: 2.5rem;
+  min-height: 3rem;
   border-radius: calc(var(--radius-control) - 0.1875rem);
   padding: 0.25rem 0.625rem;
   font-size: 0.875rem;

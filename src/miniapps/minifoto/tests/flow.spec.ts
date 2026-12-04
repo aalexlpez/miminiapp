@@ -244,14 +244,16 @@ test('the frame moves with the keyboard, zooms with + and − and centres again'
   await expect(frame).toBeVisible();
   const style = () => frame.getAttribute('style');
   const centred = await style();
-  // 2,5 × 3 cm on 4000 × 3000: a 2500 × 3000 frame, 750 px from the left.
-  expect(centred).toContain('left: 18.75%');
+  // 2,5 × 3 cm on 4000 × 3000: a 2500 × 3000 frame in the middle.
+  expect(centred).toContain('--mf-fx: 0.5;');
+  expect(centred).toContain('width: 62.5%');
   await frame.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(frame).toHaveAttribute('style', /left: 20\.75%/);
+  await expect(frame).toHaveAttribute('style', /--mf-fx: 0\.52;/);
   for (let i = 0; i < 40; i += 1) await page.keyboard.press('Shift+ArrowRight');
-  // Never outside the photo: 1500 px is as far as it goes.
-  await expect(frame).toHaveAttribute('style', /left: 37\.5%/);
+  // Never outside the photo: its right edge stops at the photo's,
+  // so its centre at (1500 + 1250) ÷ 4000.
+  await expect(frame).toHaveAttribute('style', /--mf-fx: 0\.6875;/);
   await page.keyboard.press('+');
   await expect(frame).toHaveAttribute('style', /width: 50%/);
   for (let i = 0; i < 12; i += 1) await page.keyboard.press('+');
@@ -456,3 +458,28 @@ test('a 48 MP photo opens worked under 16 MP and still shrinks', async ({
   });
   await expect(page.getByRole('link', { name: es.labels.save })).toBeVisible();
 });
+
+for (const { locale, path, labels } of locales)
+  for (const colorScheme of ['light', 'dark'] as const)
+    test(`${locale}/${colorScheme}: every step passes axe with reduced motion`, async ({
+      page,
+      isMobile,
+    }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await open(page, path);
+      await axe(page);
+      await useExample(page, labels);
+      await page
+        .getByRole('button', { name: new RegExp(labels.measure) })
+        .click();
+      await page.getByRole('button', { name: labels.shortcuts.idCard }).click();
+      await page.getByRole('button', { name: '200 KB' }).click();
+      await axe(page);
+      if (isMobile)
+        await page.getByRole('button', { name: labels.reduce }).click();
+      await settled(page);
+      await page.getByRole('link', { name: labels.save }).click();
+      await expect(page.getByText(labels.afterSave)).toBeVisible();
+      await axe(page);
+      expect(await overflow(page)).toBe(0);
+    });
