@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `En curso`
+* **Estado:** `Verificado`
 * **ID del plan:** MF-01.
 * **Rama de trabajo estable:** `feature/mf01-minifoto`, creada el 2026-12-04 desde `docs/minifoto-definicion` (`a5c3cdb`), que es `staging` en `c12907b` más los tres commits de documentación de la [PR #62](https://github.com/aalexlpez/miminiapp/pull/62). El propietario prefiere desarrollar antes de fusionar ninguna PR; la rama se sincroniza desde `staging` antes de cada PR.
-* **Iteración actual:** I5 · Regresión y análisis final.
+* **Iteración actual:** I5 · Regresión y análisis final, terminada. Espera la aceptación del propietario.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `minifoto`.
 * **Creado / última actualización:** 2026-12-04 / 2026-12-04.
@@ -314,3 +314,4 @@ Dos paradas:
 | 2026-12-04 | `En curso` | Propietario | «Aprobado y autorizado»: aprueba el prototipo (Q1) y autoriza el alta en el catálogo de staging (Q4). Cierra I1 y empieza I2. Q7 (calidad baja en «Como está») queda sin aprobar. |
 | 2026-12-04 | `En curso` | Claude Code | I2–I5 completadas (`dae08d3`, `8349e5d`, `7579102`, `ed89513`). Candidato listo; la fusión a `staging` espera a que el propietario la indique. |
 | 2026-12-04 | `En curso` | Propietario / Claude Code | «Vamos a ello»: el propietario indica fusionar. La [PR #62](https://github.com/aalexlpez/miminiapp/pull/62) se fusiona en `staging` (`010e4d1`) y su despliegue termina en verde; la rama se sincroniza desde `staging` y se abre la PR de Minifoto. |
+| 2026-12-04 | `En curso` → `Verificado` | Claude Code | Con el check `quality` en verde, la [PR #63](https://github.com/aalexlpez/miminiapp/pull/63) se fusiona en `staging` (`4775783`) por la indicación del propietario («Fusiona para revisar»). El flujo «Staging» (ejecución 47331720782) pasa `prepare` y `remote-test`, que publica el Worker de staging y prueba la aplicación en vivo. Espera la aceptación del propietario; Q7 sigue sin aprobar y producción no está autorizada. |
