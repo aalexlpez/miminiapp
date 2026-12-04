@@ -1,0 +1,43 @@
+{
+  "purpose": "MF-01 I5: capturas mínimas de Minifoto para la revisión del propietario; build local con movimiento reducido y la foto de ejemplo generada en la página.",
+  "base": "c12907b",
+  "generator": "Playwright Chromium; móvil 393 × 851 a deviceScaleFactor 2 con toque, escritorio 1440 × 900 a 1; PNG cuantizados a 256 colores",
+  "files": [
+    {
+      "file": "pick-393-light-es.png",
+      "shows": "Elegir foto a 393 × 851, claro, ES: botón principal, ejemplo y promesa de privacidad.",
+      "bytes": 37716,
+      "sha256": "9819d41423bb5f56b7359b1c23dad510bd9d904270ee5d0a01f5b592ae99db8a"
+    },
+    {
+      "file": "frame-393-dark-es.png",
+      "shows": "Encuadre a 393 × 851, oscuro, ES: marco de 2,5 × 3 cm sobre la foto, zoom y «Girar».",
+      "bytes": 230807,
+      "sha256": "3ef1a7d1d3192dc762624d9ead7b371d282dbeebca479ce96303211a3a319c77"
+    },
+    {
+      "file": "ready-saved-393-light-es.png",
+      "shows": "Lista y guardada a 393 × 851, claro, ES: peso bajo el límite, comprobaciones y tarjeta para compartir Minifoto o MiMiniApp.",
+      "bytes": 99102,
+      "sha256": "18f3843c26328f18d8705750b1d37a97ec5f09899e765a710c162fcff35fc159"
+    },
+    {
+      "file": "ready-1440-light-es.png",
+      "shows": "Herramienta a 1440 × 900, claro, ES: foto con marco a la izquierda, ajustes y resultado a la derecha.",
+      "bytes": 272487,
+      "sha256": "f4559b31932af28a629e8ef66ce2f3583ead20f635e111fb373e2f69f02aa644"
+    },
+    {
+      "file": "ready-1440-dark-en.png",
+      "shows": "Herramienta a 1440 × 900, oscuro, EN: segmentos de una línea, «Rotate» y «Another photo» junto a la foto.",
+      "bytes": 210672,
+      "sha256": "23dd490e8f01cc424df22ecd1dd54335423884754b36cada7ba53ba9d4ed1642"
+    },
+    {
+      "file": "catalogue-row-393-light-es.png",
+      "shows": "Ficha de Minifoto en el catálogo a 393 px, claro, ES: insignia «Nueva» e icono animado.",
+      "bytes": 27909,
+      "sha256": "c9d47f43ac34d317a63eca4962b6e142653e21a6c9c353cc66ddc45931f95392"
+    }
+  ]
+}
