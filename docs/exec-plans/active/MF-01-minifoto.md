@@ -2,17 +2,15 @@
 
 ## Control
 
-* **Estado:** `Borrador`
+* **Estado:** `En curso`
 * **ID del plan:** MF-01.
-* **Rama de trabajo estable:** `feature/mf01-minifoto`. Se crea desde `staging` actualizado una vez fusionada la [PR #62](https://github.com/aalexlpez/miminiapp/pull/62), que contiene la definición, las aprobaciones y este plan.
-* **Iteración actual:** I1, pendiente de iniciar.
+* **Rama de trabajo estable:** `feature/mf01-minifoto`, creada el 2026-12-04 desde `docs/minifoto-definicion` (`a5c3cdb`), que es `staging` en `c12907b` más los tres commits de documentación de la [PR #62](https://github.com/aalexlpez/miminiapp/pull/62). El propietario prefiere desarrollar antes de fusionar ninguna PR; la rama se sincroniza desde `staging` antes de cada PR.
+* **Iteración actual:** I1 · Prototipo.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `minifoto`.
 * **Creado / última actualización:** 2026-12-04 / 2026-12-04.
-* **Dependencias / bloqueos de inicio:**
-  - La aprobación y la autorización de este plan.
-  - La fusión de la PR #62 en `staging`, por indicación del propietario.
-  - No depende de otros planes abiertos ni modifica Plan B, Receta a medida ni Sopesa.
+* **Dependencias / bloqueos de inicio:** ninguno. No depende de otros planes abiertos ni modifica Plan B, Receta a medida ni Sopesa. La [PR #49](https://github.com/aalexlpez/miminiapp/pull/49) (Cuentas claras, de Codex, en pausa) también propone un ADR-MMA-028; según H-009 conserva el número quien integra primero en `staging`.
+* **Autorización vigente:** el 2026-12-04 el propietario responde «si, apruebo y autorizo»: aprueba este plan y autoriza I1–I5. Pide desarrollar las iteraciones antes de fusionar ninguna PR y fusionar cuando haya un avance considerable, de una en una y esperando cada despliegue. El alta en el catálogo (Q4) sigue sin responder. Producción no está autorizada.
 
 ## Objetivo y resultado esperado
 
@@ -69,11 +67,11 @@ El momento principal es el peso que baja. El propietario aprueba la dirección v
 
 | # | Cuestión | Propuesta | Bloquea |
 | --- | --- | --- | --- |
-| Q1 | Aprobación visual del prototipo. | Parada al final de I1 con capturas y videos. Si el propietario quiere verlo en la web, se publica en `staging` como `draft`, como en SP-02, solo por su indicación y con `npm run verify` en verde. | I2 |
+| Q1 | Aprobación visual del prototipo. | Parada al final de I1 con capturas y videos de una compilación local temporal en la que Minifoto figura publicada; en la rama sigue como `draft`. La fusión a `staging` espera a que el propietario la indique. | I2 |
 | Q2 | ¿*Worker* con `OffscreenCanvas` o hilo principal? | Se decide en I1 midiendo con CPU 4× los presupuestos de la ficha. Si el hilo principal cumple, no hay *worker*. La medición y la decisión se registran en Progreso. Cualquiera de las dos opciones está cubierta por ADR-MMA-028. | I2 |
 | Q3 | Tamaño del ejemplo (D-M5). | Se mide su generación en I1. Si impide llegar a «Lista» en menos de 10 s, se reduce a unos 3000 × 2250, como prevé D-M5. | — |
 | Q4 | Alta en el catálogo de staging (`status: 'published'` con `publishedAt`). | Se pide junto con la autorización de este plan. Sin ella, Minifoto se entrega como `draft` y el alta queda para una indicación posterior. | El alta, en I3 |
-| Q5 | Fotos reales de un Android y un iPhone (MF-10). | Las aporta el propietario cuando pueda. Se revisan en local y nunca se guardan en el repositorio. Si no es posible, MF-10 queda como límite declarado. | Solo MF-10 |
+| Q5 | Fotos reales de un Android y un iPhone (MF-10). | Las aporta el propietario cuando pueda; el 2026-12-04 anuncia una de un Xiaomi Poco F5. Se revisan en local y nunca se guardan en el repositorio. Si no es posible, MF-10 queda como límite declarado. | Solo MF-10 |
 | Q6 | Icono. | Lo prepara el agente con la familia de siluetas; el propietario puede sustituirlo (experiencia §7.2). | — |
 
 ## Método de diseño
@@ -95,7 +93,7 @@ Cada iteración termina con su verificación local y un commit `tipo(MF-01/Ix): 
 
 1. **I1 se detiene en un punto de revisión humana.** Se envían al propietario capturas y videos del prototipo, y se espera su aprobación visual.
 2. Con esa aprobación, I2 a I5 avanzan seguidas, mientras se cumplan sus condiciones de salida y no aparezca una decisión nueva.
-3. Al final de I5 se abre una sola PR hacia `staging`. Se fusiona cuando el propietario lo indique y se espera a que termine el despliegue.
+3. No se fusiona ninguna PR hasta que el propietario lo indique, cuando haya un avance considerable (indicación del 2026-12-04). Las PR se fusionan de una en una y se espera a que termine cada despliegue a `staging`. La PR #62 puede fusionarse antes que la de este plan o quedar incluida en ella, según indique el propietario.
 
 ## Trabajo previsto
 
@@ -268,10 +266,12 @@ Dos paradas:
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo | — | — | — | Aprobación y autorización del plan; fusión de la PR #62. |
+| I1 · Prototipo | 2026-12-04 | — | En curso. | Aprobación visual del propietario. |
 
 ## Historial de estado
 
 | Fecha | Estado | Actor | Evidencia o motivo |
 | --- | --- | --- | --- |
 | 2026-12-04 | `Borrador` | Propietario / Claude Code | El propietario aprueba la experiencia v01, la ficha v01, ADR-MMA-028 y D-M1 a D-M5 («vale, acepto todo lo que propones») y había pedido preparar el ExecPlan con el formato de SP-02, empezando por un prototipo para su aprobación visual. Pendiente de su aprobación y autorización. |
+| 2026-12-04 | `Borrador` → `Autorizado` | Propietario | «si, apruebo y autorizo»: aprueba este plan y autoriza I1–I5. «Antes de fusionar ninguna PR, prefiero que comiences el desarrollo, las iteraciones, todo. Cuando tengas un avance considerable, empezamos a fusionar.» Anuncia una foto de un Xiaomi Poco F5 para MF-10. |
+| 2026-12-04 | `En curso` | Claude Code | Empieza I1 en `feature/mf01-minifoto`, creada desde `docs/minifoto-definicion` (`a5c3cdb`). |
