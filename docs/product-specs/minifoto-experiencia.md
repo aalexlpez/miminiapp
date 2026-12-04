@@ -92,7 +92,7 @@ En el celular, un paso por pantalla. En la computadora, los tres caben juntos: l
   * «En centímetros»: ancho × alto, por ejemplo 2,5 × 3, a 300 píxeles por pulgada.
   * Atajos genéricos: «Cuadrada», «Tamaño carné 2,5 × 3 cm», «Pasaporte común 3,5 × 4,5 cm». Ninguno dice ser el requisito oficial de un país.
 * Si la foto quedó de lado, **«Girar»** la gira 90° a la derecha cada vez (enmienda del 2026-12-04, a petición del propietario).
-* Si la medida cambia la proporción, aparece el **encuadre**: un marco sobre la foto que se mueve con el dedo, se acerca con pellizco y también funciona con teclado.
+* Si la medida cambia la proporción, aparece el **encuadre**: un marco sobre la foto que se mueve con el dedo, se agranda o se achica desde los puntos de sus esquinas, se acerca con pellizco y también funciona con teclado.
 
 ### Paso 3 — Lista
 
@@ -255,3 +255,4 @@ Aprobadas por el propietario el 2026-12-04 tal como se recomiendan («vale, acep
 | 2026-12-04 | v01 `Propuesta` | Agente (Claude Code), a petición del propietario | El propietario elige la idea y el nombre (Minifoto / Photo Shrinker) y pide preparar los documentos. Pendiente de su revisión y aprobación. |
 | 2026-12-04 | v01 `Aprobada` | Propietario | Tras repasar D-M1 a D-M5 y ADR-MMA-028 con el agente, y confirmar que el peso máximo lo escribe la persona (Minifoto solo elige la calidad y, en «Como está», la medida), responde «vale, acepto todo lo que propones». Aprueba esta experiencia, la ficha v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 como se recomiendan. No autoriza implementación. |
 | 2026-12-04 | v01 `Aprobada`, enmendada | Propietario / Claude Code | Al revisar el prototipo, el propietario pide girar la foto y compartir la app o la web tras guardar; se añaden al §6. |
+| 2026-12-04 | v01 `Aprobada`, enmendada | Propietario / Claude Code | Al revisar Minifoto en staging, el propietario pide agrandar y achicar el encuadre desde puntos en las esquinas, «como normalmente es». Se incorporan a la ficha con la rueda que ya no atrapa la página. |

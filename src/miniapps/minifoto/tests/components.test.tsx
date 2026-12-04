@@ -141,7 +141,7 @@ describe('Cropper', () => {
     expect(last(onChange)?.zoom).toBe(1);
   });
 
-  it('zooms with the buttons and the wheel, between 1× and 5×', () => {
+  it('zooms with the buttons and Ctrl with the wheel, between 1× and 5×', () => {
     const { container, onChange } = setup({ cx: 0.5, cy: 0.5, zoom: 5 });
     expect(
       screen.getByRole('button', { name: es.labels.zoomIn }),
@@ -150,10 +150,44 @@ describe('Cropper', () => {
     expect(last(onChange)?.zoom).toBeCloseTo(4);
     const box = container.querySelector('.mf-crop');
     if (!box) throw new Error('No photo box');
-    fireEvent.wheel(box, { deltaY: 500 });
+    // Without Ctrl the wheel belongs to the page.
+    const calls = onChange.mock.calls.length;
+    expect(fireEvent.wheel(box, { deltaY: 500 })).toBe(true);
+    expect(onChange).toHaveBeenCalledTimes(calls);
+    expect(fireEvent.wheel(box, { deltaY: 500, ctrlKey: true })).toBe(false);
     expect(last(onChange)?.zoom).toBeCloseTo(5 / Math.E);
-    fireEvent.wheel(box, { deltaY: -5000 });
+    fireEvent.wheel(box, { deltaY: -5000, ctrlKey: true });
     expect(last(onChange)?.zoom).toBe(5);
+  });
+
+  it('grows and shrinks from a dot on each corner', () => {
+    const { container, frame, onChange } = setup();
+    const box = container.querySelector<HTMLElement>('.mf-crop');
+    if (!box) throw new Error('No photo box');
+    // The photo box on screen: 400 × 300, like the 4000 × 3000 photo.
+    box.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300);
+    box.setPointerCapture = () => undefined;
+    const dots = frame.querySelectorAll<HTMLElement>('[data-corner]');
+    expect([...dots].map((dot) => dot.dataset.corner)).toEqual([
+      'nw',
+      'ne',
+      'sw',
+      'se',
+    ]);
+    for (const dot of dots) expect(dot).toHaveAttribute('aria-hidden', 'true');
+    const se = frame.querySelector('[data-corner="se"]');
+    if (!se) throw new Error('No corner');
+    // The 295 × 354 frame spans x 75–325 on screen; its bottom right corner
+    // moves to the middle and the top left one stays.
+    fireEvent.pointerDown(se, {
+      pointerId: 1,
+      button: 0,
+      clientX: 325,
+      clientY: 300,
+    });
+    fireEvent.pointerMove(box, { pointerId: 1, clientX: 200, clientY: 150 });
+    fireEvent.pointerUp(box, { pointerId: 1 });
+    expect(last(onChange)).toEqual({ cx: 0.34375, cy: 0.25, zoom: 2 });
   });
 
   it('centres again', () => {

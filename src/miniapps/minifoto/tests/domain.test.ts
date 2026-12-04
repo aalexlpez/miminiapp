@@ -17,6 +17,7 @@ import {
   cropRect,
   halvingSteps,
   panView,
+  resizeView,
   sameProportion,
   turnSize,
   workingSize,
@@ -129,6 +130,51 @@ describe('geometry', () => {
     expect(big.width * big.height).toBeLessThanOrEqual(16_000_000);
     expect(big.width / big.height).toBeCloseTo(4 / 3, 2);
     expect(big.width).toBeGreaterThan(4600);
+  });
+
+  // 4000 × 3000 photo, square frame: 3000 × 3000 at 1×, from x 500.
+  it.each([
+    // corner, pointer (fraction of the photo), expected rect
+    ['se', { x: 0.5, y: 0.5 }, { x: 500, y: 0, width: 1500, height: 1500 }],
+    ['nw', { x: 0.5, y: 0.5 }, { x: 2000, y: 1500, width: 1500, height: 1500 }],
+    // Pulled further across than up: the horizontal side wins…
+    ['ne', { x: 0.3, y: 0.9 }, { x: 500, y: 2300, width: 700, height: 700 }],
+    // …and further up than across: the vertical one.
+    ['ne', { x: 0.15, y: 0.6 }, { x: 500, y: 1800, width: 1200, height: 1200 }],
+    // Past the 5× limit: the smallest frame, still anchored.
+    ['sw', { x: 0.86, y: 0.01 }, { x: 2900, y: 0, width: 600, height: 600 }],
+  ] as const)(
+    'resizes from the %s corner, the opposite corner fixed',
+    (corner, pointer, rect) => {
+      const view = resizeView(photo, square, centredView, corner, pointer);
+      const got = cropRect(photo, square, view);
+      expect(got.x).toBeCloseTo(rect.x, 6);
+      expect(got.y).toBeCloseTo(rect.y, 6);
+      expect(got.width).toBeCloseTo(rect.width, 6);
+      expect(got.height).toBeCloseTo(rect.height, 6);
+    },
+  );
+
+  it('grows a corner only as far as the photo and 1× allow', () => {
+    // A 1000 px frame at the top left, grown towards the far corner.
+    const small = clampView(photo, square, {
+      cx: 500 / 4000,
+      cy: 1 / 6,
+      zoom: 3,
+    });
+    expect(cropRect(photo, square, small)).toMatchObject({ x: 0, y: 0 });
+    const grown = resizeView(photo, square, small, 'se', { x: 2, y: 2 });
+    expect(cropRect(photo, square, grown)).toEqual({
+      x: 0,
+      y: 0,
+      width: 3000,
+      height: 3000,
+    });
+    // Pulling the top left corner outwards from there finds no room.
+    const stuck = resizeView(photo, square, small, 'nw', { x: -1, y: -1 });
+    expect(cropRect(photo, square, stuck)).toEqual(
+      cropRect(photo, square, small),
+    );
   });
 
   it('starts with the largest centred frame of the asked proportion', () => {

@@ -115,6 +115,48 @@ export function zoomView(
   return clampView(source, target, { ...view, zoom });
 }
 
+export type Corner = 'nw' | 'ne' | 'sw' | 'se';
+
+/**
+ * Resizes the frame from one corner: the opposite corner stays where it was
+ * at the start of the gesture, the proportion holds and the frame stays
+ * inside the photo, between 1× and 5×. `pointer` is a fraction of the photo.
+ */
+export function resizeView(
+  source: Size,
+  target: Size,
+  start: CropView,
+  corner: Corner,
+  pointer: { readonly x: number; readonly y: number },
+): CropView {
+  const frame = largestFrame(source, target);
+  const aspect = frame.width / frame.height;
+  const rect = cropRect(source, target, start);
+  const sx = corner.endsWith('e') ? 1 : -1;
+  const sy = corner.startsWith('s') ? 1 : -1;
+  const ax = sx > 0 ? rect.x : rect.x + rect.width;
+  const ay = sy > 0 ? rect.y : rect.y + rect.height;
+  const px = clamp(pointer.x, 0, 1) * source.width;
+  const py = clamp(pointer.y, 0, 1) * source.height;
+  // The corner follows whichever side the pointer pulls further.
+  const wanted = Math.max(sx * (px - ax), sy * (py - ay) * aspect);
+  const room = Math.min(
+    sx > 0 ? source.width - ax : ax,
+    (sy > 0 ? source.height - ay : ay) * aspect,
+  );
+  const width = clamp(
+    wanted,
+    frame.width / maxZoom,
+    Math.min(frame.width, Math.max(room, frame.width / maxZoom)),
+  );
+  const height = width / aspect;
+  return clampView(source, target, {
+    cx: (ax + (sx * width) / 2) / source.width,
+    cy: (ay + (sy * height) / 2) / source.height,
+    zoom: frame.width / width,
+  });
+}
+
 /**
  * Intermediate sizes for a reduction of more than half: successive halves,
  * so the final high-quality pass never skips pixels (ficha, «Dibujar»).

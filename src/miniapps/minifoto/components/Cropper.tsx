@@ -1,7 +1,8 @@
 /**
  * The framing box over the photo (ficha, «Encuadre»): it follows the finger
- * or the mouse, zooms with a pinch, the wheel or the buttons, never leaves
- * the photo, and works with the keyboard.
+ * or the mouse, grows or shrinks from a dot on any corner, zooms with a
+ * pinch, Ctrl and the wheel or the buttons, never leaves the photo, and
+ * works with the keyboard.
  */
 import {
   useEffect,
@@ -16,7 +17,9 @@ import {
   cropRect,
   maxZoom,
   minZoom,
+  resizeView,
   zoomView,
+  type Corner,
   type CropView,
 } from '../domain/geometry';
 import type { Size } from '../domain/requirement';
@@ -38,6 +41,7 @@ export interface CropperProps {
 }
 
 const zoomStep = 1.25;
+const corners: readonly Corner[] = ['nw', 'ne', 'sw', 'se'];
 
 interface Point {
   readonly x: number;
@@ -69,6 +73,13 @@ export function Cropper({
         height: number;
       }
     | { kind: 'pinch'; distance: number; view: CropView }
+    | {
+        kind: 'resize';
+        id: number;
+        corner: Corner;
+        view: CropView;
+        bounds: DOMRect;
+      }
   >(undefined);
   const latest = useRef({ view, source, target, onChange });
   useEffect(() => {
@@ -100,8 +111,21 @@ export function Cropper({
       setDragging(true);
       return;
     }
-    if (!(event.target as Element).closest('.mf-frame')) return;
+    const hit = event.target as Element;
     const bounds = box.current.getBoundingClientRect();
+    const handle = hit.closest<HTMLElement>('[data-corner]');
+    if (handle) {
+      gesture.current = {
+        kind: 'resize',
+        id: event.pointerId,
+        corner: handle.dataset.corner as Corner,
+        view,
+        bounds,
+      };
+      setDragging(true);
+      return;
+    }
+    if (!hit.closest('.mf-frame')) return;
     gesture.current = {
       kind: 'drag',
       id: event.pointerId,
@@ -127,6 +151,13 @@ export function Cropper({
           cy: now.view.cy + (event.clientY - now.from.y) / now.height,
         }),
       );
+    } else if (now?.kind === 'resize' && now.id === event.pointerId) {
+      onChange(
+        resizeView(source, target, now.view, now.corner, {
+          x: (event.clientX - now.bounds.left) / now.bounds.width,
+          y: (event.clientY - now.bounds.top) / now.bounds.height,
+        }),
+      );
     } else if (now?.kind === 'pinch') {
       const [first, second] = [...pointers.current.values()];
       if (!first || !second) return;
@@ -147,13 +178,14 @@ export function Cropper({
     setDragging(false);
   };
 
-  // The wheel zooms over the photo instead of scrolling the page, so the
-  // listener cannot be passive.
+  // The wheel scrolls the page; with Ctrl, or a pinch on a touchpad, which
+  // browsers report as Ctrl and the wheel, it zooms the frame instead of the
+  // page, so the listener cannot be passive.
   useEffect(() => {
     const element = box.current;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
-      if (event.deltaY === 0) return;
+      if (!event.ctrlKey || event.deltaY === 0) return;
       event.preventDefault();
       const { view, source, target, onChange } = latest.current;
       const lines = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
@@ -209,6 +241,7 @@ export function Cropper({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
+        onDragStart={(event) => event.preventDefault()}
       >
         <img src={url} alt={alt} draggable={false} />
         <div
@@ -229,6 +262,14 @@ export function Cropper({
           onKeyDown={onKeyDown}
         >
           <span className="mf-frame-grid" aria-hidden="true" />
+          {corners.map((corner) => (
+            <span
+              key={corner}
+              className="mf-handle"
+              data-corner={corner}
+              aria-hidden="true"
+            />
+          ))}
         </div>
       </div>
       <p id="mf-frame-help" className="mf-note">

@@ -287,6 +287,10 @@
   container-type: size;
   /* Scrolling still works over the photo; the page never zooms, a pinch does. */
   touch-action: pan-x pan-y;
+  /* A drag never selects: a selection left by one drag would turn the next
+     press into a native drag of it, and the browser cancels the gesture. */
+  -webkit-user-select: none;
+  user-select: none;
   margin-inline: auto;
   overflow: hidden;
   border-radius: var(--radius-card);
@@ -318,6 +322,8 @@
   box-shadow: 0 0 0 100vmax color-mix(in srgb, #171421 55%, transparent);
   border: 2px solid #ffffff;
   border-radius: 2px;
+  /* The corner dots measure their reach in units of the frame. */
+  container-type: size;
   cursor: grab;
   touch-action: none;
   transition: transform 160ms var(--mf-out);
@@ -325,6 +331,46 @@
 .mf-frame[data-dragging] {
   cursor: grabbing;
   transition: none;
+}
+/* A dot on each corner grows or shrinks the frame; the opposite corner
+   stays. The dots sit inside the frame so the photo's edge never cuts them,
+   and the reach shrinks with a small frame so its middle can still move it. */
+.mf-handle {
+  position: absolute;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid #171421;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+.mf-handle::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(3rem, 40cqmin);
+  height: min(3rem, 40cqmin);
+  translate: -50% -50%;
+}
+.mf-handle[data-corner='nw'] {
+  top: -1px;
+  left: -1px;
+  cursor: nwse-resize;
+}
+.mf-handle[data-corner='ne'] {
+  top: -1px;
+  right: -1px;
+  cursor: nesw-resize;
+}
+.mf-handle[data-corner='sw'] {
+  bottom: -1px;
+  left: -1px;
+  cursor: nesw-resize;
+}
+.mf-handle[data-corner='se'] {
+  right: -1px;
+  bottom: -1px;
+  cursor: nwse-resize;
 }
 .mf-frame:focus-visible {
   outline: 3px solid var(--mf-lime);

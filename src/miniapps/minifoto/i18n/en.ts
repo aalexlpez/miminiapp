@@ -66,7 +66,7 @@ export const labels: MinifotoLabels = {
   inPixels: "That's {width} × {height} pixels.",
   frameTitle: 'Framing',
   frameHelp:
-    'Move the frame to choose what stays. With the keyboard: arrows to move it, + and − to zoom.',
+    'Move the frame to choose what stays, and drag its corners to make it bigger or smaller. With the keyboard: arrows to move it, + and − to zoom.',
   frameLabel: 'Framing box',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',

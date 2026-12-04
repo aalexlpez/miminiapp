@@ -67,7 +67,7 @@ export const labels = {
   inPixels: 'Son {width} × {height} píxeles.',
   frameTitle: 'Encuadre',
   frameHelp:
-    'Mueve el marco para elegir qué parte queda. Con el teclado: flechas para moverlo, + y − para acercar.',
+    'Mueve el marco para elegir qué parte queda y arrastra sus esquinas para agrandarlo o achicarlo. Con el teclado: flechas para moverlo, + y − para acercar.',
   frameLabel: 'Marco del encuadre',
   zoomIn: 'Acercar',
   zoomOut: 'Alejar',
