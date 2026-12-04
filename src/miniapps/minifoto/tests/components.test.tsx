@@ -1,0 +1,162 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App, { fill } from '../App';
+import { Cropper } from '../components/Cropper';
+import { Scale } from '../components/Scale';
+import { centredView, type CropView } from '../domain/geometry';
+import * as en from '../i18n/en';
+import * as es from '../i18n/es';
+
+const links = {
+  app: { title: 'Minifoto', text: 'Reduce.', path: '/es/apps/minifoto/' },
+  site: { title: 'MiMiniApp', text: 'Catálogo.', path: '/es/' },
+};
+
+// Phone width, with motion reduced so counts settle at once.
+beforeEach(() => {
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: query.includes('reduce'),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  );
+});
+
+describe('App before a photo', () => {
+  it.each([
+    ['es', es.labels],
+    ['en', en.labels],
+  ] as const)(
+    '%s offers a photo, an example and the privacy promise',
+    (locale, labels) => {
+      render(<App locale={locale} labels={labels} links={links} />);
+      expect(
+        screen.getByRole('heading', { name: labels.pickTitle }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: labels.choose })).toBeEnabled();
+      expect(
+        screen.getByRole('button', { name: labels.tryExample }),
+      ).toBeEnabled();
+      expect(screen.getByText(labels.privacy)).toBeInTheDocument();
+      // Nothing to go back to and no way ahead without a photo.
+      expect(screen.queryByRole('button', { name: labels.back })).toBeNull();
+      const steps = screen.getByRole('navigation', {
+        name: fill(labels.stepOf, { n: 1 }),
+      });
+      for (const title of labels.steps.slice(1))
+        expect(
+          within(steps).getByRole('button', { name: title }),
+        ).toBeDisabled();
+    },
+  );
+
+  it('accepts only images and HEIC from the file picker', () => {
+    const { container } = render(
+      <App locale="es" labels={es.labels} links={links} />,
+    );
+    const input = container.querySelector('input[type="file"]');
+    expect(input).toHaveAttribute('accept', 'image/*,.heic,.heif');
+    expect(input).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('Scale', () => {
+  it('shows the weight against the limit, over it in coral', () => {
+    const { container, rerender } = render(
+      <Scale
+        locale="es"
+        bytes={4_400_000}
+        limit={200_000}
+        label={es.labels.weighs}
+        limitLabel={fill(es.labels.limitMark, { limit: '200 KB' })}
+      />,
+    );
+    expect(screen.getByText('4,4 MB')).toBeInTheDocument();
+    expect(screen.getByText('Límite 200 KB')).toBeInTheDocument();
+    expect(container.querySelector('[data-over]')).not.toBeNull();
+    rerender(
+      <Scale
+        locale="es"
+        bytes={199_000}
+        limit={200_000}
+        label={es.labels.ready}
+        limitLabel={fill(es.labels.limitMark, { limit: '200 KB' })}
+      />,
+    );
+    expect(screen.getByText('199 KB')).toBeInTheDocument();
+    expect(container.querySelector('[data-over]')).toBeNull();
+  });
+});
+
+describe('Cropper', () => {
+  const source = { width: 4000, height: 3000 };
+  const target = { width: 295, height: 354 };
+
+  function setup(view: CropView = centredView) {
+    const onChange = vi.fn<(view: CropView) => void>();
+    const utils = render(
+      <Cropper
+        url="blob:photo"
+        source={source}
+        target={target}
+        view={view}
+        onChange={onChange}
+        labels={es.labels}
+        alt={es.labels.photoLabel}
+      />,
+    );
+    const frame = screen.getByRole('group', { name: es.labels.frameLabel });
+    return { ...utils, onChange, frame };
+  }
+  const last = (onChange: ReturnType<typeof setup>['onChange']) =>
+    onChange.mock.calls.at(-1)?.[0];
+
+  it('starts with the largest centred frame, described for the keyboard', () => {
+    const { frame } = setup();
+    expect(frame.style.left).toBe('18.75%');
+    expect(frame.style.width).toBe('62.5%');
+    expect(frame).toHaveAttribute('tabindex', '0');
+    expect(frame).toHaveAccessibleDescription(es.labels.frameHelp);
+    expect(
+      screen.getByRole('button', { name: es.labels.zoomOut }),
+    ).toBeDisabled();
+  });
+
+  it('moves with the arrows, faster with Shift, and zooms with + and −', () => {
+    const { frame, onChange } = setup();
+    fireEvent.keyDown(frame, { key: 'ArrowRight' });
+    expect(last(onChange)?.cx).toBeCloseTo(0.52);
+    fireEvent.keyDown(frame, { key: 'ArrowDown', shiftKey: true });
+    // The frame already fills the height: it cannot go down.
+    expect(last(onChange)?.cy).toBeCloseTo(0.5);
+    fireEvent.keyDown(frame, { key: '+' });
+    expect(last(onChange)?.zoom).toBeCloseTo(1.25);
+    fireEvent.keyDown(frame, { key: '-' });
+    expect(last(onChange)?.zoom).toBe(1);
+  });
+
+  it('zooms with the buttons and the wheel, between 1× and 5×', () => {
+    const { container, onChange } = setup({ cx: 0.5, cy: 0.5, zoom: 5 });
+    expect(
+      screen.getByRole('button', { name: es.labels.zoomIn }),
+    ).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: es.labels.zoomOut }));
+    expect(last(onChange)?.zoom).toBeCloseTo(4);
+    const box = container.querySelector('.mf-crop');
+    if (!box) throw new Error('No photo box');
+    fireEvent.wheel(box, { deltaY: 500 });
+    expect(last(onChange)?.zoom).toBeCloseTo(5 / Math.E);
+    fireEvent.wheel(box, { deltaY: -5000 });
+    expect(last(onChange)?.zoom).toBe(5);
+  });
+
+  it('centres again', () => {
+    const { onChange } = setup({ cx: 0.9, cy: 0.5, zoom: 3 });
+    fireEvent.click(screen.getByRole('button', { name: es.labels.centre }));
+    expect(last(onChange)).toEqual(centredView);
+  });
+});

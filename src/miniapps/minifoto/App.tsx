@@ -519,14 +519,15 @@ export default function App({ locale, labels, links }: AppProps) {
     setDragging(true);
   };
 
+  // A photo can be dropped anywhere on the tool, also over the current one.
+  const dropTarget = {
+    onDragOver,
+    onDragLeave: () => setDragging(false),
+    onDrop,
+  };
+
   const picker = (
-    <div
-      className="mf-pick"
-      data-dragging={dragging ? '' : undefined}
-      onDragOver={onDragOver}
-      onDragLeave={() => setDragging(false)}
-      onDrop={onDrop}
-    >
+    <div className="mf-pick" data-dragging={dragging ? '' : undefined}>
       <svg className="mf-pick-art" viewBox="0 0 64 64" aria-hidden="true">
         <rect x="6" y="10" width="44" height="36" rx="6" />
         <path d="m10 40 12-13 9 9 6-6 9 10" />
@@ -623,6 +624,15 @@ export default function App({ locale, labels, links }: AppProps) {
           </svg>
           {labels.rotate}
         </button>
+        {wide && (
+          <button
+            type="button"
+            className="mf-button mf-quiet mf-small"
+            onClick={another}
+          >
+            {labels.another}
+          </button>
+        )}
       </div>
       {hidden && (
         <p className="mf-hidden">
@@ -939,9 +949,6 @@ export default function App({ locale, labels, links }: AppProps) {
           {labels.share}
         </button>
       )}
-      <button type="button" className="mf-button mf-quiet" onClick={another}>
-        {labels.another}
-      </button>
     </div>
   );
 
@@ -1059,7 +1066,7 @@ export default function App({ locale, labels, links }: AppProps) {
 
   if (wide) {
     return (
-      <div className="mf-app" data-layout="wide">
+      <div className="mf-app" data-layout="wide" {...dropTarget}>
         <div className="mf-left">{photo ? photoView : picker}</div>
         <div className="mf-right">
           {photo ? (
@@ -1083,7 +1090,12 @@ export default function App({ locale, labels, links }: AppProps) {
   const stepTitles = labels.steps;
   const canReduce = photo !== undefined && weight.ok;
   return (
-    <div className="mf-app" data-layout="steps" data-step={step}>
+    <div
+      className="mf-app"
+      data-layout="steps"
+      data-step={step}
+      {...dropTarget}
+    >
       <nav
         className="mf-steps"
         aria-label={fill(labels.stepOf, { n: step + 1 })}

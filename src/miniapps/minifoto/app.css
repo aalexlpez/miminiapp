@@ -283,6 +283,8 @@
 .mf-still,
 .mf-crop {
   position: relative;
+  /* Scrolling still works over the photo; the page never zooms, a pinch does. */
+  touch-action: pan-x pan-y;
   margin-inline: auto;
   overflow: hidden;
   border-radius: var(--radius-card);

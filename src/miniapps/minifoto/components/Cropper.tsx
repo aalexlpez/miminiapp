@@ -1,8 +1,14 @@
 /**
  * The framing box over the photo (ficha, «Encuadre»): it follows the finger
- * or the mouse, never leaves the photo, and works with the keyboard.
+ * or the mouse, zooms with a pinch, the wheel or the buttons, never leaves
+ * the photo, and works with the keyboard.
  */
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import {
   centredView,
   clampView,
@@ -32,6 +38,13 @@ export interface CropperProps {
 
 const zoomStep = 1.25;
 
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
 export function Cropper({
   url,
   source,
@@ -42,47 +55,117 @@ export function Cropper({
   alt,
 }: CropperProps) {
   const box = useRef<HTMLDivElement>(null);
-  const drag = useRef<{
-    id: number;
-    x: number;
-    y: number;
-    view: CropView;
-    width: number;
-    height: number;
-  }>(undefined);
+  const frame = useRef<HTMLDivElement>(null);
+  // Fingers on the photo; one on the frame drags it, two anywhere pinch.
+  const pointers = useRef(new Map<number, Point>());
+  const gesture = useRef<
+    | {
+        kind: 'drag';
+        id: number;
+        from: Point;
+        view: CropView;
+        width: number;
+        height: number;
+      }
+    | { kind: 'pinch'; distance: number; view: CropView }
+  >(undefined);
+  const latest = useRef({ view, source, target, onChange });
+  useEffect(() => {
+    latest.current = { view, source, target, onChange };
+  });
   const rect = cropRect(source, target, view);
   const pct = (value: number, total: number) => `${(value / total) * 100}%`;
 
+  const setDragging = (on: boolean) => {
+    if (!frame.current) return;
+    if (on) frame.current.dataset.dragging = '';
+    else delete frame.current.dataset.dragging;
+  };
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !box.current) return;
+    const point = { x: event.clientX, y: event.clientY };
+    pointers.current.set(event.pointerId, point);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const [first, second] = [...pointers.current.values()];
+    if (first && second) {
+      gesture.current = {
+        kind: 'pinch',
+        distance: Math.max(1, distance(first, second)),
+        view,
+      };
+      setDragging(true);
+      return;
+    }
+    if (!(event.target as Element).closest('.mf-frame')) return;
     const bounds = box.current.getBoundingClientRect();
-    drag.current = {
+    gesture.current = {
+      kind: 'drag',
       id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
+      from: point,
       view,
       width: bounds.width,
       height: bounds.height,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.dataset.dragging = '';
+    setDragging(true);
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const start = drag.current;
-    if (!start || start.id !== event.pointerId) return;
-    onChange(
-      clampView(source, target, {
-        ...start.view,
-        cx: start.view.cx + (event.clientX - start.x) / start.width,
-        cy: start.view.cy + (event.clientY - start.y) / start.height,
-      }),
-    );
+    if (!pointers.current.has(event.pointerId)) return;
+    pointers.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+    const now = gesture.current;
+    if (now?.kind === 'drag' && now.id === event.pointerId) {
+      onChange(
+        clampView(source, target, {
+          ...now.view,
+          cx: now.view.cx + (event.clientX - now.from.x) / now.width,
+          cy: now.view.cy + (event.clientY - now.from.y) / now.height,
+        }),
+      );
+    } else if (now?.kind === 'pinch') {
+      const [first, second] = [...pointers.current.values()];
+      if (!first || !second) return;
+      // Fingers apart: a smaller frame, closer to the photo.
+      onChange(
+        zoomView(
+          source,
+          target,
+          now.view,
+          (now.view.zoom * distance(first, second)) / now.distance,
+        ),
+      );
+    }
   };
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
-    if (drag.current?.id !== event.pointerId) return;
-    drag.current = undefined;
-    delete event.currentTarget.dataset.dragging;
+    if (!pointers.current.delete(event.pointerId)) return;
+    gesture.current = undefined;
+    setDragging(false);
   };
+
+  // The wheel zooms over the photo instead of scrolling the page, so the
+  // listener cannot be passive.
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY === 0) return;
+      event.preventDefault();
+      const { view, source, target, onChange } = latest.current;
+      const lines = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+      onChange(
+        zoomView(
+          source,
+          target,
+          view,
+          view.zoom * Math.exp((-event.deltaY * lines) / 500),
+        ),
+      );
+    };
+    element.addEventListener('wheel', onWheel, { passive: false });
+    return () => element.removeEventListener('wheel', onWheel);
+  }, []);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.shiftKey ? 0.1 : 0.02;
     const moves: Record<string, [number, number]> = {
@@ -119,9 +202,14 @@ export function Cropper({
           aspectRatio: `${source.width} / ${source.height}`,
           width: `min(100%, calc(var(--mf-max-h) * ${source.width / source.height}))`,
         }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
       >
         <img src={url} alt={alt} draggable={false} />
         <div
+          ref={frame}
           className="mf-frame"
           role="group"
           tabIndex={0}
@@ -133,10 +221,6 @@ export function Cropper({
             width: pct(rect.width, source.width),
             height: pct(rect.height, source.height),
           }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
           onKeyDown={onKeyDown}
         >
           <span className="mf-frame-grid" aria-hidden="true" />
