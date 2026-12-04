@@ -302,6 +302,13 @@ test('the frame follows the finger or the mouse, grows from its corners and zoom
   const dot = frame.locator('[data-corner="se"]');
   const dotBox = await dot.boundingBox();
   if (!dotBox) throw new Error('No corner dot');
+  // Centred on the frame's corner, even where it meets the photo's edge.
+  expect(
+    Math.abs(dotBox.x + dotBox.width / 2 - (moved.x + moved.width)),
+  ).toBeLessThan(2);
+  expect(
+    Math.abs(dotBox.y + dotBox.height / 2 - (moved.y + moved.height)),
+  ).toBeLessThan(2);
   await page.mouse.move(
     dotBox.x + dotBox.width / 2,
     dotBox.y + dotBox.height / 2,

@@ -89,11 +89,18 @@ export function Cropper({
   const pct = (value: number, total: number) => `${(value / total) * 100}%`;
   const centre = (value: number, total: number) =>
     Number((value / total).toFixed(5));
+  const place = {
+    '--mf-fx': centre(rect.x + rect.width / 2, source.width),
+    '--mf-fy': centre(rect.y + rect.height / 2, source.height),
+    width: pct(rect.width, source.width),
+    height: pct(rect.height, source.height),
+  } as CSSProperties;
 
+  // On the box, so the frame and its shade stop easing together.
   const setDragging = (on: boolean) => {
-    if (!frame.current) return;
-    if (on) frame.current.dataset.dragging = '';
-    else delete frame.current.dataset.dragging;
+    if (!box.current) return;
+    if (on) box.current.dataset.dragging = '';
+    else delete box.current.dataset.dragging;
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -243,7 +250,13 @@ export function Cropper({
         onPointerCancel={onPointerEnd}
         onDragStart={(event) => event.preventDefault()}
       >
-        <img src={url} alt={alt} draggable={false} />
+        {/* The photo and the shade around the frame are clipped to the
+            rounded box; the frame and its corner dots sit above, so a dot
+            on a corner that touches the photo's edge is never cut. */}
+        <div className="mf-crop-clip">
+          <img src={url} alt={alt} draggable={false} />
+          <span className="mf-shade" style={place} aria-hidden="true" />
+        </div>
         <div
           ref={frame}
           className="mf-frame"
@@ -251,14 +264,7 @@ export function Cropper({
           tabIndex={0}
           aria-label={labels.frameLabel}
           aria-describedby="mf-frame-help"
-          style={
-            {
-              '--mf-fx': centre(rect.x + rect.width / 2, source.width),
-              '--mf-fy': centre(rect.y + rect.height / 2, source.height),
-              width: pct(rect.width, source.width),
-              height: pct(rect.height, source.height),
-            } as CSSProperties
-          }
+          style={place}
           onKeyDown={onKeyDown}
         >
           <span className="mf-frame-grid" aria-hidden="true" />
