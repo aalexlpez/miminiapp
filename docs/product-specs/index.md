@@ -124,6 +124,10 @@ El 2026-12-02, el propietario aporta la [experiencia de Sopesa](sopesa-experienc
 
 El 2026-12-03, tras revisar SP-01 en staging, el propietario pide una experiencia más pulida y guiada. Ese día, con «apruebo y autorizo», acepta SP-01 como base funcional y aprueba la [experiencia v02](sopesa-experiencia.md), la [ficha v03](sopesa.md) y el [ExecPlan SP-02](../exec-plans/completed/SP-02-sopesa-guiada.md), cuya ejecución autoriza. SP-02 empieza con un prototipo para su aprobación visual. Se publica en `staging` con la [PR #56](https://github.com/aalexlpez/miminiapp/pull/56) y el propietario lo acepta el mismo día («Acepto»); producción no está autorizada.
 
+## Siguiente miniapp en definición · Minifoto
+
+El 2026-12-04, a partir de la [investigación de webs útiles](../references/investigacion-webs-utiles.md) que aporta el propietario, el agente recomienda unir «Foto para trámite» y «Quita la ubicación de tus fotos», y el propietario pide buscar nombres. Descarta «Foto para trámite» («demasiado formal») y los nombres que no dicen que es un compresor; elige **Minifoto** y, en inglés, **Photo Shrinker**. El agente prepara la [experiencia v01](minifoto-experiencia.md), la [ficha v01](minifoto.md) y la propuesta ADR-MMA-028, todas en `Propuesta`. Nada está aprobado ni autorizado.
+
 ## Estado de las decisiones
 
 Consulta el [registro técnico](../design-docs/index.md). Ninguna entrada se declara aprobada por la sola recepción del dossier.
