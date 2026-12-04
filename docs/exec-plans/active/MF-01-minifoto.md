@@ -9,7 +9,7 @@
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `minifoto`.
 * **Creado / última actualización:** 2026-12-04 / 2026-12-04.
-* **Dependencias / bloqueos de inicio:** ninguno. No depende de otros planes abiertos ni modifica Plan B, Receta a medida ni Sopesa. La [PR #49](https://github.com/aalexlpez/miminiapp/pull/49) (Cuentas claras, de Codex, en pausa) también propone un ADR-MMA-028; según H-009 conserva el número quien integra primero en `staging`.
+* **Dependencias / bloqueos de inicio:** ninguno. No depende de otros planes abiertos ni modifica Plan B, Receta a medida ni Sopesa. La [PR #49](https://github.com/aalexlpez/miminiapp/pull/49) (Cuentas claras, de Codex, en pausa) también propone un ADR-MMA-028; según H-009 conserva el número quien integra primero en `staging`. La PR #62 se integró primero (`010e4d1`), así que Minifoto conserva ADR-MMA-028.
 * **Autorización vigente:** el 2026-12-04 el propietario responde «si, apruebo y autorizo»: aprueba este plan y autoriza I1–I5. Pide desarrollar las iteraciones antes de fusionar ninguna PR y fusionar cuando haya un avance considerable, de una en una y esperando cada despliegue. El 2026-12-04, tras ver los cambios de la revisión, responde «Aprobado y autorizado»: aprueba el prototipo (Q1) y autoriza el alta en el catálogo de staging (Q4). Producción no está autorizada.
 
 ## Objetivo y resultado esperado
@@ -313,3 +313,4 @@ Dos paradas:
 | 2026-12-04 | `En curso` | Propietario / Claude Code | El propietario revisa el prototipo y pide «Girar», compartir la app o la web tras guardar y etiquetas en una línea; se registran en la ficha y se implementan (`2e35256`, `b973a69`). Sigue pendiente su aprobación visual. |
 | 2026-12-04 | `En curso` | Propietario | «Aprobado y autorizado»: aprueba el prototipo (Q1) y autoriza el alta en el catálogo de staging (Q4). Cierra I1 y empieza I2. Q7 (calidad baja en «Como está») queda sin aprobar. |
 | 2026-12-04 | `En curso` | Claude Code | I2–I5 completadas (`dae08d3`, `8349e5d`, `7579102`, `ed89513`). Candidato listo; la fusión a `staging` espera a que el propietario la indique. |
+| 2026-12-04 | `En curso` | Propietario / Claude Code | «Vamos a ello»: el propietario indica fusionar. La [PR #62](https://github.com/aalexlpez/miminiapp/pull/62) se fusiona en `staging` (`010e4d1`) y su despliegue termina en verde; la rama se sincroniza desde `staging` y se abre la PR de Minifoto. |
