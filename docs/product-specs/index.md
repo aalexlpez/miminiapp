@@ -124,6 +124,10 @@ El 2026-12-02, el propietario aporta la [experiencia de Sopesa](sopesa-experienc
 
 El 2026-12-03, tras revisar SP-01 en staging, el propietario pide una experiencia más pulida y guiada. Ese día, con «apruebo y autorizo», acepta SP-01 como base funcional y aprueba la [experiencia v02](sopesa-experiencia.md), la [ficha v03](sopesa.md) y el [ExecPlan SP-02](../exec-plans/completed/SP-02-sopesa-guiada.md), cuya ejecución autoriza. SP-02 empieza con un prototipo para su aprobación visual. Se publica en `staging` con la [PR #56](https://github.com/aalexlpez/miminiapp/pull/56) y el propietario lo acepta el mismo día («Acepto»); producción no está autorizada.
 
+## Nueva miniapp · Cuentas claras
+
+El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pide una rama desde `staging`. La [ficha funcional](cuentas-claras.md) y el [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md) quedan en `Borrador` para revisión.
+
 ## Estado de las decisiones
 
 Consulta el [registro técnico](../design-docs/index.md). Ninguna entrada se declara aprobada por la sola recepción del dossier.
