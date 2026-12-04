@@ -91,6 +91,7 @@ En el celular, un paso por pantalla. En la computadora, los tres caben juntos: l
   * «En píxeles»: ancho × alto, por ejemplo 600 × 600.
   * «En centímetros»: ancho × alto, por ejemplo 2,5 × 3, a 300 píxeles por pulgada.
   * Atajos genéricos: «Cuadrada», «Tamaño carné 2,5 × 3 cm», «Pasaporte común 3,5 × 4,5 cm». Ninguno dice ser el requisito oficial de un país.
+* Si la foto quedó de lado, **«Girar»** la gira 90° a la derecha cada vez (enmienda del 2026-12-04, a petición del propietario).
 * Si la medida cambia la proporción, aparece el **encuadre**: un marco sobre la foto que se mueve con el dedo, se acerca con pellizco y también funciona con teclado.
 
 ### Paso 3 — Lista
@@ -100,6 +101,7 @@ En el celular, un paso por pantalla. En la computadora, los tres caben juntos: l
 * Antes y después, lado a lado, con zoom para comprobar que la cara se ve bien.
 * Acciones: **«Guardar foto»** (descarga `minifoto.jpg`) y, donde el celular lo permita, **«Compartir»** (para guardarla en la galería o mandarla).
 * «Otra foto» vuelve al paso 1 conservando el requisito.
+* Tras guardar, una invitación breve: «¿Alguien más necesita reducir una foto?», con «Compartir Minifoto» y «Compartir MiMiniApp». Solo viaja el enlace de la página (enmienda del 2026-12-04, a petición del propietario: «Luego de guardar foto mostrar opciones de compartir la app o la web»).
 
 **Tiempo total objetivo:** con el ejemplo, menos de 10 segundos hasta «Lista». Con una foto propia y un requisito de peso, menos de 15.
 
@@ -252,3 +254,4 @@ Aprobadas por el propietario el 2026-12-04 tal como se recomiendan («vale, acep
 | --- | --- | --- | --- |
 | 2026-12-04 | v01 `Propuesta` | Agente (Claude Code), a petición del propietario | El propietario elige la idea y el nombre (Minifoto / Photo Shrinker) y pide preparar los documentos. Pendiente de su revisión y aprobación. |
 | 2026-12-04 | v01 `Aprobada` | Propietario | Tras repasar D-M1 a D-M5 y ADR-MMA-028 con el agente, y confirmar que el peso máximo lo escribe la persona (Minifoto solo elige la calidad y, en «Como está», la medida), responde «vale, acepto todo lo que propones». Aprueba esta experiencia, la ficha v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 como se recomiendan. No autoriza implementación. |
+| 2026-12-04 | v01 `Aprobada`, enmendada | Propietario / Claude Code | Al revisar el prototipo, el propietario pide girar la foto y compartir la app o la web tras guardar; se añaden al §6. |
