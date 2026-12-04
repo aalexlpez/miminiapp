@@ -704,6 +704,8 @@
 }
 .mf-segments {
   display: flex;
+  /* Each label stays on one line; with large text, segments take a new row. */
+  flex-wrap: wrap;
   border: 1px solid var(--color-control-border);
   border-radius: var(--radius-control);
   padding: 0.1875rem;
@@ -866,6 +868,23 @@
 .mf-stage {
   display: grid;
   gap: 1.25rem;
+}
+/* Single-column stacks never grow past the page, also with large text. */
+:is(
+  .mf-stage,
+  .mf-pick,
+  .mf-photo,
+  .mf-cropper,
+  .mf-ask,
+  .mf-field,
+  .mf-measure,
+  .mf-scale,
+  .mf-result,
+  .mf-details,
+  .mf-compare,
+  .mf-after-save
+) {
+  grid-template-columns: minmax(0, 1fr);
 }
 .mf-nav {
   position: sticky;

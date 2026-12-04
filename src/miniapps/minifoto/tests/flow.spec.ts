@@ -22,7 +22,7 @@ async function open(page: Page, path: string) {
   await expect(page.locator('.mf-app')).toBeVisible();
 }
 
-async function useExample(page: Page, labels: Labels) {
+async function openExample(page: Page, labels: Labels) {
   await page.getByRole('button', { name: labels.tryExample }).click();
   await expect(page.locator('.mf-photo-info')).toBeVisible({ timeout: 30_000 });
 }
@@ -85,7 +85,7 @@ for (const { locale, path, labels } of locales) {
     page.on('console', (message) => logs.push(message.text()));
     await axe(page);
 
-    await useExample(page, labels);
+    await openExample(page, labels);
     await expect(page.getByText(labels.hidden.ldv)).toBeVisible();
     const photoUrl = await page.locator('.mf-photo img').getAttribute('src');
     expect(photoUrl).toMatch(/^blob:/);
@@ -165,7 +165,7 @@ for (const { locale, path, labels } of locales) {
     );
     expect(revoked).toContain(photoUrl);
     expect(revoked).toContain(resultUrl);
-    await useExample(page, labels);
+    await openExample(page, labels);
     await expect(page.locator('#mf-weight')).toHaveValue('200');
 
     expect(requests).toEqual([]);
@@ -203,7 +203,7 @@ for (const { locale, path, labels } of locales) {
       labels.errors['too-large'],
     );
 
-    await useExample(page, labels);
+    await openExample(page, labels);
     await expect(page.getByRole('alert')).toHaveCount(0);
     const weight = page.locator('#mf-weight');
     await weight.fill('abc');
@@ -235,7 +235,7 @@ test('the frame moves with the keyboard, zooms with + and − and centres again'
   page,
 }) => {
   await open(page, '/es/apps/minifoto/');
-  await useExample(page, es.labels);
+  await openExample(page, es.labels);
   await page
     .getByRole('button', { name: new RegExp(es.labels.measure) })
     .click();
@@ -276,7 +276,7 @@ test('the frame follows the finger or the mouse and zooms with a pinch or the wh
   context,
 }) => {
   await open(page, '/es/apps/minifoto/');
-  await useExample(page, es.labels);
+  await openExample(page, es.labels);
   await page
     .getByRole('button', { name: new RegExp(es.labels.measure) })
     .click();
@@ -382,7 +382,7 @@ test('it keeps working with the connection lost after loading', async ({
 }) => {
   await open(page, '/en/apps/minifoto/');
   await context.setOffline(true);
-  await useExample(page, en.labels);
+  await openExample(page, en.labels);
   await page.getByRole('button', { name: '100 KB' }).click();
   if (isMobile)
     await page.getByRole('button', { name: en.labels.reduce }).click();
@@ -411,7 +411,7 @@ test('sharing the file appears only when it can be shared, and cancelling is qui
     });
   });
   await open(page, '/en/apps/minifoto/');
-  await useExample(page, en.labels);
+  await openExample(page, en.labels);
   await page.getByRole('button', { name: '200 KB' }).click();
   if (isMobile)
     await page.getByRole('button', { name: en.labels.reduce }).click();
@@ -468,7 +468,7 @@ for (const { locale, path, labels } of locales)
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await open(page, path);
       await axe(page);
-      await useExample(page, labels);
+      await openExample(page, labels);
       await page
         .getByRole('button', { name: new RegExp(labels.measure) })
         .click();
@@ -483,3 +483,45 @@ for (const { locale, path, labels } of locales)
       await axe(page);
       expect(await overflow(page)).toBe(0);
     });
+
+test('the tool reflows at 320 px and with text at 200 %, never scrolling sideways', async ({
+  page,
+}) => {
+  // Only the tool is measured: the platform header is checked elsewhere.
+  const sideways = () =>
+    page.evaluate(() => {
+      const app = document.querySelector('.mf-app');
+      if (!app) return -1;
+      const right = Math.max(
+        ...[...app.querySelectorAll('*')]
+          .filter((element) => !element.closest('.mf-frame'))
+          .map((element) => element.getBoundingClientRect().right),
+      );
+      return Math.max(0, Math.round(right - window.innerWidth));
+    });
+  for (const [width, text] of [
+    [320, '100%'],
+    [393, '200%'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, '/es/apps/minifoto/');
+    await page.addStyleTag({
+      content: `html { font-size: ${text} !important; }`,
+    });
+    expect(await sideways()).toBe(0);
+    await openExample(page, es.labels);
+    await page
+      .getByRole('button', { name: new RegExp(es.labels.measure) })
+      .click();
+    await page
+      .getByRole('button', { name: es.labels.shortcuts.idCard })
+      .click();
+    await page.getByRole('button', { name: '200 KB' }).click();
+    expect(await sideways()).toBe(0);
+    await page.getByRole('button', { name: es.labels.reduce }).click();
+    await settled(page);
+    await page.getByRole('link', { name: es.labels.save }).click();
+    await expect(page.getByText(es.labels.afterSave)).toBeVisible();
+    expect(await sideways()).toBe(0);
+  }
+});
