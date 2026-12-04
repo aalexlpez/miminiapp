@@ -1,6 +1,6 @@
 # Minifoto · Photo Shrinker
 
-**Ficha v01 · `Propuesta` · 4 de diciembre de 2026.** Contrato funcional preparado por el agente (Claude Code) a petición del propietario, a partir de la [definición de experiencia v01](minifoto-experiencia.md). Fija entradas, cálculo, salidas, privacidad y criterios de prueba. Incluye la propuesta ADR-MMA-028 y las decisiones D-M1 a D-M5 de la experiencia. No aprueba nada ni autoriza implementación; el ExecPlan se prepara cuando el propietario apruebe esta ficha.
+**Ficha v01 · `Aprobada` · 4 de diciembre de 2026.** Contrato funcional preparado por el agente (Claude Code) a petición del propietario, a partir de la [definición de experiencia v01](minifoto-experiencia.md). Fija entradas, cálculo, salidas, privacidad y criterios de prueba. Incluye ADR-MMA-028 y las decisiones D-M1 a D-M5 de la experiencia. El propietario la aprueba el mismo día con «vale, acepto todo lo que propones», junto con la experiencia v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 tal como se recomiendan. La aprobación no autoriza implementación: eso corresponde al ExecPlan [MF-01](../exec-plans/active/MF-01-minifoto.md).
 
 Si esta ficha y la definición de experiencia difieren en un cálculo, un límite o un dato, prevalece esta ficha. En tono, voz y lenguaje visual prevalece la experiencia.
 
@@ -65,15 +65,15 @@ Cambiar el peso, la medida o el encuadre recalcula solo, con una espera de 250 m
 
 ### Persistencia y privacidad
 
-**Propuesta ADR-MMA-028.** Minifoto procesa la foto solo en el navegador, con Canvas y sin librerías de terceros, y no la guarda en ninguna parte:
+**ADR-MMA-028 (aprobada el 2026-12-04).** Minifoto procesa la foto solo en el navegador, con Canvas y sin librerías de terceros, y no la guarda en ninguna parte:
 
 * Nada en `localStorage`, `sessionStorage`, IndexedDB ni caché. Tampoco se guarda el requisito.
 * Recargar empieza de cero.
 * Las direcciones temporales de la foto (`blob:`) se liberan al cambiar de foto o al salir.
 * La foto y sus datos quedan fuera de la URL, del título, del registro y de las peticiones de red.
 * Solo sale del dispositivo con «Guardar foto» o «Compartir», que son acciones explícitas.
-* Tras cargar la página, funciona sin conexión.
-* El cálculo puede hacerse en un *worker* con `OffscreenCanvas` cuando exista, para no bloquear la pantalla, con alternativa en el hilo principal.
+* Tras cargar la página, funciona sin conexión: todo el código de Minifoto, incluido el de un *worker* si lo hay, se carga con la página y no al usarlo. No incluye un *service worker*; abrir la app sin conexión desde cero requeriría otra decisión.
+* El cálculo empieza en el hilo principal. Solo se añade un *worker* con `OffscreenCanvas`, con alternativa en el hilo principal, si el prototipo no cumple los presupuestos de rendimiento; la medición y la decisión se registran en el ExecPlan.
 
 Pie fijo: «Gratis y sin cuenta. Tu foto no sale de este dispositivo: no se sube ni se guarda».
 
@@ -114,7 +114,7 @@ El recorrido, la voz, el movimiento y los momentos difíciles siguen la [experie
 
 ### Demostración y video
 
-* **Ejemplo (D-M5).** «Probar con un ejemplo» genera en el navegador, a partir de una semilla fija, un retrato ilustrado de 4000 × 3000 con grano, codificado a unos 4 MB. Se le añade un bloque Exif ficticio: ubicación 0° N 0° E, fecha 2026-01-01 y modelo «Cámara de ejemplo». Así la demo muestra la detección de datos ocultos sin usar una persona real ni un archivo pesado en el repositorio.
+* **Ejemplo (D-M5).** «Probar con un ejemplo» genera en el navegador, a partir de una semilla fija, un retrato ilustrado de 4000 × 3000 con grano, codificado a unos 4 MB. Se le añade un bloque Exif ficticio: ubicación 0° N 0° E, fecha 2026-01-01 y modelo «Cámara de ejemplo». Así la demo muestra la detección de datos ocultos sin usar una persona real ni un archivo pesado en el repositorio. Su tiempo de generación se mide en el prototipo; si impide llegar a «Lista» en menos de 10 segundos en un celular de gama media, se reduce a unos 3000 × 2250.
 * **Resultado esperado con 200 KB y «Como está».** Un JPG de 4000 × 3000 o reducido, de 200 000 bytes o menos y sin Exif. Las cifras exactas se fijan en el prototipo y se reproducen en las pruebas.
 * **Guion:** ver el §12.3 de la experiencia.
 
@@ -152,15 +152,21 @@ El recorrido, la voz, el movimiento y los momentos difíciles siguen la [experie
 | MF-10 | Fotos reales de al menos un Android y un iPhone dan un resultado que cumple y queda derecho. | Revisión manual con fotos que aporte el propietario, o límite declarado si no es posible. |
 | MF-11 | Rutas, catálogo, metadatos, icono y carga aislada del módulo; las demás miniapps conservan su recorrido. | `npm run verify`, CI y staging tras el merge. |
 
-## Pendientes de aprobación
+## Aprobación
 
-* Esta ficha v01 y la [experiencia v01](minifoto-experiencia.md).
-* ADR-MMA-028: procesamiento local con Canvas, sin librerías y sin guardar la foto; compartir el archivo con el menú nativo.
-* D-M1 a D-M5 de la experiencia (§17), tal como se recomiendan o con los cambios que indique el propietario.
-* Después de aprobarlas, el agente prepara el ExecPlan, que empezaría con un prototipo para la aprobación visual del propietario, como en Sopesa.
+El 2026-12-04 el propietario responde «vale, acepto todo lo que propones» y aprueba:
+
+* esta ficha v01 y la [experiencia v01](minifoto-experiencia.md);
+* ADR-MMA-028 con tres precisiones: «sin conexión» significa con la página ya abierta y sin *service worker*; 1 KB = 1000 bytes; el *worker* se decide midiendo en el prototipo;
+* D-M1 a D-M5 de la experiencia (§17) tal como se recomiendan, con la salvedad de tamaño de D-M5.
+
+Antes, a su pregunta, se confirma que el peso máximo lo escribe la persona: Minifoto no impone un peso, solo elige la calidad y, en «Como está», la medida.
+
+Queda por aprobar y autorizar el ExecPlan [MF-01](../exec-plans/active/MF-01-minifoto.md), que empieza con un prototipo para la aprobación visual del propietario. MF-10 depende de que el propietario aporte fotos reales de un Android y un iPhone; si no es posible, se declara como límite.
 
 ## Historial
 
 | Fecha | Estado | Actor | Motivo |
 | --- | --- | --- | --- |
 | 2026-12-04 | v01 `Propuesta` | Agente (Claude Code), a petición del propietario | El propietario elige la idea («Foto para trámite» con «Quita la ubicación de tus fotos») y el nombre (Minifoto / Photo Shrinker), y pide preparar la experiencia y la ficha. Pendiente de su revisión. |
+| 2026-12-04 | v01 `Aprobada` | Propietario | «vale, acepto todo lo que propones»: aprueba esta ficha, la experiencia v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 como se recomiendan. No autoriza implementación. |

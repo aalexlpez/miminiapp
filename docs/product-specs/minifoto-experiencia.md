@@ -1,6 +1,6 @@
 # Minifoto · Photo Shrinker — definición de producto: experiencia
 
-**v01 · `Propuesta` · 4 de diciembre de 2026.** Preparada por el agente (Claude Code) a petición del propietario, a partir de la [investigación de webs útiles](../references/investigacion-webs-utiles.md) y de su complemento (§15). El propietario elige la idea el 2026-12-04: «Foto para trámite» junto con «Quita la ubicación de tus fotos». Del nombre descarta «Foto para trámite» («demasiado formal») y los nombres que no decían que es un compresor; elige **Minifoto** y, en inglés, **Photo Shrinker** («Photo Shrinker está bien»). Este documento no aprueba nada ni autoriza implementación.
+**v01 · `Aprobada` · 4 de diciembre de 2026.** Preparada por el agente (Claude Code) a petición del propietario, a partir de la [investigación de webs útiles](../references/investigacion-webs-utiles.md) y de su complemento (§15). El propietario elige la idea el 2026-12-04: «Foto para trámite» junto con «Quita la ubicación de tus fotos». Del nombre descarta «Foto para trámite» («demasiado formal») y los nombres que no decían que es un compresor; elige **Minifoto** y, en inglés, **Photo Shrinker** («Photo Shrinker está bien»). El propietario la aprueba el mismo día con «vale, acepto todo lo que propones», junto con la [ficha v01](minifoto.md), ADR-MMA-028 y D-M1 a D-M5 tal como se recomiendan (§17). La aprobación no autoriza implementación: eso corresponde al ExecPlan [MF-01](../exec-plans/active/MF-01-minifoto.md).
 
 Si este documento y la [ficha funcional](minifoto.md) difieren en un cálculo, un límite o un dato, prevalece la ficha. En tono, voz y lenguaje visual prevalece este documento.
 
@@ -232,15 +232,17 @@ Búsquedas hechas por el agente para cubrir el §9 de la investigación, que dej
 
 ---
 
-## 17. Decisiones pendientes de este documento
+## 17. Decisiones de este documento
 
-| ID | Decisión | Recomendación |
+Aprobadas por el propietario el 2026-12-04 tal como se recomiendan («vale, acepto todo lo que propones»).
+
+| ID | Decisión | Decisión aprobada |
 | --- | --- | --- |
 | D-M1 | Categoría del catálogo. | `productivity` («Productividad»), que ya existe y está sin uso. Crear una categoría nueva cambiaría un contrato compartido. |
 | D-M2 | Formato de salida. | Solo JPG en v01: es lo que piden casi todos los formularios. PNG o WebP, si se piden, en una versión posterior. |
 | D-M3 | Atajos de medida. | Solo genéricos («Cuadrada», «Tamaño carné 2,5 × 3 cm», «Pasaporte común 3,5 × 4,5 cm»), con una nota de que hay que confirmar el requisito del trámite. Ninguno por país o institución. |
 | D-M4 | Qué se muestra de los datos ocultos. | Solo su presencia (ubicación, fecha y hora, modelo de celular), sin valores. |
-| D-M5 | Ejemplo de demostración. | Retrato ilustrado generado en el navegador a partir de una semilla fija, con una ubicación ficticia, en lugar de un archivo pesado en el repositorio. |
+| D-M5 | Ejemplo de demostración. | Retrato ilustrado generado en el navegador a partir de una semilla fija, con una ubicación ficticia, en lugar de un archivo pesado en el repositorio. Su tiempo de generación se mide en el prototipo; si impide llegar a «Lista» en menos de 10 segundos en un celular de gama media, el ejemplo se reduce a unos 3000 × 2250 sin cambiar la idea. |
 
 ---
 
@@ -249,3 +251,4 @@ Búsquedas hechas por el agente para cubrir el §9 de la investigación, que dej
 | Fecha | Estado | Actor | Motivo |
 | --- | --- | --- | --- |
 | 2026-12-04 | v01 `Propuesta` | Agente (Claude Code), a petición del propietario | El propietario elige la idea y el nombre (Minifoto / Photo Shrinker) y pide preparar los documentos. Pendiente de su revisión y aprobación. |
+| 2026-12-04 | v01 `Aprobada` | Propietario | Tras repasar D-M1 a D-M5 y ADR-MMA-028 con el agente, y confirmar que el peso máximo lo escribe la persona (Minifoto solo elige la calidad y, en «Como está», la medida), responde «vale, acepto todo lo que propones». Aprueba esta experiencia, la ficha v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 como se recomiendan. No autoriza implementación. |
