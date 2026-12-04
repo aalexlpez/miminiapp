@@ -1,8 +1,8 @@
 /**
  * The framing box over the photo (ficha, «Encuadre»): it follows the finger
  * or the mouse, grows or shrinks from a dot on any corner, zooms with a
- * pinch, Ctrl and the wheel or the buttons, never leaves the photo, and
- * works with the keyboard.
+ * pinch, the wheel or the buttons, never leaves the photo, and works with
+ * the keyboard.
  */
 import {
   useEffect,
@@ -185,25 +185,24 @@ export function Cropper({
     setDragging(false);
   };
 
-  // The wheel scrolls the page; with Ctrl, or a pinch on a touchpad, which
-  // browsers report as Ctrl and the wheel, it zooms the frame instead of the
-  // page, so the listener cannot be passive.
+  // The wheel over the photo zooms the frame. At either limit it has
+  // nothing to do, so the page scrolls instead. Zooming cannot be passive.
   useEffect(() => {
     const element = box.current;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey || event.deltaY === 0) return;
-      event.preventDefault();
+      if (event.deltaY === 0) return;
       const { view, source, target, onChange } = latest.current;
       const lines = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-      onChange(
-        zoomView(
-          source,
-          target,
-          view,
-          view.zoom * Math.exp((-event.deltaY * lines) / 500),
-        ),
+      const next = zoomView(
+        source,
+        target,
+        view,
+        view.zoom * Math.exp((-event.deltaY * lines) / 500),
       );
+      if (next.zoom === view.zoom) return;
+      event.preventDefault();
+      onChange(next);
     };
     element.addEventListener('wheel', onWheel, { passive: false });
     return () => element.removeEventListener('wheel', onWheel);

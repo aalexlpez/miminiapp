@@ -141,7 +141,7 @@ describe('Cropper', () => {
     expect(last(onChange)?.zoom).toBe(1);
   });
 
-  it('zooms with the buttons and Ctrl with the wheel, between 1× and 5×', () => {
+  it('zooms with the buttons and the wheel, between 1× and 5×', () => {
     const { container, onChange } = setup({ cx: 0.5, cy: 0.5, zoom: 5 });
     expect(
       screen.getByRole('button', { name: es.labels.zoomIn }),
@@ -150,14 +150,13 @@ describe('Cropper', () => {
     expect(last(onChange)?.zoom).toBeCloseTo(4);
     const box = container.querySelector('.mf-crop');
     if (!box) throw new Error('No photo box');
-    // Without Ctrl the wheel belongs to the page.
-    const calls = onChange.mock.calls.length;
-    expect(fireEvent.wheel(box, { deltaY: 500 })).toBe(true);
-    expect(onChange).toHaveBeenCalledTimes(calls);
-    expect(fireEvent.wheel(box, { deltaY: 500, ctrlKey: true })).toBe(false);
+    // The wheel zooms, and the page does not scroll meanwhile.
+    expect(fireEvent.wheel(box, { deltaY: 500 })).toBe(false);
     expect(last(onChange)?.zoom).toBeCloseTo(5 / Math.E);
-    fireEvent.wheel(box, { deltaY: -5000, ctrlKey: true });
-    expect(last(onChange)?.zoom).toBe(5);
+    // Already at 5×, closer has nothing to do: the page scrolls.
+    const calls = onChange.mock.calls.length;
+    expect(fireEvent.wheel(box, { deltaY: -5000 })).toBe(true);
+    expect(onChange).toHaveBeenCalledTimes(calls);
   });
 
   it('grows and shrinks from a dot on each corner', () => {

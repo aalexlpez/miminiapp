@@ -270,7 +270,7 @@ test('the frame moves with the keyboard, zooms with + and − and centres again'
   ).toBeDisabled();
 });
 
-test('the frame follows the finger or the mouse, grows from its corners and zooms with a pinch or Ctrl and the wheel', async ({
+test('the frame follows the finger or the mouse, grows from its corners and zooms with a pinch or the wheel', async ({
   page,
   isMobile,
   context,
@@ -365,19 +365,17 @@ test('the frame follows the finger or the mouse, grows from its corners and zoom
       .poll(async () => (await box()).width)
       .toBeLessThan(now.width / 3);
   } else {
-    // The wheel alone scrolls the page, even over the photo.
+    // At the largest frame, the wheel away has nothing to zoom: it scrolls.
     const now = await box();
     await page.mouse.move(now.x + now.width / 2, now.y + now.height / 2);
     const top = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, 200);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top);
     expect((await box()).width).toBeCloseTo(now.width, 0);
-    // With Ctrl it zooms: e^(350 ÷ 500) ≈ 2× closer, about half the frame.
+    // Closer: e^(350 ÷ 500) ≈ 2× closer, about half the frame.
     const then = await box();
     await page.mouse.move(then.x + then.width / 2, then.y + then.height / 2);
-    await page.keyboard.down('Control');
     await page.mouse.wheel(0, -350);
-    await page.keyboard.up('Control');
     await expect
       .poll(async () => (await box()).width)
       .toBeLessThan(then.width * 0.6);
