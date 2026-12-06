@@ -30,9 +30,9 @@ async function layout(page: Page) {
     const overlaps = (a: DOMRect, b: DOMRect) =>
       Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
       Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
-    const header = [
-      ...document.querySelectorAll('.site-header > *'),
-    ].map((el) => ({ name: el.className, rect: box(el) }));
+    const header = [...document.querySelectorAll('.site-header > *')].map(
+      (el) => ({ name: el.className, rect: box(el) }),
+    );
     const headerOverlaps = header.flatMap((a, i) =>
       header
         .slice(i + 1)
