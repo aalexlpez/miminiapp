@@ -94,7 +94,7 @@ Las páginas de plataforma no hidratan React. `EnvironmentFixture.tsx` y `lib/va
 
 ## Estilos
 
-`global.css` importa Tailwind y declara los tokens de diseño en `@theme`. Los componentes de plataforma usan clases semánticas definidas en `@layer components`, repartidas entre `global.css`, `appearance.css` y `motion.css`. La convención para código nuevo está en [FRONTEND.md](docs/standards/FRONTEND.md#convención-de-estilos).
+`global.css` importa Tailwind y declara los tokens de diseño en `@theme`. Los componentes de plataforma usan clases semánticas definidas en `@layer components`, repartidas entre `global.css`, `appearance.css` y `motion.css`. La convención para código nuevo está en [FRONTEND.md](docs/standards/FRONTEND.md#convención-de-estilos). Al final de `global.css`, un bloque sin capa reorganiza cabecera, portada y catálogo cuando el texto se amplía: consulta `.site-container` (`container: site / inline-size`) en `em` y no se aplica con texto normal desde 320 px. El wordmark tiene tamaño fijo en píxeles ([PEND-012](docs/exec-plans/tech-debt-tracker.md#pend-012--reflujo-de-la-plataforma-con-texto-al-200-)).
 
 Space Grotesk y DM Sans se sirven desde `public/fonts/` en WOFF2 variable, sin CDN. Su procedencia y licencia están en [public/fonts/README.md](public/fonts/README.md).
 

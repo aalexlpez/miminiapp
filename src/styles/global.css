@@ -119,6 +119,8 @@
 }
 @layer components {
   .site-container {
+    /* Queried in text units by the enlarged-text rules at the end. */
+    container: site / inline-size;
     max-width: 83rem;
     margin-inline: auto;
     padding-inline: 1.25rem;
@@ -157,9 +159,12 @@
     min-height: 3rem;
     text-decoration: none;
   }
+  /* The wordmark is a logo: a fixed size that does not grow with the text
+     (owner, 2026-12-06, PEND-012). Page zoom still scales it. */
   .brand-wordmark {
     display: block;
-    width: 11.25rem;
+    width: 180px;
+    max-width: 100%;
     height: auto;
     flex-shrink: 0;
   }
@@ -244,11 +249,14 @@
     font-weight: 700;
     line-height: 1.04;
     letter-spacing: -0.125rem;
+    /* Only a word wider than the line breaks; min-content is unchanged. */
+    overflow-wrap: break-word;
   }
   .home-hero h1 em {
     position: relative;
     z-index: 0;
     display: inline-block;
+    max-width: 100%;
     font-style: normal;
   }
   .home-hero h1 em::after {
@@ -272,8 +280,11 @@
   .primary-action {
     display: inline-flex;
     align-items: center;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 1.75rem;
+    column-gap: 1.75rem;
+    row-gap: 0.25rem;
+    max-width: 100%;
     min-height: 3.125rem;
     margin-top: 1.375rem;
     border: 1px solid transparent;
@@ -376,7 +387,7 @@
     border-top: 1px solid var(--color-decorative-line);
   }
   .site-footer .brand-wordmark {
-    width: 8rem;
+    width: 128px;
   }
   .site-footer p {
     max-width: 7.25rem;
@@ -432,6 +443,7 @@
   }
   .site-header {
     display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
     min-height: 5.5rem;
     padding-block: 0;
@@ -474,7 +486,7 @@
     line-height: 1.65;
   }
   .primary-action {
-    gap: 1.5rem;
+    column-gap: 1.5rem;
     min-height: 3.25rem;
     margin-top: 1.625rem;
     padding-inline: 1.4375rem;
@@ -582,7 +594,7 @@
     letter-spacing: -0.1125rem;
   }
   .site-header .brand-wordmark {
-    width: 8.875rem;
+    width: 142px;
   }
   .hero-art {
     width: 13.125rem;
@@ -593,6 +605,81 @@
   }
   .empty-catalogue h3 {
     font-size: 1.3125rem;
+  }
+}
+/*
+ * Enlarged text (WCAG 1.4.4/1.4.10, PEND-012). The site container is queried in
+ * em, so these rules respond to the text size as well as to the viewport, and
+ * never apply at normal text size from 320 px up. They are unlayered because
+ * they override the unlayered breakpoint rules above and in appearance.css.
+ */
+@media (min-width: 21.8751rem) {
+  /* Wordmark (180px) + gap + ES/EN (about 6.6em) no longer fit side by side. */
+  @container site (max-width: calc(180px + 7.5em)) {
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .site-header .locale-navigation {
+      order: 1;
+      margin-inline-start: auto;
+    }
+    .site-header .primary-navigation {
+      order: 2;
+    }
+    .site-header .header-controls {
+      order: 3;
+      margin-inline-start: auto;
+    }
+  }
+}
+@media (max-width: 21.875rem) {
+  /* The same, with the 142px wordmark of the narrowest phones. */
+  @container site (max-width: calc(142px + 7.5em)) {
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .site-header .locale-navigation {
+      order: 1;
+      margin-inline-start: auto;
+    }
+    .site-header .primary-navigation {
+      order: 2;
+    }
+    .site-header .header-controls {
+      order: 3;
+      margin-inline-start: auto;
+    }
+  }
+}
+/* Narrower than the 320 px layout at normal text (18em of content). */
+@container site (max-width: 17em) {
+  .home-hero .hero-visual .hero-art {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+  }
+  .section-heading {
+    flex-wrap: wrap;
+  }
+  /* Catalogue rows stack (owner, 2026-12-06): icon and arrow, then the text. */
+  .card-link {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon . arrow'
+      'text text text';
+    align-items: start;
+  }
+  .card-link > .app-icon {
+    grid-area: icon;
+  }
+  .card-link > .card-text {
+    grid-area: text;
+  }
+  .card-link > .card-arrow {
+    grid-area: arrow;
+    align-self: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {
