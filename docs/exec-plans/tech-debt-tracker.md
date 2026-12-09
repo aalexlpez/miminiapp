@@ -75,3 +75,27 @@ Registrado el 2026-11-13. MT-01 reescribió README, ARCHITECTURE y el roadmap co
 Registrado el 2026-12-03 al cerrar [CA-01](completed/CA-01-catalogo-vivo.md). El catálogo y la cabecera usan el icono nuevo de Receta a medida (`public/brand/receta-a-medida/icon.svg`), pero la imagen PNG que exporta la herramienta sigue dibujando `icon.webp` (`src/miniapps/receta-a-medida/browser/recipe-image.ts`). Cambiarlo toca la interfaz interna de la miniapp, fuera del alcance de CA-01. Requiere la aprobación del propietario; el archivo antiguo se conserva mientras tanto.
 
 * **Estado:** resuelto el 2026-12-03. A «Quedan pendientes de tu decisión… PEND-011…» el propietario responde «Esos pendientes los podemos solucionar ahora?». El PNG toma el icono de los metadatos de la miniapp (`metadata.icon`), el mismo del catálogo y la cabecera. Como la jarra nueva es alta y llena su caja, se dibuja más pequeña (128 en vez de 172) para conservar el círculo lima y el cuadrado coral. `icon.webp` se elimina. La E2E de exportación comprueba qué icono se dibuja, y la de publicación selectiva comprueba que el SVG de Receta no se filtra. Tras ver el PNG, el propietario aprueba fusionar esta corrección y el reintento de `checkMerged` («Está bien, vamos a ello»): la [PR #60](https://github.com/aalexlpez/miminiapp/pull/60) (reintento) se fusiona y se despliega primero, y después la [PR #61](https://github.com/aalexlpez/miminiapp/pull/61).
+
+## PEND-012 — E2E inestable de Receta a medida en celular
+
+Registrado el 2026-12-09 durante [MF-01](completed/MF-01-minifoto.md).
+
+* **Qué pasó:** en el primer intento del flujo «Staging» de la PR #64 (ejecución 47350959132), falló en `chromium-mobile` la prueba «shows the measuring cup and keeps the mobile summary and first two ingredients in view» (`src/miniapps/receta-a-medida/tests/candidate.spec.ts`). El resumen `.rm-adjustment` quedó en y = −16 px. La prueba pasó en el CI de la PR, en local (80 de 80 repeticiones) y al reejecutar el trabajo. Volvió a fallar en el primer intento del despliegue de la PR #65 (ejecución 48277139754, 2026-12-09), esta vez en `chromium-desktop` (la prueba fija su propio tamaño de celular) y con el mismo desplazamiento de −16,2 px. Son dos de los diez últimos despliegues de staging, ambos en las dos últimas fusiones; cada fallo retrasa el despliegue y obliga a reejecutar.
+* **Diagnóstico probable:** `showResult()` (`src/miniapps/receta-a-medida/App.tsx`) pliega el editor con una animación. Después desplaza el panel con `scrollIntoView` en el siguiente fotograma. La prueba mide las posiciones justo después del clic, sin esperar a que terminen el desplazamiento y el plegado. Con una máquina de CI cargada, la altura que se pliega puede mover el resumen después del desplazamiento.
+* **Propuesta:** decidir primero si en un celular lento la persona puede ver el resumen cortado. Si puede, es un defecto de la miniapp: volver a situar el panel cuando termina el plegado. Si no, basta con que la prueba espere a que la posición se estabilice (`expect.poll`). Toca Receta a medida, fuera de MF-01. Requiere la autorización del propietario.
+
+## PEND-013 — La cabecera de la plataforma desborda con texto al 200 %
+
+Registrado el 2026-12-09 durante [MF-01](completed/MF-01-minifoto.md) (I5).
+
+* **Qué pasó:** con el tamaño de texto al 200 %, la cabecera común desborda horizontalmente: 7 px en las páginas de miniapp y 188 px en el inicio. Ya ocurre en `staging`, antes de Minifoto. La herramienta de Minifoto refluye sin desplazamiento lateral; lo comprueba su E2E.
+* **Criterio afectado:** reflujo sin desplazamiento horizontal (WCAG 1.4.10) y los criterios FE de la [norma frontend](../standards/FRONTEND.md).
+* **Propuesta:** corregir la cabecera de la plataforma, que permita saltos de línea o compacte la navegación con texto grande, y añadir una E2E de plataforma con texto al 200 % en inicio y en una miniapp. Toca componentes compartidos, fuera de MF-01. Requiere la autorización del propietario.
+
+## PEND-014 — Bloqueos de LaLiga a IP de Cloudflare
+
+Registrado el 2026-12-09. El 2026-12-04 el propietario no pudo abrir staging desde España: `ERR_ECH` en el escritorio y la página de bloqueo de LaLiga con datos móviles. Las caídas no son un fallo del Worker; las causa el bloqueo de IP compartidas de Cloudflare en días de partido.
+
+* **Riesgo:** afecta a staging y afectará a producción, al menos hasta el final de la temporada 2026/27.
+* **Investigación:** [comparación de alternativas](../design-docs/bloqueos-laliga-cloudflare.md). Recomienda mantener el alojamiento actual y que el propietario decida antes de autorizar producción. Si el riesgo no es aceptable, propone un dominio propio y un espejo en otro proveedor mediante un ADR nuevo.
+* **Decisión:** corresponde al propietario. Mientras no haya un ADR aprobado, rige ADR-MMA-004.
