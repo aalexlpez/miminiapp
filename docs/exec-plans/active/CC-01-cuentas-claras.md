@@ -21,7 +21,7 @@ El módulo se concentra en `src/miniapps/cuentas-claras/`, con dominio puro, int
 
 ## Decisiones aplicables
 
-* ADR-MMA-005/006 permiten procesamiento local y persistencia justificada. La modalidad para estas cuentas y los ejemplos en URL figuran como propuesta en ADR-MMA-028.
+* ADR-MMA-005/006 permiten procesamiento local y persistencia justificada. La modalidad para estas cuentas y los ejemplos en URL figuran como propuesta en ADR-MMA-029.
 * ADR-MMA-008/011/016 definen pruebas, modularidad, rutas y traducciones ES/EN.
 * ADR-MMA-017/019/022/023/025 aportan identidad, temas, revisión frontend, opción de marco compacto y criterio de catálogo e icono. [Registro técnico](../../design-docs/index.md).
 * [Guía de miniapps](../../guides/miniapps.md) y [publicación selectiva](../../guides/selective-publication.md) para integrar una candidata dentro del circuito existente.
@@ -54,3 +54,4 @@ Para hasta 15 diferencias no nulas, proponer programación dinámica sobre subco
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` | Codex | Rama creada desde el `staging` remoto verificado. Ficha funcional y plan preparados a partir de la definición de experiencia. I1 espera revisión y autorización. |
 | 2026-12-03 | `Borrador` | Codex | Rama sincronizada con `staging` en `1ff9c43`. Sopesa ya usa ADR-MMA-027. La propuesta de Cuentas claras pasa a ADR-MMA-028. |
+| 2026-12-09 | `Borrador` | Claude Code | Rama sincronizada por merge con `staging` en `98a98f9` (commit `1141164`), sin rebase ni force-push. Minifoto integró antes ADR-MMA-028 y lo conserva según H-009; la propuesta de Cuentas claras pasa a ADR-MMA-029, siguiente identificador libre en `staging`. |
