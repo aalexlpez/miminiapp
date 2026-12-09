@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `En curso`
+* **Estado:** `Aceptado`
 * **ID del plan:** MF-01.
 * **Rama de trabajo estable:** `feature/mf01-minifoto`, creada el 2026-12-04 desde `docs/minifoto-definicion` (`a5c3cdb`), que es `staging` en `c12907b` más los tres commits de documentación de la [PR #62](https://github.com/aalexlpez/miminiapp/pull/62). El propietario prefiere desarrollar antes de fusionar ninguna PR; la rama se sincroniza desde `staging` antes de cada PR.
-* **Iteración actual:** I5 · Regresión y análisis final; correcciones de la auditoría de controles y cálculos, y Q7 y Q8.
+* **Iteración actual:** ninguna; plan cerrado.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `minifoto`.
 * **Creado / última actualización:** 2026-12-04 / 2026-12-09.
@@ -269,7 +269,9 @@ Candidato `ed89513` en `feature/mf01-minifoto`, que contiene `staging` (`c12907b
 * El cálculo deja una tarea larga de 190–280 ms con CPU 4×, 250 ms después de soltar el marco, nunca durante el arrastre. Un *worker* (Q2) queda como mejora si las pruebas en celulares reales lo piden.
 * No se han probado dispositivos físicos ni lectores de pantalla (requieren al propietario), ni Safari en iPhone (límite de Canvas, HEIC y compartir).
 * MF-10: falta una foto de iPhone (Q5).
-* Con texto al 200 % la cabecera de la plataforma desborda (7 px en las páginas de miniapp y 188 px en el inicio). Ya ocurre en `staging` y no forma parte de MF-01; queda propuesta como tarea aparte.
+* Con texto al 200 % la cabecera de la plataforma desborda (7 px en las páginas de miniapp y 188 px en el inicio). Ya ocurre en `staging` y no forma parte de MF-01; se registra como PEND-013 en el [registro de pendientes](../tech-debt-tracker.md).
+* La E2E de Receta a medida «keeps the mobile summary…» falló en el primer intento de los despliegues de las PR #64 y #65 y pasó al reejecutar. No forma parte de MF-01; se registra como PEND-012.
+* Desde España, en días de partido, staging puede no abrir por los bloqueos de LaLiga a IP de Cloudflare. Se registra como PEND-014, con una comparación de alternativas.
 
 ## Riesgos y recuperación
 
@@ -321,3 +323,5 @@ Dos paradas:
 | 2026-12-04 | `Verificado` → `En curso` | Propietario / Claude Code | Al revisar staging, el propietario escribe: «Este recuadro para manipularlo tiene problemas en la versión web. En la mobile me funcionó relativamente bien, pero para achicar y agrandar el cuadro, no es nada intuitivo. Me gustaría que se pueda agrandar y editar desde unos puntitos guias de las esquinas como normalmente es.» Corrección dentro del alcance autorizado: se enmienda la ficha (puntos en las esquinas del encuadre, rueda que no atrapa la página, MF-06) y se repiten las verificaciones afectadas. |
 | 2026-12-04 | `En curso` → `Verificado` | Propietario / Claude Code | «cuando termines abre la PR y fusiona a staging»: con el check `quality` en verde, la [PR #64](https://github.com/aalexlpez/miminiapp/pull/64) se fusiona en `staging` (`4a8c803`). En el primer intento del flujo «Staging» (ejecución 47350959132), `npm run verify` falló en una E2E de Receta a medida en celular: el resumen quedó 16 px por encima del borde. La PR solo cambia archivos de Minifoto y documentación, y esa prueba pasó en el CI de la PR y en local (80 de 80 repeticiones). Se reejecuta una vez el trabajo fallido y pasan `prepare` y `remote-test`. La inestabilidad de esa prueba queda propuesta como tarea aparte. Espera la aceptación del propietario; Q7 sigue sin aprobar y producción no está autorizada. |
 | 2026-12-09 | `Verificado` → `En curso` | Propietario / Claude Code | El propietario pide probar todos los controles y cálculos. La auditoría encuentra dos fallos dentro del alcance: el separador de miles en el peso y el peso vaciado sin mensaje. Se corrigen y se repiten las verificaciones afectadas. Se abre Q8. |
+| 2026-12-09 | `En curso` → `Verificado` | Propietario / Claude Code | «Si, haz todo lo que me recomiendas. Acepto»: con `npm run verify` en verde en local y el check `quality` en verde, la [PR #65](https://github.com/aalexlpez/miminiapp/pull/65) se fusiona en `staging` (`e2d27b3`). Lleva las correcciones de la auditoría y Q7 y Q8. En el primer intento del flujo «Staging» (ejecución 48277139754) falló la misma E2E de Receta a medida que en la PR #64, ahora en `chromium-desktop` y con −16,2 px. La PR no toca Receta, así que se reejecuta una vez el trabajo fallido y pasan `prepare` y `remote-test`. La inestabilidad queda en PEND-012. |
+| 2026-12-09 | `Verificado` → `Aceptado` | Propietario / Claude Code | La recomendación que el propietario acepta con «Si, haz todo lo que me recomiendas. Acepto» incluye cerrar MF-01 como `Aceptado` una vez desplegado en staging. Es una aceptación dada por adelantado: el propietario todavía no ha revisado Q7 y Q8 en staging. Un defecto posterior se trata como una nueva corrección, según [PLANS.md](../../PLANS.md). Límites aceptados: Q5 (iPhone para MF-10), dispositivos físicos y lectores de pantalla sin probar. Quedan fuera del plan PEND-012, PEND-013 y PEND-014. El plan pasa a `completed/` y se actualizan sus enlaces. Producción no está autorizada. |
