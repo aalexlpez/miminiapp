@@ -1,6 +1,6 @@
 # Minifoto · Photo Shrinker
 
-**Ficha v01 · `Aprobada` · 4 de diciembre de 2026.** Contrato funcional preparado por el agente (Claude Code) a petición del propietario, a partir de la [definición de experiencia v01](minifoto-experiencia.md). Fija entradas, cálculo, salidas, privacidad y criterios de prueba. Incluye ADR-MMA-028 y las decisiones D-M1 a D-M5 de la experiencia. El propietario la aprueba el mismo día con «vale, acepto todo lo que propones», junto con la experiencia v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 tal como se recomiendan. La aprobación no autoriza implementación: eso corresponde al ExecPlan [MF-01](../exec-plans/active/MF-01-minifoto.md).
+**Ficha v01 · `Aprobada` · 4 de diciembre de 2026.** Contrato funcional preparado por el agente (Claude Code) a petición del propietario, a partir de la [definición de experiencia v01](minifoto-experiencia.md). Fija entradas, cálculo, salidas, privacidad y criterios de prueba. Incluye ADR-MMA-028 y las decisiones D-M1 a D-M5 de la experiencia. El propietario la aprueba el mismo día con «vale, acepto todo lo que propones», junto con la experiencia v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 tal como se recomiendan. La aprobación no autoriza implementación: eso corresponde al ExecPlan [MF-01](../exec-plans/completed/MF-01-minifoto.md).
 
 **Enmienda del 2026-12-04 (MF-01/I1).** Al revisar el prototipo, el propietario pide tres cambios: «Estos recuadros que sean de una sola línea (En centimetro)», «Luego de guardar foto mostrar opciones de compartir la app o la web» y «Creo que también hay que agregar la opción de girar la foto por si se sube en orientación equivocada». Se incorporan como **Girar** (entradas) y **Compartir Minifoto o MiMiniApp** (salidas), y amplían MF-02 y MF-07. Siguen ADR-MMA-028: el giro ocurre con Canvas en el navegador y el enlace que se comparte no lleva ningún dato de la foto.
 
@@ -172,7 +172,7 @@ El 2026-12-04 el propietario responde «vale, acepto todo lo que propones» y ap
 
 Antes, a su pregunta, se confirma que el peso máximo lo escribe la persona: Minifoto no impone un peso, solo elige la calidad y, en «Como está», la medida.
 
-Queda por aprobar y autorizar el ExecPlan [MF-01](../exec-plans/active/MF-01-minifoto.md), que empieza con un prototipo para la aprobación visual del propietario. MF-10 depende de que el propietario aporte fotos reales de un Android y un iPhone; si no es posible, se declara como límite.
+Queda por aprobar y autorizar el ExecPlan [MF-01](../exec-plans/completed/MF-01-minifoto.md), que empieza con un prototipo para la aprobación visual del propietario. MF-10 depende de que el propietario aporte fotos reales de un Android y un iPhone; si no es posible, se declara como límite.
 
 ## Historial
 
