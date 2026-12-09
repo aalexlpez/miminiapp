@@ -6,6 +6,8 @@
 
 **Enmienda del 2026-12-04 (revisión en staging).** Al revisar Minifoto en staging, el propietario escribe: «Este recuadro para manipularlo tiene problemas en la versión web. En la mobile me funcionó relativamente bien, pero para achicar y agrandar el cuadro, no es nada intuitivo. Me gustaría que se pueda agrandar y editar desde unos puntitos guias de las esquinas como normalmente es.» El **encuadre** gana un punto en cada esquina para agrandarlo o achicarlo con el dedo o el ratón; la esquina opuesta queda fija y se conserva la proporción. El propietario pide después que la rueda siga acercando sin Ctrl («que acerque sin ctrl»): la rueda sobre la foto acerca o aleja el marco y, cuando ya está en su límite (1× o 5×), desplaza la página. Amplía MF-06.
 
+**Enmienda del 2026-12-09 (Q7 y Q8 de MF-01).** Tras la auditoría de controles y cálculos, el propietario responde «Si, haz todo lo que me recomiendas. Acepto» y aprueba dos cambios del cálculo, solo para «Como está»: la medida se reduce antes de bajar la calidad de 0,50 (Q7), y la copia no pesa más que la foto elegida cuando puede igualarla con su medida y una calidad de 0,50 o más (Q8). Con una medida fijada, el cálculo no cambia. Se reflejan en los pasos 4 a 6 de «Cálculo del resultado».
+
 Si esta ficha y la definición de experiencia difieren en un cálculo, un límite o un dato, prevalece esta ficha. En tono, voz y lenguaje visual prevalece la experiencia.
 
 ## Identificación y propósito
@@ -44,11 +46,11 @@ Las entradas inválidas (vacío, fuera de rango, texto) muestran el error junto 
 1. **Abrir.** Se decodifica respetando la orientación guardada por la cámara, para que la foto quede derecha. Se aplica el límite de píxeles de trabajo.
 2. **Medida final.** En «Como está», la de la foto. En píxeles o centímetros, la indicada.
 3. **Dibujar.** El encuadre se escala a la medida final con suavizado de alta calidad. En reducciones de más de la mitad, se hace por pasos sucesivos de mitad para evitar dientes de sierra. Las zonas transparentes de un PNG o WebP quedan sobre blanco, porque JPG no tiene transparencia.
-4. **Ajustar el peso.** Se codifica en JPG buscando la **mayor calidad entre 0,30 y 0,95** cuyo archivo quepa en el peso máximo, por búsqueda binaria con un máximo de 8 codificaciones. Si 0,95 ya cabe, se usa 0,95: subir más no mejora a la vista y engorda el archivo.
-5. **Si no cabe ni con 0,30:**
-   * En «Como está», la medida se reduce en el factor `0,9 × √(peso máximo ÷ peso obtenido)` y se repite, sin bajar de 320 px de lado mayor. El resultado lo dice: «Para caber, la redujimos a 1280 × 960».
+4. **Ajustar el peso.** Se codifica en JPG buscando la **mayor calidad entre 0,30 y 0,95** cuyo archivo quepa en el peso máximo, por búsqueda binaria con un máximo de 8 codificaciones. Si 0,95 ya cabe, se usa 0,95: subir más no mejora a la vista y engorda el archivo. En «Como está», la calidad mínima de esta búsqueda es 0,50 (Q7) y, si la foto elegida pesa menos que el peso máximo, primero se busca la mayor calidad, de 0,50 a 0,95, que no supere el peso de la foto (Q8). Si no la hay, rige el peso máximo.
+5. **Si no cabe con la calidad mínima:**
+   * En «Como está», la medida se reduce en el factor `0,9 × √(peso máximo ÷ peso obtenido)` y se repite con calidad mínima 0,50, sin bajar de 320 px de lado mayor. Si ni así cabe, se prueba esa medida de 320 px con calidad desde 0,30. El resultado lo dice: «Para caber, la redujimos a 1280 × 960».
    * Con una medida fijada, no se entrega archivo. Se explica y se propone la mayor medida con la misma proporción que sí cabe, como botón que la aplica.
-6. **Calidad baja.** Si solo cabe con una calidad menor que 0,50, se entrega con el aviso «Se ve con menos detalle; revísala con el zoom».
+6. **Calidad baja.** Si solo cabe con una calidad menor que 0,50, se entrega con el aviso «Se ve con menos detalle; revísala con el zoom». En «Como está» solo ocurre en 320 px de lado mayor.
 7. **Comprobar.** Antes de mostrar las marcas de cumplimiento, se comprueba el archivo final: su tamaño en bytes es menor o igual que el límite y, al volver a decodificarlo, sus dimensiones son las esperadas. Si algo no coincide, no se entrega y se muestra un error genérico con «Intentar de nuevo».
 
 Cambiar el peso, la medida o el encuadre recalcula solo, con una espera de 250 ms tras el último cambio. Un cálculo en curso se descarta si llega otro.
@@ -180,3 +182,4 @@ Queda por aprobar y autorizar el ExecPlan [MF-01](../exec-plans/active/MF-01-min
 | 2026-12-04 | v01 `Aprobada` | Propietario | «vale, acepto todo lo que propones»: aprueba esta ficha, la experiencia v01, ADR-MMA-028 con sus tres precisiones y D-M1 a D-M5 como se recomiendan. No autoriza implementación. |
 | 2026-12-04 | v01 `Aprobada`, enmendada | Propietario / Claude Code | Al revisar el prototipo de MF-01/I1, el propietario pide etiquetas de una sola línea, compartir la app o la web tras guardar y girar la foto. Se añaden «Girar» y «Compartir Minifoto o MiMiniApp», y se amplían MF-02 y MF-07. |
 | 2026-12-04 | v01 `Aprobada`, enmendada | Propietario / Claude Code | Al revisar Minifoto en staging, el propietario pide agrandar y achicar el encuadre desde puntos en las esquinas e informa problemas en la computadora. Se añaden los puntos de las esquinas, centrados sobre cada esquina a petición suya. La rueda sigue acercando sin Ctrl, a petición suya, y en el límite de zoom desplaza la página. Se amplía MF-06. |
+| 2026-12-09 | v01 `Aprobada`, enmendada | Propietario / Claude Code | «Si, haz todo lo que me recomiendas. Acepto»: aprueba Q7 (en «Como está», reducir la medida antes de bajar la calidad de 0,50) y Q8 (en «Como está», la copia no pesa más que la foto cuando puede igualarla a 0,50 o más). Cambian los pasos 4 a 6 del cálculo; las medidas fijadas siguen igual. |

@@ -313,4 +313,21 @@ test.describe('real encoding', () => {
       expect(Math.abs(copy.width / copy.height - 1.5)).toBeLessThan(0.01);
       expect(copy.width).toBeGreaterThanOrEqual(320);
     });
+
+  test('with a limit above the photo, «as is» is not heavier than the photo (Q8)', async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const jpg = await draw(page, {
+      width: 2400,
+      height: 1600,
+      type: 'image/jpeg',
+    });
+    await choose(page, 'ligera.jpg', 'image/jpeg', jpg);
+    await ask(page, '10000', { mode: 'as-is' });
+    const copy = await savedCopy(page);
+    expectClean(copy, 10_000);
+    expect(copy.bytes.length).toBeLessThanOrEqual(jpg.length);
+    expect([copy.width, copy.height]).toEqual([2400, 1600]);
+  });
 });
