@@ -6,11 +6,11 @@
 | --- | --- |
 | Estado | `Borrador`. |
 | ID propuesto | `CC-01`. La integración del documento en `staging` reserva el identificador según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo). |
-| Rama de trabajo estable | `feature/cc01-cuentas-claras`, creada desde `staging` en `fbe460fb4687ecd9cd110d482033ca04708dbd1c`. |
+| Rama de trabajo estable | `feature/cc01-cuentas-claras`, creada desde `staging` en `fbe460fb4687ecd9cd110d482033ca04708dbd1c` y sincronizada por merge con `staging` en `98a98f9` el 2026-12-09. |
 | Iteración actual | I1, pendiente de iniciar. |
 | Responsable de aprobación, autorización y aceptación | Propietario de MiMiniApp. |
-| Agente ejecutor | Codex. |
-| Creado y actualizado | 2026-12-02 / 2026-12-03. |
+| Agente ejecutor | Claude Code, desde el 2026-12-09 por indicación del propietario. Antes, Codex (2026-12-02 a 2026-12-03), sin trabajo en curso en el plan al cambiar. |
+| Creado y actualizado | 2026-12-02 / 2026-12-09. |
 | Entrada | Aprobación de la ficha y del plan y autorización de I1. Las decisiones de persistencia y enlace se resuelven antes de implementar esas capacidades. El alta en catálogo requiere su autorización en la rama candidata. |
 
 ## Objetivo y alcance
@@ -55,3 +55,4 @@ Para hasta 15 diferencias no nulas, proponer programación dinámica sobre subco
 | 2026-12-02 | `Borrador` | Codex | Rama creada desde el `staging` remoto verificado. Ficha funcional y plan preparados a partir de la definición de experiencia. I1 espera revisión y autorización. |
 | 2026-12-03 | `Borrador` | Codex | Rama sincronizada con `staging` en `1ff9c43`. Sopesa ya usa ADR-MMA-027. La propuesta de Cuentas claras pasa a ADR-MMA-028. |
 | 2026-12-09 | `Borrador` | Claude Code | Rama sincronizada por merge con `staging` en `98a98f9` (commit `1141164`), sin rebase ni force-push. Minifoto integró antes ADR-MMA-028 y lo conserva según H-009; la propuesta de Cuentas claras pasa a ADR-MMA-029, siguiente identificador libre en `staging`. |
+| 2026-12-09 | `Borrador` | Claude Code | Cambio de agente ejecutor según H-009: el propietario asigna el plan a Claude Code e indica que Codex no tiene trabajo en curso en él. Sin cambio de estado, alcance ni autorización. |
