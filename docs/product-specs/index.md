@@ -134,7 +134,7 @@ El 2026-12-04, a partir de la [investigación de webs útiles](../references/inv
 
 ## Nueva miniapp · Cuentas claras
 
-El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pide una rama desde `staging`. La [ficha funcional](cuentas-claras.md) y el [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md) quedan en `Borrador` para revisión.
+El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pide una rama desde `staging`. La [ficha funcional](cuentas-claras.md) y el [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md) quedan en `Borrador` para revisión. El 2026-12-09 el propietario asigna el plan a Claude Code, que revisa ambos documentos contra `staging` y prepara la ficha v02, la propuesta ADR-MMA-029 y el plan reescrito, todos pendientes de aprobación.
 
 ## Estado de las decisiones
 
