@@ -23,6 +23,19 @@ async function recordDrawnText(page: import('@playwright/test').Page) {
       dataset.pngText = (dataset.pngText ?? '') + '\n' + text;
       fillText.call(this, text, x, y, maxWidth);
     };
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (
+      this: CanvasRenderingContext2D,
+      ...args: unknown[]
+    ) {
+      const [image] = args;
+      if (image instanceof HTMLImageElement) {
+        const { dataset } = document.documentElement;
+        dataset.pngImages =
+          (dataset.pngImages ?? '') + '\n' + new URL(image.src).pathname;
+      }
+      return (drawImage as (...rest: unknown[]) => void).apply(this, args);
+    } as typeof drawImage;
   });
 }
 
@@ -78,6 +91,10 @@ test('downloads a branded recipe and keeps the original steps while offline', as
       value,
     );
   }
+  // The same icon as the catalogue and the header (PEND-011).
+  const images = await page.locator('html').getAttribute('data-png-images');
+  expect(images).toContain('/brand/receta-a-medida/icon.svg');
+  expect(images).not.toContain('icon.webp');
   expect(requests).toEqual([]);
   await expect(button).toBeFocused();
 });

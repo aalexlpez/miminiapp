@@ -1,16 +1,16 @@
 # Plan B · Bad Day Plan — ficha funcional v08
 
 * **Estado de esta definición:** `Aprobada` por el propietario de MiMiniApp (Alexander / Ale) el 2026-11-16 al solicitar comenzar la primera iteración de Plan B conforme al plan y ficha revisados. Enmienda v07 aprobada el 2026-11-17 mediante «Vale, si, la apruebo» al revisar dirección/contrato FE-01/I3 (ADR-MMA-023) y pasar a I4.
-* **Situación:** FE-01 integrada por PR #28, staging base 7cf32ca. Enmienda v08 aprobada el 2026-11-18 al aceptar la simplificación, selección simple/personalizada y logo/identidad PNG; ADR-MMA-024 y FE-02 autorizados. FE-02 en regresión local; PB-01 mantiene pruebas físicas y aceptación global pendientes.
+* **Situación:** FE-01 integrada por PR #28, staging base 7cf32ca. Enmienda v08 aprobada el 2026-11-18 al aceptar la simplificación, selección simple/personalizada y logo/identidad PNG; ADR-MMA-024 y FE-02 autorizados. FE-02 integrada por PR #31. PB-01 y FE-02 aceptados el 2026-12-09 tras la revisión del propietario en staging, con las pruebas en dispositivos físicos como límite declarado.
 * **Creada:** 2026-11-15. **Actualizada:** 2026-11-18 (v07 aprobada; recorrido y resultado/PNG FE-01/I4–I5 implementados y verificados localmente, acabado I6 aprobado sobre 7f027f3; regresión local I7 satisfactoria en 2d213dd, deuda de dependencias no bloqueante aprobada; CI/staging pendientes).
 * **Origen:** [v05 aportada por el propietario](../references/plan-b-v05.md), contrastada con `staging` en `e203d73156a61a61138e9ff23de964a827221fad`.
 * **Categoría:** `everyday`. **ID / slug:** `plan-b`. Etiquetas opcionales omitidas; `publishedAt: 2026-11-17` en la candidata autorizada, como fecha prevista de primera incorporación (confirmar la real antes de integrar si cambia el día).
-* **Plan único:** [PB-01](../exec-plans/active/PB-01-plan-b.md), aprobado el 2026-11-16 y con I1–I5 integradas e I6 autorizada y revisada técnicamente, con seis iteraciones internas desde base lógica hasta [regresión global](../exec-plans/active/PB-01-plan-b.md#iteración-6--regresión-y-análisis-global). **Decisiones de Plan B:** [ADR-MMA-020/021](../design-docs/plan-b-contracts.md).
+* **Plan único:** [PB-01](../exec-plans/completed/PB-01-plan-b.md), aprobado el 2026-11-16 y con I1–I5 integradas e I6 autorizada y revisada técnicamente, con seis iteraciones internas desde base lógica hasta [regresión global](../exec-plans/completed/PB-01-plan-b.md#iteración-6--regresión-y-análisis-global). **Decisiones de Plan B:** [ADR-MMA-020/021](../design-docs/plan-b-contracts.md).
 * **Revisión agrupada:** [paquete de aprobación](../design-docs/plan-b-approval.md). Tras integrar PR #24, el propietario solicita continuar con I6: revisión global, correcciones locales, commit/push/PR en la misma rama. Registro de I5 autorizado y staging integrado/validado; quedan pruebas físicas de I4, revisión humana/compatibilidad de I5 y staging del candidato corregido. No es aceptación del producto ni autorización de merge por el agente.
 
 ## Enmienda v09 — aprobada el 2026-12-02
 
-Aprobada por el propietario con [ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; comportamiento, claves, slug, almacenamiento, `.ics`, privacidad y formato de hora (24 h con `Intl` y `es`) se conservan.
+Aprobada por el propietario con [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; comportamiento, claves, slug, almacenamiento, `.ics`, privacidad y formato de hora (24 h con `Intl` y `es`) se conservan.
 
 * Sustituciones PB-1 a PB-19 del [inventario](../reports/es01/inventory.md#plan-b--srcminiappsplan-bi18nests). El ejemplo conserva «después de las 20:00».
 * En la tabla de textos (§6), estos valores ES quedan sustituidos: `p1_sugerencias` termina en «Usar menos el celular»; `rec_sin_hora` es «Agrega una hora para crear el recordatorio.»; `rec_nota` es «El aviso depende de la configuración de tu calendario.»; `fondo_android` usa comillas “ ”.
@@ -18,7 +18,7 @@ Aprobada por el propietario con [ES-01](../exec-plans/active/ES-01-espanol-latin
 
 ## Enmienda v08 — aprobada el 2026-11-18
 
-El propietario acepta la propuesta de simplificación y añade selección simple con opción personalizada para situación/acción, logo de Plan B e identidad MiMiniApp en el PNG. Aprueba ADR-MMA-024 y autoriza [FE-02](../exec-plans/active/FE-02-plan-b-seleccion-y-marca.md). Esta enmienda prevalece sobre la descripción v07 histórica siguiente en los puntos modificados; el resto del dominio, sesión v1 y exportaciones sigue vigente.
+El propietario acepta la propuesta de simplificación y añade selección simple con opción personalizada para situación/acción, logo de Plan B e identidad MiMiniApp en el PNG. Aprueba ADR-MMA-024 y autoriza [FE-02](../exec-plans/completed/FE-02-plan-b-seleccion-y-marca.md). Esta enmienda prevalece sobre la descripción v07 histórica siguiente en los puntos modificados; el resto del dominio, sesión v1 y exportaciones sigue vigente.
 
 * Cuatro preguntas; situación/acción ofrecen opciones reales de selección simple y «Escribir la mía». Texto personalizado sigue validado y literal; elección rápida no interpreta semánticamente propósitos libres. Conectores fuera del valor; corrección de prefijos duplicados solo explícita.
 * Opciones de obstáculo requieren Continuar; Otro se revela sin autoFocus. Ideas con transición breve, instantánea con reduced-motion. Pregunta/etiqueta y ejemplo, sin repetir explicaciones generales.
@@ -40,7 +40,7 @@ el calendario posterior y la composición de resultado/PNG. I6/I7 conservan la
 revisión del acabado por el propietario y la regresión final. La revisión técnica
 de I6 y sus tres correcciones locales quedan aprobadas por el propietario sobre
 7f027f3 mediante «aprobado, continua con la siguiente». I7 revalida 2d213dd sin cambiar la composición aprobada; sigue En curso por la entrega/CI/staging; la [revisión de dependencias](../reports/fe01/security-review.md) queda como deuda no bloqueante aprobada.
-PB-01 conserva sus pendientes físicos y de aceptación; el candidato FE sigue local.
+PB-01 y FE-02 se aceptan el 2026-12-09 tras la revisión del propietario en staging; las pruebas en dispositivos físicos quedan como límite declarado, no superado.
 
 «Dime tu propósito, dime qué te hará dejarlo y prepara un plan B para ese día».
 

@@ -153,6 +153,7 @@
     display: inline-flex;
     align-items: center;
     width: fit-content;
+    max-width: 100%;
     min-width: 3rem;
     min-height: 3rem;
     text-decoration: none;
@@ -160,6 +161,7 @@
   .brand-wordmark {
     display: block;
     width: 11.25rem;
+    max-width: 100%;
     height: auto;
     flex-shrink: 0;
   }
@@ -249,7 +251,9 @@
     position: relative;
     z-index: 0;
     display: inline-block;
+    max-width: 100%;
     font-style: normal;
+    overflow-wrap: break-word;
   }
   .home-hero h1 em::after {
     position: absolute;
@@ -274,6 +278,7 @@
     align-items: center;
     justify-content: center;
     gap: 1.75rem;
+    max-width: 100%;
     min-height: 3.125rem;
     margin-top: 1.375rem;
     border: 1px solid transparent;
@@ -305,8 +310,15 @@
     align-self: center;
   }
   .catalogue-section {
+    container: catalogue / inline-size;
     padding-bottom: 2.25rem;
     scroll-margin-top: 1.5rem;
+  }
+  /* In em of the section: only reached when the text is large for the width. */
+  @container catalogue (max-width: 15em) {
+    .section-heading {
+      flex-wrap: wrap;
+    }
   }
   .section-heading {
     display: flex;
@@ -432,6 +444,7 @@
   }
   .site-header {
     display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
     min-height: 5.5rem;
     padding-block: 0;
@@ -463,6 +476,9 @@
     font-size: 4rem;
     line-height: 1.02;
     letter-spacing: -0.1875rem;
+  }
+  .home-hero h1 em {
+    max-width: calc(100vw - 8rem);
   }
   .home-hero h1 em::after {
     bottom: 2px;
@@ -586,6 +602,7 @@
   }
   .hero-art {
     width: 13.125rem;
+    max-width: 100%;
     height: 12.1875rem;
   }
   .empty-catalogue {

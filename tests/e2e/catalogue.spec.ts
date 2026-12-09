@@ -191,6 +191,27 @@ for (const home of homes) {
     }
   });
 
+  test(`keeps the ${home.locale} home and an app page in view with text at 200 %`, async ({
+    page,
+  }) => {
+    // PEND-013: header, hero and catalogue reflow instead of scrolling sideways.
+    await page.goto(`/${home.locale}/`);
+    const app = await page.locator('.card-link').first().getAttribute('href');
+    for (const path of [`/${home.locale}/`, app ?? `/${home.locale}/`])
+      for (const width of [320, 393, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        await page.addStyleTag({
+          content: 'html { font-size: 200% !important; }',
+        });
+        await page.evaluate(() => document.fonts.ready);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        );
+        expect(overflow, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+      }
+  });
+
   test(`reflows the ${home.locale} design across mobile, tablet and desktop widths`, async ({
     page,
   }) => {
@@ -318,7 +339,7 @@ test('icons breathe only while seen and stop with the pause button', async ({
   await page.goto('/es/');
   const icons = page.locator('.catalogue-card [data-motion="app-icon"]');
   await page.locator('#catalogo').scrollIntoViewIfNeeded();
-  const animated = icons.locator('.icon-beam, .icon-wave, img');
+  const animated = icons.locator('.icon-beam, .icon-wave, .icon-shrink, img');
   await expect(animated).toHaveCount(published.length);
   for (const part of await animated.all())
     await expect(part).not.toHaveCSS('animation-name', 'none');

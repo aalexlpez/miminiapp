@@ -1,6 +1,6 @@
 # FE-01 — Informe único de ejecución
 
-**Responsable:** propietario de MiMiniApp (Alexander / Ale). **Actualizado:** 2026-11-18. Estado/progreso canónicos en el [ExecPlan FE-01](../../exec-plans/active/FE-01-estandar-frontend-y-piloto-plan-b.md). Este informe conserva la evidencia de sus iteraciones; no aprueba estándares o herramientas.
+**Responsable:** propietario de MiMiniApp (Alexander / Ale). **Actualizado:** 2026-11-18. Estado/progreso canónicos en el [ExecPlan FE-01](../../exec-plans/completed/FE-01-estandar-frontend-y-piloto-plan-b.md). Este informe conserva la evidencia de sus iteraciones; no aprueba estándares o herramientas.
 
 ## I1 — Base y propuesta del estándar
 

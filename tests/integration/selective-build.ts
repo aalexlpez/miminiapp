@@ -158,7 +158,6 @@ async function build(
   ].filter((slug) => !selection.includes(slug));
   const realIconExtensions: Record<string, string> = {
     'plan-b': 'png',
-    'receta-a-medida': 'webp',
   };
   for (const slug of excluded) {
     assert(

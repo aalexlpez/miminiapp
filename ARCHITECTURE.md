@@ -80,7 +80,7 @@ Las pruebas conservan copias vacías/draft/publicadas y verifican el recorrido r
 
 La [guía de miniapps](docs/guides/miniapps.md) explica cómo añadir una. `npm run test:integration` demuestra el aislamiento: construye una copia con las herramientas sintéticas de `tests/integration/fixtures/` y comprueba que añadir una segunda no altera la primera ni los archivos comunes.
 
-Receta a medida está registrada en el catálogo de la rama candidata desde I4 de [RM-01](docs/exec-plans/active/RM-01-receta-a-medida.md). Su entrada `focused` carga React y CSS propio solo en sus rutas ES/EN. El dominio escala las cantidades como fracciones exactas y la interfaz prepara la lista para la Clipboard API o para selección manual. ADR-MMA-026 permite recuperar el texto y el ajuste confirmado con `sessionStorage` en la misma pestaña. `browser/session.ts` valida los datos al leerlos y conserva la edición en memoria si el navegador impide guardar.
+Receta a medida está registrada en el catálogo de la rama candidata desde I4 de [RM-01](docs/exec-plans/completed/RM-01-receta-a-medida.md). Su entrada `focused` carga React y CSS propio solo en sus rutas ES/EN. El dominio escala las cantidades como fracciones exactas y la interfaz prepara la lista para la Clipboard API o para selección manual. ADR-MMA-026 permite recuperar el texto y el ajuste confirmado con `sessionStorage` en la misma pestaña. `browser/session.ts` valida los datos al leerlos y conserva la edición en memoria si el navegador impide guardar.
 
 ## Interfaz de plataforma
 
@@ -122,7 +122,7 @@ Las filas siguientes describen solo los workflows del repositorio de desarrollo.
 `scripts/release/` contiene la lógica que deciden los workflows:
 
 * `gate.ts` valida `.github/deployment-policy.json` y decide quién puede publicar. El propietario puede hacerlo en cualquier destino; las cuentas listadas en `maintainers` solo en staging.
-* `github.ts` y `pr-ci.ts` comprueban contra la API de GitHub que el push procede de un PR realmente fusionado y que su CI pasó. `ci.yml` está fijado por hash: cambiarlo exige actualizar `CI_WORKFLOW_BLOB_SHA`.
+* `github.ts` y `pr-ci.ts` comprueban contra la API de GitHub que el push procede de un PR realmente fusionado y que su CI pasó. `ci.yml` está fijado por hash: cambiarlo exige actualizar `CI_WORKFLOW_BLOB_SHA`. GitHub puede tardar unos minutos en asociar el commit de merge a su PR; si la respuesta llega vacía, `checkMerged` espera y vuelve a preguntar hasta cinco veces (≈ 2 min) antes de fallar. Dos o más PR candidatas fallan al instante, y la PR encontrada pasa por todos los controles.
 * `manifest.ts` empaqueta `dist/` con hashes. Staging publica exactamente el artefacto probado. Producción sincroniza fuentes y Workers Builds reconstruye; no se exige equivalencia binaria.
 * `cloudflare.ts` comprueba el acceso y publica con Wrangler.
 

@@ -33,7 +33,7 @@ La base local está implementada y verificada. Los registros siguientes conserva
 
 **Situación vigente FE-01/I7 — 2026-11-18:** 17 altas/8 moderadas/0 críticas, idénticas en base I1 y candidato; omit=dev: 0. Aviso raíz alto de picomatch GHSA-fc5q-39xc-vjpf, sin versión corregida publicada; afecta herramientas de desarrollo/CI. [Evaluación y excepción aprobada](../reports/fe01/security-review.md) por el propietario el 2026-11-18: deuda abierta, no bloqueante para la entrega FE-01 del candidato 2d213dd y su lockfile auditado. La vulnerabilidad no se declara corregida. Revisar mensualmente y ante nueva versión/aviso, cambio de candidato/lockfile o ampliación de entradas no confiables. Las revisiones siguientes conservan resultados históricos.
 
-**Revisión FE-02/I4 — 2026-11-18:** consulta lock-only actual: 21 altas/11 moderadas/0 críticas; producción omit=dev: 0. Se mantienen las mismas raíces picomatch/minimatch/Astro y package/lockfile idénticos a la base. Los recuentos reflejan la respuesta de auditoría en cada consulta, no nuevas dependencias introducidas. El cambio se limita a UI/canvas, sin globs no confiables, herramientas o controles nuevos; conserva la deuda no bloqueante solicitada por el propietario y el seguimiento mensual, sin volver a solicitar la misma excepción. El alcance y evidencia están en [FE-02](active/FE-02-plan-b-seleccion-y-marca.md).
+**Revisión FE-02/I4 — 2026-11-18:** consulta lock-only actual: 21 altas/11 moderadas/0 críticas; producción omit=dev: 0. Se mantienen las mismas raíces picomatch/minimatch/Astro y package/lockfile idénticos a la base. Los recuentos reflejan la respuesta de auditoría en cada consulta, no nuevas dependencias introducidas. El cambio se limita a UI/canvas, sin globs no confiables, herramientas o controles nuevos; conserva la deuda no bloqueante solicitada por el propietario y el seguimiento mensual, sin volver a solicitar la misma excepción. El alcance y evidencia están en [FE-02](completed/FE-02-plan-b-seleccion-y-marca.md).
 
 **Revisión PB-01/I6 — 2026-11-17:** npm audit actual y base previa al producto auditada hoy: 14 moderadas, 0 altas/críticas; omit=dev: 0 vulnerabilidades. Package/lockfile idénticos. Incluye minimatch GHSA-g3hv-75wg-m249 y cadena de lint, y Astro GHSA-r3h5-4585-7x3w sobre @astrojs/node (adaptador no instalado ni desplegado en Workers estático). No se introducen dependencias ni se ejecuta audit fix; seguimiento abierto. El resultado de 11 siguiente es histórico de I-01. [Evaluación y límites](../reports/pb01/execution.md#i6--regresión-y-análisis-global).
 
@@ -73,3 +73,45 @@ Registrado el 2026-11-13. MT-01 reescribió README, ARCHITECTURE y el roadmap co
 ## PEND-011 — Icono de Receta a medida en el PNG exportado
 
 Registrado el 2026-12-03 al cerrar [CA-01](completed/CA-01-catalogo-vivo.md). El catálogo y la cabecera usan el icono nuevo de Receta a medida (`public/brand/receta-a-medida/icon.svg`), pero la imagen PNG que exporta la herramienta sigue dibujando `icon.webp` (`src/miniapps/receta-a-medida/browser/recipe-image.ts`). Cambiarlo toca la interfaz interna de la miniapp, fuera del alcance de CA-01. Requiere la aprobación del propietario; el archivo antiguo se conserva mientras tanto.
+
+* **Estado:** resuelto el 2026-12-03. A «Quedan pendientes de tu decisión… PEND-011…» el propietario responde «Esos pendientes los podemos solucionar ahora?». El PNG toma el icono de los metadatos de la miniapp (`metadata.icon`), el mismo del catálogo y la cabecera. Como la jarra nueva es alta y llena su caja, se dibuja más pequeña (128 en vez de 172) para conservar el círculo lima y el cuadrado coral. `icon.webp` se elimina. La E2E de exportación comprueba qué icono se dibuja, y la de publicación selectiva comprueba que el SVG de Receta no se filtra. Tras ver el PNG, el propietario aprueba fusionar esta corrección y el reintento de `checkMerged` («Está bien, vamos a ello»): la [PR #60](https://github.com/aalexlpez/miminiapp/pull/60) (reintento) se fusiona y se despliega primero, y después la [PR #61](https://github.com/aalexlpez/miminiapp/pull/61).
+
+## PEND-012 — E2E inestable de Receta a medida en celular
+
+Registrado el 2026-12-09 durante [MF-01](completed/MF-01-minifoto.md).
+
+* **Qué pasó:** en el primer intento del flujo «Staging» de la PR #64 (ejecución 47350959132), falló en `chromium-mobile` la prueba «shows the measuring cup and keeps the mobile summary and first two ingredients in view» (`src/miniapps/receta-a-medida/tests/candidate.spec.ts`). El resumen `.rm-adjustment` quedó en y = −16 px. La prueba pasó en el CI de la PR, en local (80 de 80 repeticiones) y al reejecutar el trabajo. Volvió a fallar en el primer intento del despliegue de la PR #65 (ejecución 48277139754, 2026-12-09), esta vez en `chromium-desktop` (la prueba fija su propio tamaño de celular) y con el mismo desplazamiento de −16,2 px. Son dos de los diez últimos despliegues de staging, ambos en las dos últimas fusiones; cada fallo retrasa el despliegue y obliga a reejecutar.
+* **Diagnóstico probable:** `showResult()` (`src/miniapps/receta-a-medida/App.tsx`) pliega el editor con una animación. Después desplaza el panel con `scrollIntoView` en el siguiente fotograma. La prueba mide las posiciones justo después del clic, sin esperar a que terminen el desplazamiento y el plegado. Con una máquina de CI cargada, la altura que se pliega puede mover el resumen después del desplazamiento.
+* **Propuesta:** decidir primero si en un celular lento la persona puede ver el resumen cortado. Si puede, es un defecto de la miniapp: volver a situar el panel cuando termina el plegado. Si no, basta con que la prueba espere a que la posición se estabilice (`expect.poll`). Toca Receta a medida, fuera de MF-01. Requiere la autorización del propietario.
+* **Estado:** resuelto el 2026-12-09. A «¿Fusiono la PR #67 y empiezo a corregir PEND-012 y PEND-013 en ese orden?» el propietario responde «vamos a ello».
+  - **Causa confirmada:** midiendo cada fotograma tras «Ver ajuste», el navegador pinta siempre un fotograma con el resumen en y = −16,2 px antes de desplazarse. Era el mismo valor del fallo en CI. Lo veía también la persona, como un salto breve. El desplazamiento se hacía en el fotograma siguiente (`requestAnimationFrame`), y la prueba fallaba cuando medía justo en ese fotograma.
+  - **Corrección:** en la miniapp, no en la prueba. El panel se desplaza en un `useLayoutEffect`, antes de pintar, y el resumen ya no sale de la pantalla en ningún fotograma, ni con la CPU ralentizada seis veces.
+  - **Prueba:** la E2E comprueba además cada fotograma pintado durante un segundo. Con el código anterior falla siempre (3 de 3, con −16,2 px); con la corrección pasa 40 de 40.
+
+## PEND-013 — La cabecera de la plataforma desborda con texto al 200 %
+
+Registrado el 2026-12-09 durante [MF-01](completed/MF-01-minifoto.md) (I5).
+
+* **Qué pasó:** con el tamaño de texto al 200 %, la cabecera común desborda horizontalmente: 7 px en las páginas de miniapp y 188 px en el inicio. Ya ocurre en `staging`, antes de Minifoto. La herramienta de Minifoto refluye sin desplazamiento lateral; lo comprueba su E2E.
+* **Criterio afectado:** reflujo sin desplazamiento horizontal (WCAG 1.4.10) y los criterios FE de la [norma frontend](../standards/FRONTEND.md).
+* **Propuesta:** corregir la cabecera de la plataforma, que permita saltos de línea o compacte la navegación con texto grande, y añadir una E2E de plataforma con texto al 200 % en inicio y en una miniapp. Toca componentes compartidos, fuera de MF-01. Requiere la autorización del propietario.
+* **Estado:** resuelto el 2026-12-09. A «¿Fusiono la PR #67 y empiezo a corregir PEND-012 y PEND-013 en ese orden?» el propietario responde «vamos a ello».
+  - **Diagnóstico corregido:** midiendo cada elemento con el texto al 200 %, el desborde tenía dos orígenes.
+    - En la cabecera, el logotipo se salía 7 px a 393 px y se montaba sobre «ES / EN». Desde 768 px, la navegación y los controles se salían hasta 89 px.
+    - Los 188 px del inicio no eran de la cabecera: los causaban la palabra «herramientas.» del título y, en menor medida, el texto junto al catálogo, las tarjetas, el botón principal y la ilustración a 320 px.
+  - **Corrección, solo CSS:**
+    - El logotipo, el botón principal y la ilustración no superan el ancho disponible.
+    - Desde 768 px la cabecera pasa de línea en lugar de salirse.
+    - La palabra destacada del título se parte solo si no cabe, y en la vista de dos columnas no ensancha su columna más allá de la pantalla.
+    - El texto junto al título del catálogo baja de línea cuando la sección mide menos de 15 em del texto, lo que solo ocurre con el texto grande.
+    - Las tarjetas parten un nombre largo antes que salirse.
+  - **Sin cambios con el texto normal:** 40 capturas antes y después, en claro y oscuro, a 320, 393, 768, 1024 y 1440 px, en el inicio ES/EN, Minifoto y Receta a medida, son idénticas píxel a píxel.
+  - **Prueba:** una E2E de plataforma recorre el inicio y la página de una miniapp con el texto al 200 %, de 320 a 1440 px, y comprueba que no hay desplazamiento lateral. Con el CSS anterior falla en el perfil de escritorio desde 320 px; en el de celular la emulación ajusta la página al contenido, así que no lo detecta.
+
+## PEND-014 — Bloqueos de LaLiga a IP de Cloudflare
+
+Registrado el 2026-12-09. El 2026-12-04 el propietario no pudo abrir staging desde España: `ERR_ECH` en el escritorio y la página de bloqueo de LaLiga con datos móviles. Las caídas no son un fallo del Worker; las causa el bloqueo de IP compartidas de Cloudflare en días de partido.
+
+* **Riesgo:** afecta a staging y afectará a producción, al menos hasta el final de la temporada 2026/27.
+* **Investigación:** [comparación de alternativas](../design-docs/bloqueos-laliga-cloudflare.md). Recomienda mantener el alojamiento actual y que el propietario decida antes de autorizar producción. Si el riesgo no es aceptable, propone un dominio propio y un espejo en otro proveedor mediante un ADR nuevo.
+* **Decisión:** corresponde al propietario. Mientras no haya un ADR aprobado, rige ADR-MMA-004.

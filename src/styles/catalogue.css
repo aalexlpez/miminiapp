@@ -83,6 +83,8 @@
     display: grid;
     gap: 0.25rem;
     min-width: 0;
+    /* A long name breaks rather than push the card off the screen. */
+    overflow-wrap: anywhere;
   }
   .card-title-row {
     display: flex;
@@ -311,6 +313,10 @@
   .app-icon-art img {
     transform-origin: 50% 90%;
   }
+  .app-icon-art .icon-shrink {
+    transform-box: view-box;
+    transform-origin: 40px 40px;
+  }
   [data-motion='app-icon'] {
     --relay-delay: calc(var(--card-index, 0) * 2.4s + 1.4s);
   }
@@ -337,6 +343,21 @@
   }
   .motion-ready [data-motion-seen='true'][data-icon='plan-b'] img {
     animation: icon-leap 7.2s ease-in-out var(--relay-delay) infinite;
+  }
+  /* Minifoto: the photo gets smaller between the corners, and in its turn
+     the corners press in. */
+  .motion-ready [data-motion-seen='true'][data-icon='minifoto'] .icon-shrink {
+    animation: icon-shrink 3.2s ease-in-out infinite;
+  }
+  .motion-ready
+    [data-motion-seen='true'][data-icon='minifoto']
+    .icon-corner-start {
+    animation: icon-press-start 7.2s var(--cat-out) var(--relay-delay) infinite;
+  }
+  .motion-ready
+    [data-motion-seen='true'][data-icon='minifoto']
+    .icon-corner-end {
+    animation: icon-press-end 7.2s var(--cat-out) var(--relay-delay) infinite;
   }
   /* «Nueva» pops (grows, settles, rests) with a gloss while on screen; the
      pause button and reduced motion stop it, and the tilt stays. */
@@ -379,6 +400,12 @@
       img {
       animation: icon-hop 560ms var(--cat-out);
     }
+    .motion-ready
+      .card-link:is(:focus-visible, :active)
+      [data-motion-seen='true'][data-icon='minifoto']
+      .icon-shrink {
+      animation: icon-squeeze 700ms var(--cat-out);
+    }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .motion-ready
@@ -398,6 +425,12 @@
       [data-motion-seen='true'][data-icon='plan-b']
       img {
       animation: icon-hop 560ms var(--cat-out);
+    }
+    .motion-ready
+      .card-link:hover
+      [data-motion-seen='true'][data-icon='minifoto']
+      .icon-shrink {
+      animation: icon-squeeze 700ms var(--cat-out);
     }
   }
 
@@ -485,6 +518,27 @@
     transform: rotate(0deg);
   }
 }
+@keyframes icon-shrink {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.82);
+  }
+}
+@keyframes icon-squeeze {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.68);
+  }
+  70% {
+    transform: scale(0.88);
+  }
+}
 @keyframes icon-wave {
   to {
     transform: translateX(37.8px);
@@ -543,6 +597,28 @@
   6%,
   9% {
     transform: translateY(-11px);
+  }
+}
+@keyframes icon-press-start {
+  0%,
+  15%,
+  100% {
+    transform: none;
+  }
+  6%,
+  9% {
+    transform: translate(5px, 5px);
+  }
+}
+@keyframes icon-press-end {
+  0%,
+  15%,
+  100% {
+    transform: none;
+  }
+  6%,
+  9% {
+    transform: translate(-5px, -5px);
   }
 }
 /* Grows and shrinks around its tilt, then rests: a pop, never a blink. */

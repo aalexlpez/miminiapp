@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -187,6 +188,8 @@ export default function App({
     'edit' | 'result' | 'reset' | 'undo' | null
   >(null);
   const [toolbarInFlow, setToolbarInFlow] = useState(false);
+  // Counts requests to bring the collapsed source to the top on a phone.
+  const [sourceScroll, setSourceScroll] = useState(0);
   const [copyResult, setCopyResult] = useState<
     { status: 'pending' | 'copied' } | { status: 'manual'; text: string } | null
   >(null);
@@ -268,6 +271,11 @@ export default function App({
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const heading = useRef<HTMLHeadingElement>(null);
   const sourcePanel = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    // Before the collapsed editor is painted, so the summary never shows
+    // for a frame above the top of the screen (PEND-012).
+    if (sourceScroll) sourcePanel.current?.scrollIntoView({ block: 'start' });
+  }, [sourceScroll]);
   const firstReview = useRef<HTMLLIElement>(null);
   const parsed = useMemo(() => readRecipe(recipe.text), [recipe.text]);
   const invalidOriginal = !!recipe.original && !validServings(recipe.original);
@@ -483,9 +491,7 @@ export default function App({
     setToolbarInFlow(false);
     heading.current?.focus({ preventScroll: true });
     if (window.matchMedia?.('(max-width: 47.999rem)').matches) {
-      requestAnimationFrame(() =>
-        sourcePanel.current?.scrollIntoView({ block: 'start' }),
-      );
+      setSourceScroll((count) => count + 1);
     }
   }
 

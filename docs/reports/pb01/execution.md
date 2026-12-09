@@ -1,6 +1,6 @@
 # PB-01 — Ejecución de Plan B
 
-**Actualizado:** 2026-11-17. **Responsable:** propietario de MiMiniApp. **Plan canónico:** [PB-01](../../exec-plans/active/PB-01-plan-b.md). Un solo informe para I1–I6; las secciones futuras se completarán con evidencia real.
+**Actualizado:** 2026-11-17. **Responsable:** propietario de MiMiniApp. **Plan canónico:** [PB-01](../../exec-plans/completed/PB-01-plan-b.md). Un solo informe para I1–I6; las secciones futuras se completarán con evidencia real.
 
 ## I1 — Base lógica y referencia
 
@@ -254,7 +254,7 @@ Inventario provisional de copia aislada: chunk propio `App` 39284 bytes sin comp
 
 Para la sesión manual: identificar dispositivo/versiones/zona y candidato; abrir por HTTPS; descargar/importar desde el botón real y revisar primera/última aparición y duración; guardar PNG y colocarlo bajo el reloj; cancelar y repetir; desconectar tras carga completa y repetir las acciones locales, sin presentar Google como offline. Registrar una vía real válida por móvil y sus límites. Si solo funciona Google, documentar la conexión obligatoria y ajustar el mensaje según evidencia. Si no funciona ninguna vía, corregir o revisar alcance antes del cierre.
 
-**Entrega parcial de I4:** mismo nombre de rama, commit `feat(PB-01/I4): ...`, push y PR en borrador con evidencia local y bloqueos explícitos. Mantener PB-01 En curso e I4 sin marcar completada; merge humano no sustituye matriz física ni autoriza I5. HTTPS/dispositivos son condiciones del [plan](../../exec-plans/active/PB-01-plan-b.md#iteración-4--imagen-y-exportaciones), no una exigencia nueva de esta implementación.
+**Entrega parcial de I4:** mismo nombre de rama, commit `feat(PB-01/I4): ...`, push y PR en borrador con evidencia local y bloqueos explícitos. Mantener PB-01 En curso e I4 sin marcar completada; merge humano no sustituye matriz física ni autoriza I5. HTTPS/dispositivos son condiciones del [plan](../../exec-plans/completed/PB-01-plan-b.md#iteración-4--imagen-y-exportaciones), no una exigencia nueva de esta implementación.
 
 ## I5 — Identidad e integración
 

@@ -33,7 +33,7 @@ El prototipo I3 conserva la dirección, pero no sustituye esta implementación.
 
 ## Ámbito de la aprobación
 
-El [plan, I6](../../../exec-plans/active/FE-01-estandar-frontend-y-piloto-plan-b.md#i6--pulido-y-aprobación-del-propietario)
+El [plan, I6](../../../exec-plans/completed/FE-01-estandar-frontend-y-piloto-plan-b.md#i6--pulido-y-aprobación-del-propietario)
 pide «aprobación del propietario de la dirección implementada en el ámbito revisado».
 Basta tu revisión del recorrido, acabado, resultado y PNG; no se exigen otras
 personas o una prueba cronometrada. Puedes aprobarlo o indicar qué ajustar.

@@ -19,13 +19,13 @@ Las iteraciones `I-xx` proceden del [dossier de origen](references/MiMiniApp_Ini
 | [MT-01](exec-plans/completed/MT-01-mantenimiento-y-colaboracion.md) | Documentación al día y preparación para varios colaboradores | Aceptado, 2026-11-15 |
 | [MT-02](exec-plans/completed/MT-02-organizacion-documental.md) | Organización documental, enlaces y mapa de navegación | Aceptado y archivado el 2026-11-16 tras contrastar criterios, CI y staging |
 | I-05 | Flujo de contribución pública | Sin plan. Depende de decidir la licencia |
-| [I-06 / PB-01](exec-plans/active/PB-01-plan-b.md) | Plan B como primera miniapp real: base, calendario, recorrido, salidas, visuales/integración y regresión global | En curso: I1–I5 integradas mediante PR #19/#20/#22/#23/#24. Correcciones I6 integradas por PR #25. Handoff FE-01/I7 local registrado; pruebas físicas/importaciones, CI/staging del nuevo frontend y aceptación de producto pendientes; I4/I5/I6 abiertas |
+| [I-06 / PB-01](exec-plans/completed/PB-01-plan-b.md) | Plan B como primera miniapp real: base, calendario, recorrido, salidas, visuales/integración y regresión global | Aceptado y archivado el 2026-12-09 tras la revisión del propietario en staging: I1–I6 integradas (PR #19–#25) con el frontend de FE-01 (PR #28) y FE-02 (PR #31). Pruebas en dispositivos físicos como límite declarado |
 
 I-04 quedó sin alcance propio: producción y el gate de promoción se incorporaron a I-03 el 2026-11-05.
 
 | Plan frontend | Resultado | Estado y relación |
 | --- | --- | --- |
-| [FE-01](exec-plans/active/FE-01-estandar-frontend-y-piloto-plan-b.md) | Estándar frontend propio, skills integradas y revisión UX/UI de Plan B como piloto | En curso, I1–I6 completadas y acabado aprobado. I7 con regresión local satisfactoria sobre 2d213dd; riesgo de dependencias aceptado como deuda no bloqueante con revisión mensual. CI/staging y aceptación global pendientes. Misma rama feature/fe01-frontend-quality, sin push/PR nuevos; pendientes físicos de PB-01 conservados |
+| [FE-01](exec-plans/completed/FE-01-estandar-frontend-y-piloto-plan-b.md) | Estándar frontend propio, skills integradas y revisión UX/UI de Plan B como piloto | Aceptado y archivado el 2026-12-09: I1–I7 integradas en staging por PR #28 con despliegue satisfactorio. Riesgo de dependencias en PEND-007 con revisión mensual; FE-02 y los pendientes físicos de PB-01 siguen en sus planes |
 
 ## Cierres recientes
 
@@ -37,12 +37,11 @@ I-04 quedó sin alcance propio: producción y el gate de promoción se incorpora
 
 La prioridad declarada es el producto: elegir y construir la primera miniapp. El lanzamiento requiere al menos una herramienta real validada; cuántas tendrá el catálogo inicial sigue abierto.
 
-Para las siguientes iteraciones de PB-01 quedan:
+PB-01, FE-01, FE-02, RM-01 y RM-02 quedan aceptados el 2026-12-09; las pruebas en dispositivos físicos de Plan B y Receta a medida son un límite declarado, no superado. Siguen abiertos:
 
-* dispositivos físicos para I4; correcciones históricas integradas y nuevo frontend FE-01 aún por entregar/revalidar en staging; selección, [ficha](product-specs/plan-b.md) y ADR-MMA-020/021 ya aprobadas;
 * la licencia (ADR-MMA-010), si el repositorio va a aceptar contribuciones externas;
-* completar las pruebas físicas de I4/importaciones; acabado del piloto aprobado en FE-01/I6, nuevo candidato pendiente de entrega/merge humano y validación de identidad/recorrido en staging; I6 está autorizada y revisada técnicamente, sin aceptación global. I-03 permanece aceptado.
+* la decisión de producción (PS-03 y [PEND-014](exec-plans/tech-debt-tracker.md)); producción no está autorizada.
 
 La investigación de skills se retoma por solicitud del propietario y se planifica en FE-01. Selección/configuración aprobadas en H-008; su incorporación y uso manual fueron comprobados en I2, con el alcance aceptado por el propietario, según [PEND-001](exec-plans/tech-debt-tracker.md#pend-001--skills-opcionales-al-final). Aprobar la planificación y comenzar su ejecución son pasos distintos; el estado de cada plan es canónico.
 
-**FE-02 (2026-11-18):** [selección rápida e identidad de Plan B](exec-plans/active/FE-02-plan-b-seleccion-y-marca.md), aprobado/autorizado y en curso, cuatro iteraciones con regresión final. Reutiliza la rama FE por instrucción expresa, entrega conjunta y una sola imagen real.
+**FE-02 (2026-11-18):** [selección rápida e identidad de Plan B](exec-plans/completed/FE-02-plan-b-seleccion-y-marca.md), aceptado y archivado el 2026-12-09 tras integrarse por PR #29 y PR #31. Reutiliza la rama FE por instrucción expresa, entrega conjunta y una sola imagen real.

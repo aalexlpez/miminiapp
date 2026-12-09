@@ -1,6 +1,6 @@
 # Norma de idioma
 
-**Estado:** vigente desde el 2026-12-02, aprobada por el propietario de MiMiniApp en [ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md#decisiones-del-propietario-2026-12-02). Desarrolla [PROD-03](../product-specs/index.md#alcance-inicial).
+**Estado:** vigente desde el 2026-12-02, aprobada por el propietario de MiMiniApp en [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md#decisiones-del-propietario-2026-12-02). Desarrolla [PROD-03](../product-specs/index.md#alcance-inicial).
 
 ## Alcance
 

@@ -10,7 +10,7 @@ la aprobación del prototipo no acepta anticipadamente esa implementación.
 
 Fuentes: [ficha v07 vigente](../product-specs/plan-b.md),
 [estándar aprobado](../standards/FRONTEND.md), [contratos ADR-020/021](plan-b-contracts.md),
-[FE-01](../exec-plans/active/FE-01-estandar-frontend-y-piloto-plan-b.md).
+[FE-01](../exec-plans/completed/FE-01-estandar-frontend-y-piloto-plan-b.md).
 [Prototipo y capturas de revisión](../review/fe01/README.md).
 
 ## Objetivo y dirección recomendada
