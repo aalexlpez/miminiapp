@@ -6,7 +6,7 @@
 
 * [Ficha funcional v06](../product-specs/plan-b.md): definición autocontenida, textos ES/EN, comportamiento ante errores y doce criterios de aceptación.
 * [ADR-MMA-020/021](plan-b-contracts.md): contratos aprobados de sesión temporal y exportaciones; estados canónicos en el [registro técnico](index.md).
-* Un [ExecPlan PB-01](../exec-plans/active/PB-01-plan-b.md) en curso, con I1–I5 integradas e I6 autorizada/revisada técnicamente, con seis iteraciones internas secuenciales, criterios de salida y regresión global al final. El Bloque C resume su estructura.
+* Un [ExecPlan PB-01](../exec-plans/completed/PB-01-plan-b.md) en curso, con I1–I5 integradas e I6 autorizada/revisada técnicamente, con seis iteraciones internas secuenciales, criterios de salida y regresión global al final. El Bloque C resume su estructura.
 * [v05 original](../references/plan-b-v05.md): antecedente aportado, con nota de procedencia. No se da por verificado que su v04 exista en Git.
 
 ## Bloque A — definición de producto aprobada
@@ -41,12 +41,12 @@ PB-01 contiene el producto completo con seis iteraciones internas. Es el único 
 
 | Orden | Iteración interna de PB-01 | Entrada y salida específicas |
 | --- | --- | --- |
-| I1 | [Base lógica y referencia](../exec-plans/active/PB-01-plan-b.md#iteración-1--base-lógica-y-referencia) | Entradas/mes, descriptor no publicado y build aislado; referencia de plataforma, bytes y deuda antes de desarrollar. |
-| I2 | [Calendario](../exec-plans/active/PB-01-plan-b.md#iteración-2--calendario) | I1 completada y ADR-MMA-021 aprobada; fechas, .ics y URL Google con expectativas independientes y muestras sintéticas. |
-| I3 | [Recorrido y estado](../exec-plans/active/PB-01-plan-b.md#iteración-3--recorrido-y-estado) | I2 completada y ADR-MMA-020 aprobada; tres pasos, ejemplo, ES/EN, recuperación y reset probados en copia aislada. |
-| I4 | [Imagen y exportaciones](../exec-plans/active/PB-01-plan-b.md#iteración-4--imagen-y-exportaciones) | I3 completada y UI candidata accesible por HTTPS; PNG y botones reales de calendario/guardado verificados en iPhone y Android. |
-| I5 | [Identidad e integración](../exec-plans/active/PB-01-plan-b.md#iteración-5--identidad-e-integración) | I4 completada; visuales, accesibilidad, presupuesto y candidato de catálogo/rutas reales, con permiso de incorporación. |
-| I6, última | [Regresión y análisis global](../exec-plans/active/PB-01-plan-b.md#iteración-6--regresión-y-análisis-global) | I1–I5 completadas; contraste del conjunto con la base, hallazgos/deuda, privacidad, accesibilidad, rendimiento y CI/staging autorizados sobre el candidato definitivo. |
+| I1 | [Base lógica y referencia](../exec-plans/completed/PB-01-plan-b.md#iteración-1--base-lógica-y-referencia) | Entradas/mes, descriptor no publicado y build aislado; referencia de plataforma, bytes y deuda antes de desarrollar. |
+| I2 | [Calendario](../exec-plans/completed/PB-01-plan-b.md#iteración-2--calendario) | I1 completada y ADR-MMA-021 aprobada; fechas, .ics y URL Google con expectativas independientes y muestras sintéticas. |
+| I3 | [Recorrido y estado](../exec-plans/completed/PB-01-plan-b.md#iteración-3--recorrido-y-estado) | I2 completada y ADR-MMA-020 aprobada; tres pasos, ejemplo, ES/EN, recuperación y reset probados en copia aislada. |
+| I4 | [Imagen y exportaciones](../exec-plans/completed/PB-01-plan-b.md#iteración-4--imagen-y-exportaciones) | I3 completada y UI candidata accesible por HTTPS; PNG y botones reales de calendario/guardado verificados en iPhone y Android. |
+| I5 | [Identidad e integración](../exec-plans/completed/PB-01-plan-b.md#iteración-5--identidad-e-integración) | I4 completada; visuales, accesibilidad, presupuesto y candidato de catálogo/rutas reales, con permiso de incorporación. |
+| I6, última | [Regresión y análisis global](../exec-plans/completed/PB-01-plan-b.md#iteración-6--regresión-y-análisis-global) | I1–I5 completadas; contraste del conjunto con la base, hallazgos/deuda, privacidad, accesibilidad, rendimiento y CI/staging autorizados sobre el candidato definitivo. |
 
 La ejecución es secuencial. Una vez autorizado el alcance, se avanza cuando estén comprobadas las condiciones de salida y disponibles las entradas de la siguiente iteración. Las revisiones humanas expresas —móviles, identidad visual, incorporación al catálogo, merge y aceptación final— se conservan; completar una iteración no exige por sí solo volver a aprobar todo el trabajo. Si la autorización es parcial, se respeta ese límite.
 

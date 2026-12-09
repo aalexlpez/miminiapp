@@ -89,7 +89,7 @@ Con entradas de formulario inválidas, conservar el último resultado válido id
 
 #### Enmienda · Cantidades visuales
 
-Aprobada por el propietario el 30 de noviembre de 2026 al pedir avanzar con la siguiente iteración del plan de cantidades visuales. Cambia la presentación de las cantidades en la lista y la forma de consultar el detalle. El trabajo se organiza en [RM-02/I7–I9](../exec-plans/active/RM-02-receta-a-medida-experiencia-movil.md#ampliación--cantidades-visuales). La indicación autoriza comenzar por el piloto I7.
+Aprobada por el propietario el 30 de noviembre de 2026 al pedir avanzar con la siguiente iteración del plan de cantidades visuales. Cambia la presentación de las cantidades en la lista y la forma de consultar el detalle. El trabajo se organiza en [RM-02/I7–I9](../exec-plans/completed/RM-02-receta-a-medida-experiencia-movil.md#ampliación--cantidades-visuales). La indicación autoriza comenzar por el piloto I7.
 
 * Las cantidades fáciles se leen directamente, como «3 huevos», «media taza» y «250 g». Las cantidades difíciles admiten un dibujo según cómo se midan. En recipientes se marca el nivel. En piezas se distinguen las enteras y la parte que se usa de otra. Para huevos partidos se explica cómo batir y medir esa parte. Las indicaciones «al gusto» y «una pizca» se muestran tal como se escribieron.
 * «Ver guía de medida» amplía el dibujo en un panel accesible y explica qué parte se usa y qué sobra. «Cantidad exacta» muestra el valor calculado en su unidad original. «Ajustar receta» aparece al pie de cada fila elegible, en la misma posición con cifras o dibujos. Los dibujos sirven como referencia a ojo y la instrucción se ofrece también en texto.
@@ -182,6 +182,6 @@ La base `fa6a0ad` incorpora ADR-MMA-025 y admite un icono local opcional en el d
 | RM-07 | El ajuste responde al teclear y el resumen permanece localizable. Medir cálculo de 60 líneas con CPU ralentizada 4×, objetivo de 16 ms, y JS/CSS propio adicional de hasta 40 KiB sin comprimir. Informar del total servido. | Perfil de las tres acciones principales, pulsaciones rápidas y revisión geométrica del foco. Las métricas de laboratorio se consignan como tales. [INP](https://web.dev/articles/inp). |
 | RM-08 | Las rutas, traducciones y el catálogo funcionan en la candidata. El módulo se carga solo en sus rutas y Plan B conserva su recorrido. | `npm run verify`, CI, matriz manual y regresión sobre una base identificada en el ExecPlan. |
 
-**Plan de ejecución.** El [ExecPlan RM-01](../exec-plans/active/RM-01-receta-a-medida.md) define las iteraciones, los criterios de cierre y el seguimiento de avisos y commits. La aprobación de la ficha, la decisión de sesión y el ExecPlan corresponden al propietario.
+**Plan de ejecución.** El [ExecPlan RM-01](../exec-plans/completed/RM-01-receta-a-medida.md) define las iteraciones, los criterios de cierre y el seguimiento de avisos y commits. La aprobación de la ficha, la decisión de sesión y el ExecPlan corresponden al propietario.
 
 **Decisiones para revisión.** Confirmar que la primera versión conserva las unidades de origen, que «Tengo…» confirma tras una previsualización en vivo y que la sesión conserva el ajuste confirmado. La revisión de experiencia de esta ficha se hizo manualmente con los criterios de Impeccable en un solo contexto.

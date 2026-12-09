@@ -1,6 +1,6 @@
 # Receta a medida · Revisión de I1
 
-Prototipo aislado de RM-02 sobre la base de staging `69e739c`. Reutiliza el motor de fracciones y los ejemplos de Receta a medida. La cabecera de revisión permite alternar ES/EN y modo claro u oscuro. [ExecPlan RM-02](../../exec-plans/active/RM-02-receta-a-medida-experiencia-movil.md).
+Prototipo aislado de RM-02 sobre la base de staging `69e739c`. Reutiliza el motor de fracciones y los ejemplos de Receta a medida. La cabecera de revisión permite alternar ES/EN y modo claro u oscuro. [ExecPlan RM-02](../../exec-plans/completed/RM-02-receta-a-medida-experiencia-movil.md).
 
 ## Abrir la maqueta
 

@@ -36,4 +36,4 @@ Desarrollo y pruebas funcionales en `aalexlpez/miminiapp`, staging. Promoción m
 
 ## Límites
 
-La aprobación documental no autoriza nuevas operaciones, cambios de credenciales/protecciones o publicaciones. La primera miniapp sigue sin implementar; su selección/ficha, decisiones específicas y autorización se tratan en el [plan de Plan B](../exec-plans/active/PB-01-plan-b.md). No se afirman ensayos de rollback o aislamiento de escritura que no se realizaron.
+La aprobación documental no autoriza nuevas operaciones, cambios de credenciales/protecciones o publicaciones. La primera miniapp sigue sin implementar; su selección/ficha, decisiones específicas y autorización se tratan en el [plan de Plan B](../exec-plans/completed/PB-01-plan-b.md). No se afirman ensayos de rollback o aislamiento de escritura que no se realizaron.

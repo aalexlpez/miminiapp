@@ -2,11 +2,11 @@
 
 ## Control
 
-* **Estado.** `En curso`.
+* **Estado.** `Aceptado`.
 * **Rama de trabajo estable.** `feature/rm01-receta-a-medida`, creada desde `staging` en `fa6a0ad7fb112865e8a4a12118656386998a3820`.
-* **Iteración actual.** I4 aceptada. I5 en curso.
+* **Iteración actual.** Ninguna; plan cerrado. I1–I5 integradas en staging por [PR #35](https://github.com/aalexlpez/miminiapp/pull/35); la experiencia móvil continuó en [RM-02](RM-02-receta-a-medida-experiencia-movil.md). Aceptado el 2026-12-09 con las pruebas en dispositivos físicos como límite declarado.
 * **Responsable de aprobación, autorización y aceptación.** Propietario de MiMiniApp.
-* **Creado y actualizado.** 2026-11-27 / 2026-11-29.
+* **Creado y actualizado.** 2026-11-27 / 2026-12-09.
 * **Autorización vigente.** El propietario aprueba la [ficha v03](../../product-specs/receta-a-medida.md) y RM-01 y autoriza I1 el 2026-11-27. El 2026-11-28 valida la dirección de I1 y autoriza I2 e I3. El 2026-11-29 autoriza I4, aprueba ADR-MMA-026 y autoriza el alta en el catálogo de la rama candidata. Después acepta I4 y autoriza I5.
 
 ## Objetivo y alcance
@@ -89,7 +89,7 @@ Tras I5 se entrega la revisión con los resultados de [RM-01 a RM-08 de la ficha
 | I2 · Dominio | 2026-11-28 | 2026-11-28 | `8b591c0`. Lectura ES/EN y cálculo con fracciones exactas. `npm run verify` pasa en local con 585 unitarias, 27 de componentes, 166 de navegador e integraciones. | I3 autorizada. |
 | I3 · Interfaz | 2026-11-28 | 2026-11-28 | `573cc68`. Build aislado ES/EN con pegado real, teclado, recuperación y reflujo a 320/393/1440 px. Zoom nativo al 200 %. Pasan 585 unitarias, 29 de componentes, 170 de navegador y las integraciones. Se repite promoción tras registrar en el índice de Git el traslado del auxiliar compartido. | I4 autorizada. |
 | I4 · Copia, sesión y catálogo | 2026-11-29 | 2026-11-29 | `a4cf638`. `npm run verify` pasa en local con 585 unitarias, 38 de componentes, 174 de navegador e integraciones. Chromium de escritorio y emulación móvil comprueban copia real y manual, recarga, cambio ES/EN, borrado y deshacer. Axe comprueba la copia manual en ES a 1440 px y EN a 393 px. El build solo incluye el módulo y CSS de la herramienta en sus dos rutas y el selector de producción la excluye cuando queda fuera del manifiesto. | I4 aceptada. I5 autorizada. |
-| I5 · Regresión | 2026-11-29 | — | Commit `test(RM-01/I5): verify recipe resizer and platform regressions`. `npm run verify` termina con código 0 en local: 585 unitarias, 38 de componentes, 176 de navegador y las integraciones modular, de publicación selectiva y de promoción. Evidencia en el apartado siguiente. | CI del head, identidad y recorrido en staging tras el merge humano, más matriz física y lector de pantalla. |
+| I5 · Regresión | 2026-11-29 | 2026-11-29 | Commit `test(RM-01/I5): verify recipe resizer and platform regressions`. `npm run verify` termina con código 0 en local: 585 unitarias, 38 de componentes, 176 de navegador y las integraciones modular, de publicación selectiva y de promoción. Evidencia en el apartado siguiente. PR #35 con CI `quality` en verde (Actions 46247189281), merge en `69e739c` y Staging satisfactorio (Actions 46248937518). | Aceptado el 2026-12-09. Matriz física y lector de pantalla como límite declarado, sin ejecutar. |
 
 ## Evidencia de regresión de I5
 
@@ -154,3 +154,5 @@ La verificación de la candidata en staging requiere el merge humano y el contra
 | 2026-11-28 | `En curso` | Propietario / Codex | «por ahora si, continuemos». Se cierra I1 con la dirección revisada y empieza I2. |
 | 2026-11-29 | `En curso` | Propietario / Codex | «vamos con la siguiente iteracion» y «Apruebo la sesión y el alta en la candidata». Empieza I4, con aprobación de ADR-MMA-026 y autorización de alta en la rama candidata. |
 | 2026-11-29 | `En curso` | Propietario / Codex | «aceptado, continua con la proxima». Aceptada I4 y autorizada la regresión final I5. |
+| 2026-11-29 | `Verificado` | Propietario / Claude Code | PR #35 con CI `quality` en verde (Actions 46247189281), merge del propietario en `69e739c` y Staging publicado y probado en remoto (Actions 46248937518). Registrado el 2026-12-09. |
+| 2026-12-09 | `Aceptado` | Propietario de MiMiniApp | Responde «si» a dejar las pruebas en dispositivos físicos como límite declarado de Plan B y Receta a medida y, tras revisar Receta a medida en staging `ffb86c1` (merge de la PR #70; Actions 48317274137, preparación y prueba remota satisfactorias), «Si, estàn bien en esta versiòn». Acepta RM-01 a RM-08 de la ficha con la versión vigente, que incluye RM-02. Las pruebas en dispositivos físicos no se han realizado: Safari/iPhone y Chrome/Android, teclados virtuales, VoiceOver y TalkBack, zoom y desconexión en el móvil. El propietario las acepta el 2026-12-09 como límite declarado; no se presentan como superadas. Plan archivado en `completed/`. |
