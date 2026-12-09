@@ -1,6 +1,6 @@
 # Seguridad y privacidad — límites y estado de aprobación
 
-**Estado actual — 2026-11-18:** límites client-first y calidad local aprobados; I-03 aceptado, con CI, staging y promoción manual implementados conforme a ADR-MMA-004/009/014. Plan B usa los contratos aprobados ADR-MMA-020/021. Correcciones PB-01/I6 integradas por PR #25. El candidato frontend FE-01/I7 tiene regresión local satisfactoria; el propietario acepta el riesgo de dependencias descrito abajo como deuda no bloqueante para esta entrega. CI/staging del nuevo candidato, pruebas físicas y aceptación global pendientes. Estados canónicos en el [registro técnico](../design-docs/index.md), [producto](../product-specs/index.md) y [PB-01](../exec-plans/active/PB-01-plan-b.md).
+**Estado actual — 2026-11-18:** límites client-first y calidad local aprobados; I-03 aceptado, con CI, staging y promoción manual implementados conforme a ADR-MMA-004/009/014. Plan B usa los contratos aprobados ADR-MMA-020/021. Correcciones PB-01/I6 integradas por PR #25. El candidato frontend FE-01/I7 tiene regresión local satisfactoria; el propietario acepta el riesgo de dependencias descrito abajo como deuda no bloqueante para esta entrega. CI/staging del nuevo candidato, pruebas físicas y aceptación global pendientes. Estados canónicos en el [registro técnico](../design-docs/index.md), [producto](../product-specs/index.md) y [PB-01](../exec-plans/completed/PB-01-plan-b.md).
 **Responsable:** propietario de MiMiniApp.
 
 ## Datos y ejecución

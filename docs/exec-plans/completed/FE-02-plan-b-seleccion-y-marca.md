@@ -2,13 +2,13 @@
 
 ## Control
 
-* **Estado:** `En curso`.
+* **Estado:** `Aceptado`.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp (Alexander / Ale).
-* **Creado / actualizado:** 2026-11-18.
+* **Creado / actualizado:** 2026-11-18 / 2026-12-09.
 * **Rama estable:** feature/fe01-frontend-quality, reutilizada por instrucción expresa del propietario; excepción acotada a H-007, sin trabajo concurrente de FE-01.
 * **Base:** staging 7cf32ca9cd2b9085600fac202f4455027c11becc, merge de PR #28. Rama sincronizada mediante fast-forward. FE-01 conserva historia y aceptación propia pendiente; FE-02 mejora el contenido integrado, no depende de aceptar FE-01 ni lo declara aceptado.
 * **Autorización:** «De resto me suena bien lo que planteaste» y «Vamos a generar un nuevo plan en la misma rama, hacemos las iteraciones y luego subimos la PR», incorporando selección simple/personalizada en Si/entonces y logo/identidad en el PNG. Aprueba este alcance y autoriza ejecución local secuencial y entrega conjunta final. No informes al usuario por iteración ni nuevas demos; una sola imagen de ejemplo real. Merge manual y revisión visual en staging.
-* **Iteración actual:** I6 — regresión local completada; entrega por PR, CI del head y staging pendientes.
+* **Iteración actual:** ninguna; plan cerrado. I1–I6 integradas en staging por [PR #29](https://github.com/aalexlpez/miminiapp/pull/29) y [PR #31](https://github.com/aalexlpez/miminiapp/pull/31); revisión visual del propietario en staging y aceptación el 2026-12-09, con las pruebas en dispositivos físicos como límite declarado.
 
 ## Objetivo y contrato aprobado
 
@@ -64,13 +64,15 @@ Riesgos: unificar exportación con validación sin usar el horario anterior, no 
 | I3 | 2026-11-18 | 2026-11-18 | Resultado, editor directo con presets, símbolo UI/PNG y firma MiMiniApp implementados. 27 componentes y 23 E2E dirigidas de escritorio satisfactorias, incluidos valores rápidos/personalizados, .ics directo/Google, branding máximo, diez ciclos y doble exportación; I4 repetirá la batería global sobre el candidato final. |
 | I4 | 2026-11-18 | 2026-11-18 | Regresión local satisfactoria sobre b37f5a5: 518 unitarias, 27 componentes, 162 E2E e integración. CI del head aaf5aba satisfactorio (Actions 44304268344); PR #29 merged manualmente en 0d78dd3. Evidencia histórica anterior a la ampliación I5; no equivale a aceptación humana global. |
 | I5 | 2026-11-18 | 2026-11-18 | Catálogo compacto y ayudas accesibles implementados; original recibido por GitHub y renombrado sin alterar sus bytes, integrado en catálogo/cabecera/Plan B/PNG. Base c918c4c incorpora únicamente la carga del recurso frente a staging 0d78dd3. Pruebas dirigidas de marca, exportación/offline y catálogo antes de la regresión global I6. |
-| I6 | 2026-11-18 | 2026-11-18 | Regresión local final sobre f58be24: tipos/lint/formato/hosting/build, 529 unitarias, 27 componentes, 166 E2E e integración satisfactorios. Resumen único actualizado abajo; entrega por la rama estable, CI final y staging pendientes. |
+| I6 | 2026-11-18 | 2026-11-18 | Regresión local final sobre f58be24: tipos/lint/formato/hosting/build, 529 unitarias, 27 componentes, 166 E2E e integración satisfactorios. Resumen único actualizado abajo. PR #31 con CI `quality` en verde (Actions 44339499942), merge en `5a830a9` y Staging satisfactorio (Actions 44341122493). |
 
 ## Historial
 
 | Fecha | Estado | Actor | Evidencia |
 | --- | --- | --- | --- |
 | 2026-11-18 | Borrador → Aprobado → Autorizado → En curso | Propietario / Codex | Solicita nuevo plan, acepta la propuesta con selección simple/personalizada y logo, pide reutilizar rama y ejecutar iteraciones antes de PR conjunta. Se registra el alcance antes de implementar. |
+| 2026-11-18 | `Verificado` | Propietario / Claude Code | PR #31 con CI `quality` en verde (Actions 44339499942), merge del propietario en `5a830a9` y Staging publicado y probado en remoto (Actions 44341122493). Registrado el 2026-12-09. |
+| 2026-12-09 | `Aceptado` | Propietario de MiMiniApp | Responde «si» a dejar las pruebas en dispositivos físicos como límite declarado de Plan B y Receta a medida y, tras revisar Plan B en staging `ffb86c1` (merge de la PR #70; Actions 48317274137, preparación y prueba remota satisfactorias), «Si, estàn bien en esta versiòn». Cubre FE2-AC08: validación de staging y aprobación humana posteriores al merge. Plan archivado en `completed/`. |
 
 ## Evidencia histórica de I1–I4 (PR #29)
 
@@ -119,3 +121,5 @@ Tipos, lint, formato y build satisfactorios; 55 pruebas dirigidas de registro y 
 **Calidad y deuda:** Impeccable y Vercel adaptados, revisión manual en un solo contexto; detector sin hallazgos sobre las superficies modificadas. Sin nuevas dependencias, cambios de lockfile, hosting, workflows, persistencia, backend o analítica. PEND-007 conserva el riesgo aceptado y revisión mensual objetivo 2026-12-18; no se repite auditoría de dependencias sin cambios ni se declara resuelta esa deuda. Pruebas físicas/aceptación global PB-01 y aceptación humana FE-01/FE-02 siguen separadas.
 
 **Entrega:** I5 e I6 completadas localmente en la rama estable `feature/fe01-frontend-quality`. PR hacia staging tras consolidar este resumen; CI del head, merge manual, identidad/recorrido de staging y aprobación visual del propietario pendientes. No es autorización de auto-merge, promoción a producción o aceptación global. La evidencia de entrega/CI se enlaza en la PR correspondiente, sin crear otro informe o ExecPlan.
+
+**Cierre — 2026-12-09:** la [PR #31](https://github.com/aalexlpez/miminiapp/pull/31) se integró el 2026-11-18 en `5a830a9`, con CI `quality` en verde sobre `171af0c` y Staging satisfactorio (Actions 44341122493). El propietario revisa Plan B en staging `ffb86c1` y acepta el plan; las pruebas en dispositivos físicos quedan como límite declarado, sin ejecutar.
