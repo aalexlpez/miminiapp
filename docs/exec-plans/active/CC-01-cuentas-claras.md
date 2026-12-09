@@ -2,14 +2,15 @@
 
 ## Control
 
-* **Estado:** `Borrador`.
+* **Estado:** `En curso`.
 * **ID del plan:** `CC-01`, propuesto. Se reserva al integrar este documento en `staging`, según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo); lo mismo vale para ADR-MMA-029.
 * **Rama de trabajo estable:** `feature/cc01-cuentas-claras`, creada desde `staging` en `fbe460fb4687ecd9cd110d482033ca04708dbd1c` y sincronizada por merge con `staging` en `98a98f9` el 2026-12-09. Se reutiliza en todas las iteraciones y se sincroniza desde `staging` antes de cada PR.
-* **Iteración actual:** I1, pendiente de iniciar. No está autorizada.
+* **Iteración actual:** I1 · Prototipo, en curso desde el 2026-12-09.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code, desde el 2026-12-09 por indicación del propietario. Antes, Codex (2026-12-02 a 2026-12-03), sin trabajo en curso en el plan al cambiar. Según H-009, es el único agente para este plan, su rama y la miniapp `cuentas-claras`.
 * **Creado / última actualización:** 2026-12-02 / 2026-12-09.
-* **Dependencias / bloqueos de inicio:** aprobación de la [ficha v02](../../product-specs/cuentas-claras.md), de ADR-MMA-029 y de este plan, y autorización expresa de I1. No depende de otros planes abiertos ni modifica Plan B, Receta a medida, Sopesa ni Minifoto. PS-03 sigue activo, pero trata la publicación de producción, que este plan no toca.
+* **Autorización vigente:** el 2026-12-09 el propietario responde «Vale, aprobado, continua» a la petición de aprobar la ficha v02, ADR-MMA-029, D-C10 y este plan y autorizar la iteración 1. Aprueba el plan y autoriza I1. I1 termina en la parada de aprobación visual (Q7); I2–I5 continúan solo con esa aprobación. La fusión de PR espera a que el propietario la indique.
+* **Dependencias / bloqueos de inicio:** ninguno. La [ficha v02](../../product-specs/cuentas-claras.md) y ADR-MMA-029 están aprobados. No depende de otros planes abiertos ni modifica Plan B, Receta a medida, Sopesa ni Minifoto. PS-03 sigue activo, pero trata la publicación de producción, que este plan no toca.
 
 ## Objetivo y resultado esperado
 
@@ -50,18 +51,19 @@ El momento principal es el paso del enredo de pagos al mínimo. La experiencia d
 * Circuito de entrega según ADR-MMA-004/009/014, PROD-03 y la [norma de idioma](../../standards/LANGUAGE.md).
 * FRONTEND FE-Q04, FE-Q05 y FE-M06, y H-008 para las skills Impeccable y Web Design Guidelines.
 * H-005 (regresión final), H-007 (una rama, commits por iteración) y H-009 (coordinación de agentes).
-* **Pendiente:** ADR-MMA-029, en `Propuesta`. Sin su aprobación no se implementan guardado, ejemplos por URL ni compartir.
+* **ADR-MMA-029**, aprobada el 2026-12-09: guardado en `localStorage` con aviso, borrado y caducidad; ejemplos por URL retirados al cargarse; resumen compartido como texto.
+* Ficha v02 con D-C1 a D-C10, aprobada el 2026-12-09, incluida la excepción de formato de montos registrada en la norma de idioma.
 
 ## Cuestiones pendientes
 
 | # | Cuestión | Propuesta | Bloquea |
 | --- | --- | --- | --- |
-| Q1 | La definición de experiencia v01 no está en el repositorio. | Que el propietario la aporte para guardarla en `docs/product-specs/`, o que confirme que la ficha v02 es la única fuente. | Aprobación de la ficha |
-| Q2 | Guardado (D-C1). | `localStorage` con aviso, borrado, caducidad a los 30 días y alternativa en memoria (ADR-MMA-029). | Guardado en I4 |
-| Q3 | Ejemplos por URL (D-C4). | `?ejemplo=` con `cena` o `viaje`, retirado de la URL al cargarse (ADR-MMA-029). | Enlaces en I4 |
-| Q4 | Compartir (D-C2). | Texto por portapapeles o menú nativo, dentro de ADR-MMA-029. | Compartir en I4 |
-| Q5 | Formato y lectura de montos (D-C10). | Según la moneda en ES y formato inglés en EN, con lectura estricta. | I2; el prototipo de I1 usa la propuesta |
-| Q6 | Icono (D-C9). | Lo prepara el agente en la familia de siluetas; el propietario puede sustituirlo. | Alta en I4 |
+| Q1 | La definición de experiencia v01 no está en el repositorio. | La ficha v02 aprobada es la fuente del contrato. Si el propietario aporta la definición, se guarda en `docs/product-specs/`. | — |
+| Q2 | Guardado (D-C1). | **Aprobado el 2026-12-09** con ADR-MMA-029. | — |
+| Q3 | Ejemplos por URL (D-C4). | **Aprobado el 2026-12-09** con ADR-MMA-029. | — |
+| Q4 | Compartir (D-C2). | **Aprobado el 2026-12-09** con ADR-MMA-029. | — |
+| Q5 | Formato y lectura de montos (D-C10). | **Aprobado el 2026-12-09.** Nota añadida en la norma de idioma. | — |
+| Q6 | Icono (D-C9). | **Aprobado el 2026-12-09:** lo prepara el agente en la familia de siluetas; el propietario puede sustituirlo. | — |
 | Q7 | Aprobación visual del prototipo. | Parada tras I1. | I2 |
 | Q8 | Alta en el catálogo de `staging` (`status: 'published'` con `publishedAt`). | Se pide al terminar I3, como en Minifoto. Solo `staging`. | Alta en I4 |
 | Q9 | Lector de pantalla y celulares físicos. | Revisión del propietario en `staging`; si no es posible, límite declarado. | Solo CC-A09 |
@@ -216,11 +218,11 @@ Dos paradas:
 
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
-| Preparación documental | 2026-12-02 | — | Ficha v01 y plan (Codex). Sincronización con `staging` en `98a98f9`, ADR-MMA-029, cambio de agente, ficha v02 y plan reescrito (Claude Code, 2026-12-09). PR #49 en borrador. | Aprobación de ficha, ADR-MMA-029 y plan; Q1 |
-| I1 · Prototipo | — | — | — | Autorización de I1 |
-| I2 · Dominio y cálculo | — | — | — | Q5 y Q7 |
+| Preparación documental | 2026-12-02 | 2026-12-09 | Ficha v01 y plan (Codex). Sincronización con `staging` en `98a98f9`, ADR-MMA-029, cambio de agente, ficha v02 y plan reescrito (Claude Code). Aprobados el 2026-12-09 («Vale, aprobado, continua»). PR #49 en borrador. | — |
+| I1 · Prototipo | 2026-12-09 | — | En curso. | Parada: aprobación visual (Q7) |
+| I2 · Dominio y cálculo | — | — | — | Q7 |
 | I3 · Recorrido completo | — | — | — | — |
-| I4 · Guardado, compartir, movimiento y catálogo | — | — | — | ADR-MMA-029 y Q8 |
+| I4 · Guardado, compartir, movimiento y catálogo | — | — | — | Q8 |
 | I5 · Regresión y análisis | — | — | — | — |
 
 ## Historial de estado
@@ -232,3 +234,6 @@ Dos paradas:
 | 2026-12-09 | `Borrador` | Claude Code | Rama sincronizada por merge con `staging` en `98a98f9` (commit `1141164`), sin rebase ni force-push. Minifoto integró antes ADR-MMA-028 y lo conserva según H-009; la propuesta de Cuentas claras pasa a ADR-MMA-029, siguiente identificador libre en `staging`. |
 | 2026-12-09 | `Borrador` | Claude Code | Cambio de agente ejecutor según H-009: el propietario asigna el plan a Claude Code e indica que Codex no tiene trabajo en curso en él. Sin cambio de estado, alcance ni autorización. |
 | 2026-12-09 | `Borrador` | Claude Code | Tras la revisión contra `staging`, el propietario pide aplicar las recomendaciones («Continua»). Plan reescrito con la estructura de MF-01: cuestiones pendientes, método de diseño, cadencia, iteraciones con entrada y salida, criterios CC-A01 a CC-A12, riesgos y recuperación. Ficha v02 y ADR-MMA-029 revisados. Nada aprobado ni autorizado. |
+| 2026-12-09 | `Aprobado` | Propietario | «Vale, aprobado, continua»: aprueba este plan junto con la ficha v02, ADR-MMA-029 y D-C10. Registrado por Claude Code. |
+| 2026-12-09 | `Autorizado` | Propietario | En la misma respuesta («Vale, aprobado, continua») autoriza la iteración 1, que era lo pedido expresamente. I2–I5 dependen de la aprobación visual de I1. |
+| 2026-12-09 | `En curso` | Claude Code | Inicio de I1: verificación de la base y prototipo. |

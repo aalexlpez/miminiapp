@@ -4,11 +4,11 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Ficha funcional v02 en `Borrador`, 2026-12-09. Revisa la v01 del 2026-12-02 contra `staging` en `98a98f9` e incorpora las recomendaciones que el propietario pide aplicar («Continua»). Nada de esta ficha está aprobado. |
-| Fuente | «Cuentas claras · All Square — definición de producto: experiencia», borrador v01 del 2026-12-02 aportado por el propietario. **No está en el repositorio** (Sopesa y Minifoto sí guardan la suya). Mientras el propietario no la aporte o decida otra cosa, esta ficha es la única fuente del contrato ([Q1 de CC-01](../exec-plans/active/CC-01-cuentas-claras.md#cuestiones-pendientes)). |
+| Estado | Ficha funcional v02 `Aprobada` el 2026-12-09 por el propietario («Vale, aprobado, continua»), con D-C1 a D-C10 tal como se proponen. Revisa la v01 del 2026-12-02 contra `staging` en `98a98f9`. |
+| Fuente | «Cuentas claras · All Square — definición de producto: experiencia», borrador v01 del 2026-12-02 aportado por el propietario. **No está en el repositorio** (Sopesa y Minifoto sí guardan la suya). El propietario aprueba la v02 sin aportarla: esta ficha es la fuente del contrato, y si se aporta la definición se guarda junto a ella ([Q1 de CC-01](../exec-plans/active/CC-01-cuentas-claras.md#cuestiones-pendientes)). |
 | Responsable y plan | Propietario de MiMiniApp. [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md), en `Borrador`. |
 | Nombre y slug propuestos | Cuentas claras (ES), All Square (EN), `cuentas-claras`. Categoría `calculator`. Presentación `focused`, como las otras cuatro miniapps (ADR-MMA-023). |
-| Decisión técnica | [ADR-MMA-029](../design-docs/index.md#registro), en `Propuesta`: guardado en el navegador, ejemplos por identificador y resumen compartido como texto. |
+| Decisión técnica | [ADR-MMA-029](../design-docs/index.md#registro), `Aprobada` el 2026-12-09: guardado en el navegador, ejemplos por identificador y resumen compartido como texto. |
 
 Al cerrar una cena o un viaje, una persona registra quiénes estaban, qué puso cada quien y a quién le tocaba cada gasto. La herramienta muestra en vivo el mínimo de pagos para quedar a mano y de dónde sale cada monto. El resultado se puede copiar al chat del grupo.
 
@@ -32,7 +32,7 @@ Quitar una persona quita su aportación y los gastos que pagó, y la retira del 
 
 ### Formato de montos y lectura (D-C10)
 
-Propuesta nueva de la v02. Con `Intl` y el idioma `es`, el navegador escribe «1234,50 MXN», mientras que en un grupo de México se espera «1,234.50». La [norma de idioma](../standards/LANGUAGE.md#cuestiones-abiertas) conserva la coma decimal de Receta a medida (D6 de ES-01) y deja el separador como cuestión abierta. En una app de dinero, la cifra que se pega en el chat debe leerse como la escribe el grupo, así que se propone que el formato siga la **moneda elegida**:
+Aprobada con la v02. Con `Intl` y el idioma `es`, el navegador escribe «1234,50 MXN», mientras que en un grupo de México se espera «1,234.50». La [norma de idioma](../standards/LANGUAGE.md#cuestiones-abiertas) conserva la coma decimal de Receta a medida (D6 de ES-01) y deja el separador como cuestión abierta. En una app de dinero, la cifra que se pega en el chat debe leerse como la escribe el grupo, así que el formato sigue la **moneda elegida**:
 
 | Moneda | Decimales | En ES | En EN |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Propuesta nueva de la v02. Con `Intl` y el idioma `es`, el navegador escribe «1
 
 * El código ISO acompaña al total, a cada pago y al resumen: «1,200 MXN». No se usan símbolos como `$`, que comparten varias monedas.
 * **Lectura estricta.** El campo acepta dígitos, `+` y solo el separador decimal de la tabla para ese idioma y esa moneda, sin agrupadores de miles. Cualquier otro separador o más decimales de los que admite la moneda muestran un error junto al campo con el formato correcto, por ejemplo «Escribe los centavos con punto: 1234.50» o «Esta moneda se escribe sin centavos: 1200». Nunca se reinterpreta: «1,200» en MXN o «1.200» en COP no se leen como 1.2.
-* Si se aprueba, la norma de idioma registra esta excepción para Cuentas claras dentro de su cuestión abierta, sin cambiar Receta a medida.
+* La [norma de idioma](../standards/LANGUAGE.md#cuestiones-abiertas) registra esta excepción para Cuentas claras dentro de su cuestión abierta, sin cambiar Receta a medida.
 
 ### Reparto y pagos
 
@@ -55,7 +55,7 @@ Propuesta nueva de la v02. Con `Intl` y el idioma `es`, el navegador escribe «1
 
 ### Persistencia y privacidad
 
-Todo el cálculo ocurre en el navegador. La app opera gratis y sin cuenta, analítica, publicidad, servicios externos ni movimientos de dinero. No hace ninguna petición de red durante el recorrido. Propuesta de [ADR-MMA-029](../design-docs/index.md#registro):
+Todo el cálculo ocurre en el navegador. La app opera gratis y sin cuenta, analítica, publicidad, servicios externos ni movimientos de dinero. No hace ninguna petición de red durante el recorrido. Según [ADR-MMA-029](../design-docs/index.md#registro), aprobado el 2026-12-09:
 
 * **Guardado (D-C1).** `localStorage`, en la clave propia `miminiapp.cuentas-claras.v1`, para poder seguir un viaje al día siguiente. Guarda personas, moneda, los dos recorridos, pagos marcados y la fecha del último cambio. Solo escribe cuando la persona anota algo; visitar la página no guarda nada. Los ejemplos y el estado temporal de deshacer viven en memoria.
 * **Aviso y borrado.** Junto a las cuentas se lee «Se guardan solo en este navegador» con la acción «Borrar estas cuentas», que admite «Deshacer» durante seis segundos y después elimina la clave.
@@ -114,9 +114,9 @@ Edición compartida o sincronización entre personas, cuotas o proporciones pers
 
 ## Decisiones para la primera versión
 
-Todas en propuesta. Las que afectan a ADR-MMA-029 se aprueban con él.
+Aprobadas el 2026-12-09 por el propietario junto con la ficha v02. D-C1, D-C2 y D-C4 forman ADR-MMA-029.
 
-| Decisión | Propuesta para revisión del propietario |
+| Decisión | Resolución aprobada |
 | --- | --- |
 | D-C1 · Persistencia | `localStorage` propio, aviso y borrado visibles, caducidad a los 30 días sin cambios, validación al recuperar y alternativa en memoria. ADR-MMA-029. |
 | D-C2 · Compartir | Resumen de texto por portapapeles o menú nativo, como acción explícita. La edición compartida queda para una decisión posterior. ADR-MMA-029. |
@@ -152,3 +152,4 @@ Todas en propuesta. Las que afectan a ADR-MMA-029 se aprueban con él.
 | --- | --- | --- | --- |
 | 2026-12-02 | v01 `Borrador` | Codex | Ficha preparada a partir de la definición de experiencia del propietario. |
 | 2026-12-09 | v02 `Borrador` | Claude Code | Revisión contra `staging` en `98a98f9`: fuente ausente señalada; mínimo de dos personas; formato y lectura de montos por moneda (D-C10); `BigInt` para los productos intermedios; explicación del redondeo de la propina; guardado con aviso, borrado y caducidad; parámetro de ejemplo retirado de la URL; compartir dentro de ADR-MMA-029; animación limitada a `transform` y `opacity` y sin saltos; icono en la familia de siluetas; presentación `focused`; título del enlace fuera de alcance; criterios con identificador. |
+| 2026-12-09 | v02 `Aprobada` | Propietario | «Vale, aprobado, continua», en respuesta a la petición de aprobar la ficha v02, ADR-MMA-029, D-C10 y el plan CC-01 y autorizar I1. Registrado por Claude Code. |
