@@ -1,6 +1,6 @@
 # ES-01 · Inventario del español visible y tabla de cambios
 
-**Estado:** propuesta de la fase 1 de [ES-01](../../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md), pendiente de aprobación. No se ha modificado código ni texto de la aplicación.
+**Estado:** propuesta de la fase 1 de [ES-01](../../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md), pendiente de aprobación. No se ha modificado código ni texto de la aplicación.
 **Base:** staging `468a41c` (merge de PR #46). Preparado el 2026-12-02 en una sesión de Claude Code.
 **Decisiones relacionadas:** [paquete de aprobación](../../design-docs/es01-approval-proposal.md). Las filas marcadas con **D1–D7** dependen de esas decisiones.
 

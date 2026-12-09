@@ -123,7 +123,7 @@ El estándar propuesto debería pedir, para las miniapps:
 
 ### Adopción por iteraciones, con Plan B como piloto
 
-La solicitud posterior de preparar un plan se concreta en el [único ExecPlan FE-01](../../exec-plans/active/FE-01-estandar-frontend-y-piloto-plan-b.md), ahora En curso con I1 completada, con siete iteraciones: estándar, skills, diseño, recorrido, resultado/PNG, revisión del propietario y regresión global. Ese archivo contiene entradas, alcance, criterios, revisión humana, rama y progreso; este informe conserva la investigación y las razones de la propuesta, sin duplicar el plan o afirmar ejecución.
+La solicitud posterior de preparar un plan se concreta en el [único ExecPlan FE-01](../../exec-plans/completed/FE-01-estandar-frontend-y-piloto-plan-b.md), ahora En curso con I1 completada, con siete iteraciones: estándar, skills, diseño, recorrido, resultado/PNG, revisión del propietario y regresión global. Ese archivo contiene entradas, alcance, criterios, revisión humana, rama y progreso; este informe conserva la investigación y las razones de la propuesta, sin duplicar el plan o afirmar ejecución.
 
 La instalación se evaluará con carga y aplicación reales, y el estándar con la calidad del piloto. FE-01 define su relación con PB-01 y la reutilización de evidencia sobre el candidato final; los pendientes físicos del producto conservan su autoridad. Después se podrá reutilizar el procedimiento probado para otras miniapps.
 

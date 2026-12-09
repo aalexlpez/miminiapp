@@ -10,7 +10,7 @@
 
 ## Enmienda v09 — aprobada el 2026-12-02
 
-Aprobada por el propietario con [ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; comportamiento, claves, slug, almacenamiento, `.ics`, privacidad y formato de hora (24 h con `Intl` y `es`) se conservan.
+Aprobada por el propietario con [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; comportamiento, claves, slug, almacenamiento, `.ics`, privacidad y formato de hora (24 h con `Intl` y `es`) se conservan.
 
 * Sustituciones PB-1 a PB-19 del [inventario](../reports/es01/inventory.md#plan-b--srcminiappsplan-bi18nests). El ejemplo conserva «después de las 20:00».
 * En la tabla de textos (§6), estos valores ES quedan sustituidos: `p1_sugerencias` termina en «Usar menos el celular»; `rec_sin_hora` es «Agrega una hora para crear el recordatorio.»; `rec_nota` es «El aviso depende de la configuración de tu calendario.»; `fondo_android` usa comillas “ ”.

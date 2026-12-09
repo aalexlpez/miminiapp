@@ -2,14 +2,14 @@
 
 ## Control
 
-* **Estado:** `En curso`.
+* **Estado:** `Aceptado`.
 * **ID del plan:** ES-01.
 * **Rama de trabajo estable:** `feature/es01-espanol-neutro`, creada desde staging `468a41c` el 2026-12-02. Única para todas las iteraciones.
-* **Iteración actual:** I4 — regresión local completada; PR, CI y staging pendientes.
+* **Iteración actual:** ninguna; plan cerrado. I1–I4 integradas en staging por [PR #48](https://github.com/aalexlpez/miminiapp/pull/48) y aceptadas el 2026-12-09.
 * **Responsable de aprobación, autorización, aceptación y cancelación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Único a la vez para este plan, según H-009 (integrada en staging por [PR #47](https://github.com/aalexlpez/miminiapp/pull/47)).
 * **Creado:** 2026-12-02.
-* **Última actualización:** 2026-12-02.
+* **Última actualización:** 2026-12-09.
 * **Autorización:** el 2026-12-02 el propietario responde «Si, lo que me recomiendas» a la propuesta de ejecutar las cuatro iteraciones seguidas, solo textos, con una única PR final hacia staging. Merge humano.
 * **Coordinación (H-009):** el propietario indica que Codex no tiene trabajo en curso. Comprobado el 2026-12-02: las ramas de PB-01, FE-01/FE-02, RM-01 y RM-02 no tienen commits en `src/miniapps` sin integrar en staging `0a484e7`.
 
@@ -140,7 +140,7 @@ Fase 1: entregar inventario, propuesta y este plan, y esperar aprobación. Despu
 | I1 — Norma y plataforma común | 2026-12-02 | 2026-12-02 | Norma `docs/standards/LANGUAGE.md`, PROD-03 enmendada, guía de miniapps y mapa documental enlazados. Plataforma común revisada de nuevo: sin cambios de texto. Prueba `tests/unit/spanish-variant.test.ts` (16 casos) cubre `common/es.ts`. `npm run test:unit` 624/624, `prettier` y `eslint` en verde; `npm run verify` completo en la sección de evidencia. | I2. |
 | I2 — Plan B | 2026-12-02 | 2026-12-02 | `4436da5`: PB-1 a PB-19 aplicados (PB-20 sin cambio, D2); prueba de variante ampliada a Plan B, que antes del cambio detectaba 16 de los 19 textos; `flow.spec.ts` espera “Si”; enmienda v09 de la ficha. Pruebas de unidad y componentes de Plan B 202/202. | I3. |
 | I3 — Receta a medida | 2026-12-02 | 2026-12-02 | `093d613`: RM-1 a RM-18 aplicados; ejemplo en tazas. La prueba de sobres y vaso de yogur pega esa receta como entrada para conservar su cobertura; nueva prueba del ejemplo a 13 porciones con valores calculados a mano (×1⅝; ½ → 13/16). Enmienda v04 de la ficha. Pruebas de Receta a medida 83/83. | I4. |
-| I4 — Regresión y análisis global | 2026-12-02 | 2026-12-02 | Véase [evidencia de I4](#evidencia-de-i4). `npm run verify` completo en verde sobre `093d613`. | PR hacia staging; CI, merge del propietario y comprobación en staging. |
+| I4 — Regresión y análisis global | 2026-12-02 | 2026-12-02 | Véase [evidencia de I4](#evidencia-de-i4). `npm run verify` completo en verde sobre `093d613`. | Integrada en staging por PR #48 (`fbe460f`); despliegue y prueba remota de staging satisfactorios (Actions 46968418546). Plan aceptado. |
 
 ## Evidencia de I4
 
@@ -157,7 +157,7 @@ Fase 1: entregar inventario, propuesta y este plan, y esperar aprobación. Despu
 * **Observaciones no introducidas por ES-01:**
   * El control nativo de hora de Chromium sin interfaz muestra «08:00 PM» porque el navegador de pruebas usa la configuración regional en inglés. Lo dibuja el navegador (D2) y no es texto de la aplicación.
   * En 393 px, la fila de referencia de Receta a medida muestra el indicador de referencia junto a «Ajustar», que queda parcialmente cubierto. Ni el texto ni la maquetación cambian en ES-01. Queda como observación para el responsable de Receta a medida.
-* **Pendiente:** CI de la PR, merge del propietario, publicación y prueba remota en staging, y aceptación humana.
+* **Entrega:** [PR #48](https://github.com/aalexlpez/miminiapp/pull/48) con CI `quality` en verde, integrada por el propietario el 2026-12-02 en `fbe460f`. El workflow Staging (Actions 46968418546) publicó y probó en remoto ese commit con resultado satisfactorio. Aceptado por el propietario el 2026-12-09.
 
 ## Historial de estado
 
@@ -168,3 +168,5 @@ Fase 1: entregar inventario, propuesta y este plan, y esperar aprobación. Despu
 | 2026-12-02 | `Autorizado` | Propietario de MiMiniApp | «Si, lo que me recomiendas»: ejecución de I1–I4 seguidas y una sola PR final. |
 | 2026-12-02 | `En curso` | Agente (Claude Code) | Rama sincronizada con staging `0a484e7`; inicio de I1. |
 | 2026-12-02 | `En curso` | Agente (Claude Code) | I1–I4 completadas en local sobre `093d613`; se mantiene `En curso` hasta tener la CI de la PR y la comprobación en staging. |
+| 2026-12-02 | `Verificado` | Propietario / Agente (Claude Code) | PR #48 con CI `quality` en verde, integrada por el propietario en `fbe460f`; Staging (Actions 46968418546) publicado y probado en remoto con éxito. Registrado el 2026-12-09. |
+| 2026-12-09 | `Aceptado` | Propietario de MiMiniApp | «Acepto los planes que están listos para cerrar», tras el análisis de planes abiertos que presentaba ES-01 como listo para cerrar. Plan archivado en `completed/`. |

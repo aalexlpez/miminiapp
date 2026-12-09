@@ -146,4 +146,4 @@ La definición solo se considera aprobada tras una indicación expresa del respo
 | Fecha | Estado | Actor | Evidencia |
 | --- | --- | --- | --- |
 | 2026-11-04 | Aprobada | Propietario de MiMiniApp | Aprobación expresa del Bloque A de la propuesta consolidada. Se conservan PROD-01–14, CAT-01–08, alcance y exclusiones; implementación todavía no autorizada. |
-| 2026-12-02 | Aprobada (enmienda) | Propietario de MiMiniApp | Enmienda de PROD-03 a español latinoamericano neutro, aprobada con la propuesta de [ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md): solo textos, sin cambios de lógica. |
+| 2026-12-02 | Aprobada (enmienda) | Propietario de MiMiniApp | Enmienda de PROD-03 a español latinoamericano neutro, aprobada con la propuesta de [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md): solo textos, sin cambios de lógica. |

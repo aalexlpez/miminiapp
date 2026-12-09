@@ -4,7 +4,7 @@
 
 ## Enmienda v04 — aprobada el 2026-12-02
 
-Aprobada por el propietario con [ES-01](../exec-plans/active/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; cálculo, analizador, separador decimal y almacenamiento se conservan. Donde esta ficha cite textos ES anteriores, prevalece esta enmienda.
+Aprobada por el propietario con [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; cálculo, analizador, separador decimal y almacenamiento se conservan. Donde esta ficha cite textos ES anteriores, prevalece esta enmienda.
 
 * Sustituciones RM-2 a RM-18 del [inventario](../reports/es01/inventory.md#receta-a-medida--srcminiappsreceta-a-medidacopyts): «raciones» pasa a «porciones» en interfaz, copia e imagen («Por porciones», «Volver a 8 porciones», «Rinde ≈ 5,3 porciones»); «bote» pasa a «frasco»; «Pulsa» pasa a «Toca»; comillas “ ”.
 * **Ejemplo ES.** `2 tazas de harina · 1 taza de azúcar · 3 huevos · 1 taza de leche · ½ taza de aceite · 2 cdtas de polvo para hornear · una pizca de sal`, con 8 porciones de partida. Ajustado a 2 huevos (×⅔): 1⅓ tazas de harina, ⅔ taza de azúcar, 2 huevos, ⅔ taza de leche, ⅓ taza de aceite, 1⅓ cdtas de polvo para hornear, una pizca de sal; rinde ≈ 5,3 porciones.
