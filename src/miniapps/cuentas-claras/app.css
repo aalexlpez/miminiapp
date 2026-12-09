@@ -836,10 +836,29 @@
   font: inherit;
 }
 
+/* Wide card: the map takes the right column, total and payments the left. */
 @container (min-width: 34rem) {
   .cc-payments {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'total map'
+      'list map'
+      'summary summary';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto 1fr auto;
     align-items: start;
+    column-gap: 1.25rem;
+  }
+  .cc-total {
+    grid-area: total;
+  }
+  .cc-map {
+    grid-area: map;
+  }
+  .cc-payments__list {
+    grid-area: list;
+  }
+  .cc-summary {
+    grid-area: summary;
   }
 }
 @media (prefers-reduced-motion: reduce) {
