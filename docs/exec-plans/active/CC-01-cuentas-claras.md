@@ -2,57 +2,233 @@
 
 ## Control
 
-| Campo | Valor |
-| --- | --- |
-| Estado | `Borrador`. |
-| ID propuesto | `CC-01`. La integración del documento en `staging` reserva el identificador según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo). |
-| Rama de trabajo estable | `feature/cc01-cuentas-claras`, creada desde `staging` en `fbe460fb4687ecd9cd110d482033ca04708dbd1c` y sincronizada por merge con `staging` en `98a98f9` el 2026-12-09. |
-| Iteración actual | I1, pendiente de iniciar. |
-| Responsable de aprobación, autorización y aceptación | Propietario de MiMiniApp. |
-| Agente ejecutor | Claude Code, desde el 2026-12-09 por indicación del propietario. Antes, Codex (2026-12-02 a 2026-12-03), sin trabajo en curso en el plan al cambiar. |
-| Creado y actualizado | 2026-12-02 / 2026-12-09. |
-| Entrada | Aprobación de la ficha y del plan y autorización de I1. Las decisiones de persistencia y enlace se resuelven antes de implementar esas capacidades. El alta en catálogo requiere su autorización en la rama candidata. |
+* **Estado:** `Borrador`.
+* **ID del plan:** `CC-01`, propuesto. Se reserva al integrar este documento en `staging`, según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo); lo mismo vale para ADR-MMA-029.
+* **Rama de trabajo estable:** `feature/cc01-cuentas-claras`, creada desde `staging` en `fbe460fb4687ecd9cd110d482033ca04708dbd1c` y sincronizada por merge con `staging` en `98a98f9` el 2026-12-09. Se reutiliza en todas las iteraciones y se sincroniza desde `staging` antes de cada PR.
+* **Iteración actual:** I1, pendiente de iniciar. No está autorizada.
+* **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
+* **Agente ejecutor:** Claude Code, desde el 2026-12-09 por indicación del propietario. Antes, Codex (2026-12-02 a 2026-12-03), sin trabajo en curso en el plan al cambiar. Según H-009, es el único agente para este plan, su rama y la miniapp `cuentas-claras`.
+* **Creado / última actualización:** 2026-12-02 / 2026-12-09.
+* **Dependencias / bloqueos de inicio:** aprobación de la [ficha v02](../../product-specs/cuentas-claras.md), de ADR-MMA-029 y de este plan, y autorización expresa de I1. No depende de otros planes abiertos ni modifica Plan B, Receta a medida, Sopesa ni Minifoto. PS-03 sigue activo, pero trata la publicación de producción, que este plan no toca.
 
-## Objetivo y alcance
+## Objetivo y resultado esperado
 
-Entregar Cuentas claras en ES/EN con los dos recorridos, reparto al centavo, mínimo exacto de pagos, desglose, dos ejemplos, resumen de texto y recuperación local según la [ficha funcional](../../product-specs/cuentas-claras.md). La experiencia debe poder usarse en un celular con una mano, además de teclado y escritorio.
+Entregar Cuentas claras / All Square en ES/EN según la [ficha v02](../../product-specs/cuentas-claras.md). La persona:
 
-El módulo se concentra en `src/miniapps/cuentas-claras/`, con dominio puro, interfaz React, entrada Astro y textos propios. Se conservan el marco, el catálogo y el sistema de temas existentes. Al autorizar el alta solo se añaden las entradas de la miniapp en el registro, la cobertura de idioma y la asignación del icono si se incorpora. El alcance excluye dependencias nuevas, servicios externos, sincronización entre personas, cuotas personalizadas y publicación de videos o en producción.
+1. anota quiénes estaban y elige la moneda;
+2. registra una cuenta común o varios gastos;
+3. ve en vivo el mínimo de pagos para quedar a mano, de dónde sale cada monto, y lo copia o comparte al chat del grupo.
 
-## Decisiones aplicables
+El momento principal es el paso del enredo de pagos al mínimo. La experiencia debe poder usarse en un celular con una mano, además de con teclado y en computadora. El propietario aprueba la dirección visual sobre un prototipo antes de completar el resto, como en Sopesa y Minifoto.
 
-* ADR-MMA-005/006 permiten procesamiento local y persistencia justificada. La modalidad para estas cuentas y los ejemplos en URL figuran como propuesta en ADR-MMA-029.
-* ADR-MMA-008/011/016 definen pruebas, modularidad, rutas y traducciones ES/EN.
-* ADR-MMA-017/019/022/023/025 aportan identidad, temas, revisión frontend, opción de marco compacto y criterio de catálogo e icono. [Registro técnico](../../design-docs/index.md).
-* [Guía de miniapps](../../guides/miniapps.md) y [publicación selectiva](../../guides/selective-publication.md) para integrar una candidata dentro del circuito existente.
+## Alcance
+
+* Módulo nuevo en `src/miniapps/cuentas-claras/`:
+  - dominio puro en `domain/`: lectura y formato de montos, reparto, propina, pagos sin simplificar, mínimo exacto y pagos registrados;
+  - capa de navegador para guardado, URL, portapapeles y menú de compartir;
+  - interfaz React (`App.tsx` y componentes) y estilos propios con los tokens del tema;
+  - textos ES/EN con paridad;
+  - punto de entrada `entry.astro`.
+* Registro en `src/miniapps/registry.ts`, con descriptor `calculator`, `presentation: 'focused'` e icono propio en `public/brand/cuentas-claras/`.
+* Estado `draft` hasta que se autorice el alta en el catálogo de `staging` (Q8).
+* Diccionario de la miniapp en `tests/unit/spanish-variant.test.ts` y propietario del icono en `scripts/publication/public-assets.json`.
+* Si se aprueba D-C10, una nota en la cuestión abierta del separador decimal de la [norma de idioma](../../standards/LANGUAGE.md#cuestiones-abiertas), limitada a Cuentas claras.
+* Pruebas de dominio, componentes y E2E con datos ficticios; capturas y videos cortos para la revisión del propietario.
+
+## Exclusiones relevantes
+
+* Todo lo excluido en la ficha: edición compartida, cuotas personalizadas, conversión y mezcla de monedas, movimientos de dinero, título propio del enlace compartido y videos de las demos.
+* Producción.
+* Cambios en la plataforma, el catálogo, otras miniapps, tokens o fuentes, salvo las entradas propias de la miniapp en archivos compartidos.
+* Dependencias nuevas, *service worker*, servicios externos y automatizaciones.
+* El merge, que es humano.
+
+## Decisiones aprobadas aplicables
+
+* ADR-MMA-001/002/003/005/006/008/011/015/016: stack, procesamiento local, aislamiento de módulos, herramientas, catálogo e idiomas.
+* ADR-MMA-017/019/022/023/025: identidad, apariencia, estándar frontend, marco `focused` e icono local; enmienda del 2026-12-03 (familia de siluetas y placa clara en oscuro) y decisiones de CA-01 (D-CA1 iconos en línea, D-CA2 transición con nombre por app).
+* Circuito de entrega según ADR-MMA-004/009/014, PROD-03 y la [norma de idioma](../../standards/LANGUAGE.md).
+* FRONTEND FE-Q04, FE-Q05 y FE-M06, y H-008 para las skills Impeccable y Web Design Guidelines.
+* H-005 (regresión final), H-007 (una rama, commits por iteración) y H-009 (coordinación de agentes).
+* **Pendiente:** ADR-MMA-029, en `Propuesta`. Sin su aprobación no se implementan guardado, ejemplos por URL ni compartir.
+
+## Cuestiones pendientes
+
+| # | Cuestión | Propuesta | Bloquea |
+| --- | --- | --- | --- |
+| Q1 | La definición de experiencia v01 no está en el repositorio. | Que el propietario la aporte para guardarla en `docs/product-specs/`, o que confirme que la ficha v02 es la única fuente. | Aprobación de la ficha |
+| Q2 | Guardado (D-C1). | `localStorage` con aviso, borrado, caducidad a los 30 días y alternativa en memoria (ADR-MMA-029). | Guardado en I4 |
+| Q3 | Ejemplos por URL (D-C4). | `?ejemplo=` con `cena` o `viaje`, retirado de la URL al cargarse (ADR-MMA-029). | Enlaces en I4 |
+| Q4 | Compartir (D-C2). | Texto por portapapeles o menú nativo, dentro de ADR-MMA-029. | Compartir en I4 |
+| Q5 | Formato y lectura de montos (D-C10). | Según la moneda en ES y formato inglés en EN, con lectura estricta. | I2; el prototipo de I1 usa la propuesta |
+| Q6 | Icono (D-C9). | Lo prepara el agente en la familia de siluetas; el propietario puede sustituirlo. | Alta en I4 |
+| Q7 | Aprobación visual del prototipo. | Parada tras I1. | I2 |
+| Q8 | Alta en el catálogo de `staging` (`status: 'published'` con `publishedAt`). | Se pide al terminar I3, como en Minifoto. Solo `staging`. | Alta en I4 |
+| Q9 | Lector de pantalla y celulares físicos. | Revisión del propietario en `staging`; si no es posible, límite declarado. | Solo CC-A09 |
+| Q10 | Reserva de CC-01 y ADR-MMA-029. | Fusionar la PR #49 tras aprobar los documentos y antes de I1, como la PR #62 de Minifoto. Cuándo fusionar lo decide el propietario. | Ninguna; evita colisiones |
+
+## Método de diseño
+
+* **Impeccable** con la adaptación local de H-008, en modo Operate.
+  - El motor se prepara con `.agents/skills/impeccable/scripts/miminiapp-impeccable prepare`, verificado por SHA-256.
+  - En la ejecución:
+    - *craft-floor* antes de cada edición de interfaz;
+    - el detector sobre lo cambiado;
+    - *animate* para el contrato del paso del enredo al mínimo;
+    - *polish* y *audit* en I4.
+  - El contrato de dirección vive en la ficha v02 (§Experiencia) y, si se aporta, en la definición de experiencia. La adaptación local no autoriza crear PRODUCT.md, DESIGN.md ni briefs.
+* **Revisión de un solo contexto, no independiente.** La adaptación no autoriza los subagentes de revisión de Impeccable.
+* **Web Design Guidelines** revisa la implementación con el snapshot local de reglas.
+
+## Cadencia
+
+Cada iteración termina con su verificación local y un commit `tipo(CC-01/Ix): descripción en inglés`.
+
+1. **I1 se detiene en un punto de revisión humana.** Se envían al propietario capturas y videos del prototipo, y se espera su aprobación visual (Q7).
+2. Con esa aprobación, I2 a I5 avanzan seguidas, mientras se cumplan sus condiciones de salida y no aparezca una decisión nueva. Al terminar I3 se pide Q8.
+3. No se fusiona ninguna PR hasta que el propietario lo indique. Las PR se fusionan de una en una y se espera a que termine cada despliegue del flujo «Staging» (trabajos `prepare` y `remote-test`). Producción no está autorizada.
 
 ## Trabajo previsto
 
-| Iteración | Entrada y trabajo | Salida y evidencia |
-| --- | --- | --- |
-| **I1 · Maqueta y referencia** | Ficha y plan aprobados, I1 autorizada. Identificar base y correr la verificación de plataforma. Preparar una maqueta aislada basada en los dos ejemplos, sin alta en el catálogo. Probar orden de controles, fichas, barras, pagos y teclado en celular. | El propietario valida la dirección del recorrido con cena y viaje. Registrar base, matriz y capturas que muestren el primer uso y la revelación en ambos temas. |
-| **I2 · Reparto exacto** | Contrato funcional aprobado y dirección de I1 revisada. Implementar lectura de montos, reparto, propina, cálculo de pagos sin simplificar, mínimo exacto e incorporación de pagos registrados. | Unitarias con propiedades de conservación, explicaciones de residuos, resultados de las demos y oráculo independiente. Medir el caso permitido de 15 personas y 100 gastos. |
-| **I3 · Interfaz en vivo** | Dominio y ejemplos verificados. Integrar UI aislada ES/EN, nombres, cambio de recorridos, montos, edición de gastos, pagos marcados, desglose, animación y deshacer. | Pruebas de componente y de navegador sobre candidata aislada. Revisar foco, teclado decimal y Enter, reflujo, claro/oscuro, lector de pantalla y movimiento reducido. |
-| **I4 · Recuperación, compartir y catálogo** | I3 verificada. Aplicar D-C1 y D-C4 según aprobación. Incorporar resumen, portapapeles y compartir. La incorporación al registro real espera permiso de alta. | Recarga, datos inválidos y almacenamiento bloqueado, ejemplo sin afectar cuentas, borrado/deshacer, compartir y alternativas, y pruebas de rutas, traducciones y exclusión de las demás páginas. |
-| **I5 · Regresión y análisis** | Candidata completa con SHA ligado a la base de I1. Contrastar todas las salidas y el diff completo con la ficha. Revisar rendimiento, privacidad, recursos, accesibilidad y flujos de plataforma. | `npm run verify` sobre la candidata final, evidencia de teclado y dispositivos físicos, revisión de mantenimiento y correcciones con repetición de pruebas afectadas. Validar CI y, tras integración humana, la revisión servida en staging. Entregar para aceptación del propietario. |
+### I1 · Prototipo navegable de la dirección
 
-### Comprobación del mínimo en I2
+* **Entrada.**
+  - Ficha, ADR-MMA-029 y plan aprobados; I1 autorizada.
+  - Rama sincronizada desde `staging`; base registrada por SHA, con `npm run verify` en verde.
+* **Trabajo.**
+  - Módulo `cuentas-claras` como `draft`, sin registrar, con los dos recorridos en celular y computadora:
+    - arranque con «¿Quiénes estaban?», alta de personas y elección de moneda;
+    - Una cuenta y Varios gastos con los ejemplos `cena` y `viaje`;
+    - resultado con saldos, desglose y pagos, y el paso del enredo al mínimo.
+  - Núcleo real del reparto y del mínimo para los dos ejemplos, para que las cifras del prototipo sean verdaderas.
+  - Claro y oscuro; formato de montos según la propuesta D-C10.
+  - Se revisa sobre una compilación local temporal con la miniapp publicada, que no se versiona.
+  - Detector de Impeccable sobre lo cambiado.
+* **Salida.**
+  - Capturas a 393 × 851 y 1440 × 900 del arranque, cada recorrido y el resultado, en claro y oscuro (ES, y EN en una).
+  - Un video corto de cada ejemplo, en movimiento normal y reducido.
+  - Unitarias de los dos ejemplos; las pruebas existentes siguen pasando.
+  - **Parada:** el propietario aprueba la dirección o pide cambios, que se hacen en I1.
 
-Para hasta 15 diferencias no nulas, proponer programación dinámica sobre subconjuntos, con costo `O(n · 2ⁿ)`. Calcular la suma por máscara y el máximo de prefijos que suman cero en un orden de sus miembros. Para cada máscara, tomar el mejor estado al retirar un integrante y sumar uno si la máscara actual suma cero. Los prefijos de suma cero forman una partición en grupos de suma cero. Cualquier conjunto de pagos induce componentes de suma cero y un componente de `k` personas requiere al menos `k − 1` pagos. Reconstruir una partición máxima y resolver cada grupo con dos listas de diferencias opuestas alcanza ese límite. Probar el conteo contra una búsqueda exhaustiva de transferencias para grupos pequeños y verificar el estado posterior a cada pago.
+### I2 · Dominio y cálculo completos
 
-## Entorno y evidencia
+* **Entrada.** Prototipo aprobado y Q5 decidida.
+* **Trabajo.** El contrato de cálculo completo de la ficha:
+  - lectura y formato de montos por moneda e idioma, con sumas y errores de separador sin reinterpretar;
+  - reparto en unidades mínimas con residuos explicados y `BigInt` en los productos intermedios;
+  - propina con su redondeo y su explicación;
+  - pagos sin simplificar y su conteo;
+  - mínimo exacto (ver abajo) y su reconstrucción determinista;
+  - pagos registrados y nueva minimización de los pendientes.
+* **Salida.**
+  - Unitarias de tabla y de propiedades con expectativas calculadas aparte: conservación, residuos, límites de 15 personas, 100 gastos y 100,000,000 unidades.
+  - Oráculo independiente por búsqueda exhaustiva en grupos pequeños.
+  - Medición del peor caso permitido.
+  - Cubre CC-A01, CC-A02, CC-A03 (dominio) y CC-A05 (dominio).
 
-* Ejecutar en el Node y npm fijados por el repositorio y en el Chromium configurado por Playwright. Usar datos ficticios en las pruebas y capturas.
-* Usar `npm run test:unit`, `npm run test:components` y `npm run test:e2e` en las iteraciones de producto. `npm run verify` agrega comprobación de tipos, formato, accesibilidad configurada, integración modular, publicación selectiva y promoción. Mantener el español de la miniapp en la comprobación de variante existente.
-* Base de preparación `fbe460fb4687ecd9cd110d482033ca04708dbd1c`, árbol `077e7b3a8a56dd1366580917b161105dd924791d`. En I1, comprobar vigencia de `staging` y registrar versiones, resultados y recorridos de catálogo, Plan B y Receta a medida. Comparar la candidata con esa base en I5. Los resultados remotos se vinculan al SHA servido y a su ejecución de CI.
-* En la regresión final, revisar también que no se envíen nombres o montos, que las otras rutas no carguen el módulo y que un build selectivo excluya la miniapp cuando no esté elegida. Registrar medición de actualización y una pasada móvil de cada recorrido con los objetivos de la ficha.
-* Si hay un defecto tras el alta, identificar la revisión servida y corregir en la misma rama. Los datos se aíslan en la clave propia de la miniapp y el usuario los puede borrar. La integración y cualquier retirada de staging se rigen por el [flujo de contribución](../../../CONTRIBUTING.md#flujo-de-un-cambio).
+#### Comprobación del mínimo
 
-## Progreso e historial
+Para hasta 15 diferencias no nulas, programación dinámica sobre subconjuntos, con costo `O(n · 2ⁿ)`. Calcular la suma por máscara y el máximo de prefijos que suman cero en un orden de sus miembros. Para cada máscara, tomar el mejor estado al retirar un integrante y sumar uno si la máscara actual suma cero. Los prefijos de suma cero forman una partición en grupos de suma cero. Cualquier conjunto de pagos induce componentes de suma cero y un componente de `k` personas requiere al menos `k − 1` pagos. Reconstruir una partición máxima y resolver cada grupo con dos listas de diferencias opuestas alcanza ese límite. Probar el conteo contra una búsqueda exhaustiva de transferencias para grupos pequeños y verificar el estado posterior a cada pago.
 
-| Fecha | Estado | Actor | Evidencia |
+### I3 · Recorrido completo e interfaz en vivo
+
+* **Entrada.** I2 completada.
+* **Trabajo.**
+  - Todos los estados de la ficha: nombres repetidos, entradas incompletas e inválidas, monto raro, gastos sin participantes, quitar personas y gastos, «Deshacer» de seis segundos, cambio de recorrido y de moneda con recorridos vacíos.
+  - Pagos marcados y desmarcados, desglose por persona y pago, y «Listo, quedaron a mano».
+  - Teclado completo: Enter, foco al agregar y al deshacer, teclado decimal y suma pegada sin `+` en el teclado.
+  - Textos ES/EN completos y diccionario en la prueba de español neutro.
+* **Salida.**
+  - Componentes y E2E ES/EN con toque y teclado (CC-A03, CC-A04, CC-A05).
+  - Comprobación a 320 px y con el texto al 200 % sin desplazamiento lateral (lección de PEND-013).
+  - Petición de Q8 al propietario.
+
+### I4 · Guardado, compartir, movimiento y catálogo
+
+* **Entrada.** I3 completada; ADR-MMA-029 aprobado.
+* **Trabajo.**
+  - Guardado según ADR-MMA-029: clave propia, escritura solo al anotar, validación, caducidad, aviso, borrado con deshacer y alternativa en memoria.
+  - `?ejemplo=` con retirada del parámetro; ejemplo en memoria sin tocar las cuentas.
+  - Resumen de texto, «Copiar», «Compartir» con el menú nativo y alternativa seleccionable.
+  - Contrato de movimiento solo con `transform` y `opacity`, sin saltos de posición en ningún fotograma (lección de PEND-012) y variante reducida.
+  - Presupuestos con CPU 4×: actualización visible en menos de 100 ms e INP de hasta 200 ms.
+  - Icono, metadatos y registro; `published` con `publishedAt` solo si Q8 está autorizada.
+  - Pase de Impeccable *polish* y *audit*, y revisión con Web Design Guidelines.
+* **Salida.**
+  - E2E con almacenamiento inspeccionado y bloqueado, registro de red vacío, portapapeles y menú nativo simulado (CC-A06, CC-A07, CC-A08, CC-A10, CC-A11).
+  - Videos en movimiento normal y reducido; hallazgos corregidos o declarados.
+  - Catálogo, si se autorizó, y ambas rutas en el build; `npm run verify` en verde.
+
+### I5 · Regresión y análisis final
+
+* **Entrada.** I1–I4 completadas, candidato identificado por SHA y rama sincronizada desde `staging`.
+* **Trabajo.**
+  - Contrastar el candidato con CC-A01 a CC-A12 y con la ficha v02.
+  - Revisar el diff completo, Plan B, Receta a medida, Sopesa, Minifoto, el catálogo (incluida la etiqueta «Nueva»), la página 404 y la carga aislada del módulo.
+  - Comprobar que un build selectivo excluye la miniapp cuando no se elige.
+  - Medir el peso propio y total servido frente a la base.
+  - Axe en ES y EN, ambos temas y movimiento reducido; textos contra la norma de idioma.
+  - Privacidad sobre el diff: ninguna petición y ninguna escritura fuera de la clave propia.
+  - `npm run verify` final y PR a `staging`.
+* **Salida.**
+  - Criterios trazados a evidencia, hallazgos y límites.
+  - Capturas mínimas en `docs/review/cc01-i5/`.
+  - Tras el merge humano, confirmar el despliegue y pasar a `Verificado` para la aceptación del propietario.
+
+## Entorno y herramientas
+
+* Node 24 de `/opt/node24/bin`, con `ASTRO_TELEMETRY_DISABLED=1`, y Chromium de Playwright, con datos ficticios.
+* Comandos:
+  - `npm run test:unit`, `npm run test:components` y `npm run test:e2e`, según la iteración;
+  - `npm run test:integration` y `npm run test:publication` para el aislamiento y el build selectivo;
+  - `npm run verify` en la base de I1 y en I3–I5.
+* `npm run verify` tarda unos 6 minutos; no se edita código mientras corre.
+* Las E2E usan el `dist` existente: se reconstruye antes de ejecutarlas. Antes se cierra cualquier vista previa con `pkill -f "astro.mjs preview"`, porque Playwright necesita el puerto 4321.
+* Motor de Impeccable fijado y verificado por SHA-256 en `.local/skills/impeccable`, con el lanzador local.
+* Los celulares físicos y los lectores de pantalla requieren al propietario. Si no se prueban, quedan declarados como pendientes. `staging` puede no abrir desde España en días de partido (PEND-014).
+
+## Criterios de aceptación
+
+CC-A01 a CC-A12 de la [ficha v02](../../product-specs/cuentas-claras.md#aceptación-y-evidencia-prevista).
+
+## Riesgos y recuperación
+
+* **Datos que permanecen en el navegador.**
+  - Riesgo: un cambio futuro del esquema deja datos que la versión nueva no entiende; en un dispositivo compartido quedan nombres y montos.
+  - Respuesta: clave versionada y esquema cerrado; lo que no valida se descarta con aviso. Una versión futura que cambie el esquema usa otra clave y decide si migra. Caducidad a los 30 días, aviso y borrado visibles.
+* **Desbordamiento numérico.** Los productos de las proporciones superan 2⁵³; `BigInt` en el cálculo intermedio y pruebas en los límites.
+* **Montos mal leídos.** Lectura estricta por moneda e idioma, sin reinterpretar separadores.
+* **Pagos marcados incoherentes tras editar.** Pruebas de propiedades sobre el estado posterior a cada pago.
+* **E2E inestables por la animación.** Posiciones estables desde el primer fotograma y pruebas que esperan al estado final, no a tiempos fijos.
+* **Rollback.**
+  - La miniapp es un módulo aislado: retirarla es quitar su entrada del registro o revertir el merge.
+  - Retirarla no borra la clave en los navegadores de quien la usó; nadie más la lee. Se declara en la PR.
+  - Producción no cambia en este plan.
+
+## Punto de parada
+
+Dos paradas:
+
+1. Tras I1, la aprobación visual del propietario.
+2. Tras I5, la PR con la evidencia. El propietario decide el merge, revisa `staging` y acepta el resultado.
+
+## Progreso
+
+| Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
+| --- | --- | --- | --- | --- |
+| Preparación documental | 2026-12-02 | — | Ficha v01 y plan (Codex). Sincronización con `staging` en `98a98f9`, ADR-MMA-029, cambio de agente, ficha v02 y plan reescrito (Claude Code, 2026-12-09). PR #49 en borrador. | Aprobación de ficha, ADR-MMA-029 y plan; Q1 |
+| I1 · Prototipo | — | — | — | Autorización de I1 |
+| I2 · Dominio y cálculo | — | — | — | Q5 y Q7 |
+| I3 · Recorrido completo | — | — | — | — |
+| I4 · Guardado, compartir, movimiento y catálogo | — | — | — | ADR-MMA-029 y Q8 |
+| I5 · Regresión y análisis | — | — | — | — |
+
+## Historial de estado
+
+| Fecha | Estado | Actor | Evidencia o motivo |
 | --- | --- | --- | --- |
 | 2026-12-02 | `Borrador` | Codex | Rama creada desde el `staging` remoto verificado. Ficha funcional y plan preparados a partir de la definición de experiencia. I1 espera revisión y autorización. |
 | 2026-12-03 | `Borrador` | Codex | Rama sincronizada con `staging` en `1ff9c43`. Sopesa ya usa ADR-MMA-027. La propuesta de Cuentas claras pasa a ADR-MMA-028. |
 | 2026-12-09 | `Borrador` | Claude Code | Rama sincronizada por merge con `staging` en `98a98f9` (commit `1141164`), sin rebase ni force-push. Minifoto integró antes ADR-MMA-028 y lo conserva según H-009; la propuesta de Cuentas claras pasa a ADR-MMA-029, siguiente identificador libre en `staging`. |
 | 2026-12-09 | `Borrador` | Claude Code | Cambio de agente ejecutor según H-009: el propietario asigna el plan a Claude Code e indica que Codex no tiene trabajo en curso en él. Sin cambio de estado, alcance ni autorización. |
+| 2026-12-09 | `Borrador` | Claude Code | Tras la revisión contra `staging`, el propietario pide aplicar las recomendaciones («Continua»). Plan reescrito con la estructura de MF-01: cuestiones pendientes, método de diseño, cadencia, iteraciones con entrada y salida, criterios CC-A01 a CC-A12, riesgos y recuperación. Ficha v02 y ADR-MMA-029 revisados. Nada aprobado ni autorizado. |
