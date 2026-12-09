@@ -382,6 +382,85 @@ describe('fit', () => {
     expect(result.kind).toBe('impossible');
   });
 
+  it('does not make «as is» heavier than the photo when it can match it (Q8)', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: square,
+      fixed: false,
+      limitBytes: 10_000_000,
+      originalBytes: 600_000, // 0.95 would weigh 1 000 000
+      encode,
+    });
+    expect(result).toMatchObject({ kind: 'fit', reduced: false });
+    if (result.kind !== 'fit') return;
+    expect(result.file.bytes).toBeLessThanOrEqual(600_000);
+    expect(result.quality).toBeGreaterThanOrEqual(qualityRange.low);
+  });
+
+  it('lets the limit rule when the photo cannot be matched at 0.50 (Q8)', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: square,
+      fixed: false,
+      limitBytes: 10_000_000,
+      originalBytes: 300_000, // 0.50 already weighs 550 000
+      encode,
+    });
+    expect(result).toMatchObject({
+      kind: 'fit',
+      quality: 0.95,
+      reduced: false,
+    });
+  });
+
+  it('ignores the photo’s weight for a fixed size', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: square,
+      fixed: true,
+      limitBytes: 10_000_000,
+      originalBytes: 600_000,
+      encode,
+    });
+    expect(result).toMatchObject({ kind: 'fit', quality: 0.95 });
+  });
+
+  it('shrinks «as is» before going below 0.50 (Q7)', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: square,
+      fixed: false,
+      limitBytes: 400_000, // fits at full size only up to 0.35
+      encode,
+    });
+    expect(result).toMatchObject({
+      kind: 'fit',
+      reduced: true,
+      lowQuality: false,
+    });
+    if (result.kind !== 'fit') return;
+    expect(result.quality).toBeGreaterThanOrEqual(qualityRange.low);
+    expect(result.file.bytes).toBeLessThanOrEqual(400_000);
+  });
+
+  it('goes below 0.50 «as is» only at 320 px, with the warning (Q7)', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: { width: 4000, height: 3000 },
+      fixed: false,
+      limitBytes: 30_000, // 320 × 240 weighs 42 240 at 0.50
+      encode,
+    });
+    expect(result).toMatchObject({
+      kind: 'fit',
+      size: { width: 320, height: 240 },
+      reduced: true,
+      lowQuality: true,
+    });
+    if (result.kind !== 'fit') return;
+    expect(result.file.bytes).toBeLessThanOrEqual(30_000);
+  });
+
   it.each([
     [200_000, 800_000, 0.45],
     [100_000, 100_000, 0.9],
