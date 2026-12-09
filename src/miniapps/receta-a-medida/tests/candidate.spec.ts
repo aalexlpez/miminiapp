@@ -33,8 +33,25 @@ test('shows the measuring cup and keeps the mobile summary and first two ingredi
   await expect(input).toBeFocused();
   await input.fill('3 huevos\n100 g harina\n1,500 g azúcar');
   await expect(input).toBeFocused();
+  // PEND-012: no painted frame may show the summary above the screen.
+  await page.evaluate(() => {
+    const frames: number[] = [];
+    (window as unknown as { summaryFrames: number[] }).summaryFrames = frames;
+    const started = performance.now();
+    const sample = () => {
+      const summary = document.querySelector('.rm-adjustment');
+      if (summary) frames.push(summary.getBoundingClientRect().y);
+      if (performance.now() - started < 1000) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
   await page.getByRole('button', { name: 'Ver ajuste' }).click();
   await summaryAndRows();
+  await page.waitForTimeout(1000);
+  const frames = await page.evaluate(
+    () => (window as unknown as { summaryFrames: number[] }).summaryFrames,
+  );
+  expect(Math.min(...frames)).toBeGreaterThanOrEqual(0);
 
   await page.setViewportSize({ width: 320, height: 720 });
   const sourceHeading = await page.locator('.rm-source-heading').boundingBox();
