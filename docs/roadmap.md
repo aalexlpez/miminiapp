@@ -25,7 +25,7 @@ I-04 quedó sin alcance propio: producción y el gate de promoción se incorpora
 
 | Plan frontend | Resultado | Estado y relación |
 | --- | --- | --- |
-| [FE-01](exec-plans/active/FE-01-estandar-frontend-y-piloto-plan-b.md) | Estándar frontend propio, skills integradas y revisión UX/UI de Plan B como piloto | En curso, I1–I6 completadas y acabado aprobado. I7 con regresión local satisfactoria sobre 2d213dd; riesgo de dependencias aceptado como deuda no bloqueante con revisión mensual. CI/staging y aceptación global pendientes. Misma rama feature/fe01-frontend-quality, sin push/PR nuevos; pendientes físicos de PB-01 conservados |
+| [FE-01](exec-plans/completed/FE-01-estandar-frontend-y-piloto-plan-b.md) | Estándar frontend propio, skills integradas y revisión UX/UI de Plan B como piloto | Aceptado y archivado el 2026-12-09: I1–I7 integradas en staging por PR #28 con despliegue satisfactorio. Riesgo de dependencias en PEND-007 con revisión mensual; FE-02 y los pendientes físicos de PB-01 siguen en sus planes |
 
 ## Cierres recientes
 
@@ -39,9 +39,9 @@ La prioridad declarada es el producto: elegir y construir la primera miniapp. El
 
 Para las siguientes iteraciones de PB-01 quedan:
 
-* dispositivos físicos para I4; correcciones históricas integradas y nuevo frontend FE-01 aún por entregar/revalidar en staging; selección, [ficha](product-specs/plan-b.md) y ADR-MMA-020/021 ya aprobadas;
+* dispositivos físicos para I4; correcciones históricas integradas y nuevo frontend FE-01 integrado en staging (PR #28) y aceptado el 2026-12-09; selección, [ficha](product-specs/plan-b.md) y ADR-MMA-020/021 ya aprobadas;
 * la licencia (ADR-MMA-010), si el repositorio va a aceptar contribuciones externas;
-* completar las pruebas físicas de I4/importaciones; acabado del piloto aprobado en FE-01/I6, nuevo candidato pendiente de entrega/merge humano y validación de identidad/recorrido en staging; I6 está autorizada y revisada técnicamente, sin aceptación global. I-03 permanece aceptado.
+* completar las pruebas físicas de I4/importaciones; acabado del piloto aprobado en FE-01/I6 y FE-01 aceptado el 2026-12-09; I6 está autorizada y revisada técnicamente, sin aceptación global. I-03 permanece aceptado.
 
 La investigación de skills se retoma por solicitud del propietario y se planifica en FE-01. Selección/configuración aprobadas en H-008; su incorporación y uso manual fueron comprobados en I2, con el alcance aceptado por el propietario, según [PEND-001](exec-plans/tech-debt-tracker.md#pend-001--skills-opcionales-al-final). Aprobar la planificación y comenzar su ejecución son pasos distintos; el estado de cada plan es canónico.
 

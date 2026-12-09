@@ -15,7 +15,7 @@
 
 ## Planificación de mejora frontend posterior
 
-El propietario considera funcional la base y solicita mejorar su experiencia UX/UI. [FE-01](FE-01-estandar-frontend-y-piloto-plan-b.md) ejecuta esa mejora en feature/fe01-frontend-quality, conforme a ADR-MMA-022/023 y ficha v07 aprobadas. I1–I6 completadas; acabado I6 aprobado por el propietario sobre 7f027f3. I7 corrige una espera de codificación PNG y revalida localmente el candidato 2d213dd863d5efd49645b81fa80398adfa8295aa: 518 unitarias, 25 componentes, 156 E2E e integración satisfactorias. No hay cambios de dependencias o del dominio de calendario.
+El propietario considera funcional la base y solicita mejorar su experiencia UX/UI. [FE-01](../completed/FE-01-estandar-frontend-y-piloto-plan-b.md) ejecuta esa mejora en feature/fe01-frontend-quality, conforme a ADR-MMA-022/023 y ficha v07 aprobadas. I1–I6 completadas; acabado I6 aprobado por el propietario sobre 7f027f3. I7 corrige una espera de codificación PNG y revalida localmente el candidato 2d213dd863d5efd49645b81fa80398adfa8295aa: 518 unitarias, 25 componentes, 156 E2E e integración satisfactorias. No hay cambios de dependencias o del dominio de calendario.
 
 El [handoff de I7](../../reports/fe01/execution.md#i7--regresión-y-análisis-global) identifica evidencia reutilizable y cada PB-AC afectado. PB-01 mantiene su historia y estado En curso: la aprobación visual FE-01/I6 cubre el piloto revisado, pero no acredita importación de calendarios, destinos nativos, fondo bajo reloj o compatibilidad física. No ejecutar cambios paralelos de UI en PB-01 durante FE-01. La revisión I6 de PB-01 debe referirse al candidato que finalmente se integre y revalidar la evidencia afectada por cambios posteriores.
 
