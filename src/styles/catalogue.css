@@ -83,6 +83,8 @@
     display: grid;
     gap: 0.25rem;
     min-width: 0;
+    /* A long name breaks rather than push the card off the screen. */
+    overflow-wrap: anywhere;
   }
   .card-title-row {
     display: flex;

@@ -91,6 +91,18 @@ Registrado el 2026-12-09 durante [MF-01](completed/MF-01-minifoto.md) (I5).
 * **Qué pasó:** con el tamaño de texto al 200 %, la cabecera común desborda horizontalmente: 7 px en las páginas de miniapp y 188 px en el inicio. Ya ocurre en `staging`, antes de Minifoto. La herramienta de Minifoto refluye sin desplazamiento lateral; lo comprueba su E2E.
 * **Criterio afectado:** reflujo sin desplazamiento horizontal (WCAG 1.4.10) y los criterios FE de la [norma frontend](../standards/FRONTEND.md).
 * **Propuesta:** corregir la cabecera de la plataforma, que permita saltos de línea o compacte la navegación con texto grande, y añadir una E2E de plataforma con texto al 200 % en inicio y en una miniapp. Toca componentes compartidos, fuera de MF-01. Requiere la autorización del propietario.
+* **Estado:** resuelto el 2026-12-09. A «¿Fusiono la PR #67 y empiezo a corregir PEND-012 y PEND-013 en ese orden?» el propietario responde «vamos a ello».
+  - **Diagnóstico corregido:** midiendo cada elemento con el texto al 200 %, el desborde tenía dos orígenes.
+    - En la cabecera, el logotipo se salía 7 px a 393 px y se montaba sobre «ES / EN». Desde 768 px, la navegación y los controles se salían hasta 89 px.
+    - Los 188 px del inicio no eran de la cabecera: los causaban la palabra «herramientas.» del título y, en menor medida, el texto junto al catálogo, las tarjetas, el botón principal y la ilustración a 320 px.
+  - **Corrección, solo CSS:**
+    - El logotipo, el botón principal y la ilustración no superan el ancho disponible.
+    - Desde 768 px la cabecera pasa de línea en lugar de salirse.
+    - La palabra destacada del título se parte solo si no cabe, y en la vista de dos columnas no ensancha su columna más allá de la pantalla.
+    - El texto junto al título del catálogo baja de línea cuando la sección mide menos de 15 em del texto, lo que solo ocurre con el texto grande.
+    - Las tarjetas parten un nombre largo antes que salirse.
+  - **Sin cambios con el texto normal:** 40 capturas antes y después, en claro y oscuro, a 320, 393, 768, 1024 y 1440 px, en el inicio ES/EN, Minifoto y Receta a medida, son idénticas píxel a píxel.
+  - **Prueba:** una E2E de plataforma recorre el inicio y la página de una miniapp con el texto al 200 %, de 320 a 1440 px, y comprueba que no hay desplazamiento lateral. Con el CSS anterior falla en el perfil de escritorio desde 320 px; en el de celular la emulación ajusta la página al contenido, así que no lo detecta.
 
 ## PEND-014 — Bloqueos de LaLiga a IP de Cloudflare
 
