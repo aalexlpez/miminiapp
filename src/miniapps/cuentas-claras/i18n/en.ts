@@ -12,6 +12,24 @@ const currencyNames: Readonly<Record<Currency, string>> = {
 };
 
 export const labels: CuentasLabels = {
+  wizard: {
+    label: 'Step {current} of {total}',
+    back: 'Back',
+    next: 'Next',
+    seePayments: 'See payments',
+    addExpense: 'Add expense',
+    cancel: 'Cancel',
+    details: 'See details',
+    backToPayments: 'Back to payments',
+    setupTitle: 'Which currency, and how did you pay?',
+    detailTitle: 'Details',
+    personOf: '{current} of {total}',
+    amountOf: 'How much did {name} put in?',
+    nextPerson: 'Enter moves to the next person.',
+    live: 'Total: {total} · {payments}',
+    exitExample: 'Leave the example',
+    lockedCurrency: 'To change the currency, empty both ways of paying.',
+  },
   noscript: 'All Square needs JavaScript to work out the payments.',
   peopleTitle: 'Who was there?',
   nameLabel: 'Name',

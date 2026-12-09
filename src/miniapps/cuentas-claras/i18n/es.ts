@@ -12,6 +12,24 @@ const currencyNames: Readonly<Record<Currency, string>> = {
 };
 
 export const labels = {
+  wizard: {
+    label: 'Paso {current} de {total}',
+    back: 'Atrás',
+    next: 'Siguiente',
+    seePayments: 'Ver pagos',
+    addExpense: 'Agregar gasto',
+    cancel: 'Cancelar',
+    details: 'Ver detalle',
+    backToPayments: 'Volver a los pagos',
+    setupTitle: '¿En qué moneda y cómo pagaron?',
+    detailTitle: 'Detalle',
+    personOf: '{current} de {total}',
+    amountOf: '¿Cuánto puso {name}?',
+    nextPerson: 'Enter pasa a la siguiente persona.',
+    live: 'Total: {total} · {payments}',
+    exitExample: 'Salir del ejemplo',
+    lockedCurrency: 'Para cambiar la moneda, vacía las dos cuentas.',
+  },
   noscript: 'Cuentas claras necesita JavaScript para calcular los pagos.',
   peopleTitle: '¿Quiénes estaban?',
   nameLabel: 'Nombre',
