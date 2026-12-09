@@ -1,7 +1,8 @@
 /**
- * «Ajustar el peso» (ficha v01, steps 4–6): the highest JPG quality whose file
- * fits, and what happens when nothing fits. The encoder is injected, so the
- * rule is tested without a browser; the browser supplies Canvas.
+ * «Ajustar el peso» (ficha v01, steps 4–6, with Q7 and Q8): the highest JPG
+ * quality whose file fits, and what happens when nothing fits. The encoder is
+ * injected, so the rule is tested without a browser; the browser supplies
+ * Canvas.
  */
 import { limits, type Size } from './requirement';
 import { longSide, scaleSize } from './geometry';
@@ -39,15 +40,17 @@ function throwIfAborted(signal?: AbortSignal) {
 /**
  * Binary search with at most 8 encodings. The lowest quality goes first, so
  * a size that cannot fit is known after a single encoding; then the highest,
- * which is used as is when it already fits.
+ * which is used as is when it already fits. `lowest` is 0.30 unless a rule
+ * asks for more.
  */
 export async function searchQuality<T extends Encoded>(
   encode: (quality: number) => Promise<T>,
   limitBytes: number,
   signal?: AbortSignal,
+  floorQuality: number = qualityRange.min,
 ): Promise<QualitySearch<T>> {
   throwIfAborted(signal);
-  const lowest = await encode(qualityRange.min);
+  const lowest = await encode(floorQuality);
   if (lowest.bytes > limitBytes) {
     return { fits: false, smallest: lowest, encodings: 1 };
   }
@@ -61,7 +64,7 @@ export async function searchQuality<T extends Encoded>(
       encodings: 2,
     };
   }
-  let low: number = qualityRange.min;
+  let low: number = floorQuality;
   let high: number = qualityRange.max;
   let best = lowest;
   let encodings = 2;
@@ -123,6 +126,7 @@ async function shrinkUntilFits<T extends Encoded>(
   encode: (size: Size, quality: number) => Promise<T>,
   signal: AbortSignal | undefined,
   count: { encodings: number },
+  floorQuality: number,
 ) {
   let size = start;
   let smallest = firstSmallest;
@@ -140,6 +144,7 @@ async function shrinkUntilFits<T extends Encoded>(
       (quality) => encode(size, quality),
       limitBytes,
       signal,
+      floorQuality,
     );
     count.encodings += search.encodings;
     if (search.fits) return { size, search };
@@ -148,33 +153,68 @@ async function shrinkUntilFits<T extends Encoded>(
   return undefined;
 }
 
+/**
+ * The ficha's steps 4–6. «Como está» (not fixed) adds two rules:
+ * - Q8: when the photo already weighs less than the limit, the copy is not
+ *   heavier than the photo if it can match it at its size and a quality of
+ *   0.50 or more; otherwise the limit rules.
+ * - Q7: the size shrinks before the quality goes below 0.50. Only when not
+ *   even the smallest size fits at 0.50 is the copy delivered with less
+ *   detail, at that size and with the warning.
+ * A fixed size uses the whole range of quality, as before.
+ */
 export async function fitPhoto<T extends Encoded>(options: {
   readonly size: Size;
   /** «Como está» may shrink; a fixed size never changes on its own. */
   readonly fixed: boolean;
   readonly limitBytes: number;
+  /** What the chosen photo weighs, for Q8. */
+  readonly originalBytes?: number;
   readonly encode: (size: Size, quality: number) => Promise<T>;
   readonly signal?: AbortSignal;
 }): Promise<FitOutcome<T>> {
-  const { size, fixed, limitBytes, encode, signal } = options;
-  const first = await searchQuality(
-    (quality) => encode(size, quality),
-    limitBytes,
-    signal,
-  );
-  const count = { encodings: first.encodings };
+  const { size, fixed, limitBytes, originalBytes, signal } = options;
+  // Two searches can try the same size and quality: encode each only once.
+  const encoded = new Map<string, Promise<T>>();
+  const encode = (at: Size, quality: number) => {
+    const key = `${at.width}x${at.height}@${quality}`;
+    let file = encoded.get(key);
+    if (!file) {
+      file = options.encode(at, quality);
+      encoded.set(key, file);
+    }
+    return file;
+  };
+  const count = { encodings: 0 };
+  const search = async (at: Size, limit: number, floorQuality: number) => {
+    const found = await searchQuality(
+      (quality) => encode(at, quality),
+      limit,
+      signal,
+      floorQuality,
+    );
+    count.encodings += found.encodings;
+    return found;
+  };
   const fitted = (
     at: Size,
-    search: Extract<QualitySearch<T>, { fits: true }>,
+    found: Extract<QualitySearch<T>, { fits: true }>,
   ): FitOutcome<T> => ({
     kind: 'fit',
-    file: search.file,
+    file: found.file,
     size: at,
-    quality: search.quality,
+    quality: found.quality,
     reduced: at !== size,
-    lowQuality: search.quality < qualityRange.low,
+    lowQuality: found.quality < qualityRange.low,
     encodings: count.encodings,
   });
+
+  if (!fixed && originalBytes !== undefined && originalBytes < limitBytes) {
+    const lighter = await search(size, originalBytes, qualityRange.low);
+    if (lighter.fits) return fitted(size, lighter);
+  }
+  const floorQuality = fixed ? qualityRange.min : qualityRange.low;
+  const first = await search(size, limitBytes, floorQuality);
   if (first.fits) return fitted(size, first);
   const floor = fixed ? limits.minPx : limits.minLongSide;
   const found = await shrinkUntilFits(
@@ -185,6 +225,7 @@ export async function fitPhoto<T extends Encoded>(options: {
     encode,
     signal,
     count,
+    floorQuality,
   );
   if (fixed) {
     return {
@@ -193,6 +234,11 @@ export async function fitPhoto<T extends Encoded>(options: {
       encodings: count.encodings,
     };
   }
-  if (!found) return { kind: 'impossible', encodings: count.encodings };
-  return fitted(found.size, found.search);
+  if (found) return fitted(found.size, found.search);
+  // Not even the smallest size fits at 0.50: the whole range, at that size.
+  const smallest =
+    longSide(size) > floor ? scaleSize(size, floor / longSide(size)) : size;
+  const last = await search(smallest, limitBytes, qualityRange.min);
+  if (last.fits) return fitted(smallest, last);
+  return { kind: 'impossible', encodings: count.encodings };
 }

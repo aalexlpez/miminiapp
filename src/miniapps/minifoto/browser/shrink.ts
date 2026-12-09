@@ -35,6 +35,8 @@ const yieldToPaint = () =>
 export async function shrink(request: ShrinkRequest): Promise<ShrinkOutcome> {
   const started = performance.now();
   const { photo, crop, size, fixed, limitBytes, signal } = request;
+  // Q8: «Como está» does not give back a copy heavier than the photo.
+  const originalBytes = fixed ? undefined : photo.bytes;
   // One drawing per size: a quality search reuses it for every encoding.
   let drawn: { key: string; element: HTMLCanvasElement } | undefined;
   const drawAt = (at: Size) => {
@@ -54,6 +56,7 @@ export async function shrink(request: ShrinkRequest): Promise<ShrinkOutcome> {
       size,
       fixed,
       limitBytes,
+      originalBytes,
       signal,
       encode: async (at, quality) => {
         const element = drawAt(at);

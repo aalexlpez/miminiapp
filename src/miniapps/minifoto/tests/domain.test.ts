@@ -44,6 +44,19 @@ describe('requirement', () => {
     ['1.5mb', 1500],
     ['10', 10],
     ['10000', 10_000],
+    // Thousands as people and forms write them, never a decimal of KB.
+    ['10.000', 10_000],
+    ['10.000 KB', 10_000],
+    ['1.000', 1000],
+    ['10 000', 10_000],
+    ['10\u00a0000 KB', 10_000],
+    ['2,000 KB', 2000],
+    ['1.500 kb', 1500],
+    // MB keep their decimals.
+    ['1.5 MB', 1500],
+    ['0,5 MB', 500],
+    ['1.500 MB', 1500],
+    ['10.00', 10],
   ])('reads the weight %j as %d KB', (text, kb) => {
     expect(parseWeight(text)).toEqual({ ok: true, value: kb });
   });
@@ -57,6 +70,10 @@ describe('requirement', () => {
     ['9', 'range'],
     ['10001', 'range'],
     ['11 MB', 'range'],
+    ['10.001', 'range'],
+    ['1.000.000', 'range'],
+    ['1.0000', 'range'],
+    ['1.000,5', 'number'],
   ])('rejects the weight %j (%s)', (text, error) => {
     expect(parseWeight(text)).toEqual({ ok: false, error });
   });
@@ -363,6 +380,85 @@ describe('fit', () => {
       encode,
     });
     expect(result.kind).toBe('impossible');
+  });
+
+  it('does not make «as is» heavier than the photo when it can match it (Q8)', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: square,
+      fixed: false,
+      limitBytes: 10_000_000,
+      originalBytes: 600_000, // 0.95 would weigh 1 000 000
+      encode,
+    });
+    expect(result).toMatchObject({ kind: 'fit', reduced: false });
+    if (result.kind !== 'fit') return;
+    expect(result.file.bytes).toBeLessThanOrEqual(600_000);
+    expect(result.quality).toBeGreaterThanOrEqual(qualityRange.low);
+  });
+
+  it('lets the limit rule when the photo cannot be matched at 0.50 (Q8)', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: square,
+      fixed: false,
+      limitBytes: 10_000_000,
+      originalBytes: 300_000, // 0.50 already weighs 550 000
+      encode,
+    });
+    expect(result).toMatchObject({
+      kind: 'fit',
+      quality: 0.95,
+      reduced: false,
+    });
+  });
+
+  it('ignores the photo’s weight for a fixed size', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: square,
+      fixed: true,
+      limitBytes: 10_000_000,
+      originalBytes: 600_000,
+      encode,
+    });
+    expect(result).toMatchObject({ kind: 'fit', quality: 0.95 });
+  });
+
+  it('shrinks «as is» before going below 0.50 (Q7)', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: square,
+      fixed: false,
+      limitBytes: 400_000, // fits at full size only up to 0.35
+      encode,
+    });
+    expect(result).toMatchObject({
+      kind: 'fit',
+      reduced: true,
+      lowQuality: false,
+    });
+    if (result.kind !== 'fit') return;
+    expect(result.quality).toBeGreaterThanOrEqual(qualityRange.low);
+    expect(result.file.bytes).toBeLessThanOrEqual(400_000);
+  });
+
+  it('goes below 0.50 «as is» only at 320 px, with the warning (Q7)', async () => {
+    const { encode } = fakeEncoder();
+    const result = await fitPhoto({
+      size: { width: 4000, height: 3000 },
+      fixed: false,
+      limitBytes: 30_000, // 320 × 240 weighs 42 240 at 0.50
+      encode,
+    });
+    expect(result).toMatchObject({
+      kind: 'fit',
+      size: { width: 320, height: 240 },
+      reduced: true,
+      lowQuality: true,
+    });
+    if (result.kind !== 'fit') return;
+    expect(result.file.bytes).toBeLessThanOrEqual(30_000);
   });
 
   it.each([

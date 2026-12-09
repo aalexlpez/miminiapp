@@ -185,6 +185,8 @@ export default function App({ locale, labels, links }: AppProps) {
   const [rotating, setRotating] = useState(false);
   const [savedUrl, setSavedUrl] = useState<string>();
   const [linkNote, setLinkNote] = useState<LinkNote>();
+  // An empty weight asks for one only once the person has typed in it.
+  const [weightEdited, setWeightEdited] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const afterSaveRef = useRef<HTMLDivElement>(null);
@@ -647,7 +649,7 @@ export default function App({ locale, labels, links }: AppProps) {
   );
 
   const weightError =
-    !weight.ok && requirement.weight.trim() !== ''
+    !weight.ok && (weightEdited || requirement.weight.trim() !== '')
       ? labels.weightErrors[weight.error]
       : undefined;
   const sizeError =
@@ -679,7 +681,10 @@ export default function App({ locale, labels, links }: AppProps) {
             value={requirement.weight}
             aria-invalid={weightError ? true : undefined}
             aria-describedby={weightError ? 'mf-weight-error' : undefined}
-            onChange={(event) => update({ weight: event.currentTarget.value })}
+            onChange={(event) => {
+              setWeightEdited(true);
+              update({ weight: event.currentTarget.value });
+            }}
           />
           <span aria-hidden="true">{labels.weightUnit}</span>
         </div>
