@@ -206,6 +206,18 @@ for (const { locale, path, labels } of locales) {
     await openExample(page, labels);
     await expect(page.getByRole('alert')).toHaveCount(0);
     const weight = page.locator('#mf-weight');
+    // Empty from the start asks nothing; emptied by the person, it asks.
+    await expect(page.locator('#mf-weight-error')).toHaveCount(0);
+    await weight.fill('200');
+    await weight.fill('');
+    await expect(page.locator('#mf-weight-error')).toHaveText(
+      labels.weightErrors.empty,
+    );
+    await expect(weight).toHaveAttribute('aria-invalid', 'true');
+    // Thousands as forms write them: 10 000 KB, never 10 KB.
+    await weight.fill(locale === 'es' ? '10.000' : '10,000');
+    await expect(weight).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('.mf-scale')).toContainText('10 MB');
     await weight.fill('abc');
     await expect(page.locator('#mf-weight-error')).toHaveText(
       labels.weightErrors.number,

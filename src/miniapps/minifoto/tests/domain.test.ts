@@ -44,6 +44,19 @@ describe('requirement', () => {
     ['1.5mb', 1500],
     ['10', 10],
     ['10000', 10_000],
+    // Thousands as people and forms write them, never a decimal of KB.
+    ['10.000', 10_000],
+    ['10.000 KB', 10_000],
+    ['1.000', 1000],
+    ['10 000', 10_000],
+    ['10\u00a0000 KB', 10_000],
+    ['2,000 KB', 2000],
+    ['1.500 kb', 1500],
+    // MB keep their decimals.
+    ['1.5 MB', 1500],
+    ['0,5 MB', 500],
+    ['1.500 MB', 1500],
+    ['10.00', 10],
   ])('reads the weight %j as %d KB', (text, kb) => {
     expect(parseWeight(text)).toEqual({ ok: true, value: kb });
   });
@@ -57,6 +70,10 @@ describe('requirement', () => {
     ['9', 'range'],
     ['10001', 'range'],
     ['11 MB', 'range'],
+    ['10.001', 'range'],
+    ['1.000.000', 'range'],
+    ['1.0000', 'range'],
+    ['1.000,5', 'number'],
   ])('rejects the weight %j (%s)', (text, error) => {
     expect(parseWeight(text)).toEqual({ ok: false, error });
   });

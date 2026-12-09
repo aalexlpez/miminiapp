@@ -35,17 +35,27 @@ function decimal(text: string): number | undefined {
   return Number(clean);
 }
 
+/** «10.000», «10 000», «1,000»: groups of three digits after the first. */
+const thousands = /^\d{1,3}(?:[.,\s\u00a0\u202f]\d{3})+$/;
+
 /**
  * The maximum weight in KB. Copies what forms write: «200», «200 KB»,
- * «200kb», «1 MB», «1,5 MB». The result is a whole number of KB.
+ * «200kb», «1 MB», «1,5 MB», and thousands written with a dot or a space,
+ * «10.000 KB» or «10 000 KB». KB are whole numbers, so in KB a separator
+ * followed by exactly three digits groups thousands; read as a decimal,
+ * «10.000» would silently become 10 KB. MB keep their decimals.
  */
 export function parseWeight(text: string): Parsed<number> {
   const trimmed = text.trim();
   if (!trimmed) return { ok: false, error: 'empty' };
   const match = /^(.*?)\s*(kb|kib|k|mb|mib|m)?$/i.exec(trimmed);
-  const amount = match ? decimal(match[1] ?? '') : undefined;
-  if (amount === undefined) return { ok: false, error: 'number' };
   const unit = (match?.[2] ?? 'kb').toLowerCase();
+  const digits = match?.[1] ?? '';
+  const amount =
+    !unit.startsWith('m') && thousands.test(digits)
+      ? Number(digits.replace(/\D/g, ''))
+      : decimal(digits);
+  if (amount === undefined) return { ok: false, error: 'number' };
   const kb = unit.startsWith('m') ? amount * 1000 : amount;
   if (!Number.isInteger(kb)) return { ok: false, error: 'number' };
   if (kb < limits.minKb || kb > limits.maxKb)
