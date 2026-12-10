@@ -14,6 +14,19 @@ for (const locale of ['es', 'en']) {
   });
 }
 
+test('has no detected WCAG 2.2 AA violations on the remote institutional pages', async ({
+  page,
+}) => {
+  for (const path of ['/es/privacidad/', '/en/privacy/', '/es/aviso-legal/']) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations, path).toEqual([]);
+  }
+});
+
 test.describe('remote 404 accessibility', () => {
   test.use({ expected404Paths: ['/es/missing-a11y-page/'] });
 
