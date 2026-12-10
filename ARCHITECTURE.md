@@ -82,6 +82,8 @@ La [guía de miniapps](docs/guides/miniapps.md) explica cómo añadir una. `npm 
 
 Receta a medida está registrada en el catálogo de la rama candidata desde I4 de [RM-01](docs/exec-plans/completed/RM-01-receta-a-medida.md). Su entrada `focused` carga React y CSS propio solo en sus rutas ES/EN. El dominio escala las cantidades como fracciones exactas y la interfaz prepara la lista para la Clipboard API o para selección manual. ADR-MMA-026 permite recuperar el texto y el ajuste confirmado con `sessionStorage` en la misma pestaña. `browser/session.ts` valida los datos al leerlos y conserva la edición en memoria si el navegador impide guardar.
 
+Cuentas claras está registrada en el catálogo de la rama candidata desde I4 de [CC-01](docs/exec-plans/active/CC-01-cuentas-claras.md). Es un asistente de cuatro pasos (`App.tsx`) que carga React y su CSS solo en sus rutas ES/EN. El dominio (`domain/`) reparte cada monto en unidades mínimas por moneda (D-C10), con `BigInt` en los productos, y busca el mínimo exacto de pagos por subconjuntos. ADR-MMA-029 permite guardar las cuentas en la clave `miminiapp.cuentas-claras.v1` de `localStorage`: `browser/storage.ts` es el único acceso, escribe solo cuando la persona anota algo, valida un esquema cerrado (`domain/stored.ts`), retira lo caducado a los 30 días o lo que no se puede leer y conserva la edición en memoria si el navegador impide guardar. `?ejemplo=cena|viaje` abre un ejemplo en memoria y se retira de la URL. El resumen sale como texto por la Clipboard API o el menú nativo de compartir, solo como acción explícita. No hace peticiones de red.
+
 ## Interfaz de plataforma
 
 * `SiteLayout.astro` compone el documento, el enlace de salto, `SiteHeader` y `SiteFooter`.
