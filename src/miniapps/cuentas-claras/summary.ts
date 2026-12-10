@@ -1,7 +1,7 @@
 /** The plain-text summary for the group chat (ficha, «Demostración»). */
 import type { Evaluation, Person } from './domain/accounts';
 import { formatMoney, type AmountLocale } from './domain/money';
-import type { Transfer } from './domain/split';
+import type { PersonId, Transfer } from './domain/split';
 import type { CuentasLabels } from './i18n/es';
 
 export function fill(
@@ -22,13 +22,23 @@ export function listNames(
 
 type Ready = Extract<Evaluation, { kind: 'ready' }>;
 
+/** One expense of «Varios gastos» as the summary lists it (D-C11). */
+export interface SummaryExpense {
+  readonly payer: PersonId;
+  /** Minor units. */
+  readonly amount: number;
+  /** What was paid; empty when nobody wrote it. */
+  readonly concept: string;
+}
+
 export function summaryText(
   result: Ready,
   people: readonly Person[],
   labels: CuentasLabels,
   locale: AmountLocale,
+  expenses: readonly SummaryExpense[] = [],
 ): string {
-  const money = (minor: number) => formatMoney(minor, result.currency, locale);
+  const money = (minor: number) => formatMoney(minor, locale);
   const name = new Map(people.map((person) => [person.id, person.name]));
   const line = (template: string, transfer: Transfer) =>
     `- ${fill(template, {
@@ -46,6 +56,18 @@ export function summaryText(
   lines.push(total);
   if (result.tip !== undefined) {
     lines.push(fill(labels.summary.tip, { amount: money(result.tip.tip) }));
+  }
+  if (expenses.length > 0) {
+    lines.push('', labels.summary.expenses);
+    for (const expense of expenses) {
+      const concept = expense.concept.trim();
+      lines.push(
+        `- ${fill(labels.summary.expense, {
+          payer: name.get(expense.payer) ?? '',
+          amount: money(expense.amount),
+        })}${concept === '' ? '' : fill(labels.summary.concept, { concept })}`,
+      );
+    }
   }
   lines.push('');
   const pending = result.pending.transfers;

@@ -124,10 +124,10 @@ export function splitExpenses(
 }
 
 /** Expenses that count: a known payer, an amount and at least one participant. */
-export function countedExpenses(
+export function countedExpenses<T extends Expense>(
   people: readonly PersonId[],
-  expenses: readonly Expense[],
-): Expense[] {
+  expenses: readonly T[],
+): T[] {
   const known = new Set(people);
   return expenses.filter(
     (expense) =>

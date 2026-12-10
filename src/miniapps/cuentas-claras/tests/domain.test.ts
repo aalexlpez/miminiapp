@@ -4,69 +4,85 @@ import { editableAmount, formatMoney, parseAmount } from '../domain/money';
 import { settle } from '../domain/settle';
 import { rawBillTransfers, splitEven, type Transfer } from '../domain/split';
 import { exampleWorkspace } from '../examples';
+import { labels as en } from '../i18n/en';
+import { labels as es } from '../i18n/es';
+import { summaryText } from '../summary';
 
-describe('amounts follow the chosen currency (D-C10)', () => {
+describe('amounts in $, written as the language writes them (D-C10)', () => {
   it.each([
-    ['MXN', 'es', '1234.50', 123_450],
-    ['MXN', 'en', '1234.50', 123_450],
-    ['ARS', 'es', '1234,50', 123_450],
-    ['ARS', 'en', '1234.50', 123_450],
-    ['EUR', 'es', '0,5', 50],
-    ['COP', 'es', '1200', 1200],
-    ['CLP', 'en', '1200', 1200],
-    ['MXN', 'es', '350+120', 47_000],
-    ['MXN', 'es', ' 350 + 120.5 ', 47_050],
-  ] as const)('%s in %s reads «%s»', (currency, locale, text, minor) => {
-    expect(parseAmount(text, currency, locale)).toEqual({ ok: true, minor });
+    ['es', '1234,50', 123_450],
+    ['en', '1234.50', 123_450],
+    ['es', '0,5', 50],
+    ['en', '0.05', 5],
+    ['es', '1200', 120_000],
+    ['en', '1200', 120_000],
+    ['es', '350+120', 47_000],
+    ['es', ' 350 + 120,5 ', 47_050],
+    ['en', '30+150.25', 18_025],
+  ] as const)('in %s reads «%s»', (locale, text, minor) => {
+    expect(parseAmount(text, locale)).toEqual({ ok: true, minor });
   });
 
   it.each([
-    ['MXN', 'es', '1,200', 'separator'],
-    ['ARS', 'es', '1.200', 'separator'],
-    ['COP', 'es', '1.200', 'separator'],
-    ['COP', 'es', '1200,5', 'decimals'],
-    ['MXN', 'es', '12.345', 'decimals'],
-    ['MXN', 'es', '1.2.3', 'separator'],
-    ['MXN', 'es', '350+', 'number'],
-    ['MXN', 'es', 'abc', 'number'],
-    ['MXN', 'es', '.5', 'number'],
-    ['MXN', 'es', '', 'empty'],
-    ['MXN', 'es', '100000000.01', 'range'],
-    ['MXN', 'es', '60000000+60000000', 'range'],
+    ['es', '1.200', 'separator'],
+    ['es', '1234.50', 'separator'],
+    ['en', '1,200', 'separator'],
+    ['en', '1234,50', 'separator'],
+    ['es', '1,2,3', 'separator'],
+    ['es', '12,345', 'decimals'],
+    ['en', '0.125', 'decimals'],
+    ['es', '350+', 'number'],
+    ['es', 'abc', 'number'],
+    ['es', '$350', 'number'],
+    ['es', ',5', 'number'],
+    ['en', '5.', 'number'],
+    ['es', '', 'empty'],
+    ['es', '100000000,01', 'range'],
+    ['en', '60000000+60000000', 'range'],
   ] as const)(
-    '%s in %s rejects «%s» without guessing',
-    (currency, locale, text, problem) => {
-      expect(parseAmount(text, currency, locale)).toEqual({
-        ok: false,
-        problem,
-      });
+    'in %s rejects «%s» without guessing',
+    (locale, text, problem) => {
+      expect(parseAmount(text, locale)).toEqual({ ok: false, problem });
     },
   );
 
   it('accepts the largest amount of one entry', () => {
-    expect(parseAmount('100000000', 'MXN', 'es')).toEqual({
+    expect(parseAmount('100000000', 'es')).toEqual({
       ok: true,
       minor: 10_000_000_000,
     });
   });
 
   it.each([
-    ['MXN', 'es', 123_450, '1,234.50 MXN'],
-    ['MXN', 'es', 120_000, '1,200 MXN'],
-    ['PEN', 'es', 3334, '33.34 PEN'],
-    ['ARS', 'es', 123_450, '1.234,50 ARS'],
-    ['EUR', 'es', 123_405, '1.234,05 EUR'],
-    ['ARS', 'en', 123_450, '1,234.50 ARS'],
-    ['COP', 'es', 1_234_567, '1.234.567 COP'],
-    ['CLP', 'en', 1234, '1,234 CLP'],
-    ['USD', 'en', 5, '0.05 USD'],
-  ] as const)('%s in %s writes %i as %s', (currency, locale, minor, text) => {
-    expect(formatMoney(minor, currency, locale)).toBe(text);
+    ['es', 123_450, '$1.234,50'],
+    ['en', 123_450, '$1,234.50'],
+    ['es', 120_000, '$1.200'],
+    ['en', 120_000, '$1,200'],
+    ['es', 3334, '$33,34'],
+    ['es', 123_405, '$1.234,05'],
+    ['en', 5, '$0.05'],
+    ['es', 0, '$0'],
+    ['es', -500, '-$5'],
+    ['es', 123_456_789, '$1.234.567,89'],
+  ] as const)('in %s writes %i as %s', (locale, minor, text) => {
+    expect(formatMoney(minor, locale)).toBe(text);
   });
 
   it('writes an amount back without thousands marks', () => {
-    expect(editableAmount(123_450, 'ARS', 'es')).toBe('1234,50');
-    expect(editableAmount(240_000, 'MXN', 'es')).toBe('2400');
+    expect(editableAmount(123_450, 'es')).toBe('1234,50');
+    expect(editableAmount(123_450, 'en')).toBe('1234.50');
+    expect(editableAmount(240_000, 'es')).toBe('2400');
+  });
+
+  it('reads back what it writes for editing', () => {
+    for (const minor of [1, 50, 99, 100, 123_450, 10_000_000_000]) {
+      for (const locale of ['es', 'en'] as const) {
+        expect(parseAmount(editableAmount(minor, locale), locale)).toEqual({
+          ok: true,
+          minor,
+        });
+      }
+    }
   });
 });
 
@@ -201,5 +217,51 @@ describe('payments before simplifying', () => {
         (put.get(id) ?? 0) - (received.get(id) ?? 0) + (sent.get(id) ?? 0),
       ).toBe(shares[index]);
     });
+  });
+});
+
+describe('summary for the group chat', () => {
+  const trip = exampleWorkspace('viaje');
+  const result = evaluate(trip, 'es');
+  if (result.kind !== 'ready') throw new Error('the trip is ready');
+  const listed = trip.expenses.map((expense, index) => ({
+    payer: expense.payer,
+    amount: expense.amount,
+    // The third one has no concept: it is listed without one (D-C11).
+    concept: index === 0 ? 'cabaña' : index === 1 ? ' gasolina ' : '',
+  }));
+
+  it('lists each expense with who paid, how much and what for (D-C11)', () => {
+    const text = summaryText(result, trip.people, es, 'es', listed);
+    expect(text).toContain(
+      [
+        'Total: $4.400 ($1.100 por persona)',
+        '',
+        'Gastos:',
+        '- Ana pagó $2.400 · cabaña',
+        '- Luis pagó $1.200 · gasolina',
+        '- Marta pagó $800',
+        '',
+        'Pagos:',
+      ].join('\n'),
+    );
+    expect(summaryText(result, trip.people, en, 'en', listed)).toContain(
+      [
+        'Expenses:',
+        '- Ana paid $2,400 · cabaña',
+        '- Luis paid $1,200 · gasolina',
+        '- Marta paid $800',
+      ].join('\n'),
+    );
+  });
+
+  it('writes no expense list when there is none, as in one bill', () => {
+    const text = summaryText(result, trip.people, es, 'es');
+    expect(text).not.toContain('Gastos:');
+    expect(text.split('\n').slice(0, 3)).toEqual([
+      'Cuentas claras',
+      'Total: $4.400 ($1.100 por persona)',
+      '',
+    ]);
   });
 });

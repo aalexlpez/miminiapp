@@ -1,15 +1,4 @@
 /** Cuentas claras, español latinoamericano neutro (PROD-03, norma de idioma). */
-import type { Currency } from '../domain/money';
-
-const currencyNames: Readonly<Record<Currency, string>> = {
-  MXN: 'Peso mexicano',
-  COP: 'Peso colombiano',
-  ARS: 'Peso argentino',
-  CLP: 'Peso chileno',
-  PEN: 'Sol peruano',
-  USD: 'Dólar estadounidense',
-  EUR: 'Euro',
-};
 
 export const labels = {
   wizard: {
@@ -21,14 +10,13 @@ export const labels = {
     cancel: 'Cancelar',
     details: 'Ver detalle',
     backToPayments: 'Volver a los pagos',
-    setupTitle: '¿En qué moneda y cómo pagaron?',
+    setupTitle: '¿Cómo pagaron?',
     detailTitle: 'Detalle',
     personOf: '{current} de {total}',
     amountOf: '¿Cuánto puso {name}?',
     nextPerson: 'Enter pasa a la siguiente persona.',
     live: 'Total: {total} · {payments}',
     exitExample: 'Salir del ejemplo',
-    lockedCurrency: 'Para cambiar la moneda, vacía las dos cuentas.',
   },
   tip: {
     open: 'Agregar propina',
@@ -92,9 +80,6 @@ export const labels = {
       'Ya hay alguien llamado {name}. Agrega una distinción, como “{name} G.”.',
     full: 'Caben hasta 15 personas.',
   },
-  currencyLabel: 'Moneda',
-  currencyHint: 'Elígela antes de anotar montos.',
-  currencyNames,
   modeLabel: '¿Cómo pagaron?',
   modes: {
     bill: 'Una cuenta',
@@ -125,11 +110,8 @@ export const labels = {
   amountErrors: {
     empty: 'Escribe cuánto costó.',
     number: 'Escribe un monto, por ejemplo {example}.',
-    separatorCents:
-      'Escribe los centavos con {mark}, sin separar miles: {example}.',
-    separatorWhole: 'Escribe el monto sin puntos ni comas: {example}.',
-    decimalsCents: 'Usa hasta dos decimales: {example}.',
-    decimalsWhole: 'Esta moneda se escribe sin centavos: {example}.',
+    separator: 'Escribe los centavos con {mark}, sin separar miles: {example}.',
+    decimals: 'Usa hasta dos decimales: {example}.',
     range: 'Usa hasta {max} por monto.',
     zero: 'El monto tiene que ser mayor que cero.',
   },
@@ -170,7 +152,6 @@ export const labels = {
   },
   waiting: 'Corrige los montos marcados para ver los pagos.',
   needPeople: 'Agrega al menos dos personas para ver los pagos.',
-  needCurrency: 'Elige la moneda para anotar los montos.',
   needBill: 'Anota lo que puso cada quien para ver los pagos.',
   needExpenses: 'Guarda un gasto para ver los pagos.',
   breakdownLine: 'Puso {put} · le tocaba {share}',
@@ -180,7 +161,6 @@ export const labels = {
   },
   units: {
     cents: 'centavo',
-    whole: 'peso',
   },
   copy: 'Copiar resumen',
   copied: 'Resumen copiado.',
@@ -215,6 +195,9 @@ export const labels = {
     paid: 'Ya pagados:',
     done: 'Listo, quedaron a mano.',
     tip: 'Incluye {amount} de propina.',
+    expenses: 'Gastos:',
+    expense: '{payer} pagó {amount}',
+    concept: ' · {concept}',
   },
 };
 

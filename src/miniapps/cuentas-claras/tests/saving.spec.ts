@@ -29,13 +29,12 @@ async function writeBill(page: Page) {
     await name.press('Enter');
   }
   await page.getByRole('button', { name: 'Siguiente' }).click();
-  await page.locator('.cc-currencies label', { hasText: 'MXN' }).click();
   await page.getByRole('button', { name: 'Siguiente' }).click();
   for (const amount of ['100', '0']) {
     await page.keyboard.type(amount);
     await page.keyboard.press('Enter');
   }
-  await expect(payments(page)).toHaveText(['Beto le paga 50 MXN a Ana']);
+  await expect(payments(page)).toHaveText(['Beto le paga $50 a Ana']);
 }
 
 test('ES saves only what is written, under its own key, without requests', async ({
@@ -55,19 +54,19 @@ test('ES saves only what is written, under its own key, without requests', async
   await writeBill(page);
   await page
     .getByRole('button', {
-      name: 'Marcar como pagado: Beto le paga 50 MXN a Ana',
+      name: 'Marcar como pagado: Beto le paga $50 a Ana',
     })
     .click();
   const stored = JSON.parse((await saved(page)) ?? 'null');
   expect(stored).toMatchObject({
-    version: 1,
+    version: 2,
     accounts: {
       people: [{ name: 'Ana' }, { name: 'Beto' }],
-      currency: 'MXN',
       mode: 'bill',
       paid: { bill: [{ amount: 5000 }], expenses: [] },
     },
   });
+  expect(stored.accounts).not.toHaveProperty('currency');
   expect(await keys(page)).toEqual([...new Set([...before, key])].sort());
   expect(requests).toEqual([]);
   // Nothing of the group in the address or the title.
@@ -87,7 +86,7 @@ test('a reload and the other language reopen the accounts at once', async ({
   await page.locator('.locale-navigation a[hreflang="en"]').click();
   await ready(page);
   await expect(title(page)).toHaveText('To get square');
-  await expect(payments(page)).toHaveText(['Beto pays Ana 50 MXN']);
+  await expect(payments(page)).toHaveText(['Beto pays Ana $50']);
 });
 
 test('a later visit asks first, and «Empezar unas nuevas» erases after six seconds', async ({
@@ -102,7 +101,7 @@ test('a later visit asks first, and «Empezar unas nuevas» erases after six sec
   await later.goto(path);
   await ready(later);
   await expect(title(later)).toHaveText('Tienes unas cuentas guardadas');
-  await expect(later.getByText('Total: 100 MXN · 1 pago')).toBeVisible();
+  await expect(later.getByText('Total: $100 · 1 pago')).toBeVisible();
   const audit = await new AxeBuilder({ page: later })
     .include('.cc-app')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -178,8 +177,8 @@ test('with storage blocked, the accounts work in memory and say so', async ({
 });
 
 for (const { locale, id, expected } of [
-  { locale: 'es', id: 'cena', expected: 'Fer le paga 200 MXN a Ana' },
-  { locale: 'en', id: 'viaje', expected: 'Pablo pays Ana 1,100 MXN' },
+  { locale: 'es', id: 'cena', expected: 'Fer le paga $200 a Ana' },
+  { locale: 'en', id: 'viaje', expected: 'Pablo pays Ana $1,100' },
 ] as const) {
   test(`${locale.toUpperCase()} ?ejemplo=${id} opens the example and leaves the address`, async ({
     page,
@@ -224,11 +223,11 @@ test('«Compartir» hands the summary to the native menu, and cancelling keeps a
     .toEqual([
       [
         'Cuentas claras',
-        'Total: 1,200 MXN (200 MXN por persona)',
+        'Total: $1.200 ($200 por persona)',
         '',
         'Pagos:',
-        '- Fer le paga 200 MXN a Ana',
-        '- Eli le paga 100 MXN a Beto',
+        '- Fer le paga $200 a Ana',
+        '- Eli le paga $100 a Beto',
         '',
         'Ya están a mano: Carla y Dani',
       ].join('\n'),
@@ -257,15 +256,14 @@ test('with «Compartir», each payment keeps its box beside it and the step fits
     await name.press('Enter');
   }
   await page.getByRole('button', { name: 'Siguiente' }).click();
-  await page.locator('.cc-currencies label', { hasText: 'COP' }).click();
   await page.getByRole('button', { name: 'Siguiente' }).click();
   for (const amount of ['80000', '20000+10000', '0', '10000']) {
     await page.keyboard.type(amount);
     await page.keyboard.press('Enter');
   }
   await expect(payments(page)).toHaveText([
-    'Marta le paga 30.000 COP a Ana',
-    'Pablo le paga 20.000 COP a Ana',
+    'Marta le paga $30.000 a Ana',
+    'Pablo le paga $20.000 a Ana',
   ]);
   const layout = await page.evaluate(() => ({
     card: document.querySelector('.cc-wizard')!.getBoundingClientRect().height,

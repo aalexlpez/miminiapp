@@ -443,12 +443,6 @@
 }
 
 /* ---- Setup ---- */
-.cc-currencies {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
-  gap: 0.5rem;
-}
-.cc-currencies label,
 .cc-modes label {
   position: relative;
   display: grid;
@@ -460,36 +454,20 @@
   background: var(--color-surface);
   cursor: pointer;
 }
-.cc-currencies input,
 .cc-modes input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
-.cc-currencies label:has(input:checked),
 .cc-modes label:has(input:checked) {
   border-color: var(--color-brand);
   box-shadow: inset 0 0 0 1px var(--color-brand);
   background: var(--color-tint);
   color: var(--color-tint-ink);
 }
-.cc-currencies label:has(input:disabled) {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.cc-currencies label:has(input:focus-visible),
 .cc-modes label:has(input:focus-visible) {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
-}
-.cc-currencies__code {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.cc-currencies__name {
-  color: var(--color-muted);
-  font-size: 0.8125rem;
-  line-height: 1.25;
 }
 .cc-modes {
   display: grid;
@@ -506,7 +484,6 @@
   font-size: 0.875rem;
   line-height: 1.35;
 }
-.cc-currencies label:has(input:checked) .cc-currencies__name,
 .cc-modes label:has(input:checked) .cc-modes__hint {
   color: inherit;
 }
@@ -534,6 +511,11 @@
 }
 .cc-app .cc-money--big input {
   min-height: 3.75rem;
+  padding-inline-start: 2.5rem !important;
+  font-size: 1.75rem;
+  font-weight: 650;
+}
+.cc-money--big .cc-money__code {
   font-size: 1.75rem;
   font-weight: 650;
 }
@@ -586,9 +568,6 @@
 .cc-money--sum {
   grid-template-columns: minmax(0, 1fr) var(--cc-control);
   gap: 0.5rem;
-}
-.cc-app .cc-money--sum .cc-money__code {
-  inset-inline-end: calc(var(--cc-control) + 1.375rem);
 }
 .cc-plus {
   display: grid;
@@ -643,14 +622,14 @@
   position: relative;
   display: grid;
 }
+/* The sign goes before the number, as in «$1.200» (ficha v04, D-C10). */
 .cc-money input {
-  padding-inline-end: 3.5rem !important;
-  text-align: end;
+  padding-inline-start: 2rem !important;
 }
 .cc-money__code {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: 0.875rem;
+  inset-inline-start: 0.875rem;
   display: grid;
   align-items: center;
   color: var(--color-muted);

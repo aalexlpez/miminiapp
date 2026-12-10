@@ -45,13 +45,12 @@ const trio = (bill: Record<string, string>, tip: TipSetting | null = null) =>
       { id: 'b', name: 'Beto' },
       { id: 'c', name: 'Carla' },
     ],
-    currency: 'MXN',
     bill,
     tip,
   }) satisfies Workspace;
 
 describe('tip on one bill (D-C5)', () => {
-  it('splits the ficha example: 100 MXN among three with 10 %', () => {
+  it('splits the ficha example: $100 among three with 10 %', () => {
     const result = ready(
       trio(
         { a: '100', b: '', c: '' },
@@ -82,7 +81,7 @@ describe('tip on one bill (D-C5)', () => {
     expect(percentTip(base, rate)).toBe(tip);
   });
 
-  it('accepts a fixed tip typed in the currency format', () => {
+  it('accepts a fixed tip typed in the format of the language', () => {
     const result = ready(
       trio(
         { a: '90', b: '30', c: '' },
@@ -97,7 +96,7 @@ describe('tip on one bill (D-C5)', () => {
 
   it('waits for a fixed tip written wrong, and ignores an empty one', () => {
     const wrong = evaluate(
-      trio({ a: '90' }, { kind: 'fixed', amount: '1,5', payer: 'c' }),
+      trio({ a: '90' }, { kind: 'fixed', amount: '1.5', payer: 'c' }),
       'es',
     );
     expect(wrong).toMatchObject({ kind: 'invalid', tipProblem: 'separator' });
@@ -201,7 +200,7 @@ describe('recorded payments (D-C7)', () => {
 
   it('keep counting after edits and minimise only what is pending', () => {
     const paid = recordPayment(dinner, fer);
-    // Fer turns out to have put 100 MXN: Fer was owed 100 back.
+    // Fer turns out to have put $100: Fer was owed 100 back.
     const edited = ready({ ...paid, bill: { ...paid.bill, 'cena-6': '100' } });
     expect(edited.total).toBe(130_000);
     expect(edited.recorded).toEqual([fer]);
@@ -271,15 +270,15 @@ describe('«That amount looks off»', () => {
 
 describe('limits', () => {
   it('reads up to 100,000,000 units per entry, also as a sum', () => {
-    expect(parseAmount('100000000', 'MXN', 'es')).toEqual({
+    expect(parseAmount('100000000', 'es')).toEqual({
       ok: true,
       minor: maxUnits * 100,
     });
-    expect(parseAmount('100000000.01', 'MXN', 'es')).toEqual({
+    expect(parseAmount('100000000,01', 'es')).toEqual({
       ok: false,
       problem: 'range',
     });
-    expect(parseAmount('60000000+40000001', 'CLP', 'es')).toEqual({
+    expect(parseAmount('60000000+40000001', 'es')).toEqual({
       ok: false,
       problem: 'range',
     });
@@ -515,7 +514,6 @@ function randomWorkspace(
   return {
     ...emptyWorkspace,
     people,
-    currency: 'MXN',
     mode: chosen,
     bill,
     tip,
@@ -537,7 +535,6 @@ function largest(): Workspace {
   return {
     ...emptyWorkspace,
     people,
-    currency: 'MXN',
     mode: 'expenses',
     expenses: Array.from({ length: maxExpenses }, (_, index) =>
       expense(
