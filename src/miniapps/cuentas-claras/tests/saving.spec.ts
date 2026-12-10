@@ -242,6 +242,44 @@ test('«Compartir» hands the summary to the native menu, and cancelling keeps a
   await expect(payments(page)).toHaveCount(2);
 });
 
+test('with «Compartir», each payment keeps its box beside it and the step fits', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.share = async () => {};
+  });
+  await page.setViewportSize({ width: 393, height: 851 });
+  await page.goto(path);
+  await ready(page);
+  const name = page.getByLabel('Nombre', { exact: true });
+  for (const person of ['Ana', 'Luis', 'Marta', 'Pablo']) {
+    await name.fill(person);
+    await name.press('Enter');
+  }
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.locator('.cc-currencies label', { hasText: 'COP' }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  for (const amount of ['80000', '20000+10000', '0', '10000']) {
+    await page.keyboard.type(amount);
+    await page.keyboard.press('Enter');
+  }
+  await expect(payments(page)).toHaveText([
+    'Marta le paga 30.000 COP a Ana',
+    'Pablo le paga 20.000 COP a Ana',
+  ]);
+  const layout = await page.evaluate(() => ({
+    card: document.querySelector('.cc-wizard')!.getBoundingClientRect().height,
+    height: innerHeight,
+    rows: [...document.querySelectorAll('.cc-transfers li')].map((row) => {
+      const text = row.querySelector('span')!.getBoundingClientRect();
+      const box = row.querySelector('.cc-mark')!.getBoundingClientRect();
+      return box.left >= text.right && box.top < text.bottom;
+    }),
+  }));
+  expect(layout.rows).toEqual([true, true]);
+  expect(layout.card).toBeLessThanOrEqual(layout.height);
+});
+
 test('the payments appear without anything changing place in any frame', async ({
   page,
 }) => {

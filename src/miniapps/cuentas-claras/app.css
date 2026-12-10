@@ -780,7 +780,6 @@
 }
 .cc-transfers li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 0.75rem;
@@ -792,6 +791,7 @@
   font-variant-numeric: tabular-nums;
 }
 .cc-transfers li > span {
+  flex: 1;
   min-width: 0;
   padding-block: 0.25rem;
   overflow-wrap: anywhere;
@@ -863,7 +863,6 @@
 }
 .cc-paid li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0 0.75rem;
@@ -871,6 +870,7 @@
   font-variant-numeric: tabular-nums;
 }
 .cc-paid li > span {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   text-decoration: line-through;
