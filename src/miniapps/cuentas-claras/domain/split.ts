@@ -1,5 +1,5 @@
 /**
- * Who had to pay what (ficha v02, «Reparto y pagos» 1, 2 and 4). Everything is
+ * Who had to pay what (ficha, «Reparto y pagos» 1, 2 and 4). Everything is
  * in whole minor units; products that can pass 2^53 use BigInt.
  */
 
@@ -73,6 +73,20 @@ export interface ExpensesSplit {
   readonly balances: Balances;
   /** Parts of each expense, in the order of its participants. */
   readonly parts: ReadonlyMap<string, ReadonlyMap<PersonId, number>>;
+  /**
+   * Who covers one more minor unit of each expense that does not divide
+   * evenly, so the breakdown can say it. Missing when it divides evenly.
+   */
+  readonly extras: ReadonlyMap<string, readonly PersonId[]>;
+}
+
+/** Who got one more minor unit than the rest of an even split. */
+export function extraUnits(
+  ids: readonly PersonId[],
+  parts: readonly number[],
+): PersonId[] {
+  const low = Math.min(...parts);
+  return ids.filter((_, index) => (parts[index] ?? low) > low);
 }
 
 /** Several expenses: each one is split between its own participants. */
@@ -84,6 +98,7 @@ export function splitExpenses(
   const shares = new Map<PersonId, number>(people.map((id) => [id, 0]));
   const paid = new Map<PersonId, number>(people.map((id) => [id, 0]));
   const parts = new Map<string, Map<PersonId, number>>();
+  const extras = new Map<string, PersonId[]>();
   let total = 0;
   for (const expense of countedExpenses(people, expenses)) {
     const members = people.filter((id) => expense.participants.includes(id));
@@ -95,6 +110,8 @@ export function splitExpenses(
       shares.set(id, (shares.get(id) ?? 0) + part);
     });
     parts.set(expense.id, own);
+    const extra = extraUnits(members, split);
+    if (extra.length > 0) extras.set(expense.id, extra);
     paid.set(expense.payer, (paid.get(expense.payer) ?? 0) + expense.amount);
     total += expense.amount;
   }
@@ -103,7 +120,7 @@ export function splitExpenses(
     if (known.has(id))
       balances.set(id, (paid.get(id) ?? 0) - (shares.get(id) ?? 0));
   }
-  return { total, shares, paid, balances, parts };
+  return { total, shares, paid, balances, parts, extras };
 }
 
 /** Expenses that count: a known payer, an amount and at least one participant. */
@@ -121,7 +138,7 @@ export function countedExpenses(
 }
 
 /** Adds transfers with the same direction; opposite directions stay apart. */
-function merge(
+export function merge(
   transfers: readonly Transfer[],
   people: readonly PersonId[],
 ): Transfer[] {

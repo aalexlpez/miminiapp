@@ -1,4 +1,4 @@
-/** Made-up examples of the ficha v02: the dinner and the trip, in MXN. */
+/** Made-up examples of the ficha: the dinner and the trip, in MXN. */
 import type { Workspace } from './domain/accounts';
 
 export const exampleIds = ['cena', 'viaje'] as const;
@@ -21,7 +21,9 @@ export function exampleWorkspace(id: ExampleId): Workspace {
       bill: Object.fromEntries(
         amounts.map((amount, index) => [`cena-${index + 1}`, amount]),
       ),
+      tip: null,
       expenses: [],
+      paid: { bill: [], expenses: [] },
     };
   }
   const all = everyone('viaje-', trip.length);
@@ -30,6 +32,8 @@ export function exampleWorkspace(id: ExampleId): Workspace {
     currency: 'MXN',
     mode: 'expenses',
     bill: {},
+    tip: null,
+    paid: { bill: [], expenses: [] },
     expenses: [
       {
         id: 'viaje-g1',
