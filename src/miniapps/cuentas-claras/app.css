@@ -563,6 +563,54 @@
 }
 
 /* ---- Amounts ---- */
+/* A field with a «+» beside it, for keyboards that do not show one. */
+.cc-money--sum {
+  grid-template-columns: minmax(0, 1fr) var(--cc-control);
+  gap: 0.5rem;
+}
+.cc-app .cc-money--sum .cc-money__code {
+  inset-inline-end: calc(var(--cc-control) + 1.375rem);
+}
+.cc-plus {
+  display: grid;
+  place-items: center;
+  min-height: var(--cc-control);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: 0;
+  background: var(--color-surface);
+  color: var(--color-link);
+  font: inherit;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.cc-plus:hover {
+  background: var(--color-tint);
+}
+.cc-warning {
+  border-inline-start: 3px solid var(--cc-coral);
+  padding-inline-start: 0.625rem;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.cc-modes--grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), 1fr));
+}
+.cc-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  border-radius: var(--radius-control);
+  padding: 0 0.25rem 0 0.875rem;
+  background: var(--color-panel);
+  font-weight: 600;
+}
+
 .cc-expenses,
 .cc-transfers,
 .cc-balances {
@@ -599,7 +647,28 @@
   align-items: center;
   gap: 0.5rem;
   border-bottom: 1px solid var(--color-decorative-line);
-  padding-bottom: 0.625rem;
+  padding-bottom: 0.375rem;
+}
+.cc-expenses__edit {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  min-height: var(--cc-control);
+  margin-inline-start: -0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.cc-expenses__edit:hover {
+  background: var(--color-tint);
+}
+.cc-expenses [data-unassigned] .cc-expenses__concept {
+  color: var(--color-error-ink);
 }
 .cc-expenses__concept {
   display: flex;
@@ -681,12 +750,110 @@
   counter-reset: none;
 }
 .cc-transfers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
   border-inline-start: 4px solid var(--cc-lime);
   border-radius: 0.375rem;
-  padding: 0.5rem 0.875rem;
+  padding: 0 0 0 0.875rem;
   background: var(--color-panel);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+}
+.cc-transfers li > span {
+  min-width: 0;
+  padding-block: 0.25rem;
+  overflow-wrap: anywhere;
+}
+/* «Marcar como pagado»: a square to tick, 48 px to the finger. */
+.cc-mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--cc-control);
+  height: var(--cc-control);
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: 0;
+  background: transparent;
+  color: var(--color-link);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cc-mark::before {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-control-border);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  content: '';
+  transition: border-color 150ms var(--cc-ease);
+}
+@media (hover: hover) {
+  .cc-mark:hover::before {
+    border-color: var(--color-brand);
+  }
+  .cc-mark:hover svg {
+    opacity: 0.5;
+  }
+}
+.cc-mark:active svg {
+  opacity: 1;
+}
+.cc-mark svg {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  opacity: 0;
+  transition: opacity 150ms var(--cc-ease);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cc-paid {
+  display: grid;
+  gap: 0.375rem;
+  border-top: 1px solid var(--color-decorative-line);
+  padding-top: 0.625rem;
+}
+.cc-paid h3 {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.cc-paid ul {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cc-paid li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cc-paid li > span {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.cc-done {
+  border-radius: var(--radius-control);
+  padding: 0.75rem 1rem;
+  background: var(--color-tint);
+  color: var(--color-tint-ink);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
 /* The map keeps its space from the first frame: nothing jumps. */

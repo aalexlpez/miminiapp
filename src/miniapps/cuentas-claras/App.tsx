@@ -1,9 +1,10 @@
 /**
- * Cuentas claras · All Square (ficha v02, propuesta de asistente en I1). Four
- * steps that each fit one screen: who was there, currency and way of paying,
- * amounts, and the fewest payments. Prototype of CC-01/I1: all in memory.
+ * Cuentas claras · All Square (ficha v03). Four steps that each fit one
+ * screen: who was there, currency and way of paying, amounts, and the fewest
+ * payments. Everything lives in memory until saving arrives (CC-01/I4).
  */
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -14,7 +15,7 @@ import {
   type SubmitEvent,
 } from 'react';
 import type { Locale } from '../../lib/locales';
-import { PaymentsMap } from './components/PaymentsMap';
+import { Detail, Payments, paymentCount } from './components/Result';
 import {
   billProblems,
   cleanName,
@@ -23,17 +24,24 @@ import {
   hasAmounts,
   maxExpenses,
   nameProblem,
+  recordPayment,
   removePerson,
+  unassignedExpenses,
+  unrecordPayment,
+  unusualBill,
+  unusualExpense,
   type Evaluation,
   type Mode,
   type NameProblem,
   type Person,
   type SavedExpense,
+  type TipSetting,
   type Workspace,
 } from './domain/accounts';
 import {
   currencies,
   decimalsOf,
+  editableAmount,
   formatAmount,
   formatMoney,
   isCurrency,
@@ -41,9 +49,12 @@ import {
   maxUnits,
   parseAmount,
   sampleAmount,
+  unitOf,
   type AmountProblem,
   type Currency,
 } from './domain/money';
+import type { Transfer } from './domain/split';
+import { tipRates } from './domain/tip';
 import { exampleIds, exampleWorkspace, type ExampleId } from './examples';
 import type { CuentasLabels } from './i18n/es';
 import { fill, listNames, summaryText } from './summary';
@@ -57,7 +68,7 @@ type Ready = Extract<Evaluation, { kind: 'ready' }>;
 
 const steps = ['people', 'setup', 'amounts', 'result'] as const;
 type Step = (typeof steps)[number];
-type Sub = 'expense' | 'detail' | undefined;
+type Sub = 'expense' | 'tip' | 'detail' | undefined;
 
 interface View {
   readonly step: Step;
@@ -67,6 +78,8 @@ interface View {
 }
 
 interface ExpenseDraft {
+  /** The expense being edited; undefined for a new one. */
+  readonly editing: string | undefined;
   readonly concept: string;
   readonly amount: string;
   readonly payer: string;
@@ -75,11 +88,22 @@ interface ExpenseDraft {
 }
 
 const emptyDraft: ExpenseDraft = {
+  editing: undefined,
   concept: '',
   amount: '',
   payer: '',
   left: [],
 };
+
+/** «Deshacer» brings back the accounts as they were for six seconds. */
+interface Undo {
+  readonly message: string;
+  readonly previous: Workspace;
+  /** Selector of what gets the focus back after undoing. */
+  readonly focus: string;
+}
+
+const undoMilliseconds = 6_000;
 
 function amountError(
   problem: AmountProblem,
@@ -108,15 +132,15 @@ function amountError(
       });
     case 'range':
       return fill(errors.range, {
-        max: formatAmount(maxUnits * 100, 'USD', locale),
+        max: formatAmount(maxUnits * unitOf(currency), currency, locale),
       });
   }
 }
 
-function count(labels: CuentasLabels, value: number) {
-  return value === 1
-    ? labels.paymentCount.one
-    : fill(labels.paymentCount.other, { count: value });
+/** Adds a `+` to keep summing, for keyboards that do not show one. */
+function withPlus(text: string): string {
+  const trimmed = text.trimEnd();
+  return trimmed === '' || trimmed.endsWith('+') ? trimmed : `${trimmed}+`;
 }
 
 const reducedMotion = () =>
@@ -126,6 +150,11 @@ const reducedMotion = () =>
 let counter = 0;
 const nextId = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${(counter += 1)}`;
+
+const cssId = (value: string) =>
+  typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+    ? CSS.escape(value)
+    : value.replace(/[^\w-]/g, '\\$&');
 
 export default function App({ locale, labels }: AppProps) {
   const ids = useId();
@@ -149,19 +178,32 @@ export default function App({ locale, labels }: AppProps) {
   const [nameIssue, setNameIssue] = useState<NameProblem | undefined>();
   const [billIndex, setBillIndex] = useState(0);
   const [billShown, setBillShown] = useState<string | undefined>();
+  /** The bill amount whose «looks off» warning was already shown. */
+  const [billWarned, setBillWarned] = useState<string | undefined>();
   const [draft, setDraft] = useState<ExpenseDraft>(emptyDraft);
   const [draftIssue, setDraftIssue] = useState<
     'amount' | 'participants' | undefined
   >();
+  const [draftUnusual, setDraftUnusual] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
     'idle',
   );
+  const [notice, setNotice] = useState('');
+  const [undo, setUndo] = useState<Undo | undefined>();
   const root = useRef<HTMLDivElement>(null);
   const footer = useRef<HTMLElement>(null);
+  const focusNext = useRef<string | undefined>(undefined);
+  /** The last valid result, so the total stays while an amount is fixed. */
+  const [stale, setStale] = useState<Ready | undefined>();
   const [pinned, setPinned] = useState(true);
 
   const result = useMemo(() => evaluate(space, locale), [space, locale]);
   const problems = useMemo(() => billProblems(space, locale), [space, locale]);
+  const unusual = useMemo(() => unusualBill(space, locale), [space, locale]);
+  const unassigned = useMemo(
+    () => new Set(unassignedExpenses(space).map((expense) => expense.id)),
+    [space],
+  );
   const names = useMemo(
     () => new Map(space.people.map((person) => [person.id, person.name])),
     [space.people],
@@ -169,6 +211,16 @@ export default function App({ locale, labels }: AppProps) {
   const currency = space.currency;
   const money = (minor: number) =>
     currency ? formatMoney(minor, currency, locale) : '';
+  const ready = result.kind === 'ready' ? result : undefined;
+  // While an amount is being fixed, the total keeps the last valid figure
+  // (state adjusted during render, as React recommends for derived values).
+  if (ready !== undefined && stale !== ready) setStale(ready);
+  if (
+    (result.kind === 'need-people' || result.kind === 'need-currency') &&
+    stale !== undefined
+  ) {
+    setStale(undefined);
+  }
 
   // Every step opens with its title (or its field) focused and, when the card
   // does not fit where it is, with the card at the top of the screen. All of
@@ -187,6 +239,19 @@ export default function App({ locale, labels }: AppProps) {
     target?.focus({ preventScroll: true });
   }, [view.seq]);
 
+  // Focus asked for by an action inside a step: after removing, undoing or
+  // marking a payment, it lands on what comes next instead of the page.
+  useLayoutEffect(() => {
+    const selector = focusNext.current;
+    if (selector === undefined) return;
+    focusNext.current = undefined;
+    const element = root.current;
+    const target =
+      element?.querySelector<HTMLElement>(selector) ??
+      element?.querySelector<HTMLElement>('[data-step-title]');
+    target?.focus({ preventScroll: false });
+  });
+
   // The actions stay within reach of the thumb, unless with large text or a
   // short screen they would cover a quarter of it: then they follow the page.
   useLayoutEffect(() => {
@@ -204,11 +269,33 @@ export default function App({ locale, labels }: AppProps) {
     };
   }, []);
 
-  const go = (step: Step, sub?: Sub) =>
+  // «Deshacer» lasts six seconds.
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(undefined), undoMilliseconds);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+
+  const go = (step: Step, sub?: Sub) => {
+    setNotice('');
     setView((before) => ({ step, sub, seq: before.seq + 1 }));
+  };
   /** Same step, new field: focus moves to it as on a step change. */
   const refocus = () =>
     setView((before) => ({ ...before, seq: before.seq + 1 }));
+
+  function remove(change: Workspace, message: string, focus: string) {
+    setUndo({ message, previous: space, focus });
+    update(() => change);
+    focusNext.current = '[data-undo]';
+  }
+
+  function restore() {
+    if (!undo) return;
+    update(() => undo.previous);
+    focusNext.current = undo.focus;
+    setUndo(undefined);
+  }
 
   function addPerson(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -224,6 +311,7 @@ export default function App({ locale, labels }: AppProps) {
   function openExample(id: ExampleId) {
     setExample({ id, space: exampleWorkspace(id) });
     setCopyState('idle');
+    setUndo(undefined);
     setBillIndex(0);
     go('result');
   }
@@ -231,6 +319,7 @@ export default function App({ locale, labels }: AppProps) {
   function closeExample() {
     setExample(null);
     setCopyState('idle');
+    setUndo(undefined);
     setBillIndex(0);
     go('people');
   }
@@ -238,12 +327,9 @@ export default function App({ locale, labels }: AppProps) {
   function toAmounts() {
     setBillIndex(0);
     setBillShown(undefined);
-    go(
-      'amounts',
-      space.mode === 'expenses' && space.expenses.length === 0
-        ? 'expense'
-        : undefined,
-    );
+    if (space.mode === 'expenses' && space.expenses.length === 0) {
+      openExpense(undefined);
+    } else go('amounts');
   }
 
   function billEnter(event: KeyboardEvent<HTMLInputElement>) {
@@ -255,11 +341,37 @@ export default function App({ locale, labels }: AppProps) {
       setBillShown(person.id);
       return;
     }
+    // An amount that looks off is said once; Enter again goes on.
+    const typed = `${person.id}:${space.bill[person.id] ?? ''}`;
+    if (unusual.has(person.id) && billWarned !== typed) {
+      setBillWarned(typed);
+      return;
+    }
     if (billIndex + 1 < space.people.length) {
       setBillIndex(billIndex + 1);
       setBillShown(undefined);
       refocus();
     } else if (result.kind === 'ready') go('result');
+  }
+
+  function openExpense(expense: SavedExpense | undefined) {
+    setDraftIssue(undefined);
+    setDraftUnusual(false);
+    if (expense && currency) {
+      setDraft({
+        editing: expense.id,
+        concept: expense.concept,
+        amount: editableAmount(expense.amount, currency, locale),
+        payer: expense.payer,
+        left: space.people
+          .map((person) => person.id)
+          .filter((id) => !expense.participants.includes(id)),
+      });
+    } else {
+      // A new expense: everyone takes part and the last payer is suggested.
+      setDraft({ ...emptyDraft, payer: draft.payer });
+    }
+    go('amounts', 'expense');
   }
 
   function saveExpense(event: SubmitEvent<HTMLFormElement>) {
@@ -277,21 +389,49 @@ export default function App({ locale, labels }: AppProps) {
       setDraftIssue('participants');
       return;
     }
-    const payer = draft.payer || space.people[0]?.id || '';
+    const payer =
+      space.people.find((person) => person.id === draft.payer)?.id ??
+      space.people[0]?.id ??
+      '';
+    const editing = space.expenses.find((item) => item.id === draft.editing);
     const expense: SavedExpense = {
-      id: nextId('g'),
+      id: editing?.id ?? nextId('g'),
       payer,
       amount: parsed.minor,
       participants,
       concept: cleanName(draft.concept),
+      // An example concept keeps its translation until it is rewritten.
+      ...(editing?.conceptKey && draft.concept === editing.concept
+        ? { conceptKey: editing.conceptKey }
+        : {}),
     };
     update((current) => ({
       ...current,
-      expenses: [...current.expenses, expense].slice(0, maxExpenses),
+      expenses: editing
+        ? current.expenses.map((item) =>
+            item.id === expense.id ? expense : item,
+          )
+        : [...current.expenses, expense].slice(0, maxExpenses),
     }));
     setDraft({ ...emptyDraft, payer });
     setDraftIssue(undefined);
     go('amounts');
+  }
+
+  function setTip(change: TipSetting | null) {
+    update((current) => ({ ...current, tip: change }));
+  }
+
+  function mark(transfer: Transfer) {
+    update((current) => recordPayment(current, transfer));
+    setNotice(labels.paid.marked);
+    focusNext.current = '[data-mark], [data-unmark]';
+  }
+
+  function unmark(index: number) {
+    update((current) => unrecordPayment(current, index));
+    setNotice(labels.paid.unmarked);
+    focusNext.current = '[data-mark], [data-unmark]';
   }
 
   const conceptOf = (expense: SavedExpense, index: number) =>
@@ -300,16 +440,23 @@ export default function App({ locale, labels }: AppProps) {
           expense.conceptKey as keyof CuentasLabels['exampleConcepts']
         ]
       : expense.concept || fill(labels.expenseFallback, { number: index + 1 });
+  const concepts = new Map(
+    space.expenses.map((expense, index) => [
+      expense.id,
+      conceptOf(expense, index),
+    ]),
+  );
 
   const stepNumber = steps.indexOf(view.step) + 1;
   const canLeavePeople = space.people.length >= 2;
-  const ready = result.kind === 'ready' ? result : undefined;
   const live = ready
     ? fill(labels.wizard.live, {
         total: money(ready.total),
-        payments: count(labels, ready.settlement.transfers.length),
+        payments: paymentCount(labels, ready.pending.transfers.length),
       })
-    : undefined;
+    : result.kind === 'invalid' && stale
+      ? fill(labels.liveStale, { total: money(stale.total) })
+      : undefined;
 
   async function copy(text: string) {
     try {
@@ -319,6 +466,21 @@ export default function App({ locale, labels }: AppProps) {
       setCopyState('failed');
     }
   }
+
+  const plusButton = (target: string, apply: () => void) => (
+    <button
+      type="button"
+      className="cc-plus"
+      aria-label={labels.addTerm}
+      title={labels.addTerm}
+      onClick={() => {
+        apply();
+        document.getElementById(target)?.focus();
+      }}
+    >
+      +
+    </button>
+  );
 
   // ---- Step bodies -------------------------------------------------------
 
@@ -345,6 +507,7 @@ export default function App({ locale, labels }: AppProps) {
           </label>
           <input
             id={`${ids}-name`}
+            data-name-field
             value={name}
             placeholder={labels.namePlaceholder}
             autoComplete="off"
@@ -380,9 +543,14 @@ export default function App({ locale, labels }: AppProps) {
                 <span>{person.name}</span>
                 <button
                   type="button"
+                  data-person={person.id}
                   aria-label={fill(labels.removePerson, { name: person.name })}
                   onClick={() =>
-                    update((current) => removePerson(current, person.id))
+                    remove(
+                      removePerson(space, person.id),
+                      fill(labels.undo.person, { name: person.name }),
+                      `[data-person="${cssId(person.id)}"]`,
+                    )
                   }
                 >
                   <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -407,26 +575,22 @@ export default function App({ locale, labels }: AppProps) {
       </>
     );
     actions = (
-      <button
-        type="button"
-        className="cc-button cc-button--primary"
-        aria-disabled={!canLeavePeople}
-        onClick={() => {
-          if (canLeavePeople) go('setup');
-          else setNameIssue(undefined);
-        }}
-      >
-        {labels.wizard.next}
-      </button>
-    );
-    if (!canLeavePeople && space.people.length > 0) {
-      actions = (
-        <>
+      <>
+        {!canLeavePeople && space.people.length > 0 ? (
           <p className="cc-note">{labels.peopleHint}</p>
-          {actions}
-        </>
-      );
-    }
+        ) : null}
+        <button
+          type="button"
+          className="cc-button cc-button--primary"
+          aria-disabled={!canLeavePeople}
+          onClick={() => {
+            if (canLeavePeople) go('setup');
+          }}
+        >
+          {labels.wizard.next}
+        </button>
+      </>
+    );
   } else if (view.step === 'setup') {
     title = labels.wizard.setupTitle;
     backButton = back('people');
@@ -502,12 +666,150 @@ export default function App({ locale, labels }: AppProps) {
         </button>
       </>
     );
+  } else if (
+    view.step === 'amounts' &&
+    view.sub === 'tip' &&
+    space.mode === 'bill' &&
+    currency
+  ) {
+    const tip = space.tip;
+    const payer = tip?.payer ?? space.people[0]?.id ?? '';
+    const fixedText = tip?.kind === 'fixed' ? tip.amount : '';
+    const fixedParsed =
+      tip?.kind === 'fixed' && fixedText.trim() !== ''
+        ? parseAmount(fixedText, currency, locale)
+        : undefined;
+    const base = ready
+      ? ready.total - (ready.tip?.tip ?? 0)
+      : (stale?.total ?? 0) - (stale?.tip?.tip ?? 0);
+    title = labels.tip.title;
+    backButton = back('amounts');
+    const kind =
+      tip === null ? 'none' : tip.kind === 'fixed' ? 'fixed' : `${tip.rate}`;
+    body = (
+      <>
+        <fieldset className="cc-field">
+          <legend>{labels.tip.kindLabel}</legend>
+          <div className="cc-modes cc-modes--grid">
+            {(['none', ...tipRates.map(String), 'fixed'] as const).map(
+              (option) => (
+                <label key={option}>
+                  <input
+                    type="radio"
+                    name={`${ids}-tip`}
+                    checked={kind === option}
+                    data-autofocus={kind === option ? true : undefined}
+                    onChange={() => {
+                      if (option === 'none') setTip(null);
+                      else if (option === 'fixed')
+                        setTip({ kind: 'fixed', amount: fixedText, payer });
+                      else
+                        setTip({
+                          kind: 'percent',
+                          rate: Number(option) as (typeof tipRates)[number],
+                          payer,
+                        });
+                    }}
+                  />
+                  <span className="cc-modes__name">
+                    {option === 'none'
+                      ? labels.tip.none
+                      : option === 'fixed'
+                        ? labels.tip.fixed
+                        : fill(labels.tip.rate, { rate: option })}
+                  </span>
+                </label>
+              ),
+            )}
+          </div>
+          {base > 0 ? (
+            <p className="cc-note">
+              {fill(labels.tip.base, { amount: money(base) })}
+            </p>
+          ) : null}
+        </fieldset>
+        {tip?.kind === 'fixed' ? (
+          <div className="cc-field">
+            <label htmlFor={`${ids}-tip-amount`}>{labels.tip.fixedLabel}</label>
+            <div className="cc-money cc-money--sum">
+              <input
+                id={`${ids}-tip-amount`}
+                inputMode="decimal"
+                autoComplete="off"
+                value={fixedText}
+                aria-invalid={fixedParsed?.ok === false ? true : undefined}
+                aria-describedby={
+                  fixedParsed?.ok === false ? `${ids}-tip-error` : undefined
+                }
+                onChange={(event) =>
+                  setTip({ ...tip, amount: event.target.value })
+                }
+              />
+              <span className="cc-money__code" aria-hidden="true">
+                {currency}
+              </span>
+              {plusButton(`${ids}-tip-amount`, () =>
+                setTip({ ...tip, amount: withPlus(fixedText) }),
+              )}
+            </div>
+            {fixedParsed?.ok === false ? (
+              <p className="cc-error" id={`${ids}-tip-error`}>
+                {amountError(fixedParsed.problem, currency, locale, labels)}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        {tip !== null ? (
+          <fieldset className="cc-field">
+            <legend>{labels.tip.payerLabel}</legend>
+            <div className="cc-pick">
+              {space.people.map((person) => (
+                <label key={person.id}>
+                  <input
+                    type="radio"
+                    name={`${ids}-tip-payer`}
+                    checked={tip.payer === person.id}
+                    onChange={() => setTip({ ...tip, payer: person.id })}
+                  />
+                  <span>{person.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
+      </>
+    );
+    actions = (
+      <>
+        <p className="cc-live" aria-live="polite">
+          {live ?? ''}
+        </p>
+        <button
+          type="button"
+          className="cc-button cc-button--primary"
+          onClick={() => go('amounts')}
+        >
+          {labels.tip.done}
+        </button>
+      </>
+    );
   } else if (view.step === 'amounts' && space.mode === 'bill' && currency) {
     const person = space.people[Math.min(billIndex, space.people.length - 1)];
     const problem = person ? problems.get(person.id) : undefined;
     const shown = person && problem && billShown === person.id;
+    const looksOff =
+      person &&
+      !problem &&
+      unusual.has(person.id) &&
+      billWarned === `${person.id}:${space.bill[person.id] ?? ''}`;
+    const tipSplit = ready?.tip;
     title = labels.billTitle;
     backButton = back('setup');
+    const describedBy = shown
+      ? `${ids}-put-error`
+      : looksOff
+        ? `${ids}-put-unusual`
+        : `${ids}-put-hint`;
     body = person ? (
       <>
         <div className="cc-person-amount">
@@ -522,7 +824,7 @@ export default function App({ locale, labels }: AppProps) {
               {fill(labels.wizard.amountOf, { name: person.name })}
             </span>
           </label>
-          <div className="cc-money cc-money--big">
+          <div className="cc-money cc-money--big cc-money--sum">
             <input
               key={person.id}
               id={`${ids}-put`}
@@ -535,7 +837,7 @@ export default function App({ locale, labels }: AppProps) {
               placeholder="0"
               value={space.bill[person.id] ?? ''}
               aria-invalid={shown ? true : undefined}
-              aria-describedby={shown ? `${ids}-put-error` : `${ids}-put-hint`}
+              aria-describedby={describedBy}
               onChange={(event) => {
                 const value = event.target.value;
                 update((current) => ({
@@ -546,16 +848,31 @@ export default function App({ locale, labels }: AppProps) {
               }}
               onBlur={() => {
                 if (problem) setBillShown(person.id);
+                else if (unusual.has(person.id))
+                  setBillWarned(`${person.id}:${space.bill[person.id] ?? ''}`);
               }}
               onKeyDown={billEnter}
             />
             <span className="cc-money__code" aria-hidden="true">
               {currency}
             </span>
+            {plusButton(`${ids}-put`, () =>
+              update((current) => ({
+                ...current,
+                bill: {
+                  ...current.bill,
+                  [person.id]: withPlus(current.bill[person.id] ?? ''),
+                },
+              })),
+            )}
           </div>
           {shown ? (
             <p className="cc-error" id={`${ids}-put-error`}>
               {amountError(problem, currency, locale, labels)}
+            </p>
+          ) : looksOff ? (
+            <p className="cc-warning" id={`${ids}-put-unusual`}>
+              {labels.unusual}
             </p>
           ) : (
             <p className="cc-note" id={`${ids}-put-hint`}>
@@ -595,6 +912,18 @@ export default function App({ locale, labels }: AppProps) {
             );
           })}
         </ol>
+        <button
+          type="button"
+          className="cc-link"
+          onClick={() => go('amounts', 'tip')}
+        >
+          {tipSplit
+            ? `${fill(labels.tip.current, {
+                amount: money(tipSplit.tip),
+                name: names.get(tipSplit.payer) ?? '',
+              })} · ${labels.tip.change}`
+            : labels.tip.open}
+        </button>
       </>
     ) : null;
     actions = (
@@ -616,12 +945,16 @@ export default function App({ locale, labels }: AppProps) {
       </>
     );
   } else if (view.step === 'amounts' && view.sub === 'expense' && currency) {
-    title = labels.newExpense;
+    const editing = draft.editing !== undefined;
+    title = editing ? labels.editTitle : labels.newExpense;
     backButton = space.expenses.length > 0 ? back('amounts') : back('setup');
     const draftAmount =
       draft.amount.trim() !== ''
         ? parseAmount(draft.amount, currency, locale)
         : undefined;
+    const payer =
+      space.people.find((person) => person.id === draft.payer)?.id ??
+      space.people[0]?.id;
     body = (
       <form
         id={`${ids}-expense`}
@@ -631,7 +964,7 @@ export default function App({ locale, labels }: AppProps) {
       >
         <div className="cc-field">
           <label htmlFor={`${ids}-amount`}>{labels.expenseAmountLabel}</label>
-          <div className="cc-money">
+          <div className="cc-money cc-money--sum">
             <input
               id={`${ids}-amount`}
               data-autofocus
@@ -640,16 +973,30 @@ export default function App({ locale, labels }: AppProps) {
               value={draft.amount}
               aria-invalid={draftIssue === 'amount' ? true : undefined}
               aria-describedby={
-                draftIssue === 'amount' ? `${ids}-amount-error` : undefined
+                draftIssue === 'amount'
+                  ? `${ids}-amount-error`
+                  : draftUnusual
+                    ? `${ids}-amount-unusual`
+                    : undefined
               }
               onChange={(event) => {
                 setDraft({ ...draft, amount: event.target.value });
                 setDraftIssue(undefined);
+                setDraftUnusual(false);
+              }}
+              onBlur={() => {
+                if (draftAmount?.ok)
+                  setDraftUnusual(
+                    unusualExpense(space, draftAmount.minor, draft.editing),
+                  );
               }}
             />
             <span className="cc-money__code" aria-hidden="true">
               {currency}
             </span>
+            {plusButton(`${ids}-amount`, () =>
+              setDraft({ ...draft, amount: withPlus(draft.amount) }),
+            )}
           </div>
           {draftIssue === 'amount' ? (
             <p className="cc-error" id={`${ids}-amount-error`}>
@@ -658,6 +1005,10 @@ export default function App({ locale, labels }: AppProps) {
                 : draftAmount?.ok
                   ? labels.amountErrors.zero
                   : labels.amountErrors.empty}
+            </p>
+          ) : draftUnusual ? (
+            <p className="cc-warning" id={`${ids}-amount-unusual`}>
+              {labels.unusual}
             </p>
           ) : null}
         </div>
@@ -669,7 +1020,7 @@ export default function App({ locale, labels }: AppProps) {
                 <input
                   type="radio"
                   name={`${ids}-payer`}
-                  checked={(draft.payer || space.people[0]?.id) === person.id}
+                  checked={payer === person.id}
                   onChange={() => setDraft({ ...draft, payer: person.id })}
                 />
                 <span>{person.name}</span>
@@ -677,7 +1028,12 @@ export default function App({ locale, labels }: AppProps) {
             ))}
           </div>
         </fieldset>
-        <fieldset className="cc-field">
+        <fieldset
+          className="cc-field"
+          aria-describedby={
+            draftIssue === 'participants' ? `${ids}-who-error` : undefined
+          }
+        >
           <legend>{labels.participantsLabel}</legend>
           <div className="cc-pick">
             {space.people.map((person) => (
@@ -700,7 +1056,9 @@ export default function App({ locale, labels }: AppProps) {
             ))}
           </div>
           {draftIssue === 'participants' ? (
-            <p className="cc-error">{labels.noParticipants}</p>
+            <p className="cc-error" id={`${ids}-who-error`}>
+              {labels.noParticipants}
+            </p>
           ) : null}
         </fieldset>
         <div className="cc-field">
@@ -713,6 +1071,7 @@ export default function App({ locale, labels }: AppProps) {
             value={draft.concept}
             maxLength={40}
             autoComplete="off"
+            enterKeyHint="done"
             onChange={(event) =>
               setDraft({ ...draft, concept: event.target.value })
             }
@@ -740,57 +1099,77 @@ export default function App({ locale, labels }: AppProps) {
           form={`${ids}-expense`}
           className="cc-button cc-button--primary"
         >
-          {labels.saveExpense}
+          {editing ? labels.saveChanges : labels.saveExpense}
         </button>
       </div>
     );
   } else if (view.step === 'amounts' && currency) {
     title = labels.expensesTitle;
     backButton = back('setup');
+    const full = space.expenses.length >= maxExpenses;
     body = (
       <ol className="cc-expenses">
         {space.expenses.map((expense, index) => {
           const concept = conceptOf(expense, index);
           const forAll = expense.participants.length === space.people.length;
+          const loose = unassigned.has(expense.id);
           return (
-            <li key={expense.id}>
-              <div>
-                <p className="cc-expenses__concept">
+            <li key={expense.id} data-unassigned={loose ? true : undefined}>
+              <button
+                type="button"
+                className="cc-expenses__edit"
+                data-expense={expense.id}
+                onClick={() => openExpense(expense)}
+              >
+                <span className="cc-visually-hidden">
+                  {labels.editExpense}{' '}
+                </span>
+                <span className="cc-expenses__concept">
                   {concept}
                   <span className="cc-expenses__amount">
                     {money(expense.amount)}
                   </span>
-                </p>
-                <p className="cc-note">
-                  {fill(labels.expensePaid, {
-                    payer: names.get(expense.payer) ?? '',
-                    amount: '',
-                  }).replace(/\s+$/, '')}{' '}
-                  {forAll
-                    ? labels.expenseForAll
-                    : expense.participants.length === 0
-                      ? ''
-                      : fill(labels.expenseFor, {
-                          names: listNames(
-                            expense.participants.map(
-                              (id) => names.get(id) ?? '',
-                            ),
-                            locale,
-                          ),
-                        })}
-                </p>
-              </div>
+                </span>
+                <span className="cc-note">
+                  {loose
+                    ? null
+                    : `${fill(labels.expensePaid, {
+                        payer: names.get(expense.payer) ?? '',
+                        amount: '',
+                      }).trimEnd()} ${
+                        forAll
+                          ? labels.expenseForAll
+                          : fill(labels.expenseFor, {
+                              names: listNames(
+                                space.people
+                                  .filter((person) =>
+                                    expense.participants.includes(person.id),
+                                  )
+                                  .map((person) => person.name),
+                                locale,
+                              ),
+                            })
+                      }`}
+                </span>
+                {loose ? (
+                  <span className="cc-error">{labels.unassigned}</span>
+                ) : null}
+              </button>
               <button
                 type="button"
                 className="cc-icon-button"
                 aria-label={fill(labels.removeExpense, { concept })}
                 onClick={() =>
-                  update((current) => ({
-                    ...current,
-                    expenses: current.expenses.filter(
-                      (item) => item.id !== expense.id,
-                    ),
-                  }))
+                  remove(
+                    {
+                      ...space,
+                      expenses: space.expenses.filter(
+                        (item) => item.id !== expense.id,
+                      ),
+                    },
+                    fill(labels.undo.expense, { concept }),
+                    `[data-expense="${cssId(expense.id)}"]`,
+                  )
                 }
               >
                 <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -805,13 +1184,17 @@ export default function App({ locale, labels }: AppProps) {
     actions = (
       <>
         <p className="cc-live" aria-live="polite">
-          {live ?? labels.needExpenses}
+          {full ? labels.expensesFull : (live ?? labels.needExpenses)}
         </p>
         <div className="cc-actions-row">
           <button
             type="button"
             className="cc-button cc-button--quiet"
-            onClick={() => go('amounts', 'expense')}
+            data-add-expense
+            aria-disabled={full}
+            onClick={() => {
+              if (!full) openExpense(undefined);
+            }}
           >
             {labels.wizard.addExpense}
           </button>
@@ -837,6 +1220,7 @@ export default function App({ locale, labels }: AppProps) {
         people={space.people}
         labels={labels}
         locale={locale}
+        concepts={concepts}
       />
     );
     actions = (
@@ -860,16 +1244,19 @@ export default function App({ locale, labels }: AppProps) {
         locale={locale}
         replay={`${example?.id ?? 'own'}:${view.seq}`}
         summary={copyState === 'failed' ? summary : undefined}
+        onMark={mark}
+        onUnmark={unmark}
       />
     );
     actions = (
       <>
         <p className="cc-live" role="status">
-          {copyState === 'copied'
-            ? labels.copied
-            : copyState === 'failed'
-              ? labels.copyFailed
-              : ''}
+          {notice ||
+            (copyState === 'copied'
+              ? labels.copied
+              : copyState === 'failed'
+                ? labels.copyFailed
+                : '')}
         </p>
         <div className="cc-actions-row">
           <button
@@ -882,7 +1269,10 @@ export default function App({ locale, labels }: AppProps) {
           <button
             type="button"
             className="cc-button cc-button--primary"
-            onClick={() => void copy(summary)}
+            onClick={() => {
+              setNotice('');
+              void copy(summary);
+            }}
           >
             {labels.copy}
           </button>
@@ -891,19 +1281,32 @@ export default function App({ locale, labels }: AppProps) {
     );
   } else {
     // A step that lost its data (for example, a person was removed).
-    title = labels.peopleTitle;
+    const target: Step =
+      result.kind === 'need-people'
+        ? 'people'
+        : result.kind === 'need-currency'
+          ? 'setup'
+          : 'amounts';
+    title = labels.resultTitle;
+    backButton = back(target);
     body = (
       <p className="cc-note">
-        {result.kind === 'need-currency'
-          ? labels.needCurrency
-          : labels.needPeople}
+        {result.kind === 'need-people'
+          ? labels.needPeople
+          : result.kind === 'need-currency'
+            ? labels.needCurrency
+            : result.kind === 'invalid'
+              ? labels.waiting
+              : space.mode === 'bill'
+                ? labels.needBill
+                : labels.needExpenses}
       </p>
     );
     actions = (
       <button
         type="button"
         className="cc-button cc-button--primary"
-        onClick={() => go(result.kind === 'need-currency' ? 'setup' : 'people')}
+        onClick={() => go(target)}
       >
         {labels.wizard.back}
       </button>
@@ -981,169 +1384,22 @@ export default function App({ locale, labels }: AppProps) {
           ref={footer}
           className={`cc-wizard__actions${pinned ? ' is-pinned' : ''}`}
         >
+          {undo ? (
+            <div className="cc-undo" role="status">
+              <p>{undo.message}</p>
+              <button
+                type="button"
+                className="cc-link"
+                data-undo
+                onClick={restore}
+              >
+                {labels.undo.action}
+              </button>
+            </div>
+          ) : null}
           {actions}
         </footer>
       </section>
-    </div>
-  );
-}
-
-interface PaymentsProps {
-  readonly result: Ready;
-  readonly people: readonly Person[];
-  readonly labels: CuentasLabels;
-  readonly locale: Locale;
-  readonly replay: string;
-  readonly summary: string | undefined;
-}
-
-function Payments({
-  result,
-  people,
-  labels,
-  locale,
-  replay,
-  summary,
-}: PaymentsProps) {
-  const money = (minor: number) => formatMoney(minor, result.currency, locale);
-  const name = new Map(people.map((person) => [person.id, person.name]));
-  const transfers = result.settlement.transfers;
-  const square = people.filter(
-    (person) => (result.balances.get(person.id) ?? 0) === 0,
-  );
-  return (
-    <div className="cc-payments">
-      <p className="cc-total">
-        <span className="cc-total__value">{money(result.total)}</span>
-        {result.perPerson !== undefined ? (
-          <span className="cc-note">
-            {fill(labels.perPerson, { amount: money(result.perPerson) })}
-          </span>
-        ) : null}
-      </p>
-      <PaymentsMap
-        people={people}
-        raw={result.raw}
-        minimal={transfers}
-        replay={replay}
-      />
-      <div className="cc-payments__list">
-        {transfers.length === 0 ? (
-          <p>{labels.allSquare}</p>
-        ) : (
-          <ol className="cc-transfers">
-            {transfers.map((transfer) => (
-              <li key={`${transfer.from}>${transfer.to}`}>
-                {fill(labels.payment, {
-                  from: name.get(transfer.from) ?? '',
-                  to: name.get(transfer.to) ?? '',
-                  amount: money(transfer.amount),
-                })}
-              </li>
-            ))}
-          </ol>
-        )}
-        {result.raw.length > transfers.length ? (
-          <p className="cc-note">
-            {fill(labels.fewer, {
-              raw: count(labels, result.raw.length),
-              min: transfers.length,
-            })}
-          </p>
-        ) : null}
-        {square.length > 0 && transfers.length > 0 ? (
-          <p className="cc-note">
-            {fill(labels.alreadySquare, {
-              names: listNames(
-                square.map((person) => person.name),
-                locale,
-              ),
-            })}
-          </p>
-        ) : null}
-      </div>
-      {summary !== undefined ? (
-        <textarea
-          className="cc-summary"
-          readOnly
-          value={summary}
-          aria-label={labels.summaryLabel}
-          rows={6}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-interface DetailProps {
-  readonly result: Ready;
-  readonly people: readonly Person[];
-  readonly labels: CuentasLabels;
-  readonly locale: Locale;
-}
-
-function Detail({ result, people, labels, locale }: DetailProps) {
-  const money = (minor: number) => formatMoney(minor, result.currency, locale);
-  const name = new Map(people.map((person) => [person.id, person.name]));
-  const largest = Math.max(1, ...[...result.balances.values()].map(Math.abs));
-  const shareTotal = [...result.shares.values()].reduce(
-    (sum, value) => sum + value,
-    0,
-  );
-  const unit =
-    decimalsOf(result.currency) === 2 ? labels.units.cents : labels.units.whole;
-  return (
-    <div className="cc-detail">
-      <p className="cc-note">
-        {labels.total}: {money(result.total)} ·{' '}
-        {fill(labels.splitCheck, { amount: money(shareTotal) })}
-      </p>
-      <ul className="cc-balances">
-        {people.map((person) => {
-          const value = result.balances.get(person.id) ?? 0;
-          const size = Math.abs(value) / largest;
-          return (
-            <li
-              key={person.id}
-              data-side={value > 0 ? 'gets' : value < 0 ? 'owes' : 'even'}
-            >
-              <span className="cc-balances__name">{person.name}</span>
-              <span className="cc-balances__text">
-                {value > 0
-                  ? fill(labels.getsBack, { amount: money(value) })
-                  : value < 0
-                    ? fill(labels.owes, { amount: money(-value) })
-                    : labels.square}
-              </span>
-              <span className="cc-balances__why">
-                {fill(labels.breakdownLine, {
-                  put: money(result.put.get(person.id) ?? 0),
-                  share: money(result.shares.get(person.id) ?? 0),
-                })}
-              </span>
-              <span className="cc-bar" aria-hidden="true">
-                <span style={{ transform: `scaleX(${size.toFixed(4)})` }} />
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      {result.rounding.length > 0 ? (
-        <p className="cc-note">
-          {fill(
-            result.rounding.length === 1
-              ? labels.rounding.one
-              : labels.rounding.other,
-            {
-              names: listNames(
-                result.rounding.map((id) => name.get(id) ?? ''),
-                locale,
-              ),
-              unit,
-            },
-          )}
-        </p>
-      ) : null}
     </div>
   );
 }
