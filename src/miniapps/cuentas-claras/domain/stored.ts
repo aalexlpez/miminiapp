@@ -18,7 +18,7 @@ import {
   type TipSetting,
   type Workspace,
 } from './accounts';
-import { centsPerUnit, legacyUnits } from './money';
+import { centsPerUnit, legacySum, legacyUnits } from './money';
 import { tipRates } from './tip';
 
 export const storageKey = 'miminiapp.cuentas-claras.v1';
@@ -103,7 +103,8 @@ function readBill(
   const bill: Record<string, string> = {};
   for (const [id, text] of Object.entries(value)) {
     if (!known.has(id) || !isText(text, maxAmountText)) return undefined;
-    bill[id] = text;
+    // Sums are gone since the ficha v05: a saved one becomes its total.
+    bill[id] = legacySum(text);
   }
   return bill;
 }
@@ -124,7 +125,7 @@ function readTip(
     const { kind, amount, payer } = value;
     if (kind !== 'fixed' || !isText(amount, maxAmountText)) return undefined;
     if (!isId(payer) || !known.has(payer)) return undefined;
-    return { kind: 'fixed', amount, payer };
+    return { kind: 'fixed', amount: legacySum(amount), payer };
   }
   return undefined;
 }

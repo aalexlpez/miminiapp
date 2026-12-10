@@ -53,37 +53,78 @@ export type ParsedAmount =
   | { readonly ok: false; readonly problem: AmountProblem };
 
 /**
- * Reads what a person typed: digits, the decimal mark of the format and `+`
- * to add several amounts («350+120»). Spaces are ignored.
+ * Reads one amount (ficha v05): digits and the decimal mark of the format,
+ * with up to two decimals; a mark with nothing after it counts as no cents.
+ * Spaces are ignored. There are no sums: `+` is not a number.
  */
 export function parseAmount(text: string, locale: AmountLocale): ParsedAmount {
   const compact = text.replace(/\s+/g, '');
   if (compact === '') return { ok: false, problem: 'empty' };
-  const { decimal } = marksOf(locale);
-  let minor = 0;
-  for (const term of compact.split('+')) {
-    if (!/^[\d.,]+$/.test(term) || !/\d/.test(term)) {
-      return { ok: false, problem: 'number' };
-    }
-    const marks = term.replace(/\d/g, '');
-    if (marks.length > 1 || (marks.length === 1 && marks !== decimal)) {
-      return { ok: false, problem: 'separator' };
-    }
-    const [whole = '', fraction] = term.split(decimal);
-    if (whole === '') return { ok: false, problem: 'number' };
-    if (fraction !== undefined) {
-      if (fraction === '') return { ok: false, problem: 'number' };
-      if (fraction.length > places) return { ok: false, problem: 'decimals' };
-    }
-    if (whole.replace(/^0+(?=\d)/, '').length > 9) {
-      return { ok: false, problem: 'range' };
-    }
-    const cents =
-      fraction === undefined ? 0 : Number(fraction.padEnd(places, '0'));
-    minor += Number(whole) * unit + cents;
-    if (minor > maxUnits * unit) return { ok: false, problem: 'range' };
+  if (!/^[\d.,]+$/.test(compact) || !/\d/.test(compact)) {
+    return { ok: false, problem: 'number' };
   }
+  const { decimal } = marksOf(locale);
+  const marks = compact.replace(/\d/g, '');
+  if (marks.length > 1 || (marks.length === 1 && marks !== decimal)) {
+    return { ok: false, problem: 'separator' };
+  }
+  const [whole = '', fraction = ''] = compact.split(decimal);
+  if (whole === '') return { ok: false, problem: 'number' };
+  if (fraction.length > places) return { ok: false, problem: 'decimals' };
+  if (whole.replace(/^0+(?=\d)/, '').length > 9) {
+    return { ok: false, problem: 'range' };
+  }
+  const minor = Number(whole) * unit + Number(fraction.padEnd(places, '0'));
+  if (minor > maxUnits * unit) return { ok: false, problem: 'range' };
   return { ok: true, minor };
+}
+
+/** Whole digits a field takes: one more than the largest amount needs. */
+const wholeDigits = 9;
+
+/**
+ * What an amount field keeps of what was typed or pasted (ficha v05): digits
+ * and one decimal mark with up to two decimals, shown with the mark of the
+ * language. A point and a comma both work as the mark, since the number pad
+ * of a phone shows one or the other by region; three digits or more after a
+ * mark mean it was a thousands separator, and it goes: «1.200» keeps «1200».
+ * Anything else is not written.
+ */
+export function typedAmount(text: string, locale: AmountLocale): string {
+  const kept = text.replace(/[^\d.,]/g, '');
+  const last = Math.max(kept.lastIndexOf('.'), kept.lastIndexOf(','));
+  if (last === -1) return kept.slice(0, wholeDigits);
+  const before = kept.slice(0, last).replace(/[.,]/g, '');
+  const after = kept.slice(last + 1);
+  if (after.length > places) return `${before}${after}`.slice(0, wholeDigits);
+  const whole = before.slice(0, wholeDigits);
+  return `${whole === '' ? '0' : whole}${marksOf(locale).decimal}${after}`;
+}
+
+/**
+ * A sum saved before the ficha v05 («350+120», «12,5+3»), turned into its
+ * total with the same decimal mark. Anything else, or a sum that mixes marks,
+ * stays as it was and is read as usual.
+ */
+export function legacySum(text: string): string {
+  if (!text.includes('+')) return text;
+  let mark: Mark | undefined;
+  let minor = 0;
+  for (const term of text.replace(/\s+/g, '').split('+')) {
+    const match = /^(\d+)(?:([.,])(\d{0,2}))?$/.exec(term);
+    if (!match) return text;
+    const [, whole = '', found, fraction = ''] = match;
+    if (found !== undefined) {
+      if (mark !== undefined && mark !== found) return text;
+      mark = found as Mark;
+    }
+    minor += Number(whole) * unit + Number(fraction.padEnd(places, '0'));
+  }
+  const whole = Math.floor(minor / unit);
+  const cents = minor % unit;
+  return cents === 0
+    ? String(whole)
+    : `${whole}${mark ?? '.'}${String(cents).padStart(2, '0')}`;
 }
 
 /**

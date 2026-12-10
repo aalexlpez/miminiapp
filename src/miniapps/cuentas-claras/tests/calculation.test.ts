@@ -269,7 +269,7 @@ describe('«That amount looks off»', () => {
 });
 
 describe('limits', () => {
-  it('reads up to 100,000,000 units per entry, also as a sum', () => {
+  it('reads up to 100,000,000 units per entry', () => {
     expect(parseAmount('100000000', 'es')).toEqual({
       ok: true,
       minor: maxUnits * 100,
@@ -280,7 +280,7 @@ describe('limits', () => {
     });
     expect(parseAmount('60000000+40000001', 'es')).toEqual({
       ok: false,
-      problem: 'range',
+      problem: 'number',
     });
   });
 

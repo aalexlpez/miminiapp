@@ -186,6 +186,11 @@
 .cc-actions-row > * {
   flex: 1 1 9rem;
 }
+/* «+ Agregar otro gasto» keeps one line: when both do not fit, each button
+   takes its own row, «Ver pagos» below, within reach of the thumb (v05). */
+.cc-actions-row > .cc-add-another {
+  flex-basis: auto;
+}
 .cc-live {
   min-height: 1.4em;
   color: var(--color-muted);
@@ -564,29 +569,6 @@
 }
 
 /* ---- Amounts ---- */
-/* A field with a «+» beside it, for keyboards that do not show one. */
-.cc-money--sum {
-  grid-template-columns: minmax(0, 1fr) var(--cc-control);
-  gap: 0.5rem;
-}
-.cc-plus {
-  display: grid;
-  place-items: center;
-  min-height: var(--cc-control);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-control);
-  padding: 0;
-  background: var(--color-surface);
-  color: var(--color-link);
-  font: inherit;
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-.cc-plus:hover {
-  background: var(--color-tint);
-}
 .cc-warning {
   border-inline-start: 3px solid var(--cc-coral);
   padding-inline-start: 0.625rem;

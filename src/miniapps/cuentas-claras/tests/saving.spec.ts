@@ -257,7 +257,7 @@ test('with «Compartir», each payment keeps its box beside it and the step fits
   }
   await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByRole('button', { name: 'Siguiente' }).click();
-  for (const amount of ['80000', '20000+10000', '0', '10000']) {
+  for (const amount of ['80000', '30000', '0', '10000']) {
     await page.keyboard.type(amount);
     await page.keyboard.press('Enter');
   }
