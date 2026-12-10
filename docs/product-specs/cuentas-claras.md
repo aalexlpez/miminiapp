@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Ficha funcional v02 `Aprobada` el 2026-12-09 por el propietario («Vale, aprobado, continua»), con D-C1 a D-C10 tal como se proponen. Revisa la v01 del 2026-12-02 contra `staging` en `98a98f9`. |
+| Estado | Ficha funcional v03 `Aprobada` el 2026-12-10 por el propietario («Apruebo»): la experiencia pasa a un asistente por pasos ([Q11 de CC-01](../exec-plans/active/CC-01-cuentas-claras.md#cuestiones-pendientes)). La v02, aprobada el 2026-12-09 («Vale, aprobado, continua») con D-C1 a D-C10, revisó la v01 del 2026-12-02 contra `staging` en `98a98f9`; el contrato funcional, el cálculo y las decisiones no cambian en la v03. |
 | Fuente | «Cuentas claras · All Square — definición de producto: experiencia», borrador v01 del 2026-12-02 aportado por el propietario. **No está en el repositorio** (Sopesa y Minifoto sí guardan la suya). El propietario aprueba la v02 sin aportarla: esta ficha es la fuente del contrato, y si se aporta la definición se guarda junto a ella ([Q1 de CC-01](../exec-plans/active/CC-01-cuentas-claras.md#cuestiones-pendientes)). |
-| Responsable y plan | Propietario de MiMiniApp. [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md), en `Borrador`. |
+| Responsable y plan | Propietario de MiMiniApp. [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md), `En curso`. |
 | Nombre y slug propuestos | Cuentas claras (ES), All Square (EN), `cuentas-claras`. Categoría `calculator`. Presentación `focused`, como las otras cuatro miniapps (ADR-MMA-023). |
 | Decisión técnica | [ADR-MMA-029](../design-docs/index.md#registro), `Aprobada` el 2026-12-09: guardado en el navegador, ejemplos por identificador y resumen compartido como texto. |
 
@@ -68,7 +68,14 @@ Todo el cálculo ocurre en el navegador. La app opera gratis y sin cuenta, anal�
 
 ## Experiencia
 
-Al llegar se ve «¿Quiénes estaban?», un campo, las opciones «Una cuenta» y «Varios gastos» y «Ver un ejemplo». En el celular, la lista, la comprobación de totales y los pagos son legibles en una columna, con las acciones de resumen al alcance del pulgar. En computadora, los gastos pueden quedar junto a lo que le toca a cada persona. Probar teclado numérico, Enter, foco al agregar o deshacer y dianas de 48 px. La suma debe poder escribirse o pegarse aunque el teclado numérico del dispositivo no muestre `+`.
+**Asistente por pasos (v03).** Un paso por pantalla, para que en el celular no haga falta desplazarse:
+
+1. **¿Quiénes estaban?** Un campo para los nombres, sus fichas y «Ver un ejemplo».
+2. **Moneda y forma de pago.** Las siete monedas y las opciones «Una cuenta» y «Varios gastos», cada una con su explicación.
+3. **Montos.** En Una cuenta, persona por persona («¿Cuánto puso Marta?»): Enter pasa a la siguiente y una fila de nombres con su monto permite volver a cualquiera. En Varios gastos, la lista de gastos y «Agregar gasto», que abre el formulario; sin gastos, el formulario se abre directamente. Debajo, en vivo, el total y la cantidad de pagos.
+4. **Pagos.** Total, mapa de pagos, lista de pagos y «Copiar resumen» como acción principal. Los saldos, el desglose y el redondeo están en «Ver detalle».
+
+Arriba, «Atrás», «Paso n de 4» y una barra de progreso; las acciones del paso quedan abajo, al alcance del pulgar, salvo que con texto grande o pantallas bajas ocupen más de un cuarto de la pantalla. Al cambiar de paso, el foco va al título o al campo del paso y la tarjeta se alinea arriba solo si no cabe. En el ejemplo, una franja compacta permite cambiar entre «La cena» y «El viaje» o salir. En computadora se usa el mismo asistente, centrado; en los pagos, el mapa queda junto a la lista. Cada paso cabe sin desplazamiento a 393 × 851 y a 1440 × 900. Probar teclado numérico, Enter, foco al agregar o deshacer y dianas de 48 px. La suma debe poder escribirse o pegarse aunque el teclado numérico del dispositivo no muestre `+`.
 
 Las fichas y barras centradas identifican a cada persona y lo que le toca poner o recibir con texto. Usar los temas de MiMiniApp, coral suave y lima, Space Grotesk con cifras tabulares y DM Sans para ayudas.
 
@@ -82,7 +89,9 @@ En la interfaz, las comillas son “ ” según la norma de idioma.
 | --- | --- | --- |
 | Título del descriptor | Cuentas claras | All Square |
 | Descripción en el catálogo y la página | Reparte gastos con el mínimo de pagos. | Split expenses with the fewest payments. |
-| Arranque | ¿Quiénes estaban? · Una cuenta · Varios gastos · Ver un ejemplo | Who was there? · One bill · Several expenses · See an example |
+| Arranque | ¿Quiénes estaban? · Ver un ejemplo | Who was there? · See an example |
+| Pasos | Paso 2 de 4 · Atrás · Siguiente · Ver pagos · Ver detalle | Step 2 of 4 · Back · Next · See payments · See details |
+| Forma de pago | Una cuenta · Varios gastos | One bill · Several expenses |
 | Saldo | le toca poner · le toca recibir · ya están a mano | owes · gets back · already square |
 | Pago | Fer le paga 200 MXN a Ana | Fer pays Ana 200 MXN |
 | Monto raro | Ese monto se ve raro. ¿Lo revisas? | That amount looks off. Want to check it? |
@@ -98,7 +107,7 @@ La ficha v01 proponía además un título y una descripción propios para el enl
 | `cena` | MXN. Ana 400, Beto 300, Carla 200, Dani 200, Eli 100, Fer 0. | Total 1,200 MXN, 200 por persona. Fer → Ana 200 y Eli → Beto 100. Carla y Dani ya están a mano. |
 | `viaje` | MXN. Ana 2,400 de hospedaje, Luis 1,200 de gasolina y Marta 800 del súper. Cada gasto se reparte entre esas tres personas y Pablo. | Total 4,400 MXN, con nueve flechas antes de simplificar. Los tres pagos mínimos son Pablo → Ana 1,100, Marta → Ana 200 y Marta → Luis 100. |
 
-«Ver un ejemplo» abre `cena` con datos ficticios en un espacio editable propio, en memoria. Volver a las cuentas recupera lo que la persona venía anotando. El video de cada demo, fuera de este plan, enlaza a su ejemplo fijo.
+«Ver un ejemplo» abre los pagos de `cena` con datos ficticios en un espacio editable propio, en memoria. Volver a las cuentas recupera lo que la persona venía anotando. El video de cada demo, fuera de este plan, enlaza a su ejemplo fijo.
 
 El texto copiado incluye total y parte por persona si aplica, pagos pendientes con «le paga» y quienes ya están a mano. Se valida en texto plano y sin emojis.
 
@@ -153,3 +162,4 @@ Aprobadas el 2026-12-09 por el propietario junto con la ficha v02. D-C1, D-C2 y 
 | 2026-12-02 | v01 `Borrador` | Codex | Ficha preparada a partir de la definición de experiencia del propietario. |
 | 2026-12-09 | v02 `Borrador` | Claude Code | Revisión contra `staging` en `98a98f9`: fuente ausente señalada; mínimo de dos personas; formato y lectura de montos por moneda (D-C10); `BigInt` para los productos intermedios; explicación del redondeo de la propina; guardado con aviso, borrado y caducidad; parámetro de ejemplo retirado de la URL; compartir dentro de ADR-MMA-029; animación limitada a `transform` y `opacity` y sin saltos; icono en la familia de siluetas; presentación `focused`; título del enlace fuera de alcance; criterios con identificador. |
 | 2026-12-09 | v02 `Aprobada` | Propietario | «Vale, aprobado, continua», en respuesta a la petición de aprobar la ficha v02, ADR-MMA-029, D-C10 y el plan CC-01 y autorizar I1. Registrado por Claude Code. |
+| 2026-12-10 | v03 `Aprobada` | Propietario | «Apruebo», en respuesta a la petición de aprobar la dirección de asistente por pasos (Q11) como resultado visual de I1 (Q7), actualizar la ficha y empezar I2. Cambia §Experiencia (cuatro pasos, acciones abajo, mismo asistente en computadora, saldos en «Ver detalle») y los textos de arranque y de pasos. Sin cambios en el contrato funcional, el cálculo ni las decisiones. Prototipo en `262075b` y `3dcbf24`. Registrado por Claude Code. |
