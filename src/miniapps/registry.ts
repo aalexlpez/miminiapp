@@ -2,6 +2,7 @@ import {
   validateRegistry,
   type MiniappRegistration,
 } from '../lib/miniapp-registry';
+import { metadata as cuentasClaras } from './cuentas-claras/metadata';
 import { metadata as minifoto } from './minifoto/metadata';
 import { metadata as planB } from './plan-b/metadata';
 import { metadata as recipeResizer } from './receta-a-medida/metadata';
@@ -18,4 +19,8 @@ export const miniappRegistry = validateRegistry([
   },
   { descriptor: sopesa, loadEntry: () => import('./sopesa/entry.astro') },
   { descriptor: minifoto, loadEntry: () => import('./minifoto/entry.astro') },
+  {
+    descriptor: cuentasClaras,
+    loadEntry: () => import('./cuentas-claras/entry.astro'),
+  },
 ] satisfies readonly MiniappRegistration[]);

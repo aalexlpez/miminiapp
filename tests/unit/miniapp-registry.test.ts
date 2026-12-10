@@ -85,6 +85,13 @@ describe('explicit miniapp registry', () => {
         publishedAt: '2026-12-04',
         category: 'productivity',
       },
+      {
+        id: 'cuentas-claras',
+        slug: 'cuentas-claras',
+        status: 'published',
+        publishedAt: '2026-12-10',
+        category: 'calculator',
+      },
     ];
     expect(getPublishedMetadata(miniappRegistry)).toMatchObject(expected);
     expect(getMiniappPaths(miniappRegistry)).toEqual(
