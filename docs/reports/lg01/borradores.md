@@ -1,6 +1,6 @@
 # LG-01 · Borradores de Privacidad, Aviso legal y Créditos
 
-**Estado:** `Borrador`, pendiente de revisión y aprobación del propietario.
+**Estado:** aprobados por el propietario el 2026-12-10 con «Apruebo y autorizo todo». Los marcadores siguen pendientes (PEND-017).
 **Plan:** [LG-01](../../exec-plans/active/LG-01-privacidad-y-aviso-legal.md).
 **Preparado por:** Claude Code, 2026-12-10, sobre `staging` en `9f212db`.
 

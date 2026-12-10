@@ -2,15 +2,16 @@
 
 ## Control
 
-* **Estado:** `Borrador`.
+* **Estado:** `En curso`.
 * **ID del plan:** LG-01. Identificador por reservar al integrar en `staging`, según H-009.
 * **Rama de trabajo estable:** `feature/lg01-privacidad-legal`, creada desde `staging` en `9f212db` el 2026-12-10. Única para todas las iteraciones.
-* **Iteración actual:** I1 — propuesta documental terminada; espera la revisión del propietario.
+* **Iteración actual:** I2 — rutas, diccionarios y plantilla.
 * **Responsable de aprobación, autorización, aceptación y cancelación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Único a la vez para este plan, según H-009.
 * **Creado:** 2026-12-10.
 * **Última actualización:** 2026-12-10.
-* **Dependencias / bloqueos de inicio:** aprobación de la enmienda de producto PROD-15/PRIV-01 y de ADR-MMA-030, aprobación de los [borradores de texto](../../reports/lg01/borradores.md) y autorización de I2–I5. La promoción a producción queda bloqueada por [PEND-017](../tech-debt-tracker.md#pend-017--datos-del-titular-y-revisión-legal-de-lg-01).
+* **Autorización:** el 2026-12-10 el propietario responde «Apruebo y autorizo todo» a la pregunta de aprobar la enmienda PROD-15/PRIV-01, ADR-MMA-030 y los [textos](../../reports/lg01/borradores.md), y de autorizar I2–I5 en esta rama con una PR final a `staging` y merge humano.
+* **Dependencias / bloqueos de inicio:** ninguno para I2–I5. La promoción a producción queda bloqueada por [PEND-017](../tech-debt-tracker.md#pend-017--datos-del-titular-y-revisión-legal-de-lg-01).
 * **Coordinación (H-009):** el único plan activo es PS-03 (publicación selectiva). No comparte archivos con LG-01, salvo que ambos podrían tocar pruebas E2E distintas.
 
 ## Objetivo y resultado esperado
@@ -23,7 +24,7 @@ Que la web tenga una base legal honesta y comprobable, sin presentarse como “n
 
 ## Alcance
 
-* Enmienda de la definición: PROD-15 y PRIV-01 ([propuesta](../../product-specs/index.md#propuesta-de-enmienda--privacidad-y-páginas-legales-lg-01)).
+* Enmienda de la definición: PROD-15 y PRIV-01 ([enmienda](../../product-specs/index.md#enmienda--privacidad-y-páginas-legales-lg-01)).
 * ADR-MMA-030 (rutas y contenido de las páginas institucionales) y nota de PRIV-01 en ADR-MMA-012.
 * Textos de las tres páginas ([borradores](../../reports/lg01/borradores.md)).
 * Rutas, selector de idioma, diccionarios, plantilla de página, estilos de lectura y enlaces del pie.
@@ -61,14 +62,11 @@ Respuestas a las preguntas del agente:
 * **D3 · Páginas:** «Las tres»: Privacidad, Aviso legal y términos, y Créditos.
 * **D4 · Analítica:** «Fijar la regla ya». PRIV-01 se propone como principio de producto; ADR-MMA-012 sigue en `Propuesta`, sin proveedor.
 
-Estas respuestas fijan la dirección. No aprueban todavía los textos, la enmienda, ADR-MMA-030 ni este plan.
+Estas respuestas fijan la dirección. La aprobación de la enmienda, ADR-MMA-030, los textos y el plan llega después, con «Apruebo y autorizo todo».
 
 ## Cuestiones pendientes
 
-* **Q1:** aprobar la enmienda PROD-15/PRIV-01 tal como está propuesta.
-* **Q2:** aprobar ADR-MMA-030 (rutas traducidas y textos en diccionarios tipados).
-* **Q3:** aprobar los borradores de texto o pedir cambios.
-* **Q4:** autorizar I2–I5 en esta rama, con una PR final a `staging` y merge humano.
+Q1–Q4 (enmienda, ADR-MMA-030, textos y autorización de I2–I5) resueltas el 2026-12-10 con «Apruebo y autorizo todo». Sin cuestiones abiertas que bloqueen la ejecución.
 
 ## Trabajo previsto
 
@@ -201,10 +199,11 @@ Se revisan la privacidad (inventario y ausencia de peticiones externas), la acce
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Propuesta documental | 2026-12-10 | 2026-12-10 | Plan, propuesta de enmienda, ADR-MMA-030, nota en ADR-MMA-012, borradores y PEND-017. | Aprobación de Q1–Q3 y autorización de I2–I5 (Q4). |
+| I1 · Propuesta documental | 2026-12-10 | 2026-12-10 | Plan, propuesta de enmienda, ADR-MMA-030, nota en ADR-MMA-012, borradores y PEND-017 (`37995fe`). Aprobación registrada. | I2. |
 
 ## Historial de estado
 
 | Fecha | Estado | Actor | Evidencia o motivo |
 | --- | --- | --- | --- |
 | 2026-12-10 | `Borrador` | Claude Code | Creación del plan a petición del propietario («Vale, vamos a crear esta mejora»), con D1–D4. Sin aprobación ni autorización. |
+| 2026-12-10 | `Aprobado` → `Autorizado` → `En curso` | Propietario de MiMiniApp | «Apruebo y autorizo todo»: aprueba la enmienda PROD-15/PRIV-01, ADR-MMA-030 y los textos, y autoriza I2–I5. Claude Code inicia I2. |
