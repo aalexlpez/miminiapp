@@ -52,7 +52,7 @@ export async function protectedHashes() {
 export async function createIsolatedBuild(
   variant: IsolatedVariant,
   entryKind: EntryKind = 'fixture',
-  app: 'plan-b' | 'receta-a-medida' | 'cuentas-claras' = 'plan-b',
+  app: 'plan-b' | 'receta-a-medida' = 'plan-b',
 ) {
   const root = await mkdtemp(path.join(tmpdir(), 'miminiapp-plan-b-'));
   let server: Promise<PreviewServer> | undefined;

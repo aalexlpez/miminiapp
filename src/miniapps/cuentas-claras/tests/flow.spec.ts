@@ -6,28 +6,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { test, expect } from '../../../../tests/e2e/fixtures';
-import {
-  createIsolatedBuild,
-  type IsolatedBuild,
-} from '../../../../tests/e2e/isolated-build';
-
-let build: IsolatedBuild;
-let origin: string;
-test.beforeAll(async () => {
-  test.setTimeout(120_000);
-  build = await createIsolatedBuild('published', 'app', 'cuentas-claras');
-  origin = await build.startPreview();
-});
-test.afterAll(async () => {
-  await build?.close();
-});
-test.describe.configure({ mode: 'default' });
-test.use({
-  baseURL: async ({ browserName }, provide) => {
-    expect(browserName).toBe('chromium');
-    await provide(origin);
-  },
-});
 
 async function open(page: Page, locale: 'es' | 'en') {
   await page.goto(`/${locale}/apps/cuentas-claras/`);
