@@ -1,14 +1,9 @@
 /**
  * The accounts a person is writing and what they add up to (ficha). The two
- * ways of paying share people and currency and keep their own amounts and
+ * ways of paying share the people and keep their own amounts and
  * their own recorded payments.
  */
-import {
-  parseAmount,
-  type AmountLocale,
-  type AmountProblem,
-  type Currency,
-} from './money';
+import { parseAmount, type AmountLocale, type AmountProblem } from './money';
 import { settle, type Settlement } from './settle';
 import {
   countedExpenses,
@@ -70,7 +65,6 @@ export type Payment = Transfer;
 
 export interface Workspace {
   readonly people: readonly Person[];
-  readonly currency: Currency | null;
   readonly mode: Mode;
   /** What each person put in on one bill, as typed. Empty counts as zero. */
   readonly bill: Readonly<Record<PersonId, string>>;
@@ -82,7 +76,6 @@ export interface Workspace {
 
 export const emptyWorkspace: Workspace = {
   people: [],
-  currency: null,
   mode: 'bill',
   bill: {},
   tip: null,
@@ -172,7 +165,7 @@ export function unrecordPayment(space: Workspace, index: number): Workspace {
   };
 }
 
-/** The currency can change only while both ways of paying are empty. */
+/** Whether anything was written in either way of paying. */
 export function hasAmounts(space: Workspace): boolean {
   return (
     space.expenses.length > 0 ||
@@ -193,7 +186,7 @@ export function tipOf(
   | { readonly ok: false; readonly problem: AmountProblem }
   | undefined {
   const setting = space.tip;
-  if (setting === null || space.currency === null) return undefined;
+  if (setting === null) return undefined;
   if (!space.people.some((person) => person.id === setting.payer)) {
     return undefined;
   }
@@ -205,7 +198,7 @@ export function tipOf(
     };
   }
   if (setting.amount.trim() === '') return undefined;
-  const parsed = parseAmount(setting.amount, space.currency, locale);
+  const parsed = parseAmount(setting.amount, locale);
   return parsed.ok
     ? { ok: true, tip: parsed.minor, payer: setting.payer }
     : parsed;
@@ -213,7 +206,6 @@ export function tipOf(
 
 export type Evaluation =
   | { readonly kind: 'need-people' }
-  | { readonly kind: 'need-currency' }
   | { readonly kind: 'empty' }
   | {
       readonly kind: 'invalid';
@@ -222,7 +214,6 @@ export type Evaluation =
     }
   | {
       readonly kind: 'ready';
-      readonly currency: Currency;
       readonly total: number;
       readonly put: ReadonlyMap<PersonId, number>;
       readonly shares: ReadonlyMap<PersonId, number>;
@@ -258,11 +249,10 @@ export function billProblems(
   locale: AmountLocale,
 ): Map<PersonId, AmountProblem> {
   const problems = new Map<PersonId, AmountProblem>();
-  if (space.currency === null) return problems;
   for (const person of space.people) {
     const text = space.bill[person.id] ?? '';
     if (text.trim() === '') continue;
-    const parsed = parseAmount(text, space.currency, locale);
+    const parsed = parseAmount(text, locale);
     if (!parsed.ok) problems.set(person.id, parsed.problem);
   }
   return problems;
@@ -281,15 +271,13 @@ interface Core {
 
 export function evaluate(space: Workspace, locale: AmountLocale): Evaluation {
   if (space.people.length < 2) return { kind: 'need-people' };
-  if (space.currency === null) return { kind: 'need-currency' };
-  const currency = space.currency;
   const ids = space.people.map((person) => person.id);
   let core: Core;
   if (space.mode === 'bill') {
     const problems = billProblems(space, locale);
     const put = new Map<PersonId, number>();
     for (const id of ids) {
-      const parsed = parseAmount(space.bill[id] ?? '', currency, locale);
+      const parsed = parseAmount(space.bill[id] ?? '', locale);
       put.set(id, parsed.ok ? parsed.minor : 0);
     }
     const base = ids.reduce((sum, id) => sum + (put.get(id) ?? 0), 0);
@@ -374,7 +362,6 @@ export function evaluate(space: Workspace, locale: AmountLocale): Evaluation {
   const pending = settle(remaining);
   return {
     kind: 'ready',
-    currency,
     ...core,
     perPerson: values.every((value) => value === low) ? low : undefined,
     settlement: settle(core.balances),
@@ -409,10 +396,8 @@ export function unusualBill(
   locale: AmountLocale,
 ): Set<PersonId> {
   const unusual = new Set<PersonId>();
-  if (space.currency === null) return unusual;
-  const currency = space.currency;
   const amounts = space.people.map((person) => {
-    const parsed = parseAmount(space.bill[person.id] ?? '', currency, locale);
+    const parsed = parseAmount(space.bill[person.id] ?? '', locale);
     return { id: person.id, value: parsed.ok ? parsed.minor : 0 };
   });
   for (const { id, value } of amounts) {

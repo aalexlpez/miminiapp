@@ -1,0 +1,61 @@
+{
+  "purpose": "CC-01 I6: capturas de la moneda única $ y de los conceptos en el resumen para la revisión del propietario; build local con datos ficticios.",
+  "base": "0be42d4",
+  "generator": "Playwright Chromium; móvil 393 × 851 a deviceScaleFactor 2; PNG cuantizados a 256 colores",
+  "files": [
+    {
+      "file": "setup-393-light-es.png",
+      "shows": "Paso 2 a 393 × 851, claro, ES: solo «¿Cómo pagaron?», con «Una cuenta» y «Varios gastos»; ya no hay selector de moneda (Q12, D-C10).",
+      "bytes": 36914,
+      "sha256": "6c8406d108562a66947b9d30defcde7fd3eeb836248c58ed7e9fa315766a3e60"
+    },
+    {
+      "file": "setup-393-dark-es.png",
+      "shows": "El mismo paso 2 en oscuro.",
+      "bytes": 37401,
+      "sha256": "30dd8e274efda90d5512f7463f2faa539a1c85d2f9008e3384d964c356c675d0"
+    },
+    {
+      "file": "bill-393-light-es.png",
+      "shows": "Una cuenta a 393 × 851, claro, ES: el signo $ antes del monto «1234,50» y el total «$1.234,50» en el formato de D-C10.",
+      "bytes": 50149,
+      "sha256": "e41ec0302191d975703f222f7abb581d77512d6a95d8d006bad6e0b0b691510c"
+    },
+    {
+      "file": "bill-error-393-light-es.png",
+      "shows": "«1.200» en ES: lectura estricta, error «Escribe los centavos con coma, sin separar miles: 1234,50.» y el último total válido.",
+      "bytes": 49252,
+      "sha256": "2612d0b202b3602093e3e96effe50876b9103a30e246c289c5982d71358d9423"
+    },
+    {
+      "file": "expense-393-light-es.png",
+      "shows": "Nuevo gasto a 393 × 851, claro, ES: $30 que pagó Julio, concepto «gasolina».",
+      "bytes": 45151,
+      "sha256": "676d64de1a483fb6d94e11dc2f2f3ae210e4a44e207cd00b40ef29ac480fa4e2"
+    },
+    {
+      "file": "expenses-393-light-en.png",
+      "shows": "Lista de gastos en EN: «gas» $30, «house rent» $150 y un gasto sin concepto de $12.75.",
+      "bytes": 40323,
+      "sha256": "ea0a901b990eb901835043e4ee537bea2ad35c29c38c2c38899d0b2d6780aa0a"
+    },
+    {
+      "file": "payments-393-light-es.png",
+      "shows": "Pagos de esos tres gastos en ES: total $192,75, $64,25 por persona y dos pagos.",
+      "bytes": 40627,
+      "sha256": "c781f600bbdb21fb52e012c9768b19312ddd492d49cf636166b7f37f1b0fb7d0"
+    },
+    {
+      "file": "summary-es.txt",
+      "shows": "Texto que copia «Copiar resumen» con esos tres gastos (ES): la lista de gastos con quién pagó, cuánto y su concepto (D-C11), sin concepto cuando nadie lo escribió.",
+      "bytes": 210,
+      "sha256": "f00bcb640d389b427d4a35b15bc0288b41e2e0fc9c591e0c64b60a91b60cb11c"
+    },
+    {
+      "file": "summary-en.txt",
+      "shows": "Texto que copia «Copy summary» con esos tres gastos (EN): la lista de gastos con quién pagó, cuánto y su concepto (D-C11), sin concepto cuando nadie lo escribió.",
+      "bytes": 183,
+      "sha256": "311e7726dfa0dd00cf25b92d0365ad36dba068ccb0ff77d6db6a6565d2ec3a5e"
+    }
+  ]
+}

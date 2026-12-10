@@ -72,8 +72,8 @@ describe('saved accounts', () => {
   it.each([
     ['not an object', null],
     ['an array', []],
-    ['another version', { ...toStored(trip, now), version: 2 }],
-    ['no date', { version: 1, accounts: trip }],
+    ['another version', { ...toStored(trip, now), version: 3 }],
+    ['no date', { version: 2, accounts: trip }],
     ['a date as text', { ...toStored(trip, now), changedAt: '2026-12-10' }],
     ['a date before 1970', { ...toStored(trip, now), changedAt: -1 }],
     ['an extra field', { ...toStored(trip, now), owner: 'Ana' }],
@@ -84,7 +84,7 @@ describe('saved accounts', () => {
   it.each<[string, (accounts: Record<string, unknown>) => void]>([
     ['an unknown field', (a) => (a.notes = 'x')],
     ['a missing field', (a) => delete a.tip],
-    ['an unknown currency', (a) => (a.currency = 'BTC')],
+    ['a currency, gone since the single $', (a) => (a.currency = 'MXN')],
     ['an unknown way of paying', (a) => (a.mode = 'cuotas')],
     [
       'repeated names',
@@ -160,17 +160,11 @@ describe('saved accounts', () => {
           expenses: [],
         }),
     ],
-    [
-      'amounts without a currency',
-      (a) => {
-        a.currency = null;
-      },
-    ],
   ])('discard accounts with %s', (_, change) => {
     expect(withAccounts(change)).toEqual({ kind: 'invalid' });
   });
 
-  it('take people without a currency while nothing has an amount', () => {
+  it('take people while nothing has an amount', () => {
     const started: Workspace = {
       ...emptyWorkspace,
       people: [
@@ -182,5 +176,84 @@ describe('saved accounts', () => {
     expect(isBlank(started)).toBe(false);
     expect(isBlank(emptyWorkspace)).toBe(true);
     expect(isBlank({ ...emptyWorkspace, mode: 'expenses' })).toBe(true);
+  });
+});
+
+describe('accounts saved with a currency (version 1, before the single $)', () => {
+  /** Saved as version 1 did: the currency next to the rest. */
+  const legacy = (
+    currency: string | null,
+    accounts: Workspace = trip,
+  ): unknown =>
+    roundTrip({
+      version: 1,
+      changedAt: now,
+      accounts: { ...accounts, currency },
+    });
+
+  it('keep the amounts of a currency with cents', () => {
+    for (const currency of ['MXN', 'PEN', 'USD', 'ARS', 'EUR']) {
+      expect(readStored(legacy(currency), now)).toEqual({
+        kind: 'ok',
+        accounts: trip,
+        changedAt: now,
+      });
+    }
+  });
+
+  it('turn whole pesos into cents', () => {
+    for (const currency of ['COP', 'CLP']) {
+      const read = readStored(legacy(currency), now);
+      expect(read.kind).toBe('ok');
+      if (read.kind !== 'ok') continue;
+      expect(read.accounts.expenses.map((expense) => expense.amount)).toEqual(
+        trip.expenses.map((expense) => expense.amount * 100),
+      );
+      expect(read.accounts.paid.expenses).toEqual([
+        { from: 'viaje-4', to: 'viaje-1', amount: 5_000_000 },
+      ]);
+      // What was typed stays as typed.
+      expect(read.accounts.bill).toEqual(trip.bill);
+      expect(read.accounts.tip).toEqual(trip.tip);
+    }
+  });
+
+  it('take people without a currency while nothing has an amount', () => {
+    const started: Workspace = {
+      ...emptyWorkspace,
+      people: [
+        { id: 'p1', name: 'Ana' },
+        { id: 'p2', name: 'Beto' },
+      ],
+    };
+    expect(readStored(legacy(null, started), now)).toEqual({
+      kind: 'ok',
+      accounts: started,
+      changedAt: now,
+    });
+  });
+
+  it.each([
+    ['amounts without a currency', legacy(null)],
+    ['an unknown currency', legacy('BTC')],
+    ['a currency that is not text', legacy(1 as unknown as string)],
+    [
+      'no currency at all',
+      roundTrip({ version: 1, changedAt: now, accounts: trip }),
+    ],
+  ])('discard %s', (_, value) => {
+    expect(readStored(value, now)).toEqual({ kind: 'invalid' });
+  });
+
+  it('are saved again as version 2, without the currency', () => {
+    const read = readStored(legacy('COP'), now);
+    if (read.kind !== 'ok') throw new Error('not read');
+    const saved = roundTrip(toStored(read.accounts, now)) as {
+      version: number;
+      accounts: Record<string, unknown>;
+    };
+    expect(saved.version).toBe(2);
+    expect(saved.accounts).not.toHaveProperty('currency');
+    expect(readStored(saved, now)).toEqual(read);
   });
 });

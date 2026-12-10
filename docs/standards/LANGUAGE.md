@@ -66,4 +66,4 @@ Si una palabra cambia mucho entre países, elegir la más neutra o reformular.
 ## Cuestiones abiertas
 
 * **Separador decimal.** Receta a medida escribe coma decimal en español. La región está dividida y la Ortografía de 2010 recomienda el punto. Se mantiene la coma hasta una decisión propia.
-  * **Excepción de Cuentas claras (D-C10, aprobada el 2026-12-09).** En una app de dinero, las cifras siguen la moneda elegida: punto decimal en MXN, PEN y USD; coma en ARS y EUR; sin centavos en COP y CLP. En inglés, siempre el formato inglés. No cambia Receta a medida ni las demás miniapps. [Ficha](../product-specs/cuentas-claras.md#formato-de-montos-y-lectura-d-c10).
+  * **Cuentas claras (D-C10, enmendada el 2026-12-10).** Una sola moneda con el signo `$`: en español, punto de miles y coma decimal («$1.234,50»), como el resto; en inglés, el formato inglés. La versión del 2026-12-09 hacía seguir el formato a siete monedas. No cambia Receta a medida ni las demás miniapps. [Ficha](../product-specs/cuentas-claras.md#formato-de-montos-y-lectura-d-c10).

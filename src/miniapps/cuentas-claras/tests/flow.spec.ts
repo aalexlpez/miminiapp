@@ -84,9 +84,9 @@ test('ES settles one bill by keyboard, marks payments and copies the summary', a
   await expectAccessible(page);
 
   await page.getByRole('button', { name: 'Siguiente' }).press('Enter');
-  await expect(title(page)).toHaveText('¿En qué moneda y cómo pagaron?');
+  await expect(title(page)).toHaveText('¿Cómo pagaron?');
   await expect(title(page)).toBeFocused();
-  await choose(page, 'radio', /COP/);
+  await expect(page.getByRole('radio')).toHaveCount(2);
   await expectOneScreen(page);
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Siguiente' }).press('Enter');
@@ -98,7 +98,9 @@ test('ES settles one bill by keyboard, marks payments and copies the summary', a
   await page.keyboard.press('Enter');
   await expect(amount).toHaveAttribute('aria-invalid', 'true');
   await expect(
-    page.getByText('Escribe el monto sin puntos ni comas: 1200.'),
+    page.getByText(
+      'Escribe los centavos con coma, sin separar miles: 1234,50.',
+    ),
   ).toBeVisible();
   await expectAccessible(page);
   await page.keyboard.press('ControlOrMeta+A');
@@ -112,7 +114,7 @@ test('ES settles one bill by keyboard, marks payments and copies the summary', a
   await page.keyboard.press('Enter');
 
   await expect(title(page)).toHaveText('Para quedar a mano');
-  await expect(payments(page)).toHaveText(['Marta le paga 30.000 COP a Ana']);
+  await expect(payments(page)).toHaveText(['Marta le paga $30.000 a Ana']);
   await expect(
     page.getByText(
       'Sin simplificar serían 4 pagos. Con este único pago quedan a mano.',
@@ -121,22 +123,22 @@ test('ES settles one bill by keyboard, marks payments and copies the summary', a
   await expectOneScreen(page);
   await expectAccessible(page);
   const mark = page.getByRole('button', {
-    name: 'Marcar como pagado: Marta le paga 30.000 COP a Ana',
+    name: 'Marcar como pagado: Marta le paga $30.000 a Ana',
   });
   await mark.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Listo, quedaron a mano.')).toBeVisible();
-  await expect(page.getByText('Marta le pagó 30.000 COP a Ana')).toBeVisible();
+  await expect(page.getByText('Marta le pagó $30.000 a Ana')).toBeVisible();
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Copiar resumen' }).press('Enter');
   await expect(page.getByText('Resumen copiado.')).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     [
       'Cuentas claras',
-      'Total: 90.000 COP (30.000 COP por persona)',
+      'Total: $90.000 ($30.000 por persona)',
       '',
       'Ya pagados:',
-      '- Marta le pagó 30.000 COP a Ana',
+      '- Marta le pagó $30.000 a Ana',
       '',
       'Listo, quedaron a mano.',
       '',
@@ -144,10 +146,11 @@ test('ES settles one bill by keyboard, marks payments and copies the summary', a
     ].join('\n'),
   );
 
-  // Going back keeps everything; the currency stays locked.
+  // Going back keeps everything, and the amounts show their sign.
   await page.getByRole('button', { name: 'Atrás', exact: true }).click();
+  await expect(page.locator('.cc-money__code').first()).toHaveText('$');
   await page.getByRole('button', { name: 'Atrás', exact: true }).click();
-  await expect(page.getByRole('radio', { name: /USD/ })).toBeDisabled();
+  await expect(page.getByRole('radio', { name: /Una cuenta/ })).toBeChecked();
 });
 
 test('EN shares several expenses by touch, edits one and adds a tip elsewhere', async ({
@@ -162,7 +165,6 @@ test('EN shares several expenses by touch, edits one and adds a tip elsewhere', 
     await page.getByRole('button', { name: 'Add', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Next' }).click();
-  await choose(page, 'radio', /USD/);
   await choose(page, 'radio', /Several expenses/);
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -182,7 +184,7 @@ test('EN shares several expenses by touch, edits one and adds a tip elsewhere', 
   await page.getByLabel(/^What for/).fill('Taxi');
   await page.getByRole('button', { name: 'Save expense' }).click();
   await expect(page.locator('.cc-live')).toHaveText(
-    'Total: 120.50 USD · 2 payments',
+    'Total: $120.50 · 2 payments',
   );
   await expectOneScreen(page);
   await expectAccessible(page);
@@ -191,9 +193,7 @@ test('EN shares several expenses by touch, edits one and adds a tip elsewhere', 
   await expect(title(page)).toHaveText('Edit expense');
   await page.getByRole('textbox', { name: 'Amount' }).fill('120');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.locator('.cc-live')).toHaveText(
-    'Total: 150 USD · 2 payments',
-  );
+  await expect(page.locator('.cc-live')).toHaveText('Total: $150 · 2 payments');
 
   await page.getByRole('button', { name: 'Remove Taxi' }).click();
   await expect(page.getByText('You removed Taxi.')).toBeVisible();
@@ -204,8 +204,8 @@ test('EN shares several expenses by touch, edits one and adds a tip elsewhere', 
 
   await page.getByRole('button', { name: 'See payments' }).click();
   await expect(payments(page)).toHaveText([
-    'Marta pays Ana 40 USD',
-    'Luis pays Ana 25 USD',
+    'Marta pays Ana $40',
+    'Luis pays Ana $25',
   ]);
   await expectOneScreen(page);
   await page.getByRole('button', { name: 'See details' }).click();
@@ -230,7 +230,7 @@ test('EN shares several expenses by touch, edits one and adds a tip elsewhere', 
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'See payments' }).click();
-  await expect(page.getByText('Includes a 15 USD tip.')).toBeVisible();
+  await expect(page.getByText('Includes a $15 tip.')).toBeVisible();
 });
 
 test('the example and the detail reflow at 320 px and with text at 200 %', async ({

@@ -2,6 +2,9 @@
  * Saved accounts (ADR-MMA-029, D-C1): what goes to the browser and the closed
  * schema that reads it back. Anything that does not match is discarded, never
  * repaired; accounts untouched for more than 30 days are not shown again.
+ * Version 1 also kept the currency chosen among seven (ficha v02); since the
+ * single `$` currency (v04) it is read once more and its amounts turned into
+ * cents.
  */
 import {
   cleanName,
@@ -9,18 +12,17 @@ import {
   hasAmounts,
   maxExpenses,
   maxPeople,
-  type Mode,
   type Payment,
   type Person,
   type SavedExpense,
   type TipSetting,
   type Workspace,
 } from './accounts';
-import { isCurrency } from './money';
+import { centsPerUnit, legacyUnits } from './money';
 import { tipRates } from './tip';
 
 export const storageKey = 'miminiapp.cuentas-claras.v1';
-export const storageVersion = 1;
+export const storageVersion = 2;
 export const maxAgeMilliseconds = 30 * 24 * 60 * 60 * 1000;
 
 const maxNameLength = 40;
@@ -46,11 +48,9 @@ export type ReadResult =
   | { readonly kind: 'expired' }
   | { readonly kind: 'invalid' };
 
-/** Nothing written yet: no people, no currency and no amounts. */
+/** Nothing written yet: no people and no amounts. */
 export function isBlank(space: Workspace): boolean {
-  return (
-    space.people.length === 0 && space.currency === null && !hasAmounts(space)
-  );
+  return space.people.length === 0 && !hasAmounts(space);
 }
 
 export function toStored(accounts: Workspace, changedAt: number): Stored {
@@ -176,13 +176,32 @@ function readPayments(
 
 /** The accounts as saved, or undefined if anything does not fit. */
 export function readAccounts(value: unknown): Workspace | undefined {
-  const keys = Object.keys(emptyWorkspace);
-  if (!isShape(value, keys)) return undefined;
+  return isShape(value, Object.keys(emptyWorkspace))
+    ? readFields(value, 1)
+    : undefined;
+}
+
+/**
+ * Accounts of version 1, with their currency: amounts of a currency without
+ * cents are multiplied into cents; with no currency there can be no amounts.
+ */
+export function readLegacyAccounts(value: unknown): Workspace | undefined {
+  if (!isShape(value, [...Object.keys(emptyWorkspace), 'currency']))
+    return undefined;
+  const { currency } = value;
+  if (currency === null) {
+    const accounts = readFields(value, 1);
+    return accounts && !hasAmounts(accounts) ? accounts : undefined;
+  }
+  if (typeof currency !== 'string' || !Object.hasOwn(legacyUnits, currency))
+    return undefined;
+  return readFields(value, centsPerUnit / (legacyUnits[currency] ?? 1));
+}
+
+function readFields(value: Shape, factor: number): Workspace | undefined {
   const people = readPeople(value.people);
   if (!people) return undefined;
   const known = new Set(people.map((person) => person.id));
-  const currency = value.currency;
-  if (currency !== null && !isCurrency(currency)) return undefined;
   const mode = value.mode;
   if (mode !== 'bill' && mode !== 'expenses') return undefined;
   const bill = readBill(value.bill, known);
@@ -193,22 +212,25 @@ export function readAccounts(value: unknown): Workspace | undefined {
   const billPaid = readPayments(value.paid.bill, known);
   const expensesPaid = readPayments(value.paid.expenses, known);
   if (!billPaid || !expensesPaid) return undefined;
-  const paid: Record<Mode, Payment[]> = {
-    bill: billPaid,
-    expenses: expensesPaid,
-  };
-  const accounts: Workspace = {
+  const scale = <T extends { readonly amount: number }>(item: T): T => ({
+    ...item,
+    amount: item.amount * factor,
+  });
+  if (
+    factor !== 1 &&
+    [...expenses, ...billPaid, ...expensesPaid].some(
+      (item) => !Number.isSafeInteger(item.amount * factor),
+    )
+  )
+    return undefined;
+  return {
     people,
-    currency,
     mode,
     bill,
     tip,
-    expenses,
-    paid,
+    expenses: expenses.map(scale),
+    paid: { bill: billPaid.map(scale), expenses: expensesPaid.map(scale) },
   };
-  // Amounts only make sense in a currency.
-  if (currency === null && hasAmounts(accounts)) return undefined;
-  return accounts;
 }
 
 /** Reads what the browser kept, already parsed from JSON. */
@@ -216,11 +238,14 @@ export function readStored(value: unknown, now: number): ReadResult {
   if (!isShape(value, ['version', 'changedAt', 'accounts']))
     return { kind: 'invalid' };
   const { version, changedAt } = value;
-  if (version !== storageVersion) return { kind: 'invalid' };
+  if (version !== storageVersion && version !== 1) return { kind: 'invalid' };
   if (typeof changedAt !== 'number' || !Number.isSafeInteger(changedAt))
     return { kind: 'invalid' };
   if (changedAt <= 0) return { kind: 'invalid' };
   if (now - changedAt > maxAgeMilliseconds) return { kind: 'expired' };
-  const accounts = readAccounts(value.accounts);
+  const accounts =
+    version === 1
+      ? readLegacyAccounts(value.accounts)
+      : readAccounts(value.accounts);
   return accounts ? { kind: 'ok', accounts, changedAt } : { kind: 'invalid' };
 }

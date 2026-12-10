@@ -1,15 +1,4 @@
-import type { Currency } from '../domain/money';
 import type { CuentasLabels } from './es';
-
-const currencyNames: Readonly<Record<Currency, string>> = {
-  MXN: 'Mexican peso',
-  COP: 'Colombian peso',
-  ARS: 'Argentine peso',
-  CLP: 'Chilean peso',
-  PEN: 'Peruvian sol',
-  USD: 'US dollar',
-  EUR: 'Euro',
-};
 
 export const labels: CuentasLabels = {
   wizard: {
@@ -21,14 +10,13 @@ export const labels: CuentasLabels = {
     cancel: 'Cancel',
     details: 'See details',
     backToPayments: 'Back to payments',
-    setupTitle: 'Which currency, and how did you pay?',
+    setupTitle: 'How did you pay?',
     detailTitle: 'Details',
     personOf: '{current} of {total}',
     amountOf: 'How much did {name} put in?',
     nextPerson: 'Enter moves to the next person.',
     live: 'Total: {total} · {payments}',
     exitExample: 'Leave the example',
-    lockedCurrency: 'To change the currency, empty both ways of paying.',
   },
   tip: {
     open: 'Add a tip',
@@ -93,9 +81,6 @@ export const labels: CuentasLabels = {
       'There is already someone called {name}. Add something to tell them apart, like “{name} G.”.',
     full: 'There is room for up to 15 people.',
   },
-  currencyLabel: 'Currency',
-  currencyHint: 'Choose it before writing amounts.',
-  currencyNames,
   modeLabel: 'How did you pay?',
   modes: {
     bill: 'One bill',
@@ -126,11 +111,9 @@ export const labels: CuentasLabels = {
   amountErrors: {
     empty: 'Write how much it cost.',
     number: 'Write an amount, for example {example}.',
-    separatorCents:
+    separator:
       'Write cents after {mark}, without thousands separators: {example}.',
-    separatorWhole: 'Write the amount without points or commas: {example}.',
-    decimalsCents: 'Use up to two decimals: {example}.',
-    decimalsWhole: 'This currency has no cents: {example}.',
+    decimals: 'Use up to two decimals: {example}.',
     range: 'Use up to {max} per amount.',
     zero: 'The amount has to be more than zero.',
   },
@@ -172,7 +155,6 @@ export const labels: CuentasLabels = {
   },
   waiting: 'Fix the marked amounts to see the payments.',
   needPeople: 'Add at least two people to see the payments.',
-  needCurrency: 'Choose the currency to write the amounts.',
   needBill: 'Write what each person put in to see the payments.',
   needExpenses: 'Save an expense to see the payments.',
   breakdownLine: 'Put in {put} · their share was {share}',
@@ -182,7 +164,6 @@ export const labels: CuentasLabels = {
   },
   units: {
     cents: 'cent',
-    whole: 'unit',
   },
   copy: 'Copy summary',
   copied: 'Summary copied.',
@@ -218,5 +199,8 @@ export const labels: CuentasLabels = {
     paid: 'Already paid:',
     done: "Done, you're all square.",
     tip: 'Includes a {amount} tip.',
+    expenses: 'Expenses:',
+    expense: '{payer} paid {amount}',
+    concept: ' · {concept}',
   },
 };

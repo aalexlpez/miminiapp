@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import type { Evaluation, Person } from '../domain/accounts';
-import { decimalsOf, formatMoney, type AmountLocale } from '../domain/money';
+import { formatMoney, type AmountLocale } from '../domain/money';
 import type { Transfer } from '../domain/split';
 import type { CuentasLabels } from '../i18n/es';
 import { fill, listNames } from '../summary';
@@ -56,7 +56,7 @@ export function Payments({
   onUnmark,
   detail,
 }: PaymentsProps) {
-  const money = (minor: number) => formatMoney(minor, result.currency, locale);
+  const money = (minor: number) => formatMoney(minor, locale);
   const name = new Map(people.map((person) => [person.id, person.name]));
   const pending = result.pending.transfers;
   const before = result.settlement.transfers;
@@ -194,7 +194,7 @@ export function Detail({
   locale,
   concepts,
 }: DetailProps) {
-  const money = (minor: number) => formatMoney(minor, result.currency, locale);
+  const money = (minor: number) => formatMoney(minor, locale);
   const name = new Map(people.map((person) => [person.id, person.name]));
   const names = (ids: readonly string[]) =>
     listNames(
@@ -206,8 +206,7 @@ export function Detail({
     (sum, value) => sum + value,
     0,
   );
-  const unit =
-    decimalsOf(result.currency) === 2 ? labels.units.cents : labels.units.whole;
+  const unit = labels.units.cents;
   const plural = (
     templates: { readonly one: string; readonly other: string },
     ids: readonly string[],

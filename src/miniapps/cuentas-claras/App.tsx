@@ -1,6 +1,6 @@
 /**
- * Cuentas claras · All Square (ficha v03). Four steps that each fit one
- * screen: who was there, currency and way of paying, amounts, and the fewest
+ * Cuentas claras · All Square (ficha v04). Four steps that each fit one
+ * screen: who was there, how they paid, amounts (in $), and the fewest
  * payments. The accounts are saved in this browser only when the person
  * writes something (ADR-MMA-029); the examples live in memory.
  */
@@ -46,21 +46,18 @@ import {
   type Workspace,
 } from './domain/accounts';
 import {
-  currencies,
-  decimalsOf,
+  centsPerUnit,
   editableAmount,
   formatAmount,
   formatMoney,
-  isCurrency,
   marksOf,
   maxUnits,
+  moneySign,
   parseAmount,
   sampleAmount,
-  unitOf,
   type AmountProblem,
-  type Currency,
 } from './domain/money';
-import type { Transfer } from './domain/split';
+import { countedExpenses, type Transfer } from './domain/split';
 import { isBlank } from './domain/stored';
 import { tipRates } from './domain/tip';
 import { exampleIds, exampleWorkspace, type ExampleId } from './examples';
@@ -117,12 +114,10 @@ const undoMilliseconds = 6_000;
 
 function amountError(
   problem: AmountProblem,
-  currency: Currency,
   locale: Locale,
   labels: CuentasLabels,
 ): string {
-  const example = sampleAmount(currency, locale);
-  const cents = decimalsOf(currency) === 2;
+  const example = sampleAmount(locale);
   const errors = labels.amountErrors;
   switch (problem) {
     case 'empty':
@@ -130,19 +125,15 @@ function amountError(
     case 'number':
       return fill(errors.number, { example });
     case 'separator':
-      return cents
-        ? fill(errors.separatorCents, {
-            mark: labels.marks[marksOf(currency, locale).decimal],
-            example,
-          })
-        : fill(errors.separatorWhole, { example });
-    case 'decimals':
-      return fill(cents ? errors.decimalsCents : errors.decimalsWhole, {
+      return fill(errors.separator, {
+        mark: labels.marks[marksOf(locale).decimal],
         example,
       });
+    case 'decimals':
+      return fill(errors.decimals, { example });
     case 'range':
       return fill(errors.range, {
-        max: formatAmount(maxUnits * unitOf(currency), currency, locale),
+        max: formatMoney(maxUnits * centsPerUnit, locale),
       });
   }
 }
@@ -165,8 +156,7 @@ const nextId = (prefix: string) =>
 function resumeStep(space: Workspace, locale: Locale): Step {
   if (evaluate(space, locale).kind === 'ready') return 'result';
   if (space.people.length < 2) return 'people';
-  if (space.currency === null) return 'setup';
-  return 'amounts';
+  return hasAmounts(space) ? 'amounts' : 'setup';
 }
 
 /**
@@ -255,17 +245,12 @@ export default function App({ locale, labels }: AppProps) {
     () => new Map(space.people.map((person) => [person.id, person.name])),
     [space.people],
   );
-  const currency = space.currency;
-  const money = (minor: number) =>
-    currency ? formatMoney(minor, currency, locale) : '';
+  const money = (minor: number) => formatMoney(minor, locale);
   const ready = result.kind === 'ready' ? result : undefined;
   // While an amount is being fixed, the total keeps the last valid figure
   // (state adjusted during render, as React recommends for derived values).
   if (ready !== undefined && stale !== ready) setStale(ready);
-  if (
-    (result.kind === 'need-people' || result.kind === 'need-currency') &&
-    stale !== undefined
-  ) {
+  if (result.kind === 'need-people' && stale !== undefined) {
     setStale(undefined);
   }
 
@@ -512,11 +497,11 @@ export default function App({ locale, labels }: AppProps) {
   function openExpense(expense: SavedExpense | undefined) {
     setDraftIssue(undefined);
     setDraftUnusual(false);
-    if (expense && currency) {
+    if (expense) {
       setDraft({
         editing: expense.id,
         concept: expense.concept,
-        amount: editableAmount(expense.amount, currency, locale),
+        amount: editableAmount(expense.amount, locale),
         payer: expense.payer,
         left: space.people
           .map((person) => person.id)
@@ -531,11 +516,10 @@ export default function App({ locale, labels }: AppProps) {
 
   function saveExpense(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!currency) return;
     const participants = space.people
       .map((person) => person.id)
       .filter((id) => !draft.left.includes(id));
-    const parsed = parseAmount(draft.amount, currency, locale);
+    const parsed = parseAmount(draft.amount, locale);
     if (!parsed.ok || parsed.minor === 0) {
       setDraftIssue('amount');
       return;
@@ -667,7 +651,6 @@ export default function App({ locale, labels }: AppProps) {
   if (recovery && recovering) {
     title = labels.storage.recoverTitle;
     const saved = evaluate(recovery.accounts, locale);
-    const savedCurrency = recovery.accounts.currency;
     body = (
       <>
         <ul
@@ -680,10 +663,10 @@ export default function App({ locale, labels }: AppProps) {
             </li>
           ))}
         </ul>
-        {saved.kind === 'ready' && savedCurrency ? (
+        {saved.kind === 'ready' ? (
           <p className="cc-note">
             {fill(labels.wizard.live, {
-              total: formatMoney(saved.total, savedCurrency, locale),
+              total: formatMoney(saved.total, locale),
               payments: paymentCount(labels, saved.pending.transfers.length),
             })}
           </p>
@@ -833,39 +816,10 @@ export default function App({ locale, labels }: AppProps) {
   } else if (view.step === 'setup') {
     title = labels.wizard.setupTitle;
     backButton = back('people');
-    const locked = currency !== null && hasAmounts(space);
     body = (
       <>
         <fieldset className="cc-field">
-          <legend>{labels.currencyLabel}</legend>
-          <div className="cc-currencies">
-            {currencies.map((code) => (
-              <label key={code}>
-                <input
-                  type="radio"
-                  name={`${ids}-currency`}
-                  value={code}
-                  checked={currency === code}
-                  disabled={locked && currency !== code}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    if (isCurrency(value))
-                      update((current) => ({ ...current, currency: value }));
-                  }}
-                />
-                <span className="cc-currencies__code">{code}</span>
-                <span className="cc-currencies__name">
-                  {labels.currencyNames[code]}
-                </span>
-              </label>
-            ))}
-          </div>
-          {locked ? (
-            <p className="cc-note">{labels.wizard.lockedCurrency}</p>
-          ) : null}
-        </fieldset>
-        <fieldset className="cc-field">
-          <legend>{labels.modeLabel}</legend>
+          <legend className="cc-visually-hidden">{labels.modeLabel}</legend>
           <div className="cc-modes">
             {(['bill', 'expenses'] as const satisfies readonly Mode[]).map(
               (mode) => (
@@ -890,16 +844,10 @@ export default function App({ locale, labels }: AppProps) {
     );
     actions = (
       <>
-        {currency === null ? (
-          <p className="cc-note">{labels.currencyHint}</p>
-        ) : null}
         <button
           type="button"
           className="cc-button cc-button--primary"
-          aria-disabled={currency === null}
-          onClick={() => {
-            if (currency !== null) toAmounts();
-          }}
+          onClick={toAmounts}
         >
           {labels.wizard.next}
         </button>
@@ -908,15 +856,14 @@ export default function App({ locale, labels }: AppProps) {
   } else if (
     view.step === 'amounts' &&
     view.sub === 'tip' &&
-    space.mode === 'bill' &&
-    currency
+    space.mode === 'bill'
   ) {
     const tip = space.tip;
     const payer = tip?.payer ?? space.people[0]?.id ?? '';
     const fixedText = tip?.kind === 'fixed' ? tip.amount : '';
     const fixedParsed =
       tip?.kind === 'fixed' && fixedText.trim() !== ''
-        ? parseAmount(fixedText, currency, locale)
+        ? parseAmount(fixedText, locale)
         : undefined;
     const base = ready
       ? ready.total - (ready.tip?.tip ?? 0)
@@ -985,7 +932,7 @@ export default function App({ locale, labels }: AppProps) {
                 }
               />
               <span className="cc-money__code" aria-hidden="true">
-                {currency}
+                {moneySign}
               </span>
               {plusButton(`${ids}-tip-amount`, () =>
                 setTip({ ...tip, amount: withPlus(fixedText) }),
@@ -993,7 +940,7 @@ export default function App({ locale, labels }: AppProps) {
             </div>
             {fixedParsed?.ok === false ? (
               <p className="cc-error" id={`${ids}-tip-error`}>
-                {amountError(fixedParsed.problem, currency, locale, labels)}
+                {amountError(fixedParsed.problem, locale, labels)}
               </p>
             ) : null}
           </div>
@@ -1032,7 +979,7 @@ export default function App({ locale, labels }: AppProps) {
         </button>
       </>
     );
-  } else if (view.step === 'amounts' && space.mode === 'bill' && currency) {
+  } else if (view.step === 'amounts' && space.mode === 'bill') {
     const person = space.people[Math.min(billIndex, space.people.length - 1)];
     const problem = person ? problems.get(person.id) : undefined;
     const shown = person && problem && billShown === person.id;
@@ -1093,7 +1040,7 @@ export default function App({ locale, labels }: AppProps) {
               onKeyDown={billEnter}
             />
             <span className="cc-money__code" aria-hidden="true">
-              {currency}
+              {moneySign}
             </span>
             {plusButton(`${ids}-put`, () =>
               update((current) => ({
@@ -1107,7 +1054,7 @@ export default function App({ locale, labels }: AppProps) {
           </div>
           {shown ? (
             <p className="cc-error" id={`${ids}-put-error`}>
-              {amountError(problem, currency, locale, labels)}
+              {amountError(problem, locale, labels)}
             </p>
           ) : looksOff ? (
             <p className="cc-warning" id={`${ids}-put-unusual`}>
@@ -1123,9 +1070,7 @@ export default function App({ locale, labels }: AppProps) {
           {space.people.map((member, index) => {
             const text = space.bill[member.id] ?? '';
             const parsed =
-              text.trim() === ''
-                ? undefined
-                : parseAmount(text, currency, locale);
+              text.trim() === '' ? undefined : parseAmount(text, locale);
             return (
               <li key={member.id}>
                 <button
@@ -1141,7 +1086,7 @@ export default function App({ locale, labels }: AppProps) {
                   <span>{member.name}</span>
                   <span className="cc-people-strip__amount">
                     {parsed?.ok
-                      ? formatAmount(parsed.minor, currency, locale)
+                      ? formatAmount(parsed.minor, locale)
                       : parsed
                         ? '!'
                         : '—'}
@@ -1183,13 +1128,13 @@ export default function App({ locale, labels }: AppProps) {
         </button>
       </>
     );
-  } else if (view.step === 'amounts' && view.sub === 'expense' && currency) {
+  } else if (view.step === 'amounts' && view.sub === 'expense') {
     const editing = draft.editing !== undefined;
     title = editing ? labels.editTitle : labels.newExpense;
     backButton = space.expenses.length > 0 ? back('amounts') : back('setup');
     const draftAmount =
       draft.amount.trim() !== ''
-        ? parseAmount(draft.amount, currency, locale)
+        ? parseAmount(draft.amount, locale)
         : undefined;
     const payer =
       space.people.find((person) => person.id === draft.payer)?.id ??
@@ -1231,7 +1176,7 @@ export default function App({ locale, labels }: AppProps) {
               }}
             />
             <span className="cc-money__code" aria-hidden="true">
-              {currency}
+              {moneySign}
             </span>
             {plusButton(`${ids}-amount`, () =>
               setDraft({ ...draft, amount: withPlus(draft.amount) }),
@@ -1240,7 +1185,7 @@ export default function App({ locale, labels }: AppProps) {
           {draftIssue === 'amount' ? (
             <p className="cc-error" id={`${ids}-amount-error`}>
               {draftAmount && !draftAmount.ok
-                ? amountError(draftAmount.problem, currency, locale, labels)
+                ? amountError(draftAmount.problem, locale, labels)
                 : draftAmount?.ok
                   ? labels.amountErrors.zero
                   : labels.amountErrors.empty}
@@ -1342,7 +1287,7 @@ export default function App({ locale, labels }: AppProps) {
         </button>
       </div>
     );
-  } else if (view.step === 'amounts' && currency) {
+  } else if (view.step === 'amounts') {
     title = labels.expensesTitle;
     backButton = back('setup');
     const full = space.expenses.length >= maxExpenses;
@@ -1474,7 +1419,27 @@ export default function App({ locale, labels }: AppProps) {
   } else if (ready) {
     title = labels.resultTitle;
     backButton = back('amounts');
-    const summary = summaryText(ready, space.people, labels, locale);
+    const summary = summaryText(
+      ready,
+      space.people,
+      labels,
+      locale,
+      space.mode === 'expenses'
+        ? countedExpenses(
+            space.people.map((person) => person.id),
+            space.expenses,
+          ).map((expense) => ({
+            payer: expense.payer,
+            amount: expense.amount,
+            concept:
+              expense.conceptKey && expense.conceptKey in labels.exampleConcepts
+                ? labels.exampleConcepts[
+                    expense.conceptKey as keyof CuentasLabels['exampleConcepts']
+                  ]
+                : expense.concept,
+          }))
+        : [],
+    );
     const failed = copyState === 'failed' || copyState === 'share-failed';
     const detail = (
       <button
@@ -1546,25 +1511,18 @@ export default function App({ locale, labels }: AppProps) {
     );
   } else {
     // A step that lost its data (for example, a person was removed).
-    const target: Step =
-      result.kind === 'need-people'
-        ? 'people'
-        : result.kind === 'need-currency'
-          ? 'setup'
-          : 'amounts';
+    const target: Step = result.kind === 'need-people' ? 'people' : 'amounts';
     title = labels.resultTitle;
     backButton = back(target);
     body = (
       <p className="cc-note">
         {result.kind === 'need-people'
           ? labels.needPeople
-          : result.kind === 'need-currency'
-            ? labels.needCurrency
-            : result.kind === 'invalid'
-              ? labels.waiting
-              : space.mode === 'bill'
-                ? labels.needBill
-                : labels.needExpenses}
+          : result.kind === 'invalid'
+            ? labels.waiting
+            : space.mode === 'bill'
+              ? labels.needBill
+              : labels.needExpenses}
       </p>
     );
     actions = (

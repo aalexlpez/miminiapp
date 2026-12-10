@@ -43,10 +43,9 @@ function typeAmounts(...amounts: string[]) {
   }
 }
 
-function toBill(names: string[], currency = /MXN/) {
+function toBill(names: string[]) {
   addPeople(...names);
   fireEvent.click(button(/^(Siguiente|Next)$/));
-  choose(currency);
   fireEvent.click(button(/^(Siguiente|Next)$/));
 }
 
@@ -104,7 +103,7 @@ describe('people', () => {
     addPeople('Ana G.');
     expect(screen.getByRole('textbox', { name: 'Nombre' })).toHaveValue('');
     fireEvent.click(button('Siguiente'));
-    expect(title()).toBe('¿En qué moneda y cómo pagaron?');
+    expect(title()).toBe('¿Cómo pagaron?');
   });
 
   it('undoes removing a person for six seconds and gives the focus back', () => {
@@ -131,36 +130,38 @@ describe('one bill', () => {
     expect(screen.getByLabelText(/¿Cuánto puso Ana\?/)).toHaveFocus();
     typeAmounts('400', '300', '200', '200', '100', '0');
     expect(title()).toBe('Para quedar a mano');
-    expect(screen.getByText('1,200 MXN')).toBeInTheDocument();
-    expect(screen.getByText('200 MXN por persona')).toBeInTheDocument();
+    expect(screen.getByText('$1.200')).toBeInTheDocument();
+    expect(screen.getByText('$200 por persona')).toBeInTheDocument();
     expect(payments()).toEqual([
-      'Fer le paga 200 MXN a Ana',
-      'Eli le paga 100 MXN a Beto',
+      'Fer le paga $200 a Ana',
+      'Eli le paga $100 a Beto',
     ]);
   });
 
   it('stays on an amount written wrong and says how to write it', () => {
     renderApp();
-    toBill(['Ana', 'Beto'], /COP/);
+    toBill(['Ana', 'Beto']);
     typeAmounts('1.200');
     expect(screen.getByLabelText(/¿Cuánto puso Ana\?/)).toHaveAttribute(
       'aria-invalid',
       'true',
     );
     expect(
-      screen.getByText('Escribe el monto sin puntos ni comas: 1200.'),
+      screen.getByText(
+        'Escribe los centavos con coma, sin separar miles: 1234,50.',
+      ),
     ).toBeInTheDocument();
     typeAmounts('1200', '0');
-    expect(payments()).toEqual(['Beto le paga 600 COP a Ana']);
+    expect(payments()).toEqual(['Beto le paga $600 a Ana']);
   });
 
   it('keeps the last valid total while an amount is being fixed', () => {
     renderApp();
     toBill(['Ana', 'Beto']);
     typeAmounts('100');
-    expect(live()).toBe('Total: 100 MXN · 1 pago');
-    fireEvent.change(document.activeElement!, { target: { value: '1,5' } });
-    expect(live()).toBe('Total: 100 MXN · corrige el monto marcado');
+    expect(live()).toBe('Total: $100 · 1 pago');
+    fireEvent.change(document.activeElement!, { target: { value: '1.5' } });
+    expect(live()).toBe('Total: $100 · corrige el monto marcado');
   });
 
   it('sums with + and offers a + button for keyboards without one', () => {
@@ -172,7 +173,7 @@ describe('one bill', () => {
     expect(field).toHaveValue('350+');
     expect(field).toHaveFocus();
     fireEvent.change(field, { target: { value: '350+120' } });
-    expect(live()).toBe('Total: 470 MXN · 1 pago');
+    expect(live()).toBe('Total: $470 · 1 pago');
   });
 
   it('says once that an amount looks off, without blocking', () => {
@@ -183,7 +184,7 @@ describe('one bill', () => {
       screen.getByText('Ese monto se ve raro. ¿Lo revisas?'),
     ).toBeInTheDocument();
     expect(title()).toBe('¿Cuánto puso cada quien?');
-    expect(live()).toBe('Total: 30,300 MXN · 2 pagos');
+    expect(live()).toBe('Total: $30.300 · 2 pagos');
     typeAmounts('30000');
     expect(title()).toBe('Para quedar a mano');
   });
@@ -196,13 +197,13 @@ describe('one bill', () => {
     expect(title()).toBe('Propina');
     choose('10 %');
     choose('Carla');
-    expect(live()).toBe('Total: 110 MXN · 2 pagos');
+    expect(live()).toBe('Total: $110 · 2 pagos');
     fireEvent.click(button('Listo'));
     expect(
-      button('Propina: 10 MXN · la puso Carla · Cambiar'),
+      button('Propina: $10 · la puso Carla · Cambiar'),
     ).toBeInTheDocument();
     fireEvent.click(button('Ver pagos'));
-    expect(screen.getByText('Incluye 10 MXN de propina.')).toBeInTheDocument();
+    expect(screen.getByText('Incluye $10 de propina.')).toBeInTheDocument();
     fireEvent.click(button('Ver detalle'));
     expect(
       screen.getByText(
@@ -214,19 +215,25 @@ describe('one bill', () => {
     ).toBeInTheDocument();
   });
 
-  it('locks the currency once there are amounts and keeps both ways', () => {
+  it('asks only how they paid, in $, and keeps both ways', () => {
     renderApp();
     toBill(['Ana', 'Beto']);
     typeAmounts('100');
     fireEvent.click(button('Atrás'));
-    expect(screen.getByRole('radio', { name: /COP/ })).toBeDisabled();
+    expect(title()).toBe('¿Cómo pagaron?');
     expect(
-      screen.getByText('Para cambiar la moneda, vacía las dos cuentas.'),
-    ).toBeInTheDocument();
+      screen
+        .getAllByRole('radio')
+        .map((radio) => radio.closest('label')?.textContent),
+    ).toEqual([
+      expect.stringMatching(/^Una cuenta/),
+      expect.stringMatching(/^Varios gastos/),
+    ]);
+    expect(screen.queryByText(/moneda/i)).not.toBeInTheDocument();
     choose(/Varios gastos/);
     choose(/Una cuenta/);
     fireEvent.click(button('Siguiente'));
-    expect(live()).toBe('Total: 100 MXN · 1 pago');
+    expect(live()).toBe('Total: $100 · 1 pago');
   });
 });
 
@@ -235,13 +242,11 @@ describe('payments already made', () => {
     renderApp();
     toBill(['Ana', 'Beto', 'Carla', 'Dani', 'Eli', 'Fer']);
     typeAmounts('400', '300', '200', '200', '100', '0');
-    fireEvent.click(button('Marcar como pagado: Fer le paga 200 MXN a Ana'));
-    expect(payments()).toEqual(['Eli le paga 100 MXN a Beto']);
-    expect(screen.getByText('Fer le pagó 200 MXN a Ana')).toBeInTheDocument();
-    expect(
-      button('Marcar como pagado: Eli le paga 100 MXN a Beto'),
-    ).toHaveFocus();
-    fireEvent.click(button('Marcar como pagado: Eli le paga 100 MXN a Beto'));
+    fireEvent.click(button('Marcar como pagado: Fer le paga $200 a Ana'));
+    expect(payments()).toEqual(['Eli le paga $100 a Beto']);
+    expect(screen.getByText('Fer le pagó $200 a Ana')).toBeInTheDocument();
+    expect(button('Marcar como pagado: Eli le paga $100 a Beto')).toHaveFocus();
+    fireEvent.click(button('Marcar como pagado: Eli le paga $100 a Beto'));
     expect(screen.getByText('Listo, quedaron a mano.')).toBeInTheDocument();
     await act(async () => {
       fireEvent.click(button('Copiar resumen'));
@@ -249,11 +254,11 @@ describe('payments already made', () => {
     expect(clipboard[0]).toBe(
       [
         'Cuentas claras',
-        'Total: 1,200 MXN (200 MXN por persona)',
+        'Total: $1.200 ($200 por persona)',
         '',
         'Ya pagados:',
-        '- Fer le pagó 200 MXN a Ana',
-        '- Eli le pagó 100 MXN a Beto',
+        '- Fer le pagó $200 a Ana',
+        '- Eli le pagó $100 a Beto',
         '',
         'Listo, quedaron a mano.',
         '',
@@ -261,12 +266,10 @@ describe('payments already made', () => {
       ].join('\n'),
     );
     expect(screen.getByText('Resumen copiado.')).toBeInTheDocument();
-    fireEvent.click(button('Desmarcar: Fer le pagó 200 MXN a Ana'));
-    expect(payments()).toEqual(['Fer le paga 200 MXN a Ana']);
+    fireEvent.click(button('Desmarcar: Fer le pagó $200 a Ana'));
+    expect(payments()).toEqual(['Fer le paga $200 a Ana']);
     fireEvent.click(button('Ver detalle'));
-    expect(
-      screen.getByText(/Pagó 100 MXN · recibió 0 MXN/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Pagó \$100 · recibió \$0/)).toBeInTheDocument();
   });
 
   it('show the summary to select by hand when copying fails', async () => {
@@ -287,11 +290,11 @@ describe('payments already made', () => {
     ).toHaveValue(
       [
         'Cuentas claras',
-        'Total: 1,200 MXN (200 MXN por persona)',
+        'Total: $1.200 ($200 por persona)',
         '',
         'Pagos:',
-        '- Fer le paga 200 MXN a Ana',
-        '- Eli le paga 100 MXN a Beto',
+        '- Fer le paga $200 a Ana',
+        '- Eli le paga $100 a Beto',
         '',
         'Ya están a mano: Carla y Dani',
       ].join('\n'),
@@ -303,7 +306,6 @@ describe('several expenses', () => {
   function toExpenses() {
     addPeople('Ana', 'Luis', 'Marta');
     fireEvent.click(button('Siguiente'));
-    choose(/USD/);
     choose(/Varios gastos/);
     fireEvent.click(button('Siguiente'));
   }
@@ -340,7 +342,7 @@ describe('several expenses', () => {
     fireEvent.click(within(who).getByRole('checkbox', { name: 'Luis' }));
     saveExpense('90', 'Ana', 'Cine');
     expect(title()).toBe('Gastos');
-    expect(live()).toBe('Total: 90 USD · 1 pago');
+    expect(live()).toBe('Total: $90 · 1 pago');
   });
 
   it('edits an expense and suggests the last payer for the next one', () => {
@@ -350,8 +352,8 @@ describe('several expenses', () => {
     fireEvent.click(button(/Editar:\s*Cine/));
     expect(title()).toBe('Editar gasto');
     expect(screen.getByLabelText('Monto')).toHaveValue('90');
-    saveExpense('120.5');
-    expect(screen.getByText('120.50 USD')).toBeInTheDocument();
+    saveExpense('120,5');
+    expect(screen.getByText('$120,50')).toBeInTheDocument();
     fireEvent.click(button('Agregar gasto'));
     expect(
       within(screen.getByRole('group', { name: '¿Quién pagó?' })).getByRole(
@@ -386,7 +388,7 @@ describe('several expenses', () => {
         'Sin participantes: no cuenta hasta que se lo asignes a alguien.',
       ),
     ).toBeInTheDocument();
-    expect(live()).toBe('Total: 90 USD · 1 pago');
+    expect(live()).toBe('Total: $90 · 1 pago');
   });
 });
 
@@ -399,9 +401,9 @@ describe('the example', () => {
     expect(payments()).toHaveLength(2);
     fireEvent.click(button('El viaje'));
     expect(payments()).toEqual([
-      'Pablo le paga 1,100 MXN a Ana',
-      'Marta le paga 200 MXN a Ana',
-      'Marta le paga 100 MXN a Luis',
+      'Pablo le paga $1.100 a Ana',
+      'Marta le paga $200 a Ana',
+      'Marta le paga $100 a Luis',
     ]);
     expect(
       screen.getByText(
@@ -415,11 +417,67 @@ describe('the example', () => {
   });
 });
 
+describe('the summary of several expenses (D-C11)', () => {
+  it('lists who paid what, and for what, before the payments', async () => {
+    renderApp();
+    fireEvent.click(button('Ver un ejemplo'));
+    fireEvent.click(button('El viaje'));
+    await act(async () => {
+      fireEvent.click(button('Copiar resumen'));
+    });
+    expect(clipboard[0]).toBe(
+      [
+        'Cuentas claras',
+        'Total: $4.400 ($1.100 por persona)',
+        '',
+        'Gastos:',
+        '- Ana pagó $2.400 · Hospedaje',
+        '- Luis pagó $1.200 · Gasolina',
+        '- Marta pagó $800 · Súper',
+        '',
+        'Pagos:',
+        '- Pablo le paga $1.100 a Ana',
+        '- Marta le paga $200 a Ana',
+        '- Marta le paga $100 a Luis',
+      ].join('\n'),
+    );
+  });
+
+  it('leaves out the concept nobody wrote', async () => {
+    renderApp('en');
+    addPeople('Ana', 'Luis');
+    fireEvent.click(button('Next'));
+    choose(/Several expenses/);
+    fireEvent.click(button('Next'));
+    fireEvent.change(screen.getByLabelText('Amount'), {
+      target: { value: '30' },
+    });
+    fireEvent.change(screen.getByLabelText(/What for/), {
+      target: { value: 'gas' },
+    });
+    fireEvent.click(button('Save expense'));
+    fireEvent.click(button('Add expense'));
+    fireEvent.change(screen.getByLabelText('Amount'), {
+      target: { value: '150.5' },
+    });
+    fireEvent.click(button('Save expense'));
+    fireEvent.click(button('See payments'));
+    await act(async () => {
+      fireEvent.click(button('Copy summary'));
+    });
+    expect(clipboard[0]).toContain(
+      ['Expenses:', '- Ana paid $30 · gas', '- Ana paid $150.50', ''].join(
+        '\n',
+      ),
+    );
+  });
+});
+
 describe('in English', () => {
   it('walks the bill with English amounts and payments', () => {
     renderApp('en');
     expect(title()).toBe('Who was there?');
-    toBill(['Ana', 'Beto'], /EUR/);
+    toBill(['Ana', 'Beto']);
     typeAmounts('1,5');
     expect(
       screen.getByText(
@@ -427,8 +485,8 @@ describe('in English', () => {
       ),
     ).toBeInTheDocument();
     typeAmounts('1234.50', '0');
-    expect(payments()).toEqual(['Beto pays Ana 617.25 EUR']);
-    fireEvent.click(button('Mark as paid: Beto pays Ana 617.25 EUR'));
+    expect(payments()).toEqual(['Beto pays Ana $617.25']);
+    fireEvent.click(button('Mark as paid: Beto pays Ana $617.25'));
     expect(screen.getByText("Done, you're all square.")).toBeInTheDocument();
   });
 });
@@ -441,7 +499,6 @@ describe('saved accounts', () => {
     const first = renderApp();
     addPeople('Ana', 'Beto');
     fireEvent.click(button('Siguiente'));
-    choose(/MXN/);
     fireEvent.click(button('Siguiente'));
     typeAmounts('100', '0');
     first.unmount();
@@ -452,9 +509,10 @@ describe('saved accounts', () => {
     expect(localStorage.length).toBe(0);
     addPeople('Ana');
     expect(saved()).toMatchObject({
-      version: 1,
+      version: 2,
       accounts: { people: [{ name: 'Ana' }] },
     });
+    expect(saved().accounts).not.toHaveProperty('currency');
     expect(Object.keys(localStorage)).toEqual([key]);
     expect(
       screen.getByText(/Se guardan solo en este navegador\./),
@@ -465,10 +523,10 @@ describe('saved accounts', () => {
     saveTwo();
     renderApp();
     expect(title()).toBe('Tienes unas cuentas guardadas');
-    expect(screen.getByText('Total: 100 MXN · 1 pago')).toBeInTheDocument();
+    expect(screen.getByText('Total: $100 · 1 pago')).toBeInTheDocument();
     fireEvent.click(button('Seguir con estas cuentas'));
     expect(title()).toBe('Para quedar a mano');
-    expect(payments()).toEqual(['Beto le paga 50 MXN a Ana']);
+    expect(payments()).toEqual(['Beto le paga $50 a Ana']);
   });
 
   it('reopen at once in the other language of the app', () => {
@@ -479,7 +537,7 @@ describe('saved accounts', () => {
     });
     renderApp('en');
     expect(title()).toBe('To get square');
-    expect(payments()).toEqual(['Beto pays Ana 50 MXN']);
+    expect(payments()).toEqual(['Beto pays Ana $50']);
   });
 
   it('start new ones with six seconds to undo, then leave the browser', () => {
@@ -515,6 +573,41 @@ describe('saved accounts', () => {
     expect(saved()).toMatchObject({
       accounts: { people: [{ name: 'Eva' }] },
     });
+  });
+
+  it('saved with a currency before the single $ are read in $', () => {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        version: 1,
+        changedAt: Date.now(),
+        accounts: {
+          people: [
+            { id: 'p1', name: 'Ana' },
+            { id: 'p2', name: 'Beto' },
+          ],
+          currency: 'COP',
+          mode: 'expenses',
+          bill: {},
+          tip: null,
+          expenses: [
+            {
+              id: 'g1',
+              payer: 'p1',
+              amount: 30_000,
+              participants: ['p1', 'p2'],
+              concept: 'Taxi',
+            },
+          ],
+          paid: { bill: [], expenses: [] },
+        },
+      }),
+    );
+    renderApp();
+    expect(title()).toBe('Tienes unas cuentas guardadas');
+    expect(screen.getByText('Total: $30.000 · 1 pago')).toBeInTheDocument();
+    fireEvent.click(button('Seguir con estas cuentas'));
+    expect(payments()).toEqual(['Beto le paga $15.000 a Ana']);
   });
 
   it('that cannot be read are discarded with a warning', () => {
@@ -556,7 +649,7 @@ describe('saved accounts', () => {
       ),
     ).toBeInTheDocument();
     fireEvent.click(button('Siguiente'));
-    expect(title()).toBe('¿En qué moneda y cómo pagaron?');
+    expect(title()).toBe('¿Cómo pagaron?');
     setItem.mockRestore();
   });
 
@@ -572,9 +665,7 @@ describe('saved accounts', () => {
     expect(window.location.search).toBe('');
     expect(title()).toBe('Para quedar a mano');
     expect(payments()).toHaveLength(3);
-    fireEvent.click(
-      button('Marcar como pagado: Pablo le paga 1,100 MXN a Ana'),
-    );
+    fireEvent.click(button('Marcar como pagado: Pablo le paga $1.100 a Ana'));
     expect(localStorage.getItem(key)).toBe(before);
     fireEvent.click(button('Salir del ejemplo'));
     expect(title()).toBe('Tienes unas cuentas guardadas');
@@ -635,11 +726,11 @@ describe('sharing', () => {
       {
         text: [
           'Cuentas claras',
-          'Total: 1,200 MXN (200 MXN por persona)',
+          'Total: $1.200 ($200 por persona)',
           '',
           'Pagos:',
-          '- Fer le paga 200 MXN a Ana',
-          '- Eli le paga 100 MXN a Beto',
+          '- Fer le paga $200 a Ana',
+          '- Eli le paga $100 a Beto',
           '',
           'Ya están a mano: Carla y Dani',
         ].join('\n'),
