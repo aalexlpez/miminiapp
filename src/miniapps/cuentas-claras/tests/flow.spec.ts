@@ -43,10 +43,12 @@ async function expectOneScreen(page: Page) {
 }
 
 async function expectAccessible(page: Page) {
-  // Contrast is measured once the step has finished fading in.
+  // Contrast is measured once the step has finished fading in; the icon in
+  // the heading loops on its own and is outside what axe checks here.
   await page.waitForFunction(() =>
     document
-      .getAnimations()
+      .querySelector('.cc-app')!
+      .getAnimations({ subtree: true })
       .every((animation) => animation.playState !== 'running'),
   );
   const results = await new AxeBuilder({ page })
