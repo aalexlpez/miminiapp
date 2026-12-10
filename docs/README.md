@@ -46,6 +46,7 @@ La raíz de `docs/` contiene este mapa, [BOOTSTRAP.md](BOOTSTRAP.md), [PLANS.md]
 | FE-01 | [Ejecución única del estándar/skills y piloto frontend](reports/fe01/execution.md), con [referencia I1 reproducible](reports/fe01/i1-baseline.json) |
 | PS-01 | [Preparación y pruebas del selector](reports/ps01/verification.md) |
 | PS-02 | [Integración selectiva y regresión bajo pruebas](reports/ps02/verification.md) |
+| LG-01 | [Borradores aprobados de las páginas legales](reports/lg01/borradores.md) y [verificación y regresión](reports/lg01/verification.md) |
 
 ## Mantener el orden
 

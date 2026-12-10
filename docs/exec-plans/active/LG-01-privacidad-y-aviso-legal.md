@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `En curso`.
+* **Estado:** `Verificado`.
 * **ID del plan:** LG-01. Identificador por reservar al integrar en `staging`, según H-009.
 * **Rama de trabajo estable:** `feature/lg01-privacidad-legal`, creada desde `staging` en `9f212db` el 2026-12-10. Única para todas las iteraciones.
-* **Iteración actual:** I2 — rutas, diccionarios y plantilla.
+* **Iteración actual:** ninguna; I1–I5 terminadas. Espera la revisión del propietario, la PR a `staging` cuando la indique y la aceptación.
 * **Responsable de aprobación, autorización, aceptación y cancelación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Único a la vez para este plan, según H-009.
 * **Creado:** 2026-12-10.
@@ -199,7 +199,11 @@ Se revisan la privacidad (inventario y ausencia de peticiones externas), la acce
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Propuesta documental | 2026-12-10 | 2026-12-10 | Plan, propuesta de enmienda, ADR-MMA-030, nota en ADR-MMA-012, borradores y PEND-017 (`37995fe`). Aprobación registrada. | I2. |
+| I1 · Propuesta documental | 2026-12-10 | 2026-12-10 | Plan, propuesta de enmienda, ADR-MMA-030, nota en ADR-MMA-012, borradores y PEND-017 (`37995fe`). Aprobación registrada (`e7219d9`). | I2. |
+| I2 · Rutas, diccionarios y plantilla | 2026-12-10 | 2026-12-10 | `institutionalPages` y `equivalentPath` en `src/lib/locales.ts`; `src/i18n/legal/`; marcado ligero sin HTML crudo (`src/lib/rich-text.ts`); `src/pages/[locale]/[page].astro`, `LegalPage.astro` y estilos; SECURITY, guía y ficha actualizadas (`ab6a595`). | I3. |
+| I3 · Contenido, pie e inventario | 2026-12-10 | 2026-12-10 | Textos aprobados, enlaces del pie en todas las páginas y `tests/unit/privacy-inventory.test.ts` (`ab6a595`). El enlace dentro de Plan B no se hizo: cambiaría su ficha aprobada. | I4. |
+| I4 · Pruebas y revisión visual | 2026-12-10 | 2026-12-10 | `tests/e2e/legal.spec.ts`, accesibilidad local y remota, español neutro y pie (`abba8d6`). Capturas entregadas al propietario. | I5. |
+| I5 · Regresión y análisis final | 2026-12-10 | 2026-12-10 | [Informe](../../reports/lg01/verification.md): `npm run verify` con 954 unitarias, 112 de componentes, 385 E2E (25 omitidas), integración, publicación y promoción; esta última repetida con `ASTRO_TELEMETRY_DISABLED=1`, como en CI. | Revisión del propietario, PR a `staging` cuando la indique y aceptación. Producción bloqueada por PEND-017. |
 
 ## Historial de estado
 
@@ -207,3 +211,4 @@ Se revisan la privacidad (inventario y ausencia de peticiones externas), la acce
 | --- | --- | --- | --- |
 | 2026-12-10 | `Borrador` | Claude Code | Creación del plan a petición del propietario («Vale, vamos a crear esta mejora»), con D1–D4. Sin aprobación ni autorización. |
 | 2026-12-10 | `Aprobado` → `Autorizado` → `En curso` | Propietario de MiMiniApp | «Apruebo y autorizo todo»: aprueba la enmienda PROD-15/PRIV-01, ADR-MMA-030 y los textos, y autoriza I2–I5. Claude Code inicia I2. |
+| 2026-12-10 | `Verificado` | Claude Code | I1–I5 terminadas en `feature/lg01-privacidad-legal`; evidencia en el [informe](../../reports/lg01/verification.md). Falta la aceptación del propietario. |
