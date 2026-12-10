@@ -124,3 +124,13 @@ Registrado el 2026-12-10 durante [CC-01](completed/CC-01-cuentas-claras.md), a p
 * **Diagnóstico probable, sin confirmar:** la prueba cuenta `document.getAnimations()` justo después de la carga. En el caso «initialization», o en el «blocked» si la política de seguridad llega tarde, alguna animación CSS de la portada puede arrancar antes de que la página quede en su estado sin movimiento, y el recuento depende del momento en que mide la prueba.
 * **Propuesta:** reproducirla con repeticiones y la CPU ralentizada, midiendo cada fotograma como en PEND-012, y decidir si es un defecto de la portada (animaciones que arrancan sin `motion-ready`) o solo de la prueba (esperar a un estado estable). Toca la plataforma, fuera de CC-01. Requiere la autorización del propietario.
 * **Estado:** pendiente.
+
+## PEND-016 — Montos limitados y otro gasto en Cuentas claras
+
+Registrado el 2026-12-10, tras la aceptación de [CC-01](completed/CC-01-cuentas-claras.md), al probar el propietario `staging`.
+
+* **Qué pasó:** el botón «+» junto al monto añadía un «+» al campo (servía para sumar, como en `350+120`) y, al guardar sin el segundo número, salía «Escribe un monto, por ejemplo 1234,50.». El propietario entendió que no se podían agregar varios gastos; sí se podía, pero «Agregar gasto», con borde y junto a «Ver pagos», pasaba desapercibido. Además, el campo de monto admitía cualquier texto y solo lo validaba al guardar: «Necesito campos que estén limitados a lo que debería escribirse».
+* **Decisión:** el propietario aprueba las tres propuestas recomendadas: quitar el botón «+» y las sumas; limitar el campo a dígitos y una marca decimal con hasta dos decimales; y «+ Agregar otro gasto» con el aviso «Gasto guardado.» y el foco en ese botón. [Ficha v05](../product-specs/cuentas-claras.md).
+* **Plan:** corrección sin ExecPlan, localizada en `src/miniapps/cuentas-claras/`, reversible y verificable en un ciclo corto, como PEND-012 y PEND-013. Rama `fix/cc-montos`, aprobada por el propietario; PR a `staging`, que se fusiona cuando el propietario lo indica.
+* **Estado:** en curso.
+
