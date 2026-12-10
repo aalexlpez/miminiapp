@@ -84,7 +84,7 @@ La política de pruebas local y los límites de seguridad aprobados, junto con l
 * Plan B seleccionada como primera miniapp; la cantidad de lanzamiento sigue pendiente. No altera la aceptación del catálogo inicialmente vacío de I-02.
 * Resolver licencia y titularidad antes de presentar el producto como software con licencia abierta.
 * Confirmar marca, redes y dominio; compra y DNS requieren instrucción expresa.
-* Decidir si habrá analítica, qué datos trataría y sus implicaciones de privacidad; no activar trackers por defecto.
+* Decidir si habrá analítica, qué datos trataría y sus implicaciones de privacidad; no activar trackers por defecto. La [propuesta PRIV-01](#propuesta-de-enmienda--privacidad-y-páginas-legales-lg-01) (LG-01, pendiente de aprobación) acotaría esa decisión.
 * Verificación local de versiones, pruebas y Chromium completada para I-01; aceptada expresamente por el propietario el 2026-11-05. Se mantiene el seguimiento de once incidencias moderadas de desarrollo en PEND-007. CI/CD y ampliación a otros motores pertenecen a sus iteraciones posteriores.
 * Provisionar accesos Cloudflare/GitHub con mínimo privilegio cuando se autorice infraestructura.
 * Skills aplazadas al final, como [tarea pendiente](../exec-plans/tech-debt-tracker.md); no son requisito para esta preparación documental.
@@ -135,6 +135,20 @@ El 2026-12-04, a partir de la [investigación de webs útiles](../references/inv
 ## Nueva miniapp · Cuentas claras
 
 El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pide una rama desde `staging`. La [ficha funcional](cuentas-claras.md) y el [ExecPlan CC-01](../exec-plans/completed/CC-01-cuentas-claras.md) quedan en `Borrador` para revisión. El 2026-12-09 el propietario asigna el plan a Claude Code, que revisa ambos documentos contra `staging` y prepara la ficha v02, la propuesta ADR-MMA-029 y el plan reescrito. Ese mismo día el propietario los aprueba con «Vale, aprobado, continua», incluido el formato de montos D-C10, y autoriza I1. El 2026-12-10 aprueba el prototipo de I1 con un asistente por pasos («Apruebo»); la ficha pasa a v03 y el plan continúa con I2. Ese mismo día aprueba con «Aprobado» el alta en el catálogo de `staging` (Q8); I2 a I5 terminan el 2026-12-10 y, cuando el propietario lo indica, la [PR #49](https://github.com/aalexlpez/miminiapp/pull/49) se integra en `staging`. Tras revisarlo, el propietario pide una sola moneda con el signo `$` y el concepto de cada gasto en el resumen; la ficha pasa a v04 y el plan sigue con I6, que se integra en `staging` con la [PR #72](https://github.com/aalexlpez/miminiapp/pull/72) cuando el propietario lo indica. Tras revisarlo en `staging`, el propietario acepta CC-01 el 2026-12-10 («acepto»). Producción no está autorizada.
+
+## Propuesta de enmienda · Privacidad y páginas legales (LG-01)
+
+**Estado:** `Propuesta`, pendiente de aprobación del propietario. Hasta entonces no forma parte del alcance aprobado ni modifica las tablas anteriores.
+**Preparada por:** Claude Code el 2026-12-10, a petición del propietario («Vale, vamos a crear esta mejora»), tras una auditoría de legalidad. Plan: [LG-01](../exec-plans/active/LG-01-privacidad-y-aviso-legal.md). Textos: [borradores](../reports/lg01/borradores.md).
+
+El propietario no quiere presentar la web como “no almacenamos datos”, porque más adelante quiere medir el uso con un servicio como Umami. La propuesta separa una promesa permanente sobre el contenido de las herramientas de una descripción fechada de lo que procesa el sitio.
+
+| ID | Requisito propuesto |
+| --- | --- |
+| PROD-15 | Páginas institucionales en español y en inglés: **Privacidad**, **Aviso legal y términos de uso** y **Créditos y licencias**, enlazadas desde el pie de todas las páginas. Ninguna exige aceptar nada ni muestra banners o ventanas emergentes. Los datos del titular se completan antes de publicar en producción. |
+| PRIV-01 | **Principio de privacidad.** (1) Lo que la persona escribe, elige o sube en una herramienta se procesa en su navegador y no sale del dispositivo, salvo por una acción explícita suya (exportar, compartir, abrir un servicio externo). (2) Cualquier medición futura del uso no usará cookies ni almacenamiento del dispositivo, nunca incluirá contenido de las herramientas y se anunciará en la página de Privacidad, con proveedor y datos procesados, antes de activarse; el proveedor sigue pendiente de ADR-MMA-012. (3) Los textos públicos describen lo que se procesa de verdad, incluido el alojamiento, y no prometen “cero datos”. (4) La tabla de almacenamiento del navegador publicada coincide con el código. |
+
+Si se aprueba, también se actualizan: el párrafo del MVP (añade las páginas institucionales), la cuestión pendiente sobre analítica (queda acotada por PRIV-01) y el historial de aprobación.
 
 ## Estado de las decisiones
 

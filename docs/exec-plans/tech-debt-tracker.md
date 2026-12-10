@@ -139,3 +139,18 @@ Registrado el 2026-12-10, tras la aceptación de [CC-01](completed/CC-01-cuentas
 * **Pruebas:** unitarias de la limpieza del campo (18 casos), de las sumas guardadas y de la lectura sin sumas; componentes del campo sin «+», del aviso y del foco; E2E ES/EN que escriben «ab+60.000» con el teclado y obtienen «60000». Capturas locales a 393 × 851, en claro y oscuro, sin errores de consola. `npm run verify` en verde en `e69fa9f`: 939 unitarias, 112 de componentes y 359 E2E (25 omitidas), integración, publicación selectiva y promoción; `astro check`, lint y formato sin errores, avisos ni sugerencias.
 * **Estado:** corregido en `fix/cc-montos`; pendiente de que el propietario indique la fusión en `staging` y lo revise.
 
+
+## PEND-017 — Datos del titular y revisión legal de LG-01
+
+Registrado el 2026-12-10 al preparar [LG-01](active/LG-01-privacidad-y-aviso-legal.md). El propietario elige construir las páginas con marcadores («Marcadores pendientes») y crear un correo dedicado («Crearé uno dedicado»).
+
+* **Qué falta:**
+  - nombre o razón social, NIF y domicilio del titular, que pide el art. 10 de la LSSI-CE, y el correo de contacto. Aparecen como `[PENDIENTE: …]` en las páginas de Privacidad y Aviso legal;
+  - la fecha de publicación de ambas páginas;
+  - el dominio público.
+* **Comprobaciones fuera del repositorio:**
+  - en el panel de Cloudflare, que Web Analytics y las funciones de bots que ponen cookies estén desactivadas; si alguna está activa, la página de Privacidad deja de ser cierta;
+  - revisión de los textos por un profesional antes de producción (recomendada).
+* **Bloqueo:** LG-01 no se promueve a producción mientras queden marcadores. En `staging` los marcadores se ven a propósito.
+* **Responsable:** propietario de MiMiniApp.
+* **Estado:** pendiente.
