@@ -230,9 +230,11 @@ export default function App({ locale, labels }: AppProps) {
     'amount' | 'participants' | undefined
   >();
   const [draftUnusual, setDraftUnusual] = useState(false);
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
-    'idle',
-  );
+  const [copyState, setCopyState] = useState<
+    'idle' | 'copied' | 'failed' | 'share-failed'
+  >('idle');
+  /** The native share menu, offered only where it takes text (D-C2). */
+  const [canShare, setCanShare] = useState(false);
   const [notice, setNotice] = useState('');
   const [undo, setUndo] = useState<Undo | undefined>();
   const root = useRef<HTMLDivElement>(null);
@@ -302,6 +304,11 @@ export default function App({ locale, labels }: AppProps) {
           setView({ step: 'result', sub: undefined, seq: 0 });
         }
       }
+      setCanShare(
+        typeof navigator.share === 'function' &&
+          (typeof navigator.canShare !== 'function' ||
+            navigator.canShare({ text: '-' })),
+      );
       node.dataset.ready = 'true';
     },
     [locale],
@@ -604,6 +611,17 @@ export default function App({ locale, labels }: AppProps) {
       setCopyState('copied');
     } catch {
       setCopyState('failed');
+    }
+  }
+
+  /** Cancelling the menu changes nothing; another failure shows the text. */
+  async function share(text: string) {
+    try {
+      await navigator.share({ text });
+      setCopyState('idle');
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setCopyState('share-failed');
     }
   }
 
@@ -1449,17 +1467,30 @@ export default function App({ locale, labels }: AppProps) {
     title = labels.resultTitle;
     backButton = back('amounts');
     const summary = summaryText(ready, space.people, labels, locale);
+    const failed = copyState === 'failed' || copyState === 'share-failed';
+    const detail = (
+      <button
+        type="button"
+        className="cc-link cc-total__detail"
+        onClick={() => go('result', 'detail')}
+      >
+        {labels.wizard.details}
+      </button>
+    );
     body = (
-      <Payments
-        result={ready}
-        people={space.people}
-        labels={labels}
-        locale={locale}
-        replay={`${example?.id ?? 'own'}:${view.seq}`}
-        summary={copyState === 'failed' ? summary : undefined}
-        onMark={mark}
-        onUnmark={unmark}
-      />
+      <>
+        <Payments
+          result={ready}
+          people={space.people}
+          labels={labels}
+          locale={locale}
+          replay={`${example?.id ?? 'own'}:${view.seq}`}
+          summary={failed ? summary : undefined}
+          onMark={mark}
+          onUnmark={unmark}
+          detail={detail}
+        />
+      </>
     );
     actions = (
       <>
@@ -1469,16 +1500,24 @@ export default function App({ locale, labels }: AppProps) {
               ? labels.copied
               : copyState === 'failed'
                 ? labels.copyFailed
-                : '')}
+                : copyState === 'share-failed'
+                  ? labels.shareFailed
+                  : '')}
         </p>
         <div className="cc-actions-row">
-          <button
-            type="button"
-            className="cc-button cc-button--quiet"
-            onClick={() => go('result', 'detail')}
-          >
-            {labels.wizard.details}
-          </button>
+          {canShare ? (
+            <button
+              type="button"
+              className="cc-button cc-button--quiet"
+              aria-describedby={`${ids}-share-note`}
+              onClick={() => {
+                setNotice('');
+                void share(summary);
+              }}
+            >
+              {labels.share}
+            </button>
+          ) : null}
           <button
             type="button"
             className="cc-button cc-button--primary"
@@ -1490,6 +1529,11 @@ export default function App({ locale, labels }: AppProps) {
             {labels.copy}
           </button>
         </div>
+        {canShare ? (
+          <p className="cc-note cc-share-note" id={`${ids}-share-note`}>
+            {labels.shareNotice}
+          </p>
+        ) : null}
       </>
     );
   } else {

@@ -2,6 +2,7 @@
  * The last step: the fewest payments still to make, the ones already made and
  * the detail that explains every amount (ficha, «Reparto y pagos» 2 to 6).
  */
+import type { ReactNode } from 'react';
 import type { Evaluation, Person } from '../domain/accounts';
 import { decimalsOf, formatMoney, type AmountLocale } from '../domain/money';
 import type { Transfer } from '../domain/split';
@@ -40,6 +41,8 @@ interface PaymentsProps {
   readonly summary: string | undefined;
   readonly onMark: (transfer: Transfer) => void;
   readonly onUnmark: (index: number) => void;
+  /** «Ver detalle», next to the total so the actions keep their room. */
+  readonly detail: ReactNode;
 }
 
 export function Payments({
@@ -51,6 +54,7 @@ export function Payments({
   summary,
   onMark,
   onUnmark,
+  detail,
 }: PaymentsProps) {
   const money = (minor: number) => formatMoney(minor, result.currency, locale);
   const name = new Map(people.map((person) => [person.id, person.name]));
@@ -61,25 +65,29 @@ export function Payments({
   );
   return (
     <div className="cc-payments">
-      <p className="cc-total">
-        <span className="cc-total__value">{money(result.total)}</span>
+      <div className="cc-total">
+        <p className="cc-total__value">{money(result.total)}</p>
+        {detail}
         {result.perPerson !== undefined ? (
-          <span className="cc-note">
+          <p className="cc-note">
             {fill(labels.perPerson, { amount: money(result.perPerson) })}
-          </span>
+          </p>
         ) : null}
         {result.tip !== undefined ? (
-          <span className="cc-note">
+          <p className="cc-note">
             {fill(labels.summary.tip, { amount: money(result.tip.tip) })}
-          </span>
+          </p>
         ) : null}
-      </p>
-      <PaymentsMap
-        people={people}
-        raw={result.raw}
-        minimal={pending}
-        replay={replay}
-      />
+      </div>
+      {/* Without payments left there are no arrows to draw. */}
+      {pending.length > 0 ? (
+        <PaymentsMap
+          people={people}
+          raw={result.raw}
+          minimal={pending}
+          replay={replay}
+        />
+      ) : null}
       <div className="cc-payments__list">
         {result.done ? (
           <p className="cc-done">{labels.paid.done}</p>
@@ -138,14 +146,17 @@ export function Payments({
                     <span>{text}</span>
                     <button
                       type="button"
-                      className="cc-link"
+                      className="cc-mark is-paid"
                       data-unmark
                       aria-label={fill(labels.paid.unmarkLabel, {
                         payment: text,
                       })}
+                      title={labels.paid.unmark}
                       onClick={() => onUnmark(index)}
                     >
-                      {labels.paid.unmark}
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="m3.5 8.5 3 3 6-7" />
+                      </svg>
                     </button>
                   </li>
                 );

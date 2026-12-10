@@ -591,3 +591,89 @@ describe('saved accounts', () => {
     expect(title()).toBe('¿Quiénes estaban?');
   });
 });
+
+describe('sharing', () => {
+  function withShare(share: (data: ShareData) => Promise<void>) {
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: share,
+    });
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => true,
+    });
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'share');
+    Reflect.deleteProperty(navigator, 'canShare');
+  });
+
+  it('is not offered where the device cannot share text', () => {
+    renderApp();
+    fireEvent.click(button('Ver un ejemplo'));
+    expect(screen.queryByRole('button', { name: 'Compartir' })).toBeNull();
+    expect(button('Copiar resumen')).toBeInTheDocument();
+    expect(button('Ver detalle')).toBeInTheDocument();
+  });
+
+  it('hands the plain summary to the native menu, with its notice', async () => {
+    const shared: ShareData[] = [];
+    withShare(async (data) => {
+      shared.push(data);
+    });
+    renderApp();
+    fireEvent.click(button('Ver un ejemplo'));
+    const share = button('Compartir');
+    expect(share).toHaveAccessibleDescription(
+      'La app que elijas recibirá el resumen con nombres y montos.',
+    );
+    await act(async () => {
+      fireEvent.click(share);
+    });
+    expect(shared).toEqual([
+      {
+        text: [
+          'Cuentas claras',
+          'Total: 1,200 MXN (200 MXN por persona)',
+          '',
+          'Pagos:',
+          '- Fer le paga 200 MXN a Ana',
+          '- Eli le paga 100 MXN a Beto',
+          '',
+          'Ya están a mano: Carla y Dani',
+        ].join('\n'),
+      },
+    ]);
+  });
+
+  it('keeps everything as it was when the menu is cancelled', async () => {
+    withShare(() =>
+      Promise.reject(new DOMException('cancelled', 'AbortError')),
+    );
+    renderApp();
+    fireEvent.click(button('Ver un ejemplo'));
+    await act(async () => {
+      fireEvent.click(button('Compartir'));
+    });
+    expect(live()).toBe('');
+    expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  it('leaves the summary to select when sharing fails', async () => {
+    withShare(() => Promise.reject(new Error('blocked')));
+    renderApp();
+    fireEvent.click(button('Ver un ejemplo'));
+    await act(async () => {
+      fireEvent.click(button('Compartir'));
+    });
+    expect(
+      screen.getByText(
+        'No se pudo compartir. Selecciona el resumen y cópialo.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('textbox', { name: 'Resumen para el chat' }),
+    ).toBeInTheDocument();
+  });
+});
