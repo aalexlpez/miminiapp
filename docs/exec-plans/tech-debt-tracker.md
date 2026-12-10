@@ -115,3 +115,12 @@ Registrado el 2026-12-09. El 2026-12-04 el propietario no pudo abrir staging des
 * **Riesgo:** afecta a staging y afectará a producción, al menos hasta el final de la temporada 2026/27.
 * **Investigación:** [comparación de alternativas](../design-docs/bloqueos-laliga-cloudflare.md). Recomienda mantener el alojamiento actual y que el propietario decida antes de autorizar producción. Si el riesgo no es aceptable, propone un dominio propio y un espejo en otro proveedor mediante un ADR nuevo.
 * **Decisión:** corresponde al propietario. Mientras no haya un ADR aprobado, rige ADR-MMA-004.
+
+## PEND-015 — E2E intermitente del arranque de la portada
+
+Registrado el 2026-12-10 durante [CC-01](active/CC-01-cuentas-claras.md), a petición del propietario («Si, deja el registro de la prueba que falla»).
+
+* **Qué pasó:** en I1 de CC-01 (2026-12-09), `npm run verify` falló una vez en la E2E de plataforma «fails closed with a blocked module or observer initialization failure» (`tests/e2e/creative-playground.spec.ts`), en el perfil de celular: la portada tenía 16 animaciones donde la prueba espera 0. Repetida 40 veces sobre el mismo build, falló 1, esta vez en el perfil de escritorio. No depende de Cuentas claras: en ese momento la miniapp no estaba registrada y el `dist` no contenía nada de ella. No ha vuelto a aparecer en las ejecuciones completas posteriores de CC-01 (I1 a I6).
+* **Diagnóstico probable, sin confirmar:** la prueba cuenta `document.getAnimations()` justo después de la carga. En el caso «initialization», o en el «blocked» si la política de seguridad llega tarde, alguna animación CSS de la portada puede arrancar antes de que la página quede en su estado sin movimiento, y el recuento depende del momento en que mide la prueba.
+* **Propuesta:** reproducirla con repeticiones y la CPU ralentizada, midiendo cada fotograma como en PEND-012, y decidir si es un defecto de la portada (animaciones que arrancan sin `motion-ready`) o solo de la prueba (esperar a un estado estable). Toca la plataforma, fuera de CC-01. Requiere la autorización del propietario.
+* **Estado:** pendiente.
