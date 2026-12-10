@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `En curso`.
-* **ID del plan:** `CC-01`, propuesto. Se reserva al integrar este documento en `staging`, según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo); lo mismo vale para ADR-MMA-029.
+* **Estado:** `Verificado`, pendiente de la aceptación del propietario.
+* **ID del plan:** `CC-01`, reservado al integrarse en `staging` el 2026-12-10 (PR #49, `093e148`), según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo); lo mismo vale para ADR-MMA-029.
 * **Rama de trabajo estable:** `feature/cc01-cuentas-claras`, creada desde `staging` en `fbe460fb4687ecd9cd110d482033ca04708dbd1c` y sincronizada por merge con `staging` en `98a98f9` el 2026-12-09. Se reutiliza en todas las iteraciones y se sincroniza desde `staging` antes de cada PR.
-* **Iteración actual:** I5 · Regresión y análisis final, terminada el 2026-12-10, como I1 a I4. Q8 (alta en el catálogo de `staging`) está aprobada. La PR espera a que el propietario indique la fusión; después se confirma el despliegue de `staging`.
+* **Iteración actual:** I5 · Regresión y análisis final, terminada el 2026-12-10, como I1 a I4. Q8 (alta en el catálogo de `staging`) está aprobada. El propietario indicó la fusión el 2026-12-10 («primero fusiona y luego te voy dando indicaciones»); la [PR #49](https://github.com/aalexlpez/miminiapp/pull/49) se integró en `staging` en `093e148` y el workflow «Staging» ([run 48537927966](https://github.com/aalexlpez/miminiapp/actions/runs/48537927966)) terminó con prepare y remote-test correctos. Queda la revisión del propietario en `staging`.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code, desde el 2026-12-09 por indicación del propietario. Antes, Codex (2026-12-02 a 2026-12-03), sin trabajo en curso en el plan al cambiar. Según H-009, es el único agente para este plan, su rama y la miniapp `cuentas-claras`.
 * **Creado / última actualización:** 2026-12-02 / 2026-12-10.
@@ -240,3 +240,4 @@ Dos paradas:
 | 2026-12-09 | `En curso` | Claude Code | Inicio de I1: verificación de la base y prototipo. |
 | 2026-12-10 | `En curso` | Propietario | «Apruebo»: aprueba el resultado visual de I1 (Q7) con la dirección de asistente por pasos (Q11) y la actualización de la ficha a v03. I1 termina; I2 empieza según la cadencia. Registrado por Claude Code. |
 | 2026-12-10 | `En curso` | Propietario | «Aprobado»: aprueba Q8, el alta de Cuentas claras en el catálogo de `staging` durante I4. I3 terminó; I4 empieza. Registrado por Claude Code. |
+| 2026-12-10 | `Verificado` | Claude Code | I4 e I5 terminadas con evidencia en el progreso. El propietario indica la fusión («primero fusiona y luego te voy dando indicaciones»): PR #49 integrada en `staging` en `093e148`; el run 48537927966 de «Staging» termina con prepare y remote-test correctos. Pendiente la revisión y aceptación del propietario en `staging`. Producción no está autorizada. |
