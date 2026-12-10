@@ -1,0 +1,49 @@
+{
+  "purpose": "CC-01 I5: capturas mínimas de Cuentas claras para la revisión del propietario; build local de staging con movimiento reducido y datos ficticios.",
+  "base": "e123f09",
+  "generator": "Playwright Chromium; móvil 393 × 851 a deviceScaleFactor 2 con toque, escritorio 1440 × 900 a 1; PNG cuantizados a 256 colores",
+  "files": [
+    {
+      "file": "people-393-light-es.png",
+      "shows": "Paso 1 a 393 × 851, claro, ES: seis personas, «Ver un ejemplo», aviso «Se guardan solo en este navegador.» y «Borrar estas cuentas».",
+      "bytes": 44972,
+      "sha256": "0c900f645dde57e58ed25fb3dcd727cb1b1d5e22992456d360beef5e15f9e100"
+    },
+    {
+      "file": "payments-393-light-es.png",
+      "shows": "Pagos de una cena de seis a 393 × 851, claro, ES: con 4 pagos pendientes la tarjeta no cabe, se alinea arriba y las acciones quedan fijas (límite declarado en I5).",
+      "bytes": 53467,
+      "sha256": "a93d27ac51967da511a138f330c975d348895793eac03126df98dbd2418b5a1e"
+    },
+    {
+      "file": "payments-marked-393-dark-es.png",
+      "shows": "Pagos a 393 × 851, oscuro, ES, tras marcar uno: pendientes recalculados, «Pago marcado.», «Compartir» y «Copiar resumen».",
+      "bytes": 52868,
+      "sha256": "5a68726c40d60eb4a7874ae5d5b4596173e7b9bf97449d9f7f7b45beb533baa6"
+    },
+    {
+      "file": "detail-393-dark-en.png",
+      "shows": "«Details» a 393 × 851, oscuro, EN: saldos con barras centradas y el centavo de redondeo explicado.",
+      "bytes": 58265,
+      "sha256": "e7cd47060af85f3bfa737e2c1735ae98d6660402c9c45a30bbc363e058a4ac6d"
+    },
+    {
+      "file": "recover-393-light-es.png",
+      "shows": "Vuelta otro día a 393 × 851, claro, ES: «Tienes unas cuentas guardadas», último cambio y las dos salidas.",
+      "bytes": 45180,
+      "sha256": "be3d11adb503cc4b6e2caeed2299d87e490544932cc850096be05cfdca1d9d0c"
+    },
+    {
+      "file": "trip-1440-light-es.png",
+      "shows": "Ejemplo «El viaje» por `?ejemplo=viaje` a 1440 × 900, claro, ES: mapa junto a la lista y franja del ejemplo.",
+      "bytes": 36274,
+      "sha256": "6fdb649cbad9d4f2c9f23b1dab6a38418aa3cfc4a994398c9fb9df3441f53e5e"
+    },
+    {
+      "file": "catalogue-row-393-light-es.png",
+      "shows": "Ficha de Cuentas claras en el catálogo a 393 px, claro, ES: primera, con «Nueva» e icono animado.",
+      "bytes": 30011,
+      "sha256": "1e7514fe51b13f49d33e25f411ecf4fca14d4a9ddf8c8edcbd037cd97fdc038c"
+    }
+  ]
+}
