@@ -43,7 +43,15 @@ export const es = {
       'Aún no hay miniapps publicadas. Aquí aparecerán las herramientas cuando estén listas.',
     emptyNoteLines: ['Espacio para', 'lo que viene'],
   },
-  footer: { description: 'Hecho para explorar' },
+  footer: {
+    description: 'Hecho para explorar',
+    legal: 'Información legal',
+    links: {
+      privacy: 'Privacidad',
+      legal: 'Aviso legal',
+      credits: 'Créditos',
+    },
+  },
   appearance: {
     label: 'Apariencia',
     light: 'Claro',

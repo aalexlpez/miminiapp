@@ -19,6 +19,7 @@ Plantilla para cuando el propietario elija una miniapp. Crear esta ficha no sele
 * Ejecución: cliente local por defecto; cualquier excepción externa/backend requiere decisión aprobada.
 * Persistencia: ninguna o local; finalidad, borrado y exportación/importación si corresponde.
 * Datos que salen del dispositivo: ninguno o destino y motivo explícitos aprobados.
+* Página de Privacidad: qué entrada o párrafo se agrega o cambia (clave, dónde, para qué, cuánto dura; acciones que envían datos), según PRIV-01.
 * Dependencias, licencias, costes y cuotas: justificar solo las necesarias.
 
 ## Experiencia y demostración

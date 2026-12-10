@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { es as commonEs } from '../../src/i18n/common/es';
+import { es as legalEs } from '../../src/i18n/legal/es';
 import { labels as cuentasLabels } from '../../src/miniapps/cuentas-claras/i18n/es';
 import { metadata as cuentasClaras } from '../../src/miniapps/cuentas-claras/metadata';
 import { labels as minifotoLabels } from '../../src/miniapps/minifoto/i18n/es';
@@ -21,6 +22,7 @@ import {
 // Each miniapp adds its Spanish dictionaries here.
 const sources: Readonly<Record<string, unknown>> = {
   'src/i18n/common/es.ts': commonEs,
+  'src/i18n/legal/es.ts': legalEs,
   'src/miniapps/cuentas-claras/i18n/es.ts': cuentasLabels,
   'src/miniapps/cuentas-claras/metadata.ts': cuentasClaras.copy.es,
   'src/miniapps/minifoto/i18n/es.ts': minifotoLabels,

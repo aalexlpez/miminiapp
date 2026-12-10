@@ -4,7 +4,7 @@ import ViewTransitionInit from '../components/ViewTransitionInit.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { getCommon } from '../i18n/common';
-import type { Locale } from '../lib/locales';
+import type { InstitutionalPageId, Locale } from '../lib/locales';
 import '../styles/global.css';
 
 interface Props {
@@ -12,9 +12,11 @@ interface Props {
   title?: string;
   description?: string;
   appSlug?: string;
+  /** Institutional page, so the language switch keeps the same page. */
+  page?: InstitutionalPageId;
 }
 
-const { locale, title, description, appSlug } = Astro.props;
+const { locale, title, description, appSlug, page } = Astro.props;
 const copy = getCommon(locale);
 ---
 
@@ -48,11 +50,11 @@ const copy = getCommon(locale);
       {copy.navigation.skip}
     </a>
     <div class="site-container" id="inicio">
-      <SiteHeader locale={locale} appSlug={appSlug} />
+      <SiteHeader locale={locale} appSlug={appSlug} page={page} />
       <main id="contenido" tabindex="-1">
         <slot />
       </main>
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} page={page} />
     </div>
     <script>
       import '../scripts/motion';

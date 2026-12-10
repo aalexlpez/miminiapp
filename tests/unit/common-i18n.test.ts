@@ -36,6 +36,19 @@ describe('required platform translations', () => {
     ).not.toThrow();
   });
 
+  it('names the footer links to the institutional pages in each locale', () => {
+    expect(getCommon('es').footer.links).toEqual({
+      privacy: 'Privacidad',
+      legal: 'Aviso legal',
+      credits: 'Créditos',
+    });
+    expect(getCommon('en').footer.links).toEqual({
+      privacy: 'Privacy',
+      legal: 'Legal notice',
+      credits: 'Credits',
+    });
+  });
+
   it('includes useful copy for zero and populated catalogues in each locale', () => {
     for (const copy of Object.values(common)) {
       expect(copy.hero.emptyLead).not.toBe(copy.hero.populatedLead);

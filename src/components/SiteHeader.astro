@@ -3,14 +3,20 @@ import MotionControl from './MotionControl.astro';
 import AppearanceControl from './AppearanceControl.astro';
 import Wordmark from './Wordmark.astro';
 import { getCommon } from '../i18n/common';
-import { equivalentPath, homePath, type Locale } from '../lib/locales';
+import {
+  equivalentPath,
+  homePath,
+  type InstitutionalPageId,
+  type Locale,
+} from '../lib/locales';
 
 interface Props {
   locale: Locale;
   appSlug?: string;
+  page?: InstitutionalPageId;
 }
 
-const { locale, appSlug } = Astro.props;
+const { locale, appSlug, page } = Astro.props;
 const copy = getCommon(locale);
 ---
 
@@ -24,7 +30,7 @@ const copy = getCommon(locale);
   </nav>
   <nav class="locale-navigation" aria-label={copy.navigation.language}>
     <a
-      href={equivalentPath('es', appSlug)}
+      href={equivalentPath('es', appSlug, page)}
       lang="es"
       hreflang="es"
       aria-label={copy.navigation.spanish}
@@ -34,7 +40,7 @@ const copy = getCommon(locale);
     </a>
     <span aria-hidden="true">/</span>
     <a
-      href={equivalentPath('en', appSlug)}
+      href={equivalentPath('en', appSlug, page)}
       lang="en"
       hreflang="en"
       aria-label={copy.navigation.english}
