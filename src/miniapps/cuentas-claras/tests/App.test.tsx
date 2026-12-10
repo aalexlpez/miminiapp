@@ -64,6 +64,8 @@ beforeEach(() => {
         removeEventListener: () => {},
       }) as unknown as MediaQueryList,
   );
+  // Each test starts as a first visit, with nothing saved.
+  localStorage.clear();
   clipboard = [];
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
@@ -77,6 +79,11 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  Object.defineProperty(document, 'referrer', {
+    configurable: true,
+    value: '',
+  });
+  window.history.replaceState(null, '', '/');
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -423,5 +430,164 @@ describe('in English', () => {
     expect(payments()).toEqual(['Beto pays Ana 617.25 EUR']);
     fireEvent.click(button('Mark as paid: Beto pays Ana 617.25 EUR'));
     expect(screen.getByText("Done, you're all square.")).toBeInTheDocument();
+  });
+});
+
+describe('saved accounts', () => {
+  const key = 'miminiapp.cuentas-claras.v1';
+  const saved = () => JSON.parse(localStorage.getItem(key) ?? 'null');
+
+  function saveTwo() {
+    const first = renderApp();
+    addPeople('Ana', 'Beto');
+    fireEvent.click(button('Siguiente'));
+    choose(/MXN/);
+    fireEvent.click(button('Siguiente'));
+    typeAmounts('100', '0');
+    first.unmount();
+  }
+
+  it('are written only when the person writes something', () => {
+    renderApp();
+    expect(localStorage.length).toBe(0);
+    addPeople('Ana');
+    expect(saved()).toMatchObject({
+      version: 1,
+      accounts: { people: [{ name: 'Ana' }] },
+    });
+    expect(Object.keys(localStorage)).toEqual([key]);
+    expect(
+      screen.getByText(/Se guardan solo en este navegador\./),
+    ).toBeInTheDocument();
+  });
+
+  it('offer to continue or to start new ones on a later visit', () => {
+    saveTwo();
+    renderApp();
+    expect(title()).toBe('Tienes unas cuentas guardadas');
+    expect(screen.getByText('Total: 100 MXN · 1 pago')).toBeInTheDocument();
+    fireEvent.click(button('Seguir con estas cuentas'));
+    expect(title()).toBe('Para quedar a mano');
+    expect(payments()).toEqual(['Beto le paga 50 MXN a Ana']);
+  });
+
+  it('reopen at once in the other language of the app', () => {
+    saveTwo();
+    Object.defineProperty(document, 'referrer', {
+      configurable: true,
+      value: `${window.location.origin}/es/apps/cuentas-claras/`,
+    });
+    renderApp('en');
+    expect(title()).toBe('To get square');
+    expect(payments()).toEqual(['Beto pays Ana 50 MXN']);
+  });
+
+  it('start new ones with six seconds to undo, then leave the browser', () => {
+    saveTwo();
+    vi.useFakeTimers();
+    renderApp();
+    fireEvent.click(button('Empezar unas nuevas'));
+    expect(title()).toBe('¿Quiénes estaban?');
+    expect(
+      screen.getByText('Empezaste unas cuentas nuevas.'),
+    ).toBeInTheDocument();
+    fireEvent.click(button('Deshacer'));
+    expect(button('Quitar a Beto')).toBeInTheDocument();
+    expect(saved()).not.toBeNull();
+    fireEvent.click(button(/Borrar estas cuentas/));
+    expect(screen.queryByText('Ana')).not.toBeInTheDocument();
+    expect(saved()).not.toBeNull();
+    act(() => vi.advanceTimersByTime(6_000));
+    expect(saved()).toBeNull();
+  });
+
+  it('keep what was written after erasing, instead of erasing it later', () => {
+    saveTwo();
+    vi.useFakeTimers();
+    renderApp();
+    fireEvent.click(button('Seguir con estas cuentas'));
+    fireEvent.click(button('Atrás'));
+    fireEvent.click(button('Atrás'));
+    fireEvent.click(button('Atrás'));
+    fireEvent.click(button(/Borrar estas cuentas/));
+    addPeople('Eva');
+    act(() => vi.advanceTimersByTime(6_000));
+    expect(saved()).toMatchObject({
+      accounts: { people: [{ name: 'Eva' }] },
+    });
+  });
+
+  it('that cannot be read are discarded with a warning', () => {
+    localStorage.setItem(key, '{"version":1,"changedAt":1,"accounts":"x"}');
+    localStorage.setItem(
+      key,
+      JSON.stringify({ version: 1, changedAt: Date.now(), accounts: [] }),
+    );
+    renderApp();
+    expect(title()).toBe('¿Quiénes estaban?');
+    expect(
+      screen.getByText('No se pudieron recuperar las cuentas guardadas.'),
+    ).toBeInTheDocument();
+    expect(saved()).toBeNull();
+  });
+
+  it('older than 30 days are removed without being shown', () => {
+    saveTwo();
+    const old = saved();
+    old.changedAt = Date.now() - 31 * 24 * 60 * 60 * 1000;
+    localStorage.setItem(key, JSON.stringify(old));
+    renderApp();
+    expect(title()).toBe('¿Quiénes estaban?');
+    expect(screen.queryByText(/No se pudieron/)).not.toBeInTheDocument();
+    expect(saved()).toBeNull();
+  });
+
+  it('stay in memory with a warning when the browser blocks saving', () => {
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError');
+      });
+    renderApp();
+    addPeople('Ana', 'Beto');
+    expect(
+      screen.getByText(
+        'Tu navegador no permite guardar estas cuentas. Se conservarán mientras esta página siga abierta.',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(button('Siguiente'));
+    expect(title()).toBe('¿En qué moneda y cómo pagaron?');
+    setItem.mockRestore();
+  });
+
+  it('are not touched by an example opened from the address', () => {
+    saveTwo();
+    const before = localStorage.getItem(key);
+    window.history.replaceState(
+      null,
+      '',
+      '/es/apps/cuentas-claras/?ejemplo=viaje',
+    );
+    renderApp();
+    expect(window.location.search).toBe('');
+    expect(title()).toBe('Para quedar a mano');
+    expect(payments()).toHaveLength(3);
+    fireEvent.click(
+      button('Marcar como pagado: Pablo le paga 1,100 MXN a Ana'),
+    );
+    expect(localStorage.getItem(key)).toBe(before);
+    fireEvent.click(button('Salir del ejemplo'));
+    expect(title()).toBe('Tienes unas cuentas guardadas');
+  });
+
+  it('ignore an unknown example in the address', () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/es/apps/cuentas-claras/?ejemplo=boda',
+    );
+    renderApp();
+    expect(window.location.search).toBe('');
+    expect(title()).toBe('¿Quiénes estaban?');
   });
 });

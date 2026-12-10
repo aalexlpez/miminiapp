@@ -186,6 +186,22 @@ export const labels = {
   copied: 'Resumen copiado.',
   copyFailed: 'No se pudo copiar. Selecciona el resumen y cópialo.',
   summaryLabel: 'Resumen para el chat',
+  share: 'Compartir',
+  shareNotice: 'La app que elijas recibirá el resumen con nombres y montos.',
+  shareFailed: 'No se pudo compartir. Selecciona el resumen y cópialo.',
+  storage: {
+    notice: 'Se guardan solo en este navegador.',
+    erase: 'Borrar estas cuentas',
+    erased: 'Borraste estas cuentas.',
+    failed:
+      'Tu navegador no permite guardar estas cuentas. Se conservarán mientras esta página siga abierta.',
+    invalid: 'No se pudieron recuperar las cuentas guardadas.',
+    recoverTitle: 'Tienes unas cuentas guardadas',
+    changed: 'Último cambio: {date}.',
+    resume: 'Seguir con estas cuentas',
+    fresh: 'Empezar unas nuevas',
+    freshDone: 'Empezaste unas cuentas nuevas.',
+  },
   summary: {
     title: 'Cuentas claras',
     total: 'Total: {amount}',

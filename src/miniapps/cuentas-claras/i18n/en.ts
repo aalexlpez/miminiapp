@@ -188,6 +188,23 @@ export const labels: CuentasLabels = {
   copied: 'Summary copied.',
   copyFailed: 'It could not be copied. Select the summary and copy it.',
   summaryLabel: 'Summary for the chat',
+  share: 'Share',
+  shareNotice:
+    'The app you choose will receive the summary with names and amounts.',
+  shareFailed: 'It could not be shared. Select the summary and copy it.',
+  storage: {
+    notice: 'Saved only in this browser.',
+    erase: 'Delete these accounts',
+    erased: 'You deleted these accounts.',
+    failed:
+      "Your browser doesn't allow saving these accounts. They'll be kept while this page stays open.",
+    invalid: "The saved accounts couldn't be recovered.",
+    recoverTitle: 'You have saved accounts',
+    changed: 'Last change: {date}.',
+    resume: 'Continue with these accounts',
+    fresh: 'Start new ones',
+    freshDone: 'You started new accounts.',
+  },
   summary: {
     title: 'All Square',
     total: 'Total: {amount}',

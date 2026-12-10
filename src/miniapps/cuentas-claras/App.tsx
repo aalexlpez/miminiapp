@@ -1,9 +1,11 @@
 /**
  * Cuentas claras · All Square (ficha v03). Four steps that each fit one
  * screen: who was there, currency and way of paying, amounts, and the fewest
- * payments. Everything lives in memory until saving arrives (CC-01/I4).
+ * payments. The accounts are saved in this browser only when the person
+ * writes something (ADR-MMA-029); the examples live in memory.
  */
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -15,6 +17,11 @@ import {
   type SubmitEvent,
 } from 'react';
 import type { Locale } from '../../lib/locales';
+import {
+  forgetAccounts,
+  recoverAccounts,
+  saveAccounts,
+} from './browser/storage';
 import { Detail, Payments, paymentCount } from './components/Result';
 import {
   billProblems,
@@ -54,6 +61,7 @@ import {
   type Currency,
 } from './domain/money';
 import type { Transfer } from './domain/split';
+import { isBlank } from './domain/stored';
 import { tipRates } from './domain/tip';
 import { exampleIds, exampleWorkspace, type ExampleId } from './examples';
 import type { CuentasLabels } from './i18n/es';
@@ -101,6 +109,8 @@ interface Undo {
   readonly previous: Workspace;
   /** Selector of what gets the focus back after undoing. */
   readonly focus: string;
+  /** The saved accounts leave the browser when «Deshacer» does. */
+  readonly erase?: boolean;
 }
 
 const undoMilliseconds = 6_000;
@@ -151,6 +161,36 @@ let counter = 0;
 const nextId = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${(counter += 1)}`;
 
+/** Where saved accounts reopen: the first step that still needs something. */
+function resumeStep(space: Workspace, locale: Locale): Step {
+  if (evaluate(space, locale).kind === 'ready') return 'result';
+  if (space.people.length < 2) return 'people';
+  if (space.currency === null) return 'setup';
+  return 'amounts';
+}
+
+/**
+ * A reload, going back, or the other language of this same app: the person
+ * is still in the middle of their accounts, so they reopen without asking.
+ */
+function stillWriting(): boolean {
+  const entry = performance.getEntriesByType?.('navigation')[0] as
+    PerformanceNavigationTiming | undefined;
+  if (entry?.type === 'reload' || entry?.type === 'back_forward') return true;
+  try {
+    const from = new URL(document.referrer);
+    return (
+      from.origin === window.location.origin &&
+      /^\/(es|en)\/apps\/cuentas-claras\/?$/.test(from.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+const isExampleId = (value: string | null): value is ExampleId =>
+  exampleIds.some((id) => id === value);
+
 const cssId = (value: string) =>
   typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
     ? CSS.escape(value)
@@ -164,10 +204,15 @@ export default function App({ locale, labels }: AppProps) {
     space: Workspace;
   } | null>(null);
   const space = example?.space ?? own;
-  const update = (change: (current: Workspace) => Workspace) => {
-    if (example) setExample({ ...example, space: change(example.space) });
-    else setOwn(change);
-  };
+  /** Saved accounts waiting for «Seguir» or «Empezar unas nuevas». */
+  const [recovery, setRecovery] = useState<
+    { accounts: Workspace; changedAt: number } | undefined
+  >();
+  const [storageIssue, setStorageIssue] = useState<
+    'invalid' | 'failed' | undefined
+  >();
+  /** A save that just failed, said where it happened until the next step. */
+  const [storageAlert, setStorageAlert] = useState(false);
 
   const [view, setView] = useState<View>({
     step: 'people',
@@ -222,10 +267,67 @@ export default function App({ locale, labels }: AppProps) {
     setStale(undefined);
   }
 
-  // Marks the island as interactive, as the other miniapps do for their tests.
-  useEffect(() => {
-    if (root.current) root.current.dataset.ready = 'true';
-  }, []);
+  // On arrival: saved accounts (ADR-MMA-029) and `?ejemplo=` (D-C4), whose
+  // parameter leaves the address at once. Then the island is interactive.
+  const arrived = useRef(false);
+  const attach = useCallback(
+    (node: HTMLDivElement | null) => {
+      root.current = node;
+      if (!node || arrived.current) return;
+      arrived.current = true;
+      const found = recoverAccounts();
+      if (found.kind === 'ok') {
+        if (stillWriting()) {
+          setOwn(found.accounts);
+          setView({
+            step: resumeStep(found.accounts, locale),
+            sub: undefined,
+            seq: 0,
+          });
+        } else {
+          setRecovery({
+            accounts: found.accounts,
+            changedAt: found.changedAt,
+          });
+        }
+      } else if (found.kind === 'invalid') setStorageIssue('invalid');
+      else if (found.kind === 'unavailable') setStorageIssue('failed');
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('ejemplo')) {
+        const id = url.searchParams.get('ejemplo');
+        url.searchParams.delete('ejemplo');
+        window.history.replaceState(window.history.state, '', url);
+        if (isExampleId(id)) {
+          setExample({ id, space: exampleWorkspace(id) });
+          setView({ step: 'result', sub: undefined, seq: 0 });
+        }
+      }
+      node.dataset.ready = 'true';
+    },
+    [locale],
+  );
+
+  function storageFailed() {
+    setStorageIssue('failed');
+    setStorageAlert(true);
+  }
+
+  /**
+   * Every change the person makes goes through here. Only their own accounts
+   * are saved, and only now: visiting or looking at an example writes nothing.
+   */
+  const update = (change: (current: Workspace) => Workspace) => {
+    if (example) {
+      setExample({ ...example, space: change(example.space) });
+      return;
+    }
+    const next = change(own);
+    setOwn(next);
+    // Writing something new ends a pending «Borrar estas cuentas».
+    if (undo?.erase) setUndo(undefined);
+    if (saveAccounts(next)) setStorageIssue(undefined);
+    else storageFailed();
+  };
 
   // Every step opens with its title (or its field) focused and, when the card
   // does not fit where it is, with the card at the top of the screen. All of
@@ -275,15 +377,25 @@ export default function App({ locale, labels }: AppProps) {
     };
   }, []);
 
-  // «Deshacer» lasts six seconds.
+  // «Deshacer» lasts six seconds; erased accounts leave the browser then.
   useEffect(() => {
     if (!undo) return;
-    const timer = window.setTimeout(() => setUndo(undefined), undoMilliseconds);
+    const timer = window.setTimeout(() => {
+      setUndo(undefined);
+      if (undo.erase && !forgetAccounts()) storageFailed();
+    }, undoMilliseconds);
     return () => window.clearTimeout(timer);
   }, [undo]);
 
+  /** Leaving «Deshacer» early: erased accounts go at once. */
+  function dropUndo() {
+    if (undo?.erase && !forgetAccounts()) storageFailed();
+    setUndo(undefined);
+  }
+
   const go = (step: Step, sub?: Sub) => {
     setNotice('');
+    setStorageAlert(false);
     setView((before) => ({ step, sub, seq: before.seq + 1 }));
   };
   /** Same step, new field: focus moves to it as on a step change. */
@@ -314,10 +426,32 @@ export default function App({ locale, labels }: AppProps) {
     setName('');
   }
 
+  /** Empties the accounts; the key goes when «Deshacer» does. */
+  function erase(previous: Workspace, message: string, focus: string) {
+    setOwn(emptyWorkspace);
+    setUndo({ message, previous, focus, erase: true });
+    setBillIndex(0);
+    focusNext.current = '[data-undo]';
+  }
+
+  function resume() {
+    if (!recovery) return;
+    setOwn(recovery.accounts);
+    setRecovery(undefined);
+    go(resumeStep(recovery.accounts, locale));
+  }
+
+  function startFresh() {
+    if (!recovery) return;
+    setRecovery(undefined);
+    erase(recovery.accounts, labels.storage.freshDone, '[data-name-field]');
+    go('people');
+  }
+
   function openExample(id: ExampleId) {
     setExample({ id, space: exampleWorkspace(id) });
     setCopyState('idle');
-    setUndo(undefined);
+    dropUndo();
     setBillIndex(0);
     go('result');
   }
@@ -325,7 +459,7 @@ export default function App({ locale, labels }: AppProps) {
   function closeExample() {
     setExample(null);
     setCopyState('idle');
-    setUndo(undefined);
+    dropUndo();
     setBillIndex(0);
     go('people');
   }
@@ -502,8 +636,62 @@ export default function App({ locale, labels }: AppProps) {
     </button>
   );
   let backButton: ReactNode = null;
+  const recovering = recovery !== undefined && !example;
 
-  if (view.step === 'people') {
+  if (recovery && recovering) {
+    title = labels.storage.recoverTitle;
+    const saved = evaluate(recovery.accounts, locale);
+    const savedCurrency = recovery.accounts.currency;
+    body = (
+      <>
+        <ul
+          className="cc-chips cc-chips--still"
+          aria-label={labels.peopleListLabel}
+        >
+          {recovery.accounts.people.map((person) => (
+            <li key={person.id}>
+              <span>{person.name}</span>
+            </li>
+          ))}
+        </ul>
+        {saved.kind === 'ready' && savedCurrency ? (
+          <p className="cc-note">
+            {fill(labels.wizard.live, {
+              total: formatMoney(saved.total, savedCurrency, locale),
+              payments: paymentCount(labels, saved.pending.transfers.length),
+            })}
+          </p>
+        ) : null}
+        <p className="cc-note">
+          {fill(labels.storage.changed, {
+            date: new Intl.DateTimeFormat(locale, {
+              dateStyle: 'long',
+            }).format(recovery.changedAt),
+          })}
+        </p>
+        <p className="cc-note">{labels.storage.notice}</p>
+      </>
+    );
+    actions = (
+      <div className="cc-actions-row">
+        <button
+          type="button"
+          className="cc-button cc-button--quiet"
+          onClick={startFresh}
+        >
+          {labels.storage.fresh}
+        </button>
+        <button
+          type="button"
+          className="cc-button cc-button--primary"
+          data-autofocus
+          onClick={resume}
+        >
+          {labels.storage.resume}
+        </button>
+      </div>
+    );
+  } else if (view.step === 'people') {
     title = labels.peopleTitle;
     body = (
       <>
@@ -577,6 +765,25 @@ export default function App({ locale, labels }: AppProps) {
           >
             {labels.example}
           </button>
+        )}
+        {example ? null : storageIssue ? (
+          <p className="cc-warning">
+            {storageIssue === 'failed'
+              ? labels.storage.failed
+              : labels.storage.invalid}
+          </p>
+        ) : isBlank(own) ? null : (
+          <p className="cc-note cc-storage">
+            {labels.storage.notice}{' '}
+            <button
+              type="button"
+              className="cc-link"
+              data-erase
+              onClick={() => erase(own, labels.storage.erased, '[data-erase]')}
+            >
+              {labels.storage.erase}
+            </button>
+          </p>
         )}
       </>
     );
@@ -1320,7 +1527,7 @@ export default function App({ locale, labels }: AppProps) {
   }
 
   return (
-    <div ref={root} className="cc-app" lang={locale}>
+    <div ref={attach} className="cc-app" lang={locale}>
       {example ? (
         <div className="cc-example">
           <p className="cc-example__tag">{labels.exampleSwitchLabel}</p>
@@ -1356,32 +1563,36 @@ export default function App({ locale, labels }: AppProps) {
       <section
         className="cc-wizard"
         aria-labelledby={`${ids}-title`}
-        data-step={view.step}
+        data-step={recovering ? 'recover' : view.step}
       >
         <header className="cc-wizard__head">
-          <div className="cc-wizard__nav">
-            {backButton ?? <span />}
-            <p className="cc-wizard__count">
-              {fill(labels.wizard.label, {
-                current: stepNumber,
-                total: steps.length,
-              })}
-            </p>
-          </div>
-          <div className="cc-progress" aria-hidden="true">
-            {steps.map((step, index) => (
-              <span
-                key={step}
-                data-done={index < stepNumber ? true : undefined}
-              />
-            ))}
-          </div>
+          {recovering ? null : (
+            <>
+              <div className="cc-wizard__nav">
+                {backButton ?? <span />}
+                <p className="cc-wizard__count">
+                  {fill(labels.wizard.label, {
+                    current: stepNumber,
+                    total: steps.length,
+                  })}
+                </p>
+              </div>
+              <div className="cc-progress" aria-hidden="true">
+                {steps.map((step, index) => (
+                  <span
+                    key={step}
+                    data-done={index < stepNumber ? true : undefined}
+                  />
+                ))}
+              </div>
+            </>
+          )}
           <h2 id={`${ids}-title`} tabIndex={-1} data-step-title>
             {title}
           </h2>
         </header>
         <div
-          key={`${view.step}-${view.sub ?? ''}-${view.step === 'amounts' ? billIndex : ''}`}
+          key={`${recovering ? 'recover' : view.step}-${view.sub ?? ''}-${view.step === 'amounts' ? billIndex : ''}`}
           className={`cc-wizard__body${reducedMotion() ? '' : ' cc-enter'}`}
         >
           {body}
@@ -1402,6 +1613,11 @@ export default function App({ locale, labels }: AppProps) {
                 {labels.undo.action}
               </button>
             </div>
+          ) : null}
+          {storageAlert && !example && view.step !== 'people' ? (
+            <p className="cc-warning" role="status">
+              {labels.storage.failed}
+            </p>
           ) : null}
           {actions}
         </footer>
