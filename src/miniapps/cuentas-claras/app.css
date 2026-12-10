@@ -24,7 +24,10 @@
   outline-offset: 2px;
 }
 .cc-app :is(input, button, select, summary) {
-  scroll-margin-block: 7rem 6rem;
+  scroll-margin-block: 7rem calc(var(--cc-foot, 5rem) + 1rem);
+}
+.cc-wizard__actions :is(input, button, select, summary) {
+  scroll-margin-block: 0;
 }
 .cc-app h2,
 .cc-app h3 {
@@ -219,6 +222,15 @@
   justify-self: start;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .cc-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .cc-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 .cc-back svg {
   width: 1rem;
@@ -859,6 +871,8 @@
   font-variant-numeric: tabular-nums;
 }
 .cc-paid li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }

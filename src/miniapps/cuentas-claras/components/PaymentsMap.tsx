@@ -10,6 +10,8 @@ import type { Transfer } from '../domain/split';
 const width = 400;
 const height = 300;
 const radius = 17;
+/** Past this many people the names collide; the list keeps them. */
+const namedUpTo = 8;
 
 interface Point {
   readonly x: number;
@@ -170,14 +172,16 @@ export function PaymentsMap({
                 <text className="cc-map__initials" dy="0.35em">
                   {initials(person.name)}
                 </text>
-                <text
-                  className="cc-map__name"
-                  dy={below ? radius + 15 : -radius - 7}
-                >
-                  {person.name.length > 12
-                    ? `${person.name.slice(0, 11)}…`
-                    : person.name}
-                </text>
+                {people.length <= namedUpTo && (
+                  <text
+                    className="cc-map__name"
+                    dy={below ? radius + 15 : -radius - 7}
+                  >
+                    {person.name.length > 12
+                      ? `${person.name.slice(0, 11)}…`
+                      : person.name}
+                  </text>
+                )}
               </g>
             );
           })}

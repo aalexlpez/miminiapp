@@ -371,8 +371,16 @@ export default function App({ locale, labels }: AppProps) {
   useLayoutEffect(() => {
     const element = footer.current;
     if (!element) return;
-    const check = () =>
-      setPinned(element.offsetHeight <= window.innerHeight * 0.25);
+    const check = () => {
+      const height = element.offsetHeight;
+      const fits = height <= window.innerHeight * 0.25;
+      setPinned(fits);
+      // What the focus scrolls clear of, so the actions never cover it.
+      root.current?.style.setProperty(
+        '--cc-foot',
+        fits ? `${height}px` : '0px',
+      );
+    };
     check();
     const observer =
       typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null;
