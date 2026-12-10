@@ -134,7 +134,7 @@ El 2026-12-04, a partir de la [investigación de webs útiles](../references/inv
 
 ## Nueva miniapp · Cuentas claras
 
-El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pide una rama desde `staging`. La [ficha funcional](cuentas-claras.md) y el [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md) quedan en `Borrador` para revisión. El 2026-12-09 el propietario asigna el plan a Claude Code, que revisa ambos documentos contra `staging` y prepara la ficha v02, la propuesta ADR-MMA-029 y el plan reescrito. Ese mismo día el propietario los aprueba con «Vale, aprobado, continua», incluido el formato de montos D-C10, y autoriza I1. El 2026-12-10 aprueba el prototipo de I1 con un asistente por pasos («Apruebo»); la ficha pasa a v03 y el plan continúa con I2.
+El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pide una rama desde `staging`. La [ficha funcional](cuentas-claras.md) y el [ExecPlan CC-01](../exec-plans/active/CC-01-cuentas-claras.md) quedan en `Borrador` para revisión. El 2026-12-09 el propietario asigna el plan a Claude Code, que revisa ambos documentos contra `staging` y prepara la ficha v02, la propuesta ADR-MMA-029 y el plan reescrito. Ese mismo día el propietario los aprueba con «Vale, aprobado, continua», incluido el formato de montos D-C10, y autoriza I1. El 2026-12-10 aprueba el prototipo de I1 con un asistente por pasos («Apruebo»); la ficha pasa a v03 y el plan continúa con I2. Ese mismo día aprueba con «Aprobado» el alta en el catálogo de `staging` (Q8); I2 a I5 terminan el 2026-12-10 y la PR espera a que el propietario indique la fusión. Producción no está autorizada.
 
 ## Estado de las decisiones
 
