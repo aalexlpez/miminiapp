@@ -94,20 +94,21 @@ test('ES settles one bill by keyboard, marks payments and copies the summary', a
   await expect(title(page)).toHaveText('¿Cuánto puso cada quien?');
   const amount = page.getByLabel(/¿Cuánto puso Ana\?/);
   await expect(amount).toBeFocused();
-  await page.keyboard.type('60.000');
+  await page.keyboard.type('999999999');
   await page.keyboard.press('Enter');
   await expect(amount).toHaveAttribute('aria-invalid', 'true');
   await expect(
-    page.getByText(
-      'Escribe los centavos con coma, sin separar miles: 1234,50.',
-    ),
+    page.getByText('Usa hasta $100.000.000 por monto.'),
   ).toBeVisible();
   await expectAccessible(page);
+  // Only numbers and cents are written; «60.000» is read as thousands (v05).
   await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.type('60000');
+  await page.keyboard.type('ab+60.000');
+  await expect(amount).toHaveValue('60000');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel(/¿Cuánto puso Luis\?/)).toBeFocused();
-  await page.keyboard.type('20000+10000');
+  await expect(page.getByRole('button', { name: /Sumar/ })).toHaveCount(0);
+  await page.keyboard.type('30000');
   await page.keyboard.press('Enter');
   await expectOneScreen(page);
   await page.keyboard.type('0');
@@ -176,7 +177,13 @@ test('EN shares several expenses by touch, edits one and adds a tip elsewhere', 
   await page.getByLabel(/^What for/).fill('Cinema');
   await page.getByRole('button', { name: 'Save expense' }).click();
   await expect(title(page)).toHaveText('Expenses');
-  await page.getByRole('button', { name: 'Add expense' }).click();
+  await expect(page.locator('.cc-live')).toHaveText(
+    'Expense saved. Total: $90.50 · 2 payments',
+  );
+  const another = page.getByRole('button', { name: 'Add another expense' });
+  await expect(another).toBeFocused();
+  await expectOneScreen(page);
+  await another.click();
   await page.getByRole('textbox', { name: 'Amount' }).fill('30');
   await choose(page.getByRole('group', { name: 'Who paid?' }), 'radio', 'Luis');
   const who = page.getByRole('group', { name: 'Who is it for?' });
@@ -184,7 +191,7 @@ test('EN shares several expenses by touch, edits one and adds a tip elsewhere', 
   await page.getByLabel(/^What for/).fill('Taxi');
   await page.getByRole('button', { name: 'Save expense' }).click();
   await expect(page.locator('.cc-live')).toHaveText(
-    'Total: $120.50 · 2 payments',
+    'Expense saved. Total: $120.50 · 2 payments',
   );
   await expectOneScreen(page);
   await expectAccessible(page);

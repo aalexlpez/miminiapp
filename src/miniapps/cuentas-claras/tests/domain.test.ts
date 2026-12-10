@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { evaluate } from '../domain/accounts';
-import { editableAmount, formatMoney, parseAmount } from '../domain/money';
+import {
+  editableAmount,
+  formatMoney,
+  legacySum,
+  parseAmount,
+  typedAmount,
+} from '../domain/money';
 import { settle } from '../domain/settle';
 import { rawBillTransfers, splitEven, type Transfer } from '../domain/split';
 import { exampleWorkspace } from '../examples';
@@ -16,9 +22,9 @@ describe('amounts in $, written as the language writes them (D-C10)', () => {
     ['en', '0.05', 5],
     ['es', '1200', 120_000],
     ['en', '1200', 120_000],
-    ['es', '350+120', 47_000],
-    ['es', ' 350 + 120,5 ', 47_050],
-    ['en', '30+150.25', 18_025],
+    ['es', ' 120,5 ', 12_050],
+    ['en', '5.', 500],
+    ['es', '12,', 1_200],
   ] as const)('in %s reads «%s»', (locale, text, minor) => {
     expect(parseAmount(text, locale)).toEqual({ ok: true, minor });
   });
@@ -31,14 +37,14 @@ describe('amounts in $, written as the language writes them (D-C10)', () => {
     ['es', '1,2,3', 'separator'],
     ['es', '12,345', 'decimals'],
     ['en', '0.125', 'decimals'],
+    ['es', '350+120', 'number'],
     ['es', '350+', 'number'],
     ['es', 'abc', 'number'],
     ['es', '$350', 'number'],
     ['es', ',5', 'number'],
-    ['en', '5.', 'number'],
     ['es', '', 'empty'],
     ['es', '100000000,01', 'range'],
-    ['en', '60000000+60000000', 'range'],
+    ['en', '1000000000', 'range'],
   ] as const)(
     'in %s rejects «%s» without guessing',
     (locale, text, problem) => {
@@ -83,6 +89,54 @@ describe('amounts in $, written as the language writes them (D-C10)', () => {
         });
       }
     }
+  });
+});
+
+describe('an amount field keeps only numbers and cents (ficha v05)', () => {
+  it.each([
+    ['es', '122', '122'],
+    ['es', '122+', '122'],
+    ['es', 'abc12x3', '123'],
+    ['es', '$ 1 200', '1200'],
+    ['es', '-5', '5'],
+    ['es', '12,5', '12,5'],
+    ['es', '12.5', '12,5'],
+    ['en', '12,5', '12.5'],
+    ['es', '12,', '12,'],
+    ['es', ',5', '0,5'],
+    ['es', '1.200', '1200'],
+    ['en', '1,200', '1200'],
+    ['es', '1.234,50', '1234,50'],
+    ['en', '1,234.50', '1234.50'],
+    ['es', '12,505', '12505'],
+    ['es', '1,2,3', '12,3'],
+    ['es', '1234567890', '123456789'],
+    ['es', '', ''],
+  ] as const)('in %s, «%s» keeps «%s»', (locale, typed, kept) => {
+    expect(typedAmount(typed, locale)).toBe(kept);
+  });
+
+  it('keeps nothing the reading would reject, except the range', () => {
+    for (const typed of ['12,5', '1.200', 'x', '9,99', '0,', '1,234.5']) {
+      for (const locale of ['es', 'en'] as const) {
+        const kept = typedAmount(typed, locale);
+        if (kept === '') continue;
+        expect(parseAmount(kept, locale).ok).toBe(true);
+      }
+    }
+  });
+
+  it.each([
+    ['350+120', '470'],
+    [' 350 + 120 ', '470'],
+    ['12,5+3', '15,50'],
+    ['12.25+0.5', '12.75'],
+    ['350', '350'],
+    ['1,5+2.5', '1,5+2.5'],
+    ['350+', '350+'],
+    ['abc', 'abc'],
+  ])('a sum saved before, «%s», becomes «%s»', (saved, read) => {
+    expect(legacySum(saved)).toBe(read);
   });
 });
 

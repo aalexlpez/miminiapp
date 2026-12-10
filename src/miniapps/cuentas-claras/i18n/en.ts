@@ -7,6 +7,7 @@ export const labels: CuentasLabels = {
     next: 'Next',
     seePayments: 'See payments',
     addExpense: 'Add expense',
+    addAnother: 'Add another expense',
     cancel: 'Cancel',
     details: 'See details',
     backToPayments: 'Back to payments',
@@ -38,7 +39,6 @@ export const labels: CuentasLabels = {
     },
   },
   unusual: 'That amount looks off. Want to check it?',
-  addTerm: 'Add another amount',
   undo: {
     person: 'You removed {name}.',
     expense: 'You removed {concept}.',
@@ -50,6 +50,7 @@ export const labels: CuentasLabels = {
   unassigned:
     'Nobody shares it yet: it does not count until you assign someone.',
   expensesFull: 'Up to 100 expenses fit.',
+  expenseSaved: 'Expense saved.',
   expenseRounding: {
     one: 'In {concept}, because of rounding, {names} pays 1 {unit} more.',
     other: 'In {concept}, because of rounding, {names} each pay 1 {unit} more.',
@@ -103,7 +104,6 @@ export const labels: CuentasLabels = {
     super: 'Groceries',
   },
   billTitle: 'How much did each person put in?',
-  sumHint: 'You can add amounts, for example 350+120.',
   marks: {
     '.': 'a point',
     ',': 'a comma',

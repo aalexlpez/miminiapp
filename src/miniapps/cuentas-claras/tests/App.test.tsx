@@ -138,18 +138,16 @@ describe('one bill', () => {
     ]);
   });
 
-  it('stays on an amount written wrong and says how to write it', () => {
+  it('stays on an amount over the limit and says the limit', () => {
     renderApp();
     toBill(['Ana', 'Beto']);
-    typeAmounts('1.200');
+    typeAmounts('999999999');
     expect(screen.getByLabelText(/¿Cuánto puso Ana\?/)).toHaveAttribute(
       'aria-invalid',
       'true',
     );
     expect(
-      screen.getByText(
-        'Escribe los centavos con coma, sin separar miles: 1234,50.',
-      ),
+      screen.getByText('Usa hasta $100.000.000 por monto.'),
     ).toBeInTheDocument();
     typeAmounts('1200', '0');
     expect(payments()).toEqual(['Beto le paga $600 a Ana']);
@@ -160,20 +158,33 @@ describe('one bill', () => {
     toBill(['Ana', 'Beto']);
     typeAmounts('100');
     expect(live()).toBe('Total: $100 · 1 pago');
-    fireEvent.change(document.activeElement!, { target: { value: '1.5' } });
+    fireEvent.change(document.activeElement!, {
+      target: { value: '999999999' },
+    });
     expect(live()).toBe('Total: $100 · corrige el monto marcado');
   });
 
-  it('sums with + and offers a + button for keyboards without one', () => {
+  it('keeps only numbers and cents in the amount, with no + button (v05)', () => {
     renderApp();
     toBill(['Ana', 'Beto']);
+    expect(
+      screen.queryByRole('button', { name: 'Sumar otro monto' }),
+    ).not.toBeInTheDocument();
     const field = screen.getByLabelText(/¿Cuánto puso Ana\?/);
-    fireEvent.change(field, { target: { value: '350' } });
-    fireEvent.click(button('Sumar otro monto'));
-    expect(field).toHaveValue('350+');
-    expect(field).toHaveFocus();
-    fireEvent.change(field, { target: { value: '350+120' } });
-    expect(live()).toBe('Total: $470 · 1 pago');
+    for (const [typed, kept] of [
+      ['abc', ''],
+      ['122+', '122'],
+      ['12.5', '12,5'],
+      ['12,505', '12505'],
+      ['1.200', '1200'],
+    ]) {
+      fireEvent.change(field, { target: { value: typed } });
+      expect(field).toHaveValue(kept);
+    }
+    expect(live()).toBe('Total: $1.200 · 1 pago');
+    expect(
+      screen.getByText('Enter pasa a la siguiente persona.'),
+    ).toBeInTheDocument();
   });
 
   it('says once that an amount looks off, without blocking', () => {
@@ -342,7 +353,11 @@ describe('several expenses', () => {
     fireEvent.click(within(who).getByRole('checkbox', { name: 'Luis' }));
     saveExpense('90', 'Ana', 'Cine');
     expect(title()).toBe('Gastos');
-    expect(live()).toBe('Total: $90 · 1 pago');
+    expect(live()).toBe('Gasto guardado. Total: $90 · 1 pago');
+    expect(button('Agregar otro gasto')).toHaveFocus();
+    expect(button('Agregar otro gasto')).toHaveTextContent(
+      '+ Agregar otro gasto',
+    );
   });
 
   it('edits an expense and suggests the last payer for the next one', () => {
@@ -354,7 +369,7 @@ describe('several expenses', () => {
     expect(screen.getByLabelText('Monto')).toHaveValue('90');
     saveExpense('120,5');
     expect(screen.getByText('$120,50')).toBeInTheDocument();
-    fireEvent.click(button('Agregar gasto'));
+    fireEvent.click(button('Agregar otro gasto'));
     expect(
       within(screen.getByRole('group', { name: '¿Quién pagó?' })).getByRole(
         'radio',
@@ -368,7 +383,7 @@ describe('several expenses', () => {
     renderApp();
     toExpenses();
     saveExpense('90', 'Ana', 'Cine');
-    fireEvent.click(button('Agregar gasto'));
+    fireEvent.click(button('Agregar otro gasto'));
     const who = screen.getByRole('group', { name: '¿A quiénes les toca?' });
     fireEvent.click(within(who).getByRole('checkbox', { name: 'Ana' }));
     fireEvent.click(within(who).getByRole('checkbox', { name: 'Luis' }));
@@ -456,7 +471,7 @@ describe('the summary of several expenses (D-C11)', () => {
       target: { value: 'gas' },
     });
     fireEvent.click(button('Save expense'));
-    fireEvent.click(button('Add expense'));
+    fireEvent.click(button('Add another expense'));
     fireEvent.change(screen.getByLabelText('Amount'), {
       target: { value: '150.5' },
     });
@@ -478,13 +493,7 @@ describe('in English', () => {
     renderApp('en');
     expect(title()).toBe('Who was there?');
     toBill(['Ana', 'Beto']);
-    typeAmounts('1,5');
-    expect(
-      screen.getByText(
-        'Write cents after a point, without thousands separators: 1234.50.',
-      ),
-    ).toBeInTheDocument();
-    typeAmounts('1234.50', '0');
+    typeAmounts('1,234.50', '0');
     expect(payments()).toEqual(['Beto pays Ana $617.25']);
     fireEvent.click(button('Mark as paid: Beto pays Ana $617.25'));
     expect(screen.getByText("Done, you're all square.")).toBeInTheDocument();

@@ -7,6 +7,7 @@ export const labels = {
     next: 'Siguiente',
     seePayments: 'Ver pagos',
     addExpense: 'Agregar gasto',
+    addAnother: 'Agregar otro gasto',
     cancel: 'Cancelar',
     details: 'Ver detalle',
     backToPayments: 'Volver a los pagos',
@@ -38,7 +39,6 @@ export const labels = {
     },
   },
   unusual: 'Ese monto se ve raro. ¿Lo revisas?',
-  addTerm: 'Sumar otro monto',
   undo: {
     person: 'Quitaste a {name}.',
     expense: 'Quitaste {concept}.',
@@ -49,6 +49,7 @@ export const labels = {
   saveChanges: 'Guardar cambios',
   unassigned: 'Sin participantes: no cuenta hasta que se lo asignes a alguien.',
   expensesFull: 'Caben hasta 100 gastos.',
+  expenseSaved: 'Gasto guardado.',
   expenseRounding: {
     one: 'En {concept}, por redondeo a {names} le toca 1 {unit} más.',
     other: 'En {concept}, por redondeo a {names} les toca 1 {unit} más.',
@@ -102,7 +103,6 @@ export const labels = {
     super: 'Súper',
   },
   billTitle: '¿Cuánto puso cada quien?',
-  sumHint: 'Puedes sumar, por ejemplo 350+120.',
   marks: {
     '.': 'punto',
     ',': 'coma',

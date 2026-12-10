@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Ficha funcional v04 `Aprobada` el 2026-12-10 por indicación del propietario tras revisar `staging`: una sola moneda con el signo `$`, sin elegirla, y la lista de gastos con su concepto en el resumen ([Q12 y Q13 de CC-01](../exec-plans/completed/CC-01-cuentas-claras.md#cuestiones-pendientes)). La v03, `Aprobada` el 2026-12-10 por el propietario («Apruebo»), pasó la experiencia a un asistente por pasos ([Q11 de CC-01](../exec-plans/completed/CC-01-cuentas-claras.md#cuestiones-pendientes)). La v02, aprobada el 2026-12-09 («Vale, aprobado, continua») con D-C1 a D-C10, revisó la v01 del 2026-12-02 contra `staging` en `98a98f9`; el contrato funcional, el cálculo y las decisiones no cambian en la v03. |
+| Estado | Ficha funcional v05 `Aprobada` el 2026-12-10 por el propietario, como corrección posterior a CC-01 ([PEND-016](../exec-plans/tech-debt-tracker.md#pend-016--montos-limitados-y-otro-gasto-en-cuentas-claras)): el campo de monto solo admite números y centavos, sin sumas ni botón «+», y «+ Agregar otro gasto» se ve mejor. La v04, `Aprobada` el 2026-12-10 por indicación del propietario tras revisar `staging`: una sola moneda con el signo `$`, sin elegirla, y la lista de gastos con su concepto en el resumen ([Q12 y Q13 de CC-01](../exec-plans/completed/CC-01-cuentas-claras.md#cuestiones-pendientes)). La v03, `Aprobada` el 2026-12-10 por el propietario («Apruebo»), pasó la experiencia a un asistente por pasos ([Q11 de CC-01](../exec-plans/completed/CC-01-cuentas-claras.md#cuestiones-pendientes)). La v02, aprobada el 2026-12-09 («Vale, aprobado, continua») con D-C1 a D-C10, revisó la v01 del 2026-12-02 contra `staging` en `98a98f9`; el contrato funcional, el cálculo y las decisiones no cambian en la v03. |
 | Fuente | «Cuentas claras · All Square — definición de producto: experiencia», borrador v01 del 2026-12-02 aportado por el propietario. **No está en el repositorio** (Sopesa y Minifoto sí guardan la suya). El propietario aprueba la v02 sin aportarla: esta ficha es la fuente del contrato, y si se aporta la definición se guarda junto a ella ([Q1 de CC-01](../exec-plans/completed/CC-01-cuentas-claras.md#cuestiones-pendientes)). |
 | Responsable y plan | Propietario de MiMiniApp. [ExecPlan CC-01](../exec-plans/completed/CC-01-cuentas-claras.md), `Aceptado` el 2026-12-10. |
 | Nombre y slug propuestos | Cuentas claras (ES), All Square (EN), `cuentas-claras`. Categoría `calculator`. Presentación `focused`, como las otras cuatro miniapps (ADR-MMA-023). |
@@ -20,7 +20,7 @@ Al cerrar una cena o un viaje, una persona registra quiénes estaban, qué puso 
 | --- | --- |
 | Personas | De 2 a 15, en orden de alta estable. Enter agrega y mantiene el foco en el campo. Los nombres iguales piden una distinción, como «Ana G.». Después de escribirlos se eligen con fichas que conservan el nombre accesible. |
 | Moneda | Una sola, con el signo `$` y sin elegirla: la app no pregunta ni infiere de qué país es el grupo. Admite centavos opcionales ([D-C3 y D-C10](#formato-de-montos-y-lectura-d-c10)). |
-| Monto | Hasta $100,000,000 por entrada. El campo admite sumas como `350+120`. Una aportación vacía equivale a cero. Un gasto guardado requiere un monto mayor que cero. |
+| Monto | Hasta $100,000,000 por entrada. Un solo monto por campo, sin sumas: varios montos se anotan como varios gastos. Una aportación vacía equivale a cero. Un gasto guardado requiere un monto mayor que cero. |
 | Una cuenta | Una aportación por persona. El total se reparte entre todas. Enter pasa al siguiente monto. |
 | Varios gastos | Hasta 100 gastos. Requiere pagador, monto y al menos una persona a quien le toque el gasto. El concepto es opcional. Se precarga a todos como participantes y se sugiere el último pagador al agregar otro gasto. La selección de un gasto guardado queda fija hasta editarlo. |
 
@@ -41,7 +41,8 @@ Enmendada en la v04 (2026-12-10). La v02 hacía seguir el formato a una de siete
 
 * Los centavos son opcionales, hasta dos; un monto entero se escribe sin ellos: «$1.200».
 * El signo acompaña al total, a cada pago, a los campos de monto y al resumen. No se escribe código de país ni nombre de moneda.
-* **Lectura estricta.** El campo acepta dígitos, `+` y solo el separador decimal del idioma, sin agrupadores de miles. Cualquier otro separador o más de dos decimales muestran un error junto al campo con el formato correcto, por ejemplo «Escribe los centavos con coma: 1234,50». Nunca se reinterpreta: «1.200» en español no se lee como 1,2 ni como 1200.
+* **Campo limitado (v05).** El campo de monto solo deja escribir dígitos y una marca decimal con hasta dos decimales; cualquier otro carácter no se escribe. El punto y la coma valen como marca decimal, porque el teclado numérico del celular muestra uno u otro según su región, y el campo la muestra con la del idioma. Si después de una marca hay tres dígitos o más, era un separador de miles y se quita: escribir o pegar «1.200» deja «1200»; «12.50» deja «12,50» en español. Con varias marcas, solo la última puede ser decimal. La parte entera admite hasta nueve dígitos.
+* **Lectura estricta.** Lo que llega al cálculo se lee con el formato del idioma. Un texto guardado que no lo cumpla muestra un error junto al campo con el formato correcto, por ejemplo «Escribe los centavos con coma, sin separar miles: 1234,50», y nunca se reinterpreta. Las sumas como `350+120` guardadas antes de la v05 se convierten en su total al recuperar las cuentas.
 * Las cuentas guardadas con la versión anterior se convierten al recuperarlas: los montos de las monedas sin centavos (COP y CLP) pasan a centavos, y las demás conservan sus cifras.
 
 ### Reparto y pagos
@@ -72,10 +73,10 @@ Todo el cálculo ocurre en el navegador. La app opera gratis y sin cuenta, anal�
 
 1. **¿Quiénes estaban?** Un campo para los nombres, sus fichas y «Ver un ejemplo».
 2. **¿Cómo pagaron?** Las opciones «Una cuenta» y «Varios gastos», cada una con su explicación. Desde la v04 no se elige moneda.
-3. **Montos.** En Una cuenta, persona por persona («¿Cuánto puso Marta?»): Enter pasa a la siguiente y una fila de nombres con su monto permite volver a cualquiera. En Varios gastos, la lista de gastos y «Agregar gasto», que abre el formulario; sin gastos, el formulario se abre directamente. Debajo, en vivo, el total y la cantidad de pagos.
+3. **Montos.** En Una cuenta, persona por persona («¿Cuánto puso Marta?»): Enter pasa a la siguiente y una fila de nombres con su monto permite volver a cualquiera. En Varios gastos, la lista de gastos y «+ Agregar otro gasto», que abre el formulario; sin gastos, el formulario se abre directamente. Al guardar un gasto, el aviso «Gasto guardado.» y el foco en «+ Agregar otro gasto» invitan a anotar el siguiente. Debajo, en vivo, el total y la cantidad de pagos.
 4. **Pagos.** Total, mapa de pagos, lista de pagos y «Copiar resumen» como acción principal. Los saldos, el desglose y el redondeo están en «Ver detalle».
 
-Arriba, «Atrás», «Paso n de 4» y una barra de progreso; las acciones del paso quedan abajo, al alcance del pulgar, salvo que con texto grande o pantallas bajas ocupen más de un cuarto de la pantalla. Al cambiar de paso, el foco va al título o al campo del paso y la tarjeta se alinea arriba solo si no cabe. En el ejemplo, una franja compacta permite cambiar entre «La cena» y «El viaje» o salir. En computadora se usa el mismo asistente, centrado; en los pagos, el mapa queda junto a la lista. Cada paso cabe sin desplazamiento a 393 × 851 y a 1440 × 900. Probar teclado numérico, Enter, foco al agregar o deshacer y dianas de 48 px. La suma debe poder escribirse o pegarse aunque el teclado numérico del dispositivo no muestre `+`.
+Arriba, «Atrás», «Paso n de 4» y una barra de progreso; las acciones del paso quedan abajo, al alcance del pulgar, salvo que con texto grande o pantallas bajas ocupen más de un cuarto de la pantalla. Al cambiar de paso, el foco va al título o al campo del paso y la tarjeta se alinea arriba solo si no cabe. En el ejemplo, una franja compacta permite cambiar entre «La cena» y «El viaje» o salir. En computadora se usa el mismo asistente, centrado; en los pagos, el mapa queda junto a la lista. Cada paso cabe sin desplazamiento a 393 × 851 y a 1440 × 900. Probar teclado numérico, Enter, foco al agregar o deshacer y dianas de 48 px. Los campos de monto no tienen botón «+» (v05).
 
 Las fichas y barras centradas identifican a cada persona y lo que le toca poner o recibir con texto. Usar los temas de MiMiniApp, coral suave y lima, Space Grotesk con cifras tabulares y DM Sans para ayudas.
 
@@ -95,6 +96,7 @@ En la interfaz, las comillas son “ ” según la norma de idioma.
 | Saldo | le toca poner · le toca recibir · ya están a mano | owes · gets back · already square |
 | Pago | Fer le paga $200 a Ana | Fer pays Ana $200 |
 | Gasto en el resumen | Luis pagó $1.200 · gasolina | Luis paid $1,200 · gas |
+| Otro gasto | + Agregar otro gasto · Gasto guardado. | + Add another expense · Expense saved. |
 | Monto raro | Ese monto se ve raro. ¿Lo revisas? | That amount looks off. Want to check it? |
 | Cierre | Listo, quedaron a mano. | Done, you're all square. |
 | Guardado | Se guardan solo en este navegador. · Borrar estas cuentas | Saved only in this browser. · Delete these accounts |
@@ -137,7 +139,7 @@ Aprobadas el 2026-12-09 por el propietario junto con la ficha v02. D-C1, D-C2 y 
 | D-C7 · Pagos hechos | Registrar y desmarcar los pagos sin perderlos al editar otros montos. |
 | D-C8 · Nombre y slug | Cuentas claras / All Square, `cuentas-claras`. |
 | D-C9 · Icono | SVG preparado por el agente en la familia de siluetas; el propietario puede sustituirlo. |
-| D-C10 · Formato de montos | Enmendada en la v04: `$1.234,50` en ES y `$1,234.50` en EN, centavos opcionales y lectura estricta sin reinterpretar separadores. Nota en la norma de idioma. |
+| D-C10 · Formato de montos | Enmendada en la v04: `$1.234,50` en ES y `$1,234.50` en EN, centavos opcionales y lectura estricta sin reinterpretar separadores. Nota en la norma de idioma. Enmendada en la v05: un solo monto por campo, sin sumas, y un campo que solo deja escribir números y centavos. |
 | D-C11 · Conceptos en el resumen | Añadida en la v04: en Varios gastos, el resumen lista cada gasto con quién pagó, cuánto y su concepto, si lo tiene. |
 
 ## Aceptación y evidencia prevista
@@ -146,7 +148,7 @@ Aprobadas el 2026-12-09 por el propietario junto con la ficha v02. D-C1, D-C2 y 
 | --- | --- | --- |
 | CC-A01 | Todas las cuentas cuadran: total igual a repartido, diferencias que suman cero y residuos visibles, también con importes extremos. | Unitarias de tabla y de propiedades con expectativas calculadas aparte, incluidos los límites que exigen `BigInt`. |
 | CC-A02 | Los pagos son mínimos y siempre los mismos ante empates; los dos ejemplos dan los resultados de la tabla. | Comparación con una búsqueda exhaustiva independiente en grupos pequeños, determinismo y medición con 15 personas y 100 gastos. |
-| CC-A03 | Montos y monedas: sumas, decimales, formatos por moneda e idioma, errores de separador sin reinterpretar, límites y aviso de monto raro. | Unitarias de lectura y formato; componentes ES/EN. |
+| CC-A03 | Montos: decimales, formato por idioma, campo que solo deja escribir números y centavos, errores de separador sin reinterpretar en lo guardado, límites y aviso de monto raro. | Unitarias de lectura y formato; componentes ES/EN. |
 | CC-A04 | Los dos recorridos conservan sus datos y actualizan los pagos al agregar, quitar o editar personas y gastos, con gastos sin participantes y «Deshacer». | Componentes y E2E ES/EN. |
 | CC-A05 | Los pagos marcados se registran, se desmarcan, sobreviven a las ediciones y llevan a «Listo, quedaron a mano». | Unitarias y componentes. |
 | CC-A06 | Guardado: recuperación tras recargar o cambiar de idioma, datos inválidos, caducidad, almacenamiento bloqueado, borrado y ejemplo que no toca las cuentas. | E2E con el almacenamiento inspeccionado y bloqueado. |
@@ -166,3 +168,4 @@ Aprobadas el 2026-12-09 por el propietario junto con la ficha v02. D-C1, D-C2 y 
 | 2026-12-09 | v02 `Aprobada` | Propietario | «Vale, aprobado, continua», en respuesta a la petición de aprobar la ficha v02, ADR-MMA-029, D-C10 y el plan CC-01 y autorizar I1. Registrado por Claude Code. |
 | 2026-12-10 | v03 `Aprobada` | Propietario | «Apruebo», en respuesta a la petición de aprobar la dirección de asistente por pasos (Q11) como resultado visual de I1 (Q7), actualizar la ficha y empezar I2. Cambia §Experiencia (cuatro pasos, acciones abajo, mismo asistente en computadora, saldos en «Ver detalle») y los textos de arranque y de pasos. Sin cambios en el contrato funcional, el cálculo ni las decisiones. Prototipo en `262075b` y `3dcbf24`. Registrado por Claude Code. |
 | 2026-12-10 | v04 `Aprobada` | Propietario | Tras revisar `staging`, el propietario pide una moneda propia de la app y luego, «mejor vamos por lo seguro. Utilicemos el signo del dolar solamente», descartando la moneda ficticia propuesta; y pide ver el concepto de cada gasto «al menos para el resumen final». Cambian D-C3 y D-C10, se añade D-C11 y cambian §Entradas, §Formato, §Experiencia (paso 2), los textos de referencia, la demostración y las exclusiones. Registrado por Claude Code. |
+| 2026-12-10 | v05 `Aprobada` | Propietario | Tras probar `staging`, el propietario señala que el botón «+» del monto añade un «+» al campo, que no logra agregar varios gastos y que el campo admite texto: «Necesito campos que estén limitados a lo que debería escribirse». Varios gastos sí se podían agregar, pero «Agregar gasto» pasaba desapercibido. Aprueba las tres propuestas recomendadas: quitar «+» y las sumas, limitar el campo a números y centavos, y hacer más claro «+ Agregar otro gasto». Cambian D-C10, §Entradas, §Formato, §Experiencia (paso 3), los textos de referencia y CC-A03. Corrección posterior a CC-01 registrada como PEND-016. Registrado por Claude Code. |

@@ -55,6 +55,7 @@ import {
   moneySign,
   parseAmount,
   sampleAmount,
+  typedAmount,
   type AmountProblem,
 } from './domain/money';
 import { countedExpenses, type Transfer } from './domain/split';
@@ -136,12 +137,6 @@ function amountError(
         max: formatMoney(maxUnits * centsPerUnit, locale),
       });
   }
-}
-
-/** Adds a `+` to keep summing, for keyboards that do not show one. */
-function withPlus(text: string): string {
-  const trimmed = text.trimEnd();
-  return trimmed === '' || trimmed.endsWith('+') ? trimmed : `${trimmed}+`;
 }
 
 const reducedMotion = () =>
@@ -403,6 +398,7 @@ export default function App({ locale, labels }: AppProps) {
     setView((before) => ({ ...before, seq: before.seq + 1 }));
 
   function remove(change: Workspace, message: string, focus: string) {
+    setNotice('');
     setUndo({ message, previous: space, focus });
     update(() => change);
     focusNext.current = '[data-undo]';
@@ -555,6 +551,11 @@ export default function App({ locale, labels }: AppProps) {
     setDraft({ ...emptyDraft, payer });
     setDraftIssue(undefined);
     go('amounts');
+    if (!editing) {
+      // The next expense is one tap away (ficha v05).
+      setNotice(labels.expenseSaved);
+      focusNext.current = '[data-add-expense]';
+    }
   }
 
   function setTip(change: TipSetting | null) {
@@ -616,21 +617,6 @@ export default function App({ locale, labels }: AppProps) {
       setCopyState('share-failed');
     }
   }
-
-  const plusButton = (target: string, apply: () => void) => (
-    <button
-      type="button"
-      className="cc-plus"
-      aria-label={labels.addTerm}
-      title={labels.addTerm}
-      onClick={() => {
-        apply();
-        document.getElementById(target)?.focus();
-      }}
-    >
-      +
-    </button>
-  );
 
   // ---- Step bodies -------------------------------------------------------
 
@@ -917,7 +903,7 @@ export default function App({ locale, labels }: AppProps) {
         {tip?.kind === 'fixed' ? (
           <div className="cc-field">
             <label htmlFor={`${ids}-tip-amount`}>{labels.tip.fixedLabel}</label>
-            <div className="cc-money cc-money--sum">
+            <div className="cc-money">
               <input
                 id={`${ids}-tip-amount`}
                 inputMode="decimal"
@@ -928,15 +914,15 @@ export default function App({ locale, labels }: AppProps) {
                   fixedParsed?.ok === false ? `${ids}-tip-error` : undefined
                 }
                 onChange={(event) =>
-                  setTip({ ...tip, amount: event.target.value })
+                  setTip({
+                    ...tip,
+                    amount: typedAmount(event.target.value, locale),
+                  })
                 }
               />
               <span className="cc-money__code" aria-hidden="true">
                 {moneySign}
               </span>
-              {plusButton(`${ids}-tip-amount`, () =>
-                setTip({ ...tip, amount: withPlus(fixedText) }),
-              )}
             </div>
             {fixedParsed?.ok === false ? (
               <p className="cc-error" id={`${ids}-tip-error`}>
@@ -1010,7 +996,7 @@ export default function App({ locale, labels }: AppProps) {
               {fill(labels.wizard.amountOf, { name: person.name })}
             </span>
           </label>
-          <div className="cc-money cc-money--big cc-money--sum">
+          <div className="cc-money cc-money--big">
             <input
               key={person.id}
               id={`${ids}-put`}
@@ -1025,7 +1011,7 @@ export default function App({ locale, labels }: AppProps) {
               aria-invalid={shown ? true : undefined}
               aria-describedby={describedBy}
               onChange={(event) => {
-                const value = event.target.value;
+                const value = typedAmount(event.target.value, locale);
                 update((current) => ({
                   ...current,
                   bill: { ...current.bill, [person.id]: value },
@@ -1042,15 +1028,6 @@ export default function App({ locale, labels }: AppProps) {
             <span className="cc-money__code" aria-hidden="true">
               {moneySign}
             </span>
-            {plusButton(`${ids}-put`, () =>
-              update((current) => ({
-                ...current,
-                bill: {
-                  ...current.bill,
-                  [person.id]: withPlus(current.bill[person.id] ?? ''),
-                },
-              })),
-            )}
           </div>
           {shown ? (
             <p className="cc-error" id={`${ids}-put-error`}>
@@ -1062,7 +1039,7 @@ export default function App({ locale, labels }: AppProps) {
             </p>
           ) : (
             <p className="cc-note" id={`${ids}-put-hint`}>
-              {labels.wizard.nextPerson} {labels.sumHint}
+              {labels.wizard.nextPerson}
             </p>
           )}
         </div>
@@ -1148,7 +1125,7 @@ export default function App({ locale, labels }: AppProps) {
       >
         <div className="cc-field">
           <label htmlFor={`${ids}-amount`}>{labels.expenseAmountLabel}</label>
-          <div className="cc-money cc-money--sum">
+          <div className="cc-money">
             <input
               id={`${ids}-amount`}
               data-autofocus
@@ -1164,7 +1141,10 @@ export default function App({ locale, labels }: AppProps) {
                     : undefined
               }
               onChange={(event) => {
-                setDraft({ ...draft, amount: event.target.value });
+                setDraft({
+                  ...draft,
+                  amount: typedAmount(event.target.value, locale),
+                });
                 setDraftIssue(undefined);
                 setDraftUnusual(false);
               }}
@@ -1178,9 +1158,6 @@ export default function App({ locale, labels }: AppProps) {
             <span className="cc-money__code" aria-hidden="true">
               {moneySign}
             </span>
-            {plusButton(`${ids}-amount`, () =>
-              setDraft({ ...draft, amount: withPlus(draft.amount) }),
-            )}
           </div>
           {draftIssue === 'amount' ? (
             <p className="cc-error" id={`${ids}-amount-error`}>
@@ -1368,19 +1345,28 @@ export default function App({ locale, labels }: AppProps) {
     actions = (
       <>
         <p className="cc-live" aria-live="polite">
-          {full ? labels.expensesFull : (live ?? labels.needExpenses)}
+          {full
+            ? labels.expensesFull
+            : notice
+              ? `${notice} ${live ?? ''}`.trim()
+              : (live ?? labels.needExpenses)}
         </p>
         <div className="cc-actions-row">
           <button
             type="button"
-            className="cc-button cc-button--quiet"
+            className="cc-button cc-button--quiet cc-add-another"
             data-add-expense
             aria-disabled={full}
             onClick={() => {
               if (!full) openExpense(undefined);
             }}
           >
-            {labels.wizard.addExpense}
+            <span>
+              <span aria-hidden="true">+ </span>
+              {space.expenses.length > 0
+                ? labels.wizard.addAnother
+                : labels.wizard.addExpense}
+            </span>
           </button>
           <button
             type="button"

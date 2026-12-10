@@ -20,7 +20,7 @@ const trip: Workspace = {
     concept: conceptKey ?? '',
   })),
   tip: { kind: 'percent', rate: 10, payer: 'viaje-2' },
-  bill: { 'viaje-1': '350+120', 'viaje-3': '' },
+  bill: { 'viaje-1': '470', 'viaje-3': '' },
   paid: {
     bill: [],
     expenses: [{ from: 'viaje-4', to: 'viaje-1', amount: 50000 }],
@@ -59,6 +59,19 @@ describe('saved accounts', () => {
       tip: { kind: 'fixed', amount: '12.5', payer: 'viaje-1' },
     };
     expect(readAccounts(roundTrip(fixed))).toEqual(fixed);
+  });
+
+  it('turn a sum saved before the ficha v05 into its total', () => {
+    const summed = {
+      ...trip,
+      bill: { 'viaje-1': '350+120', 'viaje-3': '12,5+3' },
+      tip: { kind: 'fixed', amount: '10+2.5', payer: 'viaje-1' },
+    };
+    expect(readAccounts(roundTrip(summed))).toEqual({
+      ...trip,
+      bill: { 'viaje-1': '470', 'viaje-3': '15,50' },
+      tip: { kind: 'fixed', amount: '12.50', payer: 'viaje-1' },
+    });
   });
 
   it('expire after 30 days without changes', () => {
