@@ -1,0 +1,11 @@
+All Square
+Total: $192.75 ($64.25 each)
+
+Expenses:
+- Julio paid $30 · gas
+- Ross paid $150 · house rent
+- Ana paid $12.75
+
+Payments:
+- Ana pays Ross $51.50
+- Julio pays Ross $34.25
