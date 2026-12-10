@@ -71,7 +71,9 @@ export function summaryText(
   if (square.length > 0) {
     lines.push(
       '',
-      fill(labels.summary.square, { names: listNames(square, locale) }),
+      fill(labels.summary.square[square.length === 1 ? 'one' : 'other'], {
+        names: listNames(square, locale),
+      }),
     );
   }
   return lines.join('\n');

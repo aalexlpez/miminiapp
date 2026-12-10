@@ -111,7 +111,7 @@ export function Payments({
         )}
         {result.raw.length > before.length && result.recorded.length === 0 ? (
           <p className="cc-note">
-            {fill(labels.fewer, {
+            {fill(labels.fewer[before.length === 1 ? 'one' : 'other'], {
               raw: paymentCount(labels, result.raw.length),
               min: before.length,
             })}
@@ -119,7 +119,7 @@ export function Payments({
         ) : null}
         {square.length > 0 && before.length > 0 ? (
           <p className="cc-note">
-            {fill(labels.alreadySquare, {
+            {fill(labels.alreadySquare[square.length === 1 ? 'one' : 'other'], {
               names: listNames(
                 square.map((person) => person.name),
                 locale,

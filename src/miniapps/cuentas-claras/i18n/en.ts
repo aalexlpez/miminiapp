@@ -160,10 +160,16 @@ export const labels: CuentasLabels = {
     one: '1 payment',
     other: '{count} payments',
   },
-  fewer:
-    'Without simplifying it would take {raw}. With these {min} you are square.',
+  fewer: {
+    one: 'Without simplifying it would take {raw}. With this single payment you are square.',
+    other:
+      'Without simplifying it would take {raw}. With these {min} you are square.',
+  },
   allSquare: 'You are already square. Nobody owes anybody.',
-  alreadySquare: 'Already square: {names}.',
+  alreadySquare: {
+    one: 'Already square: {names}.',
+    other: 'Already square: {names}.',
+  },
   waiting: 'Fix the marked amounts to see the payments.',
   needPeople: 'Add at least two people to see the payments.',
   needCurrency: 'Choose the currency to write the amounts.',
@@ -187,7 +193,10 @@ export const labels: CuentasLabels = {
     total: 'Total: {amount}',
     perPerson: ' ({amount} each)',
     payments: 'Payments:',
-    square: 'Already square: {names}',
+    square: {
+      one: 'Already square: {names}',
+      other: 'Already square: {names}',
+    },
     allSquare: 'You are already square.',
     paid: 'Already paid:',
     done: "Done, you're all square.",

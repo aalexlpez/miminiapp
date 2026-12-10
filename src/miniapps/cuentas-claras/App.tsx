@@ -222,6 +222,11 @@ export default function App({ locale, labels }: AppProps) {
     setStale(undefined);
   }
 
+  // Marks the island as interactive, as the other miniapps do for their tests.
+  useEffect(() => {
+    if (root.current) root.current.dataset.ready = 'true';
+  }, []);
+
   // Every step opens with its title (or its field) focused and, when the card
   // does not fit where it is, with the card at the top of the screen. All of
   // it before the browser paints: nothing jumps (lesson of PEND-012).
@@ -260,11 +265,12 @@ export default function App({ locale, labels }: AppProps) {
     const check = () =>
       setPinned(element.offsetHeight <= window.innerHeight * 0.25);
     check();
-    const observer = new ResizeObserver(check);
-    observer.observe(element);
+    const observer =
+      typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null;
+    observer?.observe(element);
     window.addEventListener('resize', check);
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       window.removeEventListener('resize', check);
     };
   }, []);
