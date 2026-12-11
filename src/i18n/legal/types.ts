@@ -4,7 +4,7 @@
  * - a block starting with "- " is a list item; consecutive items form a list;
  * - `{{storage}}` and `{{history}}` place the privacy tables;
  * - inline: **strong**, `code`, [text](page:legal | /path | https://…);
- * - [PENDIENTE: …] / [PENDING: …] are owner details still missing (PEND-017).
+ * - [PENDIENTE: …] / [PENDING: …] mark details still missing (PEND-017).
  */
 export interface LegalSection {
   title: string;

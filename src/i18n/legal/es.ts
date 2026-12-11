@@ -2,7 +2,8 @@ import type { LegalCopy } from './types';
 
 // Approved by the owner on 2026-12-10 (LG-01): docs/reports/lg01/borradores.md.
 const publication = '[PENDIENTE: fecha de publicación]';
-const contact = '[PENDIENTE: correo de contacto]';
+const owner = 'Alexander López';
+const contact = 'aalexlpez@gmail.com';
 
 export const es = {
   updatedLabel: 'Última actualización',
@@ -26,7 +27,7 @@ export const es = {
       controller: {
         title: 'Quién es responsable',
         body: [
-          `MiMiniApp es un proyecto de [PENDIENTE: nombre del titular]. Para cualquier asunto de privacidad, escribe a ${contact}. Encontrarás todos los datos del titular en el [Aviso legal](page:legal).`,
+          `MiMiniApp es un proyecto personal de ${owner}. Para cualquier asunto de privacidad, escribe a ${contact}. También encontrarás estos datos en el [Aviso legal](page:legal).`,
         ],
       },
       tools: {
@@ -150,12 +151,10 @@ export const es = {
       owner: {
         title: 'Quién está detrás',
         body: [
-          'Datos del titular, según el artículo 10 de la Ley 34/2002 de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE):',
-          '- **Titular:** [PENDIENTE: nombre completo o razón social]',
-          '- **NIF:** [PENDIENTE: NIF]',
-          '- **Domicilio:** [PENDIENTE: domicilio]',
+          'MiMiniApp es un proyecto personal de:',
+          `- **Titular:** ${owner}`,
           `- **Correo:** ${contact}`,
-          '- **Sitio web:** [PENDIENTE: dominio público]',
+          '- **Ciudad:** Zaragoza, España',
         ],
       },
       about: {

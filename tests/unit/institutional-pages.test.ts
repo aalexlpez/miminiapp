@@ -98,10 +98,17 @@ describe('institutional page copy', () => {
     );
   });
 
-  it('shows owner details as visible pending markers until provided (PEND-017)', () => {
+  it('publishes the owner details chosen by the owner and keeps the date pending (PEND-017)', () => {
     for (const locale of locales) {
       const copy = getLegal(locale);
-      expect(hasPending(JSON.stringify(copy.legal.sections.owner))).toBe(true);
+      const owner = JSON.stringify(copy.legal.sections.owner);
+      expect(hasPending(owner)).toBe(false);
+      expect(owner).toContain('Alexander López');
+      expect(owner).toContain('aalexlpez@gmail.com');
+      expect(owner).toContain('Zaragoza');
+      expect(hasPending(JSON.stringify(copy.privacy.sections.controller))).toBe(
+        false,
+      );
       expect(hasPending(copy.privacy.updated ?? '')).toBe(true);
     }
   });

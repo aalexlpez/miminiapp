@@ -2,7 +2,8 @@ import type { LegalCopy } from './types';
 
 // Approved by the owner on 2026-12-10 (LG-01): docs/reports/lg01/borradores.md.
 const publication = '[PENDING: publication date]';
-const contact = '[PENDING: contact email]';
+const owner = 'Alexander López';
+const contact = 'aalexlpez@gmail.com';
 
 export const en = {
   updatedLabel: 'Last updated',
@@ -26,7 +27,7 @@ export const en = {
       controller: {
         title: 'Who is responsible',
         body: [
-          `MiMiniApp is a project by [PENDING: owner’s name]. For any privacy matter, write to ${contact}. You’ll find the owner’s full details in the [Legal notice](page:legal).`,
+          `MiMiniApp is a personal project by ${owner}. For any privacy matter, write to ${contact}. You’ll also find these details in the [Legal notice](page:legal).`,
         ],
       },
       tools: {
@@ -148,12 +149,10 @@ export const en = {
       owner: {
         title: 'Who is behind it',
         body: [
-          'Owner details, as required by Article 10 of Spanish Law 34/2002 on information society services and electronic commerce (LSSI-CE):',
-          '- **Owner:** [PENDING: full name or company name]',
-          '- **Tax ID (NIF):** [PENDING: NIF]',
-          '- **Address:** [PENDING: address]',
+          'MiMiniApp is a personal project by:',
+          `- **Owner:** ${owner}`,
           `- **Email:** ${contact}`,
-          '- **Website:** [PENDING: public domain]',
+          '- **City:** Zaragoza, Spain',
         ],
       },
       about: {
