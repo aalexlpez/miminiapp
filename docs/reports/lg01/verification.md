@@ -1,6 +1,6 @@
 # LG-01 · Verificación y regresión (I5)
 
-**Plan:** [LG-01](../../exec-plans/active/LG-01-privacidad-y-aviso-legal.md).
+**Plan:** [LG-01](../../exec-plans/completed/LG-01-privacidad-y-aviso-legal.md).
 **Candidato:** `abba8d6` en `feature/lg01-privacidad-legal`, desde `staging` en `9f212db`.
 **Fecha:** 2026-12-10.
 **Ejecutor:** Claude Code, en un contenedor en la nube.
@@ -48,6 +48,10 @@
 * **Seguridad:** los textos se interpretan como marcado ligero y se pintan como elementos, nunca como HTML crudo. Los enlaces solo admiten páginas institucionales, rutas internas y `https://`; cualquier otro, como `javascript:`, `http:` o `//`, hace fallar la compilación.
 * **Privacidad:** no hay scripts ni peticiones nuevas. El inventario impide que una miniapp nueva guarde algo sin actualizar la página de Privacidad.
 * **Revisión visual:** capturas locales de Privacidad y Aviso legal en celular, del pie en celular y computadora, y de Privacidad en computadora en tema oscuro. Se entregaron al propietario el 2026-12-10.
+
+## Publicación en staging
+
+El 2026-12-11, a petición del propietario («fusiona en staging»), la [PR #76](https://github.com/aalexlpez/miminiapp/pull/76) se integra en `staging` con merge commit `112c008`, con el check `quality` del CI en verde. El flujo «Staging» (run 48752089179) publica en https://miminiapp-staging.miminiapp-lab.workers.dev. Su job `remote-test` pasa 36 de 36 pruebas remotas, incluida «has no detected WCAG 2.2 AA violations on the remote institutional pages» en celular y escritorio, que exige respuesta 200 en `/es/privacidad/`, `/en/privacy/` y `/es/aviso-legal/`. Desde este contenedor no se puede abrir el host de staging, porque la política de red lo rechaza, así que la evidencia es la del propio flujo.
 
 ## Límites del entorno
 

@@ -142,7 +142,7 @@ Registrado el 2026-12-10, tras la aceptación de [CC-01](completed/CC-01-cuentas
 
 ## PEND-017 — Datos del titular y revisión legal de LG-01
 
-Registrado el 2026-12-10 al preparar [LG-01](active/LG-01-privacidad-y-aviso-legal.md). El propietario elige construir las páginas con marcadores («Marcadores pendientes») y crear un correo dedicado («Crearé uno dedicado»).
+Registrado el 2026-12-10 al preparar [LG-01](completed/LG-01-privacidad-y-aviso-legal.md). El propietario elige construir las páginas con marcadores («Marcadores pendientes») y crear un correo dedicado («Crearé uno dedicado»).
 
 * **Qué falta:**
   - nombre o razón social, NIF y domicilio del titular, que pide el art. 10 de la LSSI-CE, y el correo de contacto. Aparecen como `[PENDIENTE: …]` en las páginas de Privacidad y Aviso legal;

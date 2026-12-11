@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `Verificado`.
+* **Estado:** `Aceptado`.
 * **ID del plan:** LG-01. Identificador por reservar al integrar en `staging`, según H-009.
 * **Rama de trabajo estable:** `feature/lg01-privacidad-legal`, creada desde `staging` en `9f212db` el 2026-12-10. Única para todas las iteraciones.
-* **Iteración actual:** ninguna; I1–I5 terminadas. Espera la revisión del propietario, la PR a `staging` cuando la indique y la aceptación.
+* **Iteración actual:** ninguna; plan cerrado. I1–I5 integradas en `staging` por [PR #76](https://github.com/aalexlpez/miminiapp/pull/76) (`112c008`) y aceptadas el 2026-12-11. Producción sigue bloqueada por [PEND-017](../tech-debt-tracker.md#pend-017--datos-del-titular-y-revisión-legal-de-lg-01).
 * **Responsable de aprobación, autorización, aceptación y cancelación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Único a la vez para este plan, según H-009.
 * **Creado:** 2026-12-10.
@@ -214,3 +214,5 @@ Se revisan la privacidad (inventario y ausencia de peticiones externas), la acce
 | 2026-12-10 | `Borrador` | Claude Code | Creación del plan a petición del propietario («Vale, vamos a crear esta mejora»), con D1–D4. Sin aprobación ni autorización. |
 | 2026-12-10 | `Aprobado` → `Autorizado` → `En curso` | Propietario de MiMiniApp | «Apruebo y autorizo todo»: aprueba la enmienda PROD-15/PRIV-01, ADR-MMA-030 y los textos, y autoriza I2–I5. Claude Code inicia I2. |
 | 2026-12-10 | `Verificado` | Claude Code | I1–I5 terminadas en `feature/lg01-privacidad-legal`; evidencia en el [informe](../../reports/lg01/verification.md). Falta la aceptación del propietario. |
+| 2026-12-11 | `Verificado` | Claude Code | El propietario pide «fusiona en staging». PR #76 integrada con merge commit `112c008` tras `quality` en verde. El flujo «Staging» (run 48752089179) publica y sus pruebas remotas pasan (36/36), incluida la accesibilidad de `/es/privacidad/`, `/en/privacy/` y `/es/aviso-legal/` con respuesta 200. Falta la aceptación del propietario; producción sigue bloqueada por PEND-017. |
+| 2026-12-11 | `Aceptado` | Propietario de MiMiniApp | «acepto», tras la publicación en `staging`. El plan se archiva en `completed/`. PEND-017 sigue abierto y bloquea la promoción a producción. |
