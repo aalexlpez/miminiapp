@@ -9,7 +9,7 @@ Guía práctica del contrato aprobado en ADR-MMA-011 y ADR-MMA-016. Una miniapp 
 ## Antes de escribir código
 
 1. El propietario elige la herramienta. Nadie más la selecciona.
-2. Rellena su [ficha funcional](../product-specs/miniapp-template.md): entradas, resultados esperados, errores, límites, privacidad, demo y pruebas.
+2. Rellena su [ficha funcional](../product-specs/miniapp-template.md): entradas, resultados esperados, errores, límites, privacidad, demo y pruebas. Si la miniapp guarda algo en el navegador o envía datos fuera, actualiza en la misma entrega la página de Privacidad (`src/i18n/legal/es.ts` y `en.ts`) según PRIV-01; la prueba `tests/unit/privacy-inventory.test.ts` exige que cada clave de almacenamiento aparezca allí.
 3. Prepara el ExecPlan de su iteración y espera aprobación y autorización, según [PLANS.md](../PLANS.md).
 
 Por defecto una miniapp se ejecuta entera en el navegador. Si necesita una API externa, persistencia más allá de `localStorage` o cualquier servidor, hace falta antes una decisión aprobada (ADR-MMA-005 y ADR-MMA-006).

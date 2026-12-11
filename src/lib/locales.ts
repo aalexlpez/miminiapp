@@ -18,6 +18,31 @@ export function miniappPath(locale: Locale, slug: string): string {
   return `/${locale}/apps/${slug}/`;
 }
 
-export function equivalentPath(locale: Locale, appSlug?: string): string {
-  return appSlug ? miniappPath(locale, appSlug) : homePath(locale);
+/** Site pages outside the catalogue, with a translated slug per locale (ADR-MMA-030). */
+export const institutionalPages = {
+  privacy: { es: 'privacidad', en: 'privacy' },
+  legal: { es: 'aviso-legal', en: 'legal-notice' },
+  credits: { es: 'creditos', en: 'credits' },
+} as const satisfies Record<string, Record<Locale, string>>;
+
+export type InstitutionalPageId = keyof typeof institutionalPages;
+
+export const institutionalPageIds = Object.keys(
+  institutionalPages,
+) as InstitutionalPageId[];
+
+export function institutionalPath(
+  locale: Locale,
+  page: InstitutionalPageId,
+): string {
+  return `/${locale}/${institutionalPages[page][locale]}/`;
+}
+
+export function equivalentPath(
+  locale: Locale,
+  appSlug?: string,
+  page?: InstitutionalPageId,
+): string {
+  if (appSlug) return miniappPath(locale, appSlug);
+  return page ? institutionalPath(locale, page) : homePath(locale);
 }

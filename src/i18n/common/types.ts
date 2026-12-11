@@ -31,7 +31,12 @@ export interface CommonCopy {
     emptyDescription: string;
     emptyNoteLines: readonly string[];
   };
-  footer: { description: string };
+  footer: {
+    description: string;
+    /** Name of the footer navigation to the institutional pages. */
+    legal: string;
+    links: { privacy: string; legal: string; credits: string };
+  };
   appearance: { label: string; light: string; dark: string; system: string };
   motion: {
     pause: string;

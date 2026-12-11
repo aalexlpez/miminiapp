@@ -43,7 +43,15 @@ export const en = {
       'No miniapps are published yet. Tools will appear here once they’re ready.',
     emptyNoteLines: ['Room for', 'what comes next'],
   },
-  footer: { description: 'Made for exploring' },
+  footer: {
+    description: 'Made for exploring',
+    legal: 'Legal information',
+    links: {
+      privacy: 'Privacy',
+      legal: 'Legal notice',
+      credits: 'Credits',
+    },
+  },
   appearance: {
     label: 'Appearance',
     light: 'Light',

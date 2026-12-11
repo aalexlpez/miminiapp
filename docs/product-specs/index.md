@@ -5,7 +5,7 @@
 **Estado de la definición:** Aprobada.
 **Responsable de aprobación:** Propietario de MiMiniApp (rol identificado).
 **Aprobación canónica:** 2026-11-04, por el propietario, mediante «Bloque A: definición canónica del producto MiMiniApp». No autoriza implementación.
-**Última actualización:** 2026-12-02 (enmienda de PROD-03: español latinoamericano neutro, ES-01).
+**Última actualización:** 2026-12-10 (enmienda PROD-15 y PRIV-01: privacidad y páginas legales, LG-01).
 
 ## Procedencia y alcance de esta definición
 
@@ -47,8 +47,10 @@ Requisitos trasladados del dossier y aprobados canónicamente por el propietario
 | PROD-12 | Posible evolución a monetización/SaaS, sin construir ahora esa infraestructura. |
 | PROD-13 | Lanzamiento condicionado por calidad; cantidad inicial sin cerrar. |
 | PROD-14 | Primera miniapp aplazada en la base inicial; Plan B seleccionada el 2026-11-16, con ficha aprobada e I1–I5 integradas en staging; PB-01 aceptado el 2026-12-09 tras la revisión del propietario en staging, con las pruebas en dispositivos físicos como límite declarado. |
+| PROD-15 | Páginas institucionales en español y en inglés: **Privacidad**, **Aviso legal y términos de uso** y **Créditos y licencias**, enlazadas desde el pie de todas las páginas. Ninguna exige aceptar nada ni muestra banners o ventanas emergentes. Los datos del titular se completan antes de publicar en producción. Enmienda aprobada el 2026-12-10 (LG-01). |
+| PRIV-01 | **Principio de privacidad.** (1) Lo que la persona escribe, elige o sube en una herramienta se procesa en su navegador y no sale del dispositivo, salvo por una acción explícita suya (exportar, compartir, abrir un servicio externo). (2) Cualquier medición futura del uso no usará cookies ni almacenamiento del dispositivo, nunca incluirá contenido de las herramientas y se anunciará en la página de Privacidad, con proveedor y datos procesados, antes de activarse; el proveedor sigue pendiente de ADR-MMA-012. (3) Los textos públicos describen lo que se procesa de verdad, incluido el alojamiento, y no prometen “cero datos”. (4) La tabla de almacenamiento del navegador publicada coincide con el código. Enmienda aprobada el 2026-12-10 (LG-01). |
 
-El MVP aprobado comprende portada, catálogo, páginas por miniapp, contenido y metadatos ES/EN, selector de idioma, interfaz responsive, ejemplos de demostración y enlaces reales a redes/GitHub. Prefijos `/es/` y `/en/`, español predeterminado y slugs estables están aprobados en ADR-MMA-016 del [registro de decisiones](../design-docs/index.md), junto con la separación/validación de traducciones. Las canónicas/hreflang absolutas quedan diferidas hasta disponer de origen público aprobado; Cloudflare se verificará en I-03.
+El MVP aprobado comprende portada, catálogo, páginas por miniapp, contenido y metadatos ES/EN, selector de idioma, interfaz responsive, ejemplos de demostración, enlaces reales a redes/GitHub y, desde la enmienda del 2026-12-10, las páginas de Privacidad, Aviso legal y términos, y Créditos (PROD-15). Prefijos `/es/` y `/en/`, español predeterminado y slugs estables están aprobados en ADR-MMA-016 del [registro de decisiones](../design-docs/index.md), junto con la separación/validación de traducciones. Las canónicas/hreflang absolutas quedan diferidas hasta disponer de origen público aprobado; Cloudflare se verificará en I-03.
 
 Quedan fuera perfiles, login, pagos, administración, votaciones, formularios internos de ideas, backend, bases de datos, notificaciones, IA como servicio, sincronización, recomendaciones, APIs con claves privadas, seguimiento individual y comentarios propios.
 
@@ -84,7 +86,7 @@ La política de pruebas local y los límites de seguridad aprobados, junto con l
 * Plan B seleccionada como primera miniapp; la cantidad de lanzamiento sigue pendiente. No altera la aceptación del catálogo inicialmente vacío de I-02.
 * Resolver licencia y titularidad antes de presentar el producto como software con licencia abierta.
 * Confirmar marca, redes y dominio; compra y DNS requieren instrucción expresa.
-* Decidir si habrá analítica, qué datos trataría y sus implicaciones de privacidad; no activar trackers por defecto.
+* Decidir si habrá analítica, qué datos trataría y sus implicaciones de privacidad; no activar trackers por defecto. [PRIV-01](#enmienda--privacidad-y-páginas-legales-lg-01), aprobado el 2026-12-10 (LG-01), acota esa decisión: sin cookies ni almacenamiento del dispositivo, sin contenido de las herramientas y con aviso previo.
 * Verificación local de versiones, pruebas y Chromium completada para I-01; aceptada expresamente por el propietario el 2026-11-05. Se mantiene el seguimiento de once incidencias moderadas de desarrollo en PEND-007. CI/CD y ampliación a otros motores pertenecen a sus iteraciones posteriores.
 * Provisionar accesos Cloudflare/GitHub con mínimo privilegio cuando se autorice infraestructura.
 * Skills aplazadas al final, como [tarea pendiente](../exec-plans/tech-debt-tracker.md); no son requisito para esta preparación documental.
@@ -136,6 +138,20 @@ El 2026-12-04, a partir de la [investigación de webs útiles](../references/inv
 
 El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pide una rama desde `staging`. La [ficha funcional](cuentas-claras.md) y el [ExecPlan CC-01](../exec-plans/completed/CC-01-cuentas-claras.md) quedan en `Borrador` para revisión. El 2026-12-09 el propietario asigna el plan a Claude Code, que revisa ambos documentos contra `staging` y prepara la ficha v02, la propuesta ADR-MMA-029 y el plan reescrito. Ese mismo día el propietario los aprueba con «Vale, aprobado, continua», incluido el formato de montos D-C10, y autoriza I1. El 2026-12-10 aprueba el prototipo de I1 con un asistente por pasos («Apruebo»); la ficha pasa a v03 y el plan continúa con I2. Ese mismo día aprueba con «Aprobado» el alta en el catálogo de `staging` (Q8); I2 a I5 terminan el 2026-12-10 y, cuando el propietario lo indica, la [PR #49](https://github.com/aalexlpez/miminiapp/pull/49) se integra en `staging`. Tras revisarlo, el propietario pide una sola moneda con el signo `$` y el concepto de cada gasto en el resumen; la ficha pasa a v04 y el plan sigue con I6, que se integra en `staging` con la [PR #72](https://github.com/aalexlpez/miminiapp/pull/72) cuando el propietario lo indica. Tras revisarlo en `staging`, el propietario acepta CC-01 el 2026-12-10 («acepto»). Producción no está autorizada.
 
+## Enmienda · Privacidad y páginas legales (LG-01)
+
+**Estado:** `Aprobada` el 2026-12-10 por el propietario con «Apruebo y autorizo todo», en respuesta a la pregunta de aprobar la enmienda, ADR-MMA-030 y los textos, y de autorizar I2–I5. PROD-15 y PRIV-01 pasan a la tabla del alcance inicial.
+**Preparada por:** Claude Code el 2026-12-10, a petición del propietario («Vale, vamos a crear esta mejora»), tras una auditoría de legalidad. Plan: [LG-01](../exec-plans/active/LG-01-privacidad-y-aviso-legal.md). Textos: [borradores](../reports/lg01/borradores.md).
+
+El propietario no quiere presentar la web como “no almacenamos datos”, porque más adelante quiere medir el uso con un servicio como Umami. La propuesta separa una promesa permanente sobre el contenido de las herramientas de una descripción fechada de lo que procesa el sitio.
+
+| ID | Requisito aprobado |
+| --- | --- |
+| PROD-15 | Páginas institucionales en español y en inglés: **Privacidad**, **Aviso legal y términos de uso** y **Créditos y licencias**, enlazadas desde el pie de todas las páginas. Ninguna exige aceptar nada ni muestra banners o ventanas emergentes. Los datos del titular se completan antes de publicar en producción. |
+| PRIV-01 | **Principio de privacidad.** (1) Lo que la persona escribe, elige o sube en una herramienta se procesa en su navegador y no sale del dispositivo, salvo por una acción explícita suya (exportar, compartir, abrir un servicio externo). (2) Cualquier medición futura del uso no usará cookies ni almacenamiento del dispositivo, nunca incluirá contenido de las herramientas y se anunciará en la página de Privacidad, con proveedor y datos procesados, antes de activarse; el proveedor sigue pendiente de ADR-MMA-012. (3) Los textos públicos describen lo que se procesa de verdad, incluido el alojamiento, y no prometen “cero datos”. (4) La tabla de almacenamiento del navegador publicada coincide con el código. |
+
+Con la aprobación se actualizan el párrafo del MVP, la cuestión pendiente sobre analítica y el historial de aprobación.
+
 ## Estado de las decisiones
 
 Consulta el [registro técnico](../design-docs/index.md). Ninguna entrada se declara aprobada por la sola recepción del dossier.
@@ -155,3 +171,4 @@ La definición solo se considera aprobada tras una indicación expresa del respo
 | --- | --- | --- | --- |
 | 2026-11-04 | Aprobada | Propietario de MiMiniApp | Aprobación expresa del Bloque A de la propuesta consolidada. Se conservan PROD-01–14, CAT-01–08, alcance y exclusiones; implementación todavía no autorizada. |
 | 2026-12-02 | Aprobada (enmienda) | Propietario de MiMiniApp | Enmienda de PROD-03 a español latinoamericano neutro, aprobada con la propuesta de [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md): solo textos, sin cambios de lógica. |
+| 2026-12-10 | Aprobada (enmienda) | Propietario de MiMiniApp | PROD-15 (páginas de Privacidad, Aviso legal y términos, y Créditos) y PRIV-01 (principio de privacidad), aprobados con «Apruebo y autorizo todo» junto con ADR-MMA-030 y los textos de [LG-01](../exec-plans/active/LG-01-privacidad-y-aviso-legal.md). |
