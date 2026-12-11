@@ -9,7 +9,7 @@
 * **Responsable de aprobación, autorización, aceptación y cancelación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Único a la vez para este plan, según H-009.
 * **Creado:** 2026-12-10.
-* **Última actualización:** 2026-12-10.
+* **Última actualización:** 2026-12-11.
 * **Autorización:** el 2026-12-10 el propietario responde «Apruebo y autorizo todo» a la pregunta de aprobar la enmienda PROD-15/PRIV-01, ADR-MMA-030 y los [textos](../../reports/lg01/borradores.md), y de autorizar I2–I5 en esta rama con una PR final a `staging` y merge humano.
 * **Dependencias / bloqueos de inicio:** ninguno para I2–I5. La promoción a producción queda bloqueada por [PEND-017](../tech-debt-tracker.md#pend-017--datos-del-titular-y-revisión-legal-de-lg-01).
 * **Coordinación (H-009):** el único plan activo es PS-03 (publicación selectiva). No comparte archivos con LG-01, salvo que ambos podrían tocar pruebas E2E distintas.
@@ -37,7 +37,8 @@ Que la web tenga una base legal honesta y comprobable, sin presentarse como “n
 * Sitemap, URL canónicas y `hreflang` (diferidos por ADR-MMA-016).
 * `LICENSE` del repositorio y la regla de contribuciones (PROD-10, PEND-004).
 * Registro de la marca, dominio y correo; los datos del titular los aporta el propietario (PEND-017).
-* Cambios de lógica en las miniapps. En Plan B, como mucho un enlace a la página de Privacidad dentro del bloque “Cómo funciona y privacidad”, y solo si cabe en la ficha aprobada.
+* Cambios de lógica en las miniapps.
+* Enlaces legales dentro de las miniapps: descartados por el propietario el 2026-12-11 («Así está bien»). Solo páginas globales, enlazadas desde el pie común del sitio (D5).
 * Dependencias nuevas, MDX, automatizaciones, despliegue a producción y merge.
 
 ## Decisiones aprobadas aplicables
@@ -61,6 +62,7 @@ Respuestas a las preguntas del agente:
 * **D2 · Correo:** «Crearé uno dedicado». Queda como marcador hasta que exista.
 * **D3 · Páginas:** «Las tres»: Privacidad, Aviso legal y términos, y Créditos.
 * **D4 · Analítica:** «Fijar la regla ya». PRIV-01 se propone como principio de producto; ADR-MMA-012 sigue en `Propuesta`, sin proveedor.
+* **D5 · Solo páginas globales (2026-12-11):** el propietario aclara «yo no quiero enlaces de en cada miniapp, lo que quiero son paginas globales». Ante la pregunta de si el pie común, que también se ve al final de cada miniapp, se queda así, responde «Así está bien». Se descarta el enlace dentro de Plan B.
 
 Estas respuestas fijan la dirección. La aprobación de la enmienda, ADR-MMA-030, los textos y el plan llega después, con «Apruebo y autorizo todo».
 
@@ -201,7 +203,7 @@ Se revisan la privacidad (inventario y ausencia de peticiones externas), la acce
 | --- | --- | --- | --- | --- |
 | I1 · Propuesta documental | 2026-12-10 | 2026-12-10 | Plan, propuesta de enmienda, ADR-MMA-030, nota en ADR-MMA-012, borradores y PEND-017 (`37995fe`). Aprobación registrada (`e7219d9`). | I2. |
 | I2 · Rutas, diccionarios y plantilla | 2026-12-10 | 2026-12-10 | `institutionalPages` y `equivalentPath` en `src/lib/locales.ts`; `src/i18n/legal/`; marcado ligero sin HTML crudo (`src/lib/rich-text.ts`); `src/pages/[locale]/[page].astro`, `LegalPage.astro` y estilos; SECURITY, guía y ficha actualizadas (`ab6a595`). | I3. |
-| I3 · Contenido, pie e inventario | 2026-12-10 | 2026-12-10 | Textos aprobados, enlaces del pie en todas las páginas y `tests/unit/privacy-inventory.test.ts` (`ab6a595`). El enlace dentro de Plan B no se hizo: cambiaría su ficha aprobada. | I4. |
+| I3 · Contenido, pie e inventario | 2026-12-10 | 2026-12-10 | Textos aprobados, enlaces del pie en todas las páginas y `tests/unit/privacy-inventory.test.ts` (`ab6a595`). Enlace dentro de Plan B descartado por el propietario (D5). | I4. |
 | I4 · Pruebas y revisión visual | 2026-12-10 | 2026-12-10 | `tests/e2e/legal.spec.ts`, accesibilidad local y remota, español neutro y pie (`abba8d6`). Capturas entregadas al propietario. | I5. |
 | I5 · Regresión y análisis final | 2026-12-10 | 2026-12-10 | [Informe](../../reports/lg01/verification.md): `npm run verify` con 954 unitarias, 112 de componentes, 385 E2E (25 omitidas), integración, publicación y promoción; esta última repetida con `ASTRO_TELEMETRY_DISABLED=1`, como en CI. | Revisión del propietario, PR a `staging` cuando la indique y aceptación. Producción bloqueada por PEND-017. |
 

@@ -58,4 +58,4 @@
 ## Pendiente
 
 * **[PEND-017](../../exec-plans/tech-debt-tracker.md#pend-017--datos-del-titular-y-revisión-legal-de-lg-01):** faltan los datos del titular, el correo, la fecha de publicación y el dominio. Además, hay que revisar Cloudflare Web Analytics y las cookies de bots, y conviene una revisión profesional. Bloquea producción.
-* **Plan B:** un enlace a la página de Privacidad dentro de “Cómo funciona y privacidad” cambiaría su ficha aprobada (v08). No se hizo; requeriría una enmienda aparte.
+* **Enlaces dentro de las miniapps:** descartados el 2026-12-11 por el propietario («Así está bien»). Las páginas legales son solo globales y se enlazan desde el pie común.
