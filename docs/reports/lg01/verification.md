@@ -49,6 +49,10 @@
 * **Privacidad:** no hay scripts ni peticiones nuevas. El inventario impide que una miniapp nueva guarde algo sin actualizar la página de Privacidad.
 * **Revisión visual:** capturas locales de Privacidad y Aviso legal en celular, del pie en celular y computadora, y de Privacidad en computadora en tema oscuro. Se entregaron al propietario el 2026-12-10.
 
+## Publicación en staging
+
+El 2026-12-11, a petición del propietario («fusiona en staging»), la [PR #76](https://github.com/aalexlpez/miminiapp/pull/76) se integra en `staging` con merge commit `112c008`, con el check `quality` del CI en verde. El flujo «Staging» (run 48752089179) publica en https://miminiapp-staging.miminiapp-lab.workers.dev. Su job `remote-test` pasa 36 de 36 pruebas remotas, incluida «has no detected WCAG 2.2 AA violations on the remote institutional pages» en celular y escritorio, que exige respuesta 200 en `/es/privacidad/`, `/en/privacy/` y `/es/aviso-legal/`. Desde este contenedor no se puede abrir el host de staging, porque la política de red lo rechaza, así que la evidencia es la del propio flujo.
+
 ## Límites del entorno
 
 * **Telemetría de Astro:** la primera ejecución de `npm run verify` terminó con código 1 en el último paso, `test:promotion`. La prueba prohíbe peticiones de red externas, y Astro intentó enviar su telemetría a `telemetry.astro.build`. Los flujos de CI fijan `ASTRO_TELEMETRY_DISABLED: '1'`, pero este contenedor no lo hacía. Con esa variable, `test:promotion` pasa. Los pasos anteriores de la misma ejecución ya habían pasado. No depende de LG-01.
