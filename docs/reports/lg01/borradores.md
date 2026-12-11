@@ -1,7 +1,7 @@
 # LG-01 · Borradores de Privacidad, Aviso legal y Créditos
 
 **Estado:** aprobados por el propietario el 2026-12-10 con «Apruebo y autorizo todo». Los marcadores siguen pendientes (PEND-017).
-**Plan:** [LG-01](../../exec-plans/active/LG-01-privacidad-y-aviso-legal.md).
+**Plan:** [LG-01](../../exec-plans/completed/LG-01-privacidad-y-aviso-legal.md).
 **Preparado por:** Claude Code, 2026-12-10, sobre `staging` en `9f212db`.
 
 Estos textos son la propuesta de contenido visible de las tres páginas en español y en inglés. Siguen la [norma de idioma](../../standards/LANGUAGE.md): español latinoamericano neutro, trato de tú y comillas “ ”. Los marcadores `[PENDIENTE: …]` se completan con los datos del titular y el correo dedicado ([PEND-017](../../exec-plans/tech-debt-tracker.md#pend-017--datos-del-titular-y-revisión-legal-de-lg-01)). No se ven en producción, porque LG-01 no se promueve mientras queden marcadores.
@@ -10,7 +10,7 @@ Estos textos son la propuesta de contenido visible de las tres páginas en espa�
 
 ## Hechos del código en los que se basan
 
-Comprobados en `9f212db`. El [test de inventario](../../exec-plans/active/LG-01-privacidad-y-aviso-legal.md#i3--contenido-pie-e-inventario) previsto en I3 obliga a que la tabla de almacenamiento y el código coincidan.
+Comprobados en `9f212db`. El [test de inventario](../../exec-plans/completed/LG-01-privacidad-y-aviso-legal.md#i3--contenido-pie-e-inventario) previsto en I3 obliga a que la tabla de almacenamiento y el código coincidan.
 
 | Hecho | Evidencia |
 | --- | --- |

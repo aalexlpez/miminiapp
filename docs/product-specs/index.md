@@ -141,7 +141,7 @@ El 2026-12-02, el propietario identifica Cuentas claras como nueva miniapp y pid
 ## Enmienda · Privacidad y páginas legales (LG-01)
 
 **Estado:** `Aprobada` el 2026-12-10 por el propietario con «Apruebo y autorizo todo», en respuesta a la pregunta de aprobar la enmienda, ADR-MMA-030 y los textos, y de autorizar I2–I5. PROD-15 y PRIV-01 pasan a la tabla del alcance inicial.
-**Preparada por:** Claude Code el 2026-12-10, a petición del propietario («Vale, vamos a crear esta mejora»), tras una auditoría de legalidad. Plan: [LG-01](../exec-plans/active/LG-01-privacidad-y-aviso-legal.md). Textos: [borradores](../reports/lg01/borradores.md).
+**Preparada por:** Claude Code el 2026-12-10, a petición del propietario («Vale, vamos a crear esta mejora»), tras una auditoría de legalidad. Plan: [LG-01](../exec-plans/completed/LG-01-privacidad-y-aviso-legal.md). Textos: [borradores](../reports/lg01/borradores.md).
 
 El propietario no quiere presentar la web como “no almacenamos datos”, porque más adelante quiere medir el uso con un servicio como Umami. La propuesta separa una promesa permanente sobre el contenido de las herramientas de una descripción fechada de lo que procesa el sitio.
 
@@ -150,7 +150,7 @@ El propietario no quiere presentar la web como “no almacenamos datos”, porqu
 | PROD-15 | Páginas institucionales en español y en inglés: **Privacidad**, **Aviso legal y términos de uso** y **Créditos y licencias**, enlazadas desde el pie de todas las páginas. Ninguna exige aceptar nada ni muestra banners o ventanas emergentes. Los datos del titular se completan antes de publicar en producción. |
 | PRIV-01 | **Principio de privacidad.** (1) Lo que la persona escribe, elige o sube en una herramienta se procesa en su navegador y no sale del dispositivo, salvo por una acción explícita suya (exportar, compartir, abrir un servicio externo). (2) Cualquier medición futura del uso no usará cookies ni almacenamiento del dispositivo, nunca incluirá contenido de las herramientas y se anunciará en la página de Privacidad, con proveedor y datos procesados, antes de activarse; el proveedor sigue pendiente de ADR-MMA-012. (3) Los textos públicos describen lo que se procesa de verdad, incluido el alojamiento, y no prometen “cero datos”. (4) La tabla de almacenamiento del navegador publicada coincide con el código. |
 
-Con la aprobación se actualizan el párrafo del MVP, la cuestión pendiente sobre analítica y el historial de aprobación.
+Con la aprobación se actualizan el párrafo del MVP, la cuestión pendiente sobre analítica y el historial de aprobación. Las páginas se integran en `staging` con la [PR #76](https://github.com/aalexlpez/miminiapp/pull/76), y el 2026-12-11 el propietario acepta LG-01 («acepto»). Producción no está autorizada y sigue pendiente de PEND-017.
 
 ## Estado de las decisiones
 
@@ -171,4 +171,4 @@ La definición solo se considera aprobada tras una indicación expresa del respo
 | --- | --- | --- | --- |
 | 2026-11-04 | Aprobada | Propietario de MiMiniApp | Aprobación expresa del Bloque A de la propuesta consolidada. Se conservan PROD-01–14, CAT-01–08, alcance y exclusiones; implementación todavía no autorizada. |
 | 2026-12-02 | Aprobada (enmienda) | Propietario de MiMiniApp | Enmienda de PROD-03 a español latinoamericano neutro, aprobada con la propuesta de [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md): solo textos, sin cambios de lógica. |
-| 2026-12-10 | Aprobada (enmienda) | Propietario de MiMiniApp | PROD-15 (páginas de Privacidad, Aviso legal y términos, y Créditos) y PRIV-01 (principio de privacidad), aprobados con «Apruebo y autorizo todo» junto con ADR-MMA-030 y los textos de [LG-01](../exec-plans/active/LG-01-privacidad-y-aviso-legal.md). |
+| 2026-12-10 | Aprobada (enmienda) | Propietario de MiMiniApp | PROD-15 (páginas de Privacidad, Aviso legal y términos, y Créditos) y PRIV-01 (principio de privacidad), aprobados con «Apruebo y autorizo todo» junto con ADR-MMA-030 y los textos de [LG-01](../exec-plans/completed/LG-01-privacidad-y-aviso-legal.md). |

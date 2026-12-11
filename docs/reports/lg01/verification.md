@@ -1,6 +1,6 @@
 # LG-01 · Verificación y regresión (I5)
 
-**Plan:** [LG-01](../../exec-plans/active/LG-01-privacidad-y-aviso-legal.md).
+**Plan:** [LG-01](../../exec-plans/completed/LG-01-privacidad-y-aviso-legal.md).
 **Candidato:** `abba8d6` en `feature/lg01-privacidad-legal`, desde `staging` en `9f212db`.
 **Fecha:** 2026-12-10.
 **Ejecutor:** Claude Code, en un contenedor en la nube.
