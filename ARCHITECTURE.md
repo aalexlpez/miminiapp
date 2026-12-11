@@ -30,12 +30,12 @@ no son dependencias de la aplicación ni se sirven desde dist.
 
 ```text
 src/
-  pages/          Rutas: raíz, [locale]/, [locale]/apps/[slug] y 404
+  pages/          Rutas: raíz, [locale]/, [locale]/apps/[slug], [locale]/[page] (institucionales) y 404
   layouts/        SiteLayout: documento HTML, cabecera y pie comunes
-  components/     Portada, catálogo, marca, apariencia y movimiento
+  components/     Portada, catálogo, marca, apariencia, movimiento y páginas institucionales
   miniapps/       registry.ts, plan-b/ y receta-a-medida/ (metadatos, interfaz, dominio y pruebas)
-  lib/            Contrato del registro, locales y rutas
-  i18n/           Textos de plataforma ES/EN y validación de paridad
+  lib/            Contrato del registro, locales, rutas y marcado ligero de textos
+  i18n/           Textos de plataforma y de las páginas institucionales ES/EN, y validación de paridad
   scripts/        Módulos de navegador: apariencia y movimiento
   styles/         global.css, appearance.css y motion.css
 public/           Fuentes WOFF2, marca, favicon y _redirects
@@ -50,10 +50,11 @@ tests/            unit, components, e2e, integration, remote y visual
 
 * `/es/` y `/en/`: portada con catálogo.
 * `/es/apps/<slug>/` y `/en/apps/<slug>/`: una página por miniapp publicada e idioma.
+* Páginas institucionales globales (ADR-MMA-030, LG-01): `/es/privacidad/` ↔ `/en/privacy/`, `/es/aviso-legal/` ↔ `/en/legal-notice/` y `/es/creditos/` ↔ `/en/credits/`. `institutionalPages` en `src/lib/locales.ts` es la tabla única de slugs por idioma; `src/pages/[locale]/[page].astro` genera las seis rutas y `equivalentPath` hace que el selector de idioma lleve a la página equivalente.
 * `/`: redirige a `/es/`. En Cloudflare es un 301 definido en `public/_redirects`; en el preview local es una página con meta refresh.
 * Cualquier otra ruta devuelve un 404 real con recuperación bilingüe.
 
-Los textos de plataforma viven en `src/i18n/common/`. `validateTranslationParity` se ejecuta al importarlos: si a un idioma le falta una clave o tiene un texto vacío, el build falla. No hay todavía URLs canónicas, `hreflang` ni sitemap.
+Los textos de plataforma viven en `src/i18n/common/` y los de las páginas institucionales en `src/i18n/legal/`. `validateTranslationParity` se ejecuta al importarlos: si a un idioma le falta una clave o tiene un texto vacío, el build falla. No hay todavía URLs canónicas, `hreflang` ni sitemap.
 
 ## Registro de miniapps
 
@@ -86,7 +87,8 @@ Cuentas claras está registrada en el catálogo de la rama candidata desde I4 de
 
 ## Interfaz de plataforma
 
-* `SiteLayout.astro` compone el documento, el enlace de salto, `SiteHeader` y `SiteFooter`.
+* `SiteLayout.astro` compone el documento, el enlace de salto, `SiteHeader` y `SiteFooter`. El pie común enlaza en todas las páginas a Privacidad, Aviso legal y Créditos; ninguna miniapp lleva enlaces legales propios.
+* **Páginas institucionales.** `LegalPage.astro` pinta título, fecha, índice y secciones. Los textos usan un marcado ligero (listas, negrita, código, enlaces y marcadores `[PENDIENTE]`) que `src/lib/rich-text.ts` convierte en elementos y `RichText.astro` pinta, sin HTML crudo; solo admite enlaces a páginas institucionales, rutas internas y `https://`. La tabla de almacenamiento del navegador de Privacidad se mantiene igual al código con `tests/unit/privacy-inventory.test.ts` (PRIV-01).
 * `Home.astro` muestra el hero y el catálogo. `EmptyCatalogue.astro` resuelve el caso de cero herramientas y `CatalogueCard.astro` el de una o varias.
 * `BrandInitial`, `BrandMark`, `Wordmark` y `LaboratoryArt` dibujan la identidad con SVG propios.
 * **Apariencia.** `AppearanceInit.astro` resuelve claro, oscuro o sistema antes de la primera pintura a partir de la clave `miminiapp.appearance` de `localStorage`, la preferencia persistente de plataforma; Plan B usa además su sesión temporal aprobada en ADR-MMA-020. `AppearanceControl.astro` es un botón con popover nativo. Sin JavaScript, el CSS sigue al sistema.
