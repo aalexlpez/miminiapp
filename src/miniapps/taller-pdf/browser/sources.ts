@@ -5,6 +5,13 @@
  */
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { detectKind } from '../domain/kinds';
+import {
+  fitPixels,
+  jpgOrientation,
+  pngHasAlpha,
+  stripJpg,
+  webpHasAlpha,
+} from '../domain/photo';
 import { openPdf, OpenError } from './pdfjs';
 import type { WriterKind } from './protocol';
 
@@ -33,6 +40,8 @@ export interface Source {
   readonly doc?: PDFDocumentProxy;
   /** Index into the source palette (ficha: violet, lime, coral…). */
   readonly color: number;
+  /** A photo above 16 MP, drawn smaller (ficha, «Fotos»). */
+  readonly reduced?: boolean;
 }
 
 async function pdfSizes(doc: PDFDocumentProxy): Promise<PageSize[]> {
@@ -46,18 +55,28 @@ async function pdfSizes(doc: PDFDocumentProxy): Promise<PageSize[]> {
 }
 
 async function decode(file: Blob): Promise<ImageBitmap> {
+  // The camera's orientation is applied here (ficha, «Fotos»).
   return createImageBitmap(file, { imageOrientation: 'from-image' });
 }
 
-/** WebP and HEIC are re-encoded once to JPG 0.92 (ficha, «Fidelidad»). */
-async function toJpeg(bitmap: ImageBitmap): Promise<Blob> {
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+/**
+ * The photo drawn once, within 16 MP: JPG 0.92 on white, or PNG when it has
+ * transparency (ficha, «Fidelidad»). A canvas writes no Exif, XMP or IPTC.
+ */
+async function encode(bitmap: ImageBitmap, png: boolean): Promise<Blob> {
+  const size = fitPixels(bitmap.width, bitmap.height);
+  const canvas = new OffscreenCanvas(size.width, size.height);
   const context = canvas.getContext('2d');
   if (!context) throw new SourceError('damaged');
-  context.fillStyle = '#ffffff';
-  context.fillRect(0, 0, bitmap.width, bitmap.height);
-  context.drawImage(bitmap, 0, 0);
-  return canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
+  if (!png) {
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, size.width, size.height);
+  }
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(bitmap, 0, 0, size.width, size.height);
+  return canvas.convertToBlob(
+    png ? { type: 'image/png' } : { type: 'image/jpeg', quality: 0.92 },
+  );
 }
 
 export async function openSource(
@@ -87,9 +106,40 @@ export async function openSource(
     throw new SourceError(kind === 'heic' ? 'heic' : 'damaged');
   }
   try {
-    const sizes = [{ width: bitmap.width, height: bitmap.height }];
-    if (kind === 'jpg' || kind === 'png') return { ...base, kind, file, sizes };
-    return { ...base, kind: 'jpg', file: await toJpeg(bitmap), sizes };
+    const fit = fitPixels(bitmap.width, bitmap.height);
+    const sizes = [{ width: fit.width, height: fit.height }];
+    const photo = { ...base, sizes, reduced: fit.reduced };
+    const bytes =
+      kind === 'jpg' || kind === 'png' || kind === 'webp'
+        ? new Uint8Array(await file.arrayBuffer())
+        : null;
+    // A JPG already upright and within 16 MP keeps its compressed picture
+    // byte for byte; only its Exif, XMP and IPTC blocks are cut out.
+    if (kind === 'jpg' && !fit.reduced && jpgOrientation(bytes!) === 1) {
+      const stripped = stripJpg(bytes!);
+      if (stripped) {
+        return {
+          ...photo,
+          kind: 'jpg',
+          file: new Blob([stripped as Uint8Array<ArrayBuffer>], {
+            type: 'image/jpeg',
+          }),
+        };
+      }
+    }
+    const png =
+      (kind === 'png' && pngHasAlpha(bytes!)) ||
+      (kind === 'webp' && webpHasAlpha(bytes!));
+    // A PNG with transparency within 16 MP goes in as it is; pdf-lib keeps
+    // only its pixels, none of its text chunks.
+    if (png && kind === 'png' && !fit.reduced) {
+      return { ...photo, kind: 'png', file };
+    }
+    return {
+      ...photo,
+      kind: png ? 'png' : 'jpg',
+      file: await encode(bitmap, png),
+    };
   } finally {
     bitmap.close();
   }

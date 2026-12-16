@@ -26,9 +26,8 @@ export const SHEETS = {
   a4: { width: (21 * 72) / 2.54, height: (29.7 * 72) / 2.54 },
 } as const;
 /**
- * «Como la foto»: the photo's proportion with Letter's long side (proposal
- * pending the owner's answer to Q10 of TP-01; a photo's own density would give
- * sheets of a metre for phone photos).
+ * «Como la foto»: the photo's proportion with Letter's long side (Q10 of TP-01,
+ * decided on 2026-12-16; a photo's own density would give sheets of a metre).
  */
 export const PHOTO_LONG_SIDE = SHEETS.letter.height;
 

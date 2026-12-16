@@ -26,6 +26,8 @@ export interface CardProps {
   readonly colour: number;
   /** Width / height of the page as it is in its source. */
   readonly ratio: number;
+  /** For a photo: where it sits on its sheet, as a CSS `inset`. */
+  readonly photoInset?: string;
   readonly thumb: string | 'failed' | undefined;
   readonly selected: boolean;
   readonly active: boolean;
@@ -48,6 +50,7 @@ export const Card = memo(function Card({
   sourceName,
   colour,
   ratio,
+  photoInset,
   thumb,
   selected,
   active,
@@ -147,7 +150,13 @@ export const Card = memo(function Card({
         >
           <span className="tp-paper">
             {thumb && thumb !== 'failed' ? (
-              <img src={thumb} alt="" draggable={false} />
+              <img
+                src={thumb}
+                alt=""
+                draggable={false}
+                className={photoInset ? 'tp-photo' : undefined}
+                style={photoInset ? { inset: photoInset } : undefined}
+              />
             ) : (
               <span className="tp-blank">
                 {thumb === 'failed' ? labels.noPreview : n}

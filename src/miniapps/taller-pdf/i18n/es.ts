@@ -43,6 +43,14 @@ export const labels = {
     more: 'Más acciones de la página {n}',
     loading: 'Abriendo tus archivos…',
   },
+  sheet: {
+    label: 'Hoja para fotos',
+    size: 'Tamaño de hoja',
+    letter: 'Carta',
+    a4: 'A4',
+    photo: 'Como la foto',
+    noMargin: 'Sin margen',
+  },
   viewer: {
     label: 'Página {n} de {total}',
     previous: 'Página anterior',

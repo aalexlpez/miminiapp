@@ -40,6 +40,14 @@ export const labels: TallerPdfLabels = {
     more: 'More actions for page {n}',
     loading: 'Opening your files…',
   },
+  sheet: {
+    label: 'Pages for photos',
+    size: 'Page size',
+    letter: 'Letter',
+    a4: 'A4',
+    photo: 'Same as photo',
+    noMargin: 'No margin',
+  },
   viewer: {
     label: 'Page {n} of {total}',
     previous: 'Previous page',

@@ -27,7 +27,12 @@ import {
   type History,
 } from './domain/history';
 import { addLoad, exceeded, type Limit, type Load } from './domain/limits';
-import { defaultSheet } from './domain/sheet';
+import {
+  defaultSheet,
+  placePhoto,
+  type SheetOptions,
+  type SheetSize,
+} from './domain/sheet';
 import {
   movePage,
   removePages,
@@ -114,6 +119,26 @@ function subscribeCoarse(change: () => void) {
   return () => query?.removeEventListener('change', change);
 }
 
+/** A photo's page: the sheet's proportion and the photo's place on it. */
+function pageShape(source: Source, index: number, sheet: SheetOptions) {
+  if (source.doc) return undefined;
+  const size = source.sizes[index];
+  if (!size) return undefined;
+  const place = placePhoto(size.width, size.height, sheet);
+  const percent = (value: number, of: number) =>
+    `${((value / of) * 100).toFixed(3)}%`;
+  const top = place.pageHeight - place.y - place.height;
+  return {
+    ratio: place.pageWidth / place.pageHeight,
+    inset: [
+      percent(top, place.pageHeight),
+      percent(place.pageWidth - place.x - place.width, place.pageWidth),
+      percent(place.y, place.pageHeight),
+      percent(place.x, place.pageWidth),
+    ].join(' '),
+  };
+}
+
 const reducedMotion = () =>
   typeof matchMedia === 'function' &&
   matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -155,6 +180,8 @@ export default function App({ labels, locale, links }: AppProps) {
   const [choices, setChoices] = useState<SaveChoices>(defaultChoices);
   const [progress, setProgress] = useState<string | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
+  // Remembered only while the page stays open (ficha, «Hoja para fotos»).
+  const [sheet, setSheet] = useState<SheetOptions>(defaultSheet);
   const [viewing, setViewing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [dropping, setDropping] = useState(false);
@@ -544,7 +571,7 @@ export default function App({ labels, locale, links }: AppProps) {
     setNotices([]);
     try {
       const used = sourcesOf(list);
-      const bytes = await writePdf(used, list, defaultSheet);
+      const bytes = await writePdf(used, list, sheet);
       const name =
         used.length === 1
           ? fillName(labels.files.edited, { name: nameOf(list) })
@@ -565,7 +592,7 @@ export default function App({ labels, locale, links }: AppProps) {
       const all = parts.flat();
       // `{name}` is the table's first file, whatever the parts' order.
       const name = nameOf(pages);
-      const files = await writePdfs(sourcesOf(all), parts, defaultSheet);
+      const files = await writePdfs(sourcesOf(all), parts, sheet);
       const partName = (k: number) => fillName(labels.files.part, { name, k });
       const file =
         files.length === 1
@@ -592,7 +619,7 @@ export default function App({ labels, locale, links }: AppProps) {
     setNotices([]);
     try {
       const name = nameOf(pages);
-      const pdf = await writePdf(sourcesOf(list), list, defaultSheet);
+      const pdf = await writePdf(sourcesOf(list), list, sheet);
       const { images, reduced } = await drawImages(pdf, resolution, (k, n) =>
         setProgress(fill(labels.save.drawing, { k, n })),
       );
@@ -935,6 +962,7 @@ export default function App({ labels, locale, links }: AppProps) {
   const viewPage = viewIndex >= 0 ? pages[viewIndex] : undefined;
   const viewSource = viewPage && sourceMap.get(viewPage.sourceId);
   const empty = pages.length === 0;
+  const hasPhotos = pages.some((page) => !sourceMap.get(page.sourceId)?.doc);
   const count = pages.length;
   const chosen = selected.size;
   const dragged = drag ? pages.find((page) => page.id === drag.id) : undefined;
@@ -1143,6 +1171,43 @@ export default function App({ labels, locale, links }: AppProps) {
               </div>
             </div>
           )}
+          {hasPhotos && (
+            <fieldset className="tp-sheet-options">
+              <legend>{labels.sheet.label}</legend>
+              <div
+                className="tp-row"
+                role="radiogroup"
+                aria-label={labels.sheet.size}
+              >
+                {(['letter', 'a4', 'photo'] as const satisfies SheetSize[]).map(
+                  (size) => (
+                    <label key={size} className="tp-choice tp-chip">
+                      <input
+                        type="radio"
+                        name="tp-sheet-size"
+                        checked={sheet.size === size}
+                        onChange={() => setSheet({ ...sheet, size })}
+                      />
+                      {labels.sheet[size]}
+                    </label>
+                  ),
+                )}
+                <label className="tp-choice tp-chip">
+                  <input
+                    type="checkbox"
+                    checked={!sheet.margin}
+                    onChange={(event) =>
+                      setSheet({
+                        ...sheet,
+                        margin: !event.currentTarget.checked,
+                      })
+                    }
+                  />
+                  {labels.sheet.noMargin}
+                </label>
+              </div>
+            </fieldset>
+          )}
           <p id="tp-table-help" className="tp-visually-hidden">
             {labels.table.help}
           </p>
@@ -1155,6 +1220,7 @@ export default function App({ labels, locale, links }: AppProps) {
             {shown.map((page, index) => {
               const source = sourceMap.get(page.sourceId);
               if (!source) return null;
+              const shape = pageShape(source, page.sourceIndex, sheet);
               const size = source.sizes[page.sourceIndex] ?? {
                 width: 1,
                 height: 1.3,
@@ -1167,7 +1233,8 @@ export default function App({ labels, locale, links }: AppProps) {
                   total={shown.length}
                   sourceName={source.name}
                   colour={source.color % SOURCE_COLOURS}
-                  ratio={size.width / size.height}
+                  ratio={shape?.ratio ?? size.width / size.height}
+                  photoInset={shape?.inset}
                   thumb={thumbs.get(thumbKey(page))}
                   selected={selected.has(page.id)}
                   active={page.id === (active ?? pages[0]?.id)}
