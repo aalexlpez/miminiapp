@@ -5,11 +5,11 @@
 * **Estado:** `En curso`
 * **ID del plan:** TP-01. Reservado según H-009 al integrar en `staging` este documento; el 2026-12-16 estaba libre en `staging` y en todas las ramas remotas.
 * **Rama de trabajo estable:** `feature/tp01-taller-pdf`, creada el 2026-12-16 desde `docs/tp01-taller-pdf` (`ffec3c1`), que es `staging` en `d79f721` más los tres commits de registro de la ficha, ADR-MMA-031 y este plan, como en MF-01. Es la única rama para todas las iteraciones y se sincroniza desde `staging` antes de cada PR.
-* **Iteración actual:** I1 · Prototipo técnico y mediciones.
+* **Iteración actual:** I1 · Prototipo técnico y mediciones, en su punto de parada: espera las respuestas del propietario a Q2, Q3, Q4 y Q10.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `taller-pdf`. Cambiar de agente se registra aquí antes de continuar.
 * **Creado:** 2026-12-16.
-* **Última actualización:** 2026-12-16.
+* **Última actualización:** 2026-12-16 (informe de I1).
 * **Dependencias / bloqueos de inicio:** la [ficha v01](../../product-specs/taller-pdf.md) y [ADR-MMA-031](../../design-docs/taller-pdf-librerias.md) están aprobadas desde el 2026-12-16. No depende de otros planes abiertos. PS-03 sigue `En curso`, pero trata la promoción a producción, que este plan no toca. No modifica Plan B, Receta a medida, Sopesa, Minifoto ni Cuentas claras.
 * **Autorización vigente:** el 2026-12-16 el propietario responde «Apruebo y autorizo TP-01»: aprueba este plan y autoriza su ejecución, con las paradas previstas tras I1 y tras I2. La reserva de ADR-MMA-031 y TP-01 se hace efectiva cuando `docs/tp01-taller-pdf` (o esta rama) se integre en `staging`; ante una colisión, según H-009, conserva el número quien integra primero.
 
@@ -64,15 +64,16 @@ El momento principal es la llegada de las páginas a la mesa. Antes de construir
 
 | # | Cuestión | Propuesta | Bloquea |
 | --- | --- | --- | --- |
-| Q1 | Condición de A2: ¿basta pdf.js sin pdf-lib para TP-01 a TP-05? | Se comprueba en I1. Si basta, se propone la variante sin pdf-lib y no se implementa hasta que el propietario la confirme. Si no, se sigue con A2. | Parada de I1 |
-| Q2 | Condición de A8: ¿se pueden empaquetar con Vite, dentro de la miniapp, el *worker* de pdf.js y los recursos de A3? | Se comprueba en I1 con el build normal y la publicación selectiva. Si no es viable, se propone `public/taller-pdf/` con `public-assets.json` y se espera la respuesta. | Parada de I1 |
-| Q3 | Límites definitivos D-T5 (20 archivos, 200 páginas, 100 MB de partida). | Se miden en I1 (memoria, tiempo y peso) con Chromium emulando un celular de gama media y CPU 4×, y se proponen cifras. Medir en un celular real requiere al propietario; si no es posible, queda declarado. | Parada de I1 |
-| Q4 | Presupuestos de rendimiento de la ficha (provisionales). | Se miden en I1. Si se cumplen, se confirman; si alguno no se cumple, se presentan las cifras y las alternativas antes de relajarlo. | Parada de I1 |
+| Q1 | Condición de A2: ¿basta pdf.js sin pdf-lib para TP-01 a TP-05? | **Resuelta en I1 (2026-12-16): no basta.** `extractPages` une, ordena y quita bien, pero copia el giro de cada página sin poder cambiarlo (TP-02) y crea las páginas de fotos con la medida más común del documento, un margen fijo del 10 % y la imagen recodificada (TP-05). Se sigue con A2 tal como está; no hace falta decidir nada. Ver «Informe de I1». | — |
+| Q2 | Condición de A8: ¿se pueden empaquetar con Vite, dentro de la miniapp, el *worker* de pdf.js y los recursos de A3? | **Viable, con una complicación (I1).** El *worker*, las tablas de caracteres, las fuentes estándar y los decodificadores JPEG 2000 y JBIG2 salen con Vite y solo con esta miniapp. Pero por esa vía pdf.js no puede usar la gestión de color (`qcms_bg.wasm` y el perfil CMYK) ni las alternativas sin WebAssembly, que busca por nombre fijo. Solo afecta a la vista previa. Propuesta: aceptar la vía de Vite sin esas piezas (recomendada) o servirlas desde `public/taller-pdf/` (consulta de A8). | **Pendiente del propietario** |
+| Q3 | Límites definitivos D-T5 (20 archivos, 200 páginas, 100 MB de partida). | **Medidos en I1.** 20 archivos y 200 páginas caben con holgura. Con 100 MB, el prototipo llega a unos 1,6 GB más de memoria, porque copia los bytes varias veces. Propuesta: 20 archivos, 200 páginas y **50 MB**, y subir a 100 MB si tras reducir copias en I2 un celular real lo aguanta. | **Pendiente del propietario** |
+| Q4 | Presupuestos de rendimiento de la ficha (provisionales). | **Medidos en I1.** Las 20 primeras miniaturas (1,1–1,2 s) y la unión de 30 páginas (0,1 s) cumplen. La primera miniatura queda al límite (0,46–1,26 s). Dibujar miniaturas deja tareas largas de hasta 1,2 s en el hilo principal, que I2 debe evitar durante el arrastre. Propuesta: mantener los presupuestos tal como están. | **Pendiente del propietario** |
 | Q5 | Aprobación visual de la mesa. | Tras I2, capturas y video del recorrido para el propietario, como en MF-01. | I3 en adelante |
 | Q6 | Alta en el catálogo de staging (`published` con `publishedAt`). | Se pide junto con Q5. Solo staging; producción no está autorizada. | Publicación en staging |
 | Q7 | TP-13: PDF reales (estado de cuenta, escaneo, uno con muchas páginas) y fotos de un Android y un iPhone. | Los aporta el propietario; se revisan en local y nunca se guardan. Si no es posible, TP-13 queda como límite declarado. | Solo TP-13 |
 | Q8 | Icono. | Lo prepara el agente con la familia de siluetas (violeta, zona blanca y acento lima) y su contraste en ambos temas; el propietario puede sustituirlo. | — |
 | Q9 | PDF protegidos de prueba. | Se generan una vez, pequeños, y se guardan en `tests/fixtures/taller-pdf/`. Si generarlos exige una herramienta de desarrollo nueva, se consulta antes. | Solo TP-07 |
+| Q10 | Medida de la hoja en «Como la foto» (la ficha no fija la escala). | Propuesta de I1: la hoja con la proporción de la foto y su lado mayor de 27,94 cm, el de Carta; con el margen de 1 cm, la foto se ajusta dentro. Así una foto de celular de 4000 × 3000 px da una hoja de 27,94 × 20,96 cm. Usar la densidad de la foto no sirve: a 96 ppp esa foto daría 105,8 × 79,4 cm. | **Pendiente del propietario** (antes de I4) |
 
 ## Método de diseño
 
@@ -250,6 +251,104 @@ TP-01 a TP-13 de la [ficha v01](../../product-specs/taller-pdf.md#aceptación-y-
 * **Cambia:** una miniapp nueva, dos dependencias de ejecución, sus recursos en `dist/` y las entradas de Privacidad y Créditos.
 * I6 cubre requisitos, integración, privacidad, seguridad, accesibilidad, rendimiento, peso y deuda, y distingue la deuda previa de la introducida.
 
+## Informe de I1
+
+Prototipo técnico en `src/miniapps/taller-pdf/` como `draft`, sin registrar. Las mediciones usan una compilación local temporal con la miniapp publicada, que no se guarda. Base: `staging` en `d79f721`, con `npm run verify` en verde (954 unitarias, 112 de componentes y 385 E2E con 25 omitidas) en Node 24.22.2.
+
+### A2 · ¿Basta pdf.js?
+
+No. Se probó la `extractPages` de pdf.js 6.5.438 contra pdf-lib 1.17.1, leyendo el código y con PDF de prueba que llevan un texto marcador por página:
+
+* **Unir, ordenar, quitar:** ambas cumplen, con el texto idéntico al origen.
+* **Girar (TP-02):** pdf.js copia el `/Rotate` de cada página y no tiene ningún parámetro para cambiarlo. pdf-lib lo fija por página.
+* **Fotos (TP-05):** pdf.js crea la página con la medida más común del documento, un margen fijo del 10 % y la imagen recodificada desde un `ImageBitmap`. No hay Carta, A4, margen de 1 cm ni JPG sin recomprimir. pdf-lib incrusta el JPG byte a byte (comprobado en la salida) y la hoja se calcula aparte (`domain/sheet.ts`).
+* **Datos de documento:** pdf-lib con `updateMetadata: false` deja solo `Producer: pdf-lib`; no copia autor, título ni programa de los originales. pdf.js pone `Producer: Firefox`.
+
+Se sigue con A2 tal como está aprobada.
+
+### A8 · Empaquetar con Vite
+
+Viable dentro de `src/miniapps/taller-pdf/`, sin tocar contratos compartidos:
+
+* El *worker* de pdf.js se importa con `?url`. Sale como `.mjs` y la vista previa lo sirve como `text/javascript`; el tipo que dé Cloudflare se comprueba en staging.
+* Las 168 tablas de caracteres, las 14 fuentes estándar y los decodificadores `openjpeg.wasm` y `jbig2.wasm` se importan con `import.meta.glob(…, { query: '?url&no-inline', eager: true })`. Así solo viajan sus URL, nunca su contenido.
+* pdf.js los pide por nombre. `BundledDataFactory` traduce cada nombre a su URL generada, con `useWorkerFetch: false`.
+* **Build normal:** de 50 a 242 archivos. Ninguna otra página referencia pdf.js ni pdf-lib; la portada solo enlaza la ruta.
+* **Publicación selectiva:** con Minifoto sola, 30 archivos (0,82 MB) y ningún archivo de Taller PDF. Con Taller PDF, 223 archivos (5,31 MB), 188 de ellos suyos.
+* **`quickjs-eval`** no está en el build.
+* **Bajo demanda:** un PDF con fuentes sin incrustar pide `LiberationSans-*.ttf`; los escaneos no piden nada.
+
+**Complicación.** Por esta vía, pdf.js desactiva dos piezas de A3 que busca por nombre fijo y no a través de la fábrica:
+
+* la gestión de color (`qcms_bg.wasm` y el perfil CMYK `CGATS001Compat-v2-micro.icc`, CC0);
+* las alternativas sin WebAssembly de JPEG 2000 y JBIG2.
+
+Solo afecta a la vista previa: los colores de imágenes con perfil ICC (algunos escaneos CMYK) pueden verse un poco distintos en la miniatura, y en un navegador sin WebAssembly esos escaneos quedan «Sin vista previa». La salida no cambia. Opciones:
+
+1. **Aceptar la vía de Vite sin esas piezas (recomendada).** Es el mecanismo preferido de A8 y se publican 4 archivos menos (unos 0,6 MB).
+2. **Servirlas desde `public/taller-pdf/`** con su entrada en `public-assets.json` (alternativa de A8, que requiere consulta).
+
+### Seguridad del visor (A1, parte de TP-09)
+
+* Configuración: `enableXfa: false`, `useSystemFonts: false`, `AnnotationMode.DISABLE`, solo Canvas, sin el módulo de scripts.
+* Ni pdf.js 6.5.438 ni pdf-lib ni pako contienen `eval` ni `new Function` (búsqueda en el código distribuido).
+* El recorrido del ejemplo con una CSP sin `unsafe-eval` no produce ninguna violación ni error.
+* D-T6: un PDF con contraseña de apertura y otro solo con restricciones se rechazan con su mensaje; uno truncado, con el de dañado. Lo que ya estaba en la mesa se conserva. Los de prueba se generaron con pikepdf en un entorno temporal, fuera del repositorio (Q9).
+
+### Peso real
+
+Gzip -9 y Brotli 11 de lo que agrega el build:
+
+| Pieza | Archivos | Sin comprimir | gzip | Brotli | Cuándo se descarga |
+| --- | --- | --- | --- | --- | --- |
+| pdf.js | 1 | 444 KB | 132 KB | 110 KB | Justo después de abrir la página |
+| *worker* de pdf.js | 1 | 1272 KB | 379 KB | 311 KB | Al abrir el primer PDF |
+| *worker* de escritura (pdf-lib) | 1 | 425 KB | 177 KB | 162 KB | Al descargar o con el ejemplo |
+| Interfaz y tablas de URL | 4 | 51 KB | 17 KB | 15 KB | Con la página |
+| **Código** | **7** | **2192 KB** | **705 KB** | **598 KB** | Estimación de A6: unos 720 KB gz |
+| Fuentes estándar | 14 | 774 KB | 540 KB | 477 KB | Solo si un PDF las pide |
+| Tablas de caracteres | 168 | 1166 KB | 982 KB | 845 KB | Solo si un PDF las pide |
+| Decodificadores WebAssembly | 2 | 325 KB | 112 KB | 92 KB | Solo si un PDF los pide |
+
+El archivo más grande pesa 1,27 MB, lejos del límite de Workers Static Assets.
+
+`npm audit`: 18 avisos antes y después, todos de dependencias previas; ninguno de pdf.js, pdf-lib ni sus dependencias. pdfjs-dist trae como dependencia opcional `@napi-rs/canvas` (unos 36 MB nativos en `node_modules`, solo para Node). No se publica, pero alarga la instalación local y en CI.
+
+### Mediciones
+
+Chromium sin interfaz con CPU 4×, a 1440 × 900, o Pixel 7 emulado donde se indica. La memoria es la suma de RSS de los procesos del navegador; en reposo ronda 560–610 MB, y Δ es el pico menos ese reposo. Las miniaturas se dibujan solo cerca de la vista, recorriendo toda la mesa.
+
+| Caso | Páginas | Abrir | 1.ª miniatura | Descargar | Pico (Δ) | Tarea larga mayor |
+| --- | --- | --- | --- | --- | --- | --- |
+| PDF de 20 páginas | 20 | 0,21 s | 0,66 / 1,11 s | — | — | — |
+| El mismo, Pixel 7 | 20 | 0,19 s | 0,58 s | 0,11 s | 655 MB (+91) | 159 ms |
+| 3 PDF, 30 páginas | 30 | 0,92 s | 0,66 s | 0,11 s | 694 MB (+122) | 259 ms |
+| PDF de texto | 200 | 0,23 s | 0,97 s | 0,24 s | 879 MB (+286) | 645 ms |
+| PDF de texto | 500 | 0,26 s | 1,26 s | 0,48 s | 1126 MB (+522) | 855 ms |
+| Escaneo de 10 MB | 9 | 0,23 s | 0,46 s | 0,29 s | 847 MB (+239) | 254 ms |
+| Escaneo de 50 MB | 43 | 0,33 s | 0,67 s | 1,06 s | 1494 MB (+882) | 916 ms |
+| Escaneo de 100 MB | 86 | 0,47 s | 0,99 s | 1,89 s | 2179 MB (+1566) | 1167 ms |
+| El mismo, Pixel 7 | 86 | 0,46 s | 0,74 s | 1,73 s | 2248 MB (+1688) | 628 ms |
+| 20 archivos | 250 | 3,43 s | 0,55 s | 0,27 s | 1206 MB (+641) | 895 ms |
+
+Las 20 primeras miniaturas del PDF de 20 páginas tardan 1,10 y 1,24 s en dos ejecuciones. En ningún caso hubo peticiones fuera del sitio.
+
+**Lectura.**
+
+* **Presupuestos.** Las 20 primeras miniaturas (< 3 s) y la unión de 30 páginas (< 2 s) cumplen con holgura. La primera miniatura (< 1 s) queda al límite.
+* **Tareas largas.** Dibujar miniaturas ocupa el hilo principal hasta 1,2 s, porque pdf.js pinta el Canvas allí. El prototipo no arrastra, pero en I2 eso rompería INP ≤ 200 ms. I2 debe pausar el dibujo durante el arrastre y repartirlo en trozos pequeños. Si no basta, pdf.js puede pintar en su propio *worker* con `OffscreenCanvas` (`pdf.renderer.mjs`, de la misma librería), lo que se informaría antes de adoptarlo.
+* **Memoria.** Crece con el peso por las copias de los bytes: página, *worker* de pdf.js, *worker* de escritura, salida y `Blob`. También crece con el número de páginas, porque cada miniatura conserva su Canvas (unos 0,5 MB). En I2 se reduce así: los archivos quedan como `File` y se pasan a los *workers* sin copiarlos, la salida se transfiere, las miniaturas se guardan como imágenes pequeñas y el Canvas se libera fuera de la vista.
+* **Límites D-T5.** 20 archivos y 200 páginas caben. 100 MB es arriesgado en un celular hasta reducir las copias. De ahí la propuesta de Q3.
+
+### Para consultar al propietario
+
+1. **Q2:** vía de Vite sin gestión de color ni alternativas sin WebAssembly (recomendada), o esas piezas desde `public/taller-pdf/`.
+2. **Q3:** límites de 20 archivos, 200 páginas y 50 MB (recomendado), o mantener 100 MB.
+3. **Q4:** mantener los presupuestos de la ficha tal como están (recomendado).
+4. **Q10:** «Como la foto» con el lado mayor de Carta (recomendado).
+
+Q1 no requiere decisión: pdf-lib se mantiene. Lo que elija el propietario se registra en la ficha o en ADR-MMA-031 antes de implementarlo.
+
 ## Riesgos y recuperación
 
 * **Que pdf.js o pdf-lib no cumplan lo previsto, o que algo se complique o falle.** Se detiene el trabajo afectado, se registra la evidencia y se proponen alternativas al propietario (otra librería, quitar una, otro mecanismo de publicación, otra forma de procesar). Nada de eso se implementa sin su aprobación, que se registra antes en la ficha o en ADR-MMA-031.
@@ -270,7 +369,7 @@ TP-01 a TP-13 de la [ficha v01](../../product-specs/taller-pdf.md#aceptación-y-
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo técnico y mediciones | 2026-12-16 | — | En curso. | Parada: consulta de Q1–Q4. |
+| I1 · Prototipo técnico y mediciones | 2026-12-16 | 2026-12-16 | Ver «Informe de I1». Dependencias exactas, prototipo `draft` (dominio de la mesa y de la hoja, visor con `BundledDataFactory`, *worker* de escritura con tiempo máximo, ejemplo D-T9) y 9 pruebas unitarias. Q1 resuelta; mediciones y pesos registrados. | **Parada:** respuestas del propietario a Q2, Q3, Q4 y Q10. |
 
 ## Historial de estado
 
@@ -279,3 +378,4 @@ TP-01 a TP-13 de la [ficha v01](../../product-specs/taller-pdf.md#aceptación-y-
 | 2026-12-16 | `Borrador` | Claude Code | Creación del plan tras la aprobación de la ficha v01, ADR-MMA-031 y D-T1 a D-T9 («Apruebo lo que propusiste pero si en el camino algo se complica o falla podemos plantear otros caminos»). Pendiente de la aprobación y autorización del propietario. |
 | 2026-12-16 | `Borrador` → `Autorizado` | Propietario | «Apruebo y autorizo TP-01»: aprueba el plan y autoriza su ejecución. |
 | 2026-12-16 | `En curso` | Claude Code | Empieza I1 en `feature/tp01-taller-pdf`, creada desde `docs/tp01-taller-pdf` (`ffec3c1`). |
+| 2026-12-16 | `En curso` | Claude Code | I1 completada: A2 resuelta (pdf-lib se mantiene) y A8 viable con una complicación. Se detiene para consultar Q2, Q3, Q4 y Q10. |
