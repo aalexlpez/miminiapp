@@ -1,310 +1,1176 @@
 /**
- * Taller PDF · TP-01/I1 technical prototype. Enough table to measure the
- * approved libraries (ADR-MMA-031) on real builds: open, draw, turn, move,
- * remove and download. The final table and its design come in I2.
+ * Taller PDF · PDF Workshop (ficha v01). A table where every page of every PDF
+ * or photo lies side by side, to reorder, rotate, remove and download. Files
+ * are processed in this browser only (ADR-MMA-031); nothing is stored.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PDFDocumentProxy } from 'pdfjs-dist';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type DragEvent,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import { baseName } from './domain/kinds';
+import {
+  record,
+  redo,
+  startHistory,
+  undo,
+  type History,
+} from './domain/history';
+import { addLoad, exceeded, type Limit, type Load } from './domain/limits';
 import { defaultSheet } from './domain/sheet';
 import {
   movePage,
   removePages,
   rotatePages,
+  usedSources,
   type TablePage,
 } from './domain/table';
-import { drawPage, loadPdfJs, openPdf, OpenError } from './browser/pdfjs';
-import type { SourceKind, WriterSource } from './browser/protocol';
+import { loadPdfJs } from './browser/pdfjs';
+import {
+  openSource,
+  releaseSource,
+  SourceError,
+  type Source,
+} from './browser/sources';
+import {
+  cancelThumb,
+  drawPdfThumb,
+  drawPhotoThumb,
+  pauseThumbs,
+  requestThumb,
+  resumeThumbs,
+  ThumbCancelled,
+} from './browser/thumbs';
 import { writeExample, writePdf, WriterError } from './browser/writer';
+import { Card, type CardAction } from './components/Card';
+import { Icon } from './components/Icons';
+import { fill, SOURCE_COLOURS } from './components/text';
+import { Viewer } from './components/Viewer';
 import type { TallerPdfLabels } from './i18n/es';
 
-interface Source extends WriterSource {
-  readonly name: string;
-  readonly doc?: PDFDocumentProxy;
-  readonly preview?: string;
+type Pages = readonly TablePage[];
+
+interface Drag {
+  readonly id: string;
+  readonly pointerId: number;
+  readonly grabX: number;
+  readonly grabY: number;
+  readonly width: number;
+  readonly height: number;
+  x: number;
+  y: number;
+  over: number;
 }
 
-interface Metrics {
-  start: number;
-  drawn: number[];
-  opened?: number;
-  written?: number;
-  writeMs?: number;
-  bytes?: number;
+interface Pending {
+  readonly id: string;
+  readonly pointerId: number;
+  readonly startX: number;
+  readonly startY: number;
+  readonly touch: boolean;
+  readonly element: HTMLElement;
+  timer?: ReturnType<typeof setTimeout>;
 }
 
-declare global {
-  interface Window {
-    __taller?: Metrics;
-  }
-}
-
-function kindOf(file: File): SourceKind | null {
-  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name))
-    return 'pdf';
-  if (file.type === 'image/jpeg') return 'jpg';
-  if (file.type === 'image/png') return 'png';
-  return null;
-}
+const UNDO_TOAST_MS = 6000;
+const HOLD_MS = 300;
+const EDGE = 64;
 
 let sequence = 0;
-const nextId = (prefix: string) => `${prefix}${++sequence}`;
+const nextId = (prefix: string) => `${prefix}${(++sequence).toString(36)}`;
+const thumbKey = (page: TablePage) => `${page.sourceId}:${page.sourceIndex}`;
 
-function Thumb({
-  page,
-  source,
-  onDrawn,
-}: {
-  page: TablePage;
-  source: Source;
-  onDrawn: () => void;
-}) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const node = canvas.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => entry?.isIntersecting && setVisible(true),
-      { rootMargin: '200px' },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!visible || !source.doc || !canvas.current) return;
-    let cancelled = false;
-    const node = canvas.current;
-    void source.doc.getPage(page.sourceIndex + 1).then(async (pdfPage) => {
-      if (cancelled) return;
-      await drawPage(pdfPage, node, 160, page.turn);
-      if (!cancelled) onDrawn();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [visible, source.doc, page.sourceIndex, page.turn, onDrawn]);
-  if (source.preview) {
-    return (
-      <img
-        src={source.preview}
-        alt=""
-        width={160}
-        style={{ transform: `rotate(${page.turn}deg)` }}
-        onLoad={onDrawn}
-      />
-    );
-  }
-  return (
-    <canvas ref={canvas} width={160} height={207} className="taller-thumb" />
-  );
+const coarseQuery = () =>
+  typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : null;
+const coarsePointer = () => coarseQuery()?.matches ?? false;
+function subscribeCoarse(change: () => void) {
+  const query = coarseQuery();
+  query?.addEventListener('change', change);
+  return () => query?.removeEventListener('change', change);
+}
+
+const reducedMotion = () =>
+  typeof matchMedia === 'function' &&
+  matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Characters that no file system accepts, and control characters. */
+function safeName(name: string): string {
+  // eslint-disable-next-line no-control-regex
+  const clean = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').trim();
+  return clean || 'pdf';
 }
 
 export default function App({ labels }: { labels: TallerPdfLabels }) {
-  const [sources, setSources] = useState<Source[]>([]);
-  const [pages, setPages] = useState<TablePage[]>([]);
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [history, setHistory] = useState<History<Pages>>(() =>
+    startHistory([]),
+  );
+  const pages = history.present;
+  // The ref serves the async work; the state copy is what the render reads.
+  const sources = useRef(new Map<string, Source>());
+  const [sourceMap, setSourceMap] = useState<ReadonlyMap<string, Source>>(
+    () => new Map(),
+  );
+  const [thumbs, setThumbs] = useState(() => new Map<string, string>());
+  const asked = useRef(new Set<string>());
+  const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
+  const [active, setActive] = useState<string | null>(null);
+  const [notices, setNotices] = useState<readonly string[]>([]);
+  const [announcement, setAnnouncement] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
+  const [busy, setBusy] = useState<'opening' | 'writing' | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [dropping, setDropping] = useState(false);
+  const [dealt, setDealt] = useState<ReadonlyMap<string, number>>(new Map());
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const camera = useSyncExternalStore(
+    subscribeCoarse,
+    coarsePointer,
+    () => false,
+  );
+  const fileInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const grid = useRef<HTMLOListElement>(null);
+  const cards = useRef(new Map<string, HTMLLIElement>());
+  const pending = useRef<Pending | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pagesRef = useRef(pages);
+  useLayoutEffect(() => {
+    pagesRef.current = pages;
+  }, [pages]);
 
-  // Start downloading the viewer right away, without blocking the page (A6).
+  // Start downloading the viewer as soon as the page is interactive (A6).
   useEffect(() => {
     void loadPdfJs();
   }, []);
 
-  const addFiles = useCallback(
-    async (
-      files: readonly { name: string; bytes: Uint8Array; kind: SourceKind }[],
-    ) => {
-      window.__taller = { start: performance.now(), drawn: [] };
-      setMessage('');
-      for (const file of files) {
-        const id = nextId('s');
-        try {
-          if (file.kind === 'pdf') {
-            const doc = await openPdf(file.bytes);
-            const source: Source = {
-              id,
-              kind: 'pdf',
-              bytes: file.bytes,
-              name: file.name,
-              doc,
-            };
-            setSources((list) => [...list, source]);
-            setPages((list) => [
-              ...list,
-              ...Array.from({ length: doc.numPages }, (_, index) => ({
-                id: nextId('p'),
-                sourceId: id,
-                sourceIndex: index,
-                turn: 0 as const,
-              })),
-            ]);
-          } else {
-            const blob = new Blob([file.bytes.slice()], {
-              type: file.kind === 'jpg' ? 'image/jpeg' : 'image/png',
-            });
-            const bitmap = await createImageBitmap(blob);
-            const source: Source = {
-              id,
-              kind: file.kind,
-              bytes: file.bytes,
-              name: file.name,
-              width: bitmap.width,
-              height: bitmap.height,
-              preview: URL.createObjectURL(blob),
-            };
-            bitmap.close();
-            setSources((list) => [...list, source]);
-            setPages((list) => [
-              ...list,
-              { id: nextId('p'), sourceId: id, sourceIndex: 0, turn: 0 },
-            ]);
-          }
-        } catch (error) {
-          setMessage(
-            error instanceof OpenError && error.problem === 'protected'
-              ? labels.protected
-              : labels.damaged,
-          );
-        }
-      }
-      if (window.__taller)
-        window.__taller.opened = performance.now() - window.__taller.start;
-    },
+  // Leaving with pages on the table asks first (D-T8, the browser's own prompt).
+  useEffect(() => {
+    if (pages.length === 0) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [pages.length]);
+
+  // The dealing animation runs once; moving a card must not replay it.
+  useEffect(() => {
+    if (dealt.size === 0) return;
+    const timer = setTimeout(() => setDealt(new Map()), 1000);
+    return () => clearTimeout(timer);
+  }, [dealt]);
+
+  // Release every source and thumbnail when the page goes away.
+  useEffect(() => {
+    const own = sources.current;
+    return () => {
+      for (const source of own.values()) releaseSource(source);
+    };
+  }, []);
+
+  const present = useMemo(() => new Set(pages.map((page) => page.id)), [pages]);
+  const selected = useMemo(
+    () => new Set([...selection].filter((id) => present.has(id))),
+    [selection, present],
+  );
+
+  const announce = useCallback((text: string) => {
+    // Clear first so the same words are read again.
+    setAnnouncement('');
+    requestAnimationFrame(() => setAnnouncement(text));
+  }, []);
+
+  const commit = useCallback((next: Pages) => {
+    setHistory((current) => record(current, next));
+  }, []);
+
+  const load = useCallback((list: Pages): Load => {
+    const used = usedSources(list);
+    let bytes = 0;
+    for (const id of used) bytes += sources.current.get(id)?.bytes ?? 0;
+    return { files: used.size, pages: list.length, bytes };
+  }, []);
+
+  const limitText = useCallback(
+    (limit: Limit) =>
+      fill(labels.errors.limit, {
+        limit: {
+          files: labels.errors.limitFiles,
+          pages: labels.errors.limitPages,
+          bytes: labels.errors.limitBytes,
+        }[limit],
+      }),
     [labels],
   );
 
-  const onDrawn = useCallback(() => {
-    const metrics = window.__taller;
-    if (metrics) metrics.drawn.push(performance.now() - metrics.start);
+  const addFiles = useCallback(
+    async (files: readonly File[]) => {
+      if (files.length === 0) return;
+      setBusy('opening');
+      setNotices([]);
+      const found: string[] = [];
+      let current = load(pagesRef.current);
+      const added: TablePage[] = [];
+      let limitHit: Limit | null = null;
+      for (const file of files) {
+        const before = exceeded(current, {
+          files: 1,
+          pages: 0,
+          bytes: file.size,
+        });
+        if (before) {
+          limitHit ??= before;
+          continue;
+        }
+        const id = nextId('s');
+        let source: Source;
+        try {
+          source = await openSource(file, id, sources.current.size);
+        } catch (error) {
+          const problem =
+            error instanceof SourceError ? error.problem : 'damaged';
+          found.push(
+            problem === 'protected'
+              ? labels.errors.protected
+              : fill(labels.errors[problem], { name: file.name }),
+          );
+          continue;
+        }
+        const extra = {
+          files: 1,
+          pages: source.sizes.length,
+          bytes: source.bytes,
+        };
+        const over = exceeded(current, extra);
+        if (over) {
+          limitHit ??= over;
+          releaseSource(source);
+          continue;
+        }
+        sources.current.set(id, source);
+        current = addLoad(current, extra);
+        for (let index = 0; index < source.sizes.length; index++) {
+          added.push({
+            id: nextId('p'),
+            sourceId: id,
+            sourceIndex: index,
+            turn: 0,
+          });
+        }
+      }
+      if (limitHit) found.push(limitText(limitHit));
+      setNotices(found);
+      if (added.length > 0) {
+        setSourceMap(new Map(sources.current));
+        setDealt(new Map(added.slice(0, 16).map((page, i) => [page.id, i])));
+        commit([...pagesRef.current, ...added]);
+        setActive((id) => id ?? added[0]!.id);
+        announce(
+          fill(labels.announce.added, {
+            n: pagesRef.current.length + added.length,
+          }),
+        );
+      }
+      setBusy(null);
+    },
+    [announce, commit, labels, limitText, load],
+  );
+
+  const onVisible = useCallback((page: TablePage) => {
+    const key = thumbKey(page);
+    if (asked.current.has(key)) return;
+    const source = sources.current.get(page.sourceId);
+    if (!source) return;
+    asked.current.add(key);
+    requestThumb(key, () =>
+      source.doc
+        ? drawPdfThumb(source.doc, page.sourceIndex)
+        : drawPhotoThumb(source.file),
+    ).then(
+      (url) => setThumbs((map) => new Map(map).set(key, url)),
+      (error: unknown) => {
+        if (error instanceof ThumbCancelled) asked.current.delete(key);
+        else setThumbs((map) => new Map(map).set(key, 'failed'));
+      },
+    );
   }, []);
 
-  async function onChoose(list: FileList | null) {
-    if (!list) return;
-    const accepted = [];
-    for (const file of Array.from(list)) {
-      const kind = kindOf(file);
-      if (!kind) {
-        setMessage(labels.unsupported);
-        continue;
+  // Paste in the computer (ficha, «Formas de agregar»).
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const files = [...(event.clipboardData?.files ?? [])];
+      if (files.length === 0) return;
+      event.preventDefault();
+      void addFiles(files);
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [addFiles]);
+
+  const showRemoved = useCallback(
+    (count: number) => {
+      const text =
+        count === 1 ? labels.removedOne : fill(labels.removed, { n: count });
+      clearTimeout(toastTimer.current);
+      setToast(text);
+      toastTimer.current = setTimeout(() => setToast(null), UNDO_TOAST_MS);
+      announce(text);
+    },
+    [announce, labels],
+  );
+
+  const remove = useCallback(
+    (ids: ReadonlySet<string>) => {
+      const list = pagesRef.current;
+      if (ids.size === 0) return;
+      const next = removePages(list, ids);
+      // Keep the focus on the table: the next page, or the previous one.
+      const first = list.findIndex((page) => ids.has(page.id));
+      setActive(next[Math.min(first, next.length - 1)]?.id ?? null);
+      commit(next);
+      showRemoved(list.length - next.length);
+    },
+    [commit, showRemoved],
+  );
+
+  const rotate = useCallback(
+    (ids: ReadonlySet<string>) => {
+      const list = pagesRef.current;
+      commit(rotatePages(list, ids));
+      if (ids.size === 1) {
+        const index = list.findIndex((page) => ids.has(page.id));
+        announce(fill(labels.announce.rotated, { n: index + 1 }));
+      } else {
+        announce(fill(labels.announce.rotatedMany, { n: ids.size }));
       }
-      accepted.push({
-        name: file.name,
-        kind,
-        bytes: new Uint8Array(await file.arrayBuffer()),
-      });
+    },
+    [announce, commit, labels],
+  );
+
+  const move = useCallback(
+    (id: string, to: number) => {
+      const list = pagesRef.current;
+      const from = list.findIndex((page) => page.id === id);
+      const target = Math.max(0, Math.min(list.length - 1, to));
+      if (from < 0 || from === target) return;
+      commit(movePage(list, id, target));
+      announce(fill(labels.announce.moved, { from: from + 1, to: target + 1 }));
+    },
+    [announce, commit, labels],
+  );
+
+  const toggle = useCallback((id: string) => {
+    setSelection((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }, []);
+
+  const step = useCallback(
+    (direction: 'undo' | 'redo') => {
+      setHistory((current) =>
+        direction === 'undo' ? undo(current) : redo(current),
+      );
+      setToast(null);
+      announce(
+        direction === 'undo' ? labels.announce.undone : labels.announce.redone,
+      );
+    },
+    [announce, labels],
+  );
+
+  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z anywhere on the page, except while typing.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          'textarea, input:not([type=checkbox]), [contenteditable]',
+        )
+      )
+        return;
+      const key = event.key.toLowerCase();
+      if (key === 'z' || key === 'y') {
+        event.preventDefault();
+        step(key === 'y' || event.shiftKey ? 'redo' : 'undo');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [step]);
+
+  const onAction = useCallback(
+    (id: string, action: CardAction) => {
+      const list = pagesRef.current;
+      const index = list.findIndex((page) => page.id === id);
+      if (action === 'rotate') rotate(new Set([id]));
+      else if (action === 'remove') remove(new Set([id]));
+      else if (action === 'earlier') move(id, index - 1);
+      else if (action === 'later') move(id, index + 1);
+      else setViewing(id);
+    },
+    [move, remove, rotate],
+  );
+
+  const startOver = useCallback(() => {
+    for (const source of sources.current.values()) releaseSource(source);
+    for (const [key, url] of thumbs) {
+      cancelThumb(key);
+      URL.revokeObjectURL(url);
     }
-    await addFiles(accepted);
+    sources.current.clear();
+    setSourceMap(new Map());
+    asked.current.clear();
+    setThumbs(new Map());
+    setHistory(startHistory([]));
+    setSelection(new Set());
+    setActive(null);
+    setNotices([]);
+    setToast(null);
+    setConfirming(false);
+    announce(labels.announce.emptied);
+  }, [announce, labels, thumbs]);
+
+  async function download(only?: ReadonlySet<string>) {
+    const list = only ? pages.filter((page) => only.has(page.id)) : pages;
+    if (list.length === 0) return;
+    setBusy('writing');
+    setNotices([]);
+    try {
+      const used = [...usedSources(list)].map((id) => sources.current.get(id)!);
+      const bytes = await writePdf(used, list, defaultSheet);
+      const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], {
+        type: 'application/pdf',
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download =
+        used.length === 1
+          ? fill(labels.files.edited, {
+              name: safeName(baseName(used[0]!.name)),
+            })
+          : labels.files.merged;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch (error) {
+      setNotices([
+        error instanceof WriterError && error.problem === 'timeout'
+          ? labels.errors.timeout
+          : error instanceof WriterError && error.problem === 'protected'
+            ? labels.errors.protected
+            : labels.errors.write,
+      ]);
+    } finally {
+      setBusy(null);
+    }
   }
 
-  async function onExample() {
-    setBusy(true);
+  async function example() {
+    setBusy('opening');
     try {
       const [contract, proof] = await writeExample();
       await addFiles([
-        { name: 'contrato-de-renta.pdf', kind: 'pdf', bytes: contract! },
-        { name: 'comprobante-de-domicilio.pdf', kind: 'pdf', bytes: proof! },
+        new File(
+          [contract as Uint8Array<ArrayBuffer>],
+          labels.example.contract,
+          {
+            type: 'application/pdf',
+          },
+        ),
+        new File([proof as Uint8Array<ArrayBuffer>], labels.example.proof, {
+          type: 'application/pdf',
+        }),
       ]);
-    } finally {
-      setBusy(false);
+    } catch {
+      setNotices([labels.errors.write]);
+      setBusy(null);
     }
   }
 
-  async function onDownload() {
-    setBusy(true);
-    const started = performance.now();
-    try {
-      const bytes = await writePdf(sources, pages, defaultSheet);
-      const url = URL.createObjectURL(
-        new Blob([bytes.slice()], { type: 'application/pdf' }),
-      );
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'unido.pdf';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
-      if (window.__taller) {
-        window.__taller.writeMs = performance.now() - started;
-        window.__taller.bytes = bytes.byteLength;
+  // ---- Dragging: mouse at once, touch after holding 300 ms (ficha, «Ordenar»).
+
+  const shown = useMemo(
+    () => (drag ? movePage(pages, drag.id, drag.over) : pages),
+    [drag, pages],
+  );
+
+  // The slot under the pointer: the nearest card in the order shown, the gap
+  // included. Layout boxes, not the moving ones, so the FLIP motion of the
+  // other cards cannot make the target flicker.
+  const targetIndex = useCallback((x: number, y: number) => {
+    const items = [...(grid.current?.children ?? [])] as HTMLElement[];
+    const origin = items[0]?.offsetParent?.getBoundingClientRect();
+    if (!origin) return 0;
+    let best = 0;
+    let distance = Infinity;
+    items.forEach((item, index) => {
+      const cx = origin.left + item.offsetLeft + item.offsetWidth / 2;
+      const cy = origin.top + item.offsetTop + item.offsetHeight / 2;
+      const d = Math.hypot(cx - x, (cy - y) * 1.5);
+      if (d < distance) {
+        distance = d;
+        best = index;
       }
-    } catch (error) {
-      setMessage(
-        error instanceof WriterError && error.problem === 'protected'
-          ? labels.protected
-          : labels.failed,
+    });
+    return best;
+  }, []);
+
+  const beginDrag = useCallback((start: Pending) => {
+    const rect = start.element.getBoundingClientRect();
+    const index = pagesRef.current.findIndex((page) => page.id === start.id);
+    const next: Drag = {
+      id: start.id,
+      pointerId: start.pointerId,
+      grabX: start.startX - rect.left,
+      grabY: start.startY - rect.top,
+      width: rect.width,
+      height: rect.height,
+      x: start.startX,
+      y: start.startY,
+      over: index,
+    };
+    dragRef.current = next;
+    setDrag(next);
+    pauseThumbs();
+    try {
+      start.element.setPointerCapture(start.pointerId);
+    } catch {
+      // The pointer may already be gone; the drag ends on the next event.
+    }
+  }, []);
+
+  const onGrab = useCallback(
+    (id: string, event: ReactPointerEvent<HTMLElement>) => {
+      if (
+        event.button !== 0 ||
+        (event.target as HTMLElement).closest('.tp-check, .tp-round, .tp-menu')
+      )
+        return;
+      const touch = event.pointerType !== 'mouse';
+      const start: Pending = {
+        id,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        touch,
+        element: event.currentTarget,
+      };
+      pending.current = start;
+      if (touch)
+        start.timer = setTimeout(() => {
+          if (pending.current === start) beginDrag(start);
+        }, HOLD_MS);
+    },
+    [beginDrag],
+  );
+
+  const hasPages = pages.length > 0;
+  useEffect(() => {
+    let frame = 0;
+    let lastY = 0;
+    const scroll = () => {
+      frame = 0;
+      const current = dragRef.current;
+      if (!current) return;
+      const speed =
+        lastY < EDGE
+          ? -(EDGE - lastY) / 3
+          : lastY > innerHeight - EDGE
+            ? (lastY - innerHeight + EDGE) / 3
+            : 0;
+      if (speed) {
+        window.scrollBy(0, speed);
+        current.over = targetIndex(current.x, current.y);
+        setDrag({ ...current });
+        frame = requestAnimationFrame(scroll);
+      }
+    };
+    const onMove = (event: PointerEvent) => {
+      const start = pending.current;
+      const current = dragRef.current;
+      if (current && event.pointerId === current.pointerId) {
+        current.x = event.clientX;
+        current.y = event.clientY;
+        current.over = targetIndex(event.clientX, event.clientY);
+        lastY = event.clientY;
+        setDrag({ ...current });
+        if (!frame) frame = requestAnimationFrame(scroll);
+        return;
+      }
+      if (!start || event.pointerId !== start.pointerId) return;
+      const moved = Math.hypot(
+        event.clientX - start.startX,
+        event.clientY - start.startY,
       );
-    } finally {
-      setBusy(false);
+      if (start.touch) {
+        // Moving before the hold ends is a scroll, not a drag.
+        if (moved > 10) {
+          clearTimeout(start.timer);
+          pending.current = null;
+        }
+      } else if (moved > 4) {
+        beginDrag(start);
+      }
+    };
+    const onEnd = (event: PointerEvent) => {
+      const start = pending.current;
+      if (start && event.pointerId === start.pointerId) {
+        clearTimeout(start.timer);
+        pending.current = null;
+      }
+      const current = dragRef.current;
+      if (!current || event.pointerId !== current.pointerId) return;
+      dragRef.current = null;
+      setDrag(null);
+      resumeThumbs();
+      if (event.type === 'pointerup') move(current.id, current.over);
+      // The click that follows a drag must not open the page.
+      const swallow = (click: Event) => {
+        click.stopPropagation();
+        click.preventDefault();
+      };
+      window.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', swallow, true), 0);
+    };
+    // While dragging by touch, the page must not scroll under the finger.
+    const onTouchMove = (event: TouchEvent) => {
+      if (dragRef.current) event.preventDefault();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    const table = grid.current;
+    table?.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      table?.removeEventListener('touchmove', onTouchMove);
+    };
+  }, [beginDrag, move, targetIndex, hasPages]);
+
+  // Other pages step aside with a 160 ms move (FLIP, `transform` only).
+  const rects = useRef(new Map<string, DOMRect>());
+  useLayoutEffect(() => {
+    const before = rects.current;
+    const after = new Map<string, DOMRect>();
+    const animate = !reducedMotion();
+    for (const [id, element] of cards.current) {
+      const rect = element.getBoundingClientRect();
+      after.set(id, rect);
+      const old = before.get(id);
+      if (!animate || !old || id === drag?.id) continue;
+      const dx = old.left - rect.left;
+      const dy = old.top - rect.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      element.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+        { duration: 160, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+      );
+    }
+    rects.current = after;
+  }, [shown, drag?.id]);
+
+  const register = useCallback((id: string, element: HTMLLIElement | null) => {
+    if (element) cards.current.set(id, element);
+    else cards.current.delete(id);
+  }, []);
+
+  // ---- Keyboard on the table (ficha, «Pantalla y accesibilidad»).
+
+  const columns = useCallback(() => {
+    const first = grid.current?.firstElementChild as HTMLElement | null;
+    if (!first) return 1;
+    let count = 0;
+    for (const child of grid.current!.children) {
+      if ((child as HTMLElement).offsetTop !== first.offsetTop) break;
+      count++;
+    }
+    return Math.max(1, count);
+  }, []);
+
+  const focusPage = useCallback((id: string | undefined) => {
+    if (!id) return;
+    setActive(id);
+    requestAnimationFrame(() =>
+      cards.current
+        .get(id)
+        ?.querySelector<HTMLElement>('[data-card-focus]')
+        ?.focus(),
+    );
+  }, []);
+
+  function onTableKey(event: KeyboardEvent<HTMLOListElement>) {
+    const target = event.target as HTMLElement;
+    if (!target.matches('[data-card-focus]') || !active) return;
+    const index = pages.findIndex((page) => page.id === active);
+    if (index < 0) return;
+    const cols = columns();
+    const offsets: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -cols,
+      ArrowDown: cols,
+    };
+    const offset = offsets[event.key];
+    if (offset !== undefined) {
+      event.preventDefault();
+      const to = Math.max(0, Math.min(pages.length - 1, index + offset));
+      if (event.altKey) {
+        move(active, to);
+        focusPage(active);
+      } else focusPage(pages[to]?.id);
+      return;
+    }
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      focusPage(event.key === 'Home' ? pages[0]?.id : pages.at(-1)?.id);
+    } else if (event.key === ' ') {
+      event.preventDefault();
+      toggle(active);
+    } else if (
+      event.key.toLowerCase() === 'r' &&
+      !event.ctrlKey &&
+      !event.metaKey
+    ) {
+      event.preventDefault();
+      rotate(new Set([active]));
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      remove(new Set([active]));
+      requestAnimationFrame(() => {
+        const next =
+          pagesRef.current[Math.min(index, pagesRef.current.length - 1)];
+        focusPage(next?.id);
+      });
     }
   }
 
-  const byId = new Map(sources.map((source) => [source.id, source]));
+  // ---- Dropping files anywhere on the tool.
+
+  function onDragOver(event: DragEvent<HTMLElement>) {
+    if (![...event.dataTransfer.types].includes('Files')) return;
+    event.preventDefault();
+    setDropping(true);
+  }
+
+  function onDrop(event: DragEvent<HTMLElement>) {
+    if (![...event.dataTransfer.types].includes('Files')) return;
+    event.preventDefault();
+    setDropping(false);
+    void addFiles([...event.dataTransfer.files]);
+  }
+
+  const viewIndex = viewing
+    ? pages.findIndex((page) => page.id === viewing)
+    : -1;
+  const viewPage = viewIndex >= 0 ? pages[viewIndex] : undefined;
+  const viewSource = viewPage && sourceMap.get(viewPage.sourceId);
+  const empty = pages.length === 0;
+  const count = pages.length;
+  const chosen = selected.size;
+  const dragged = drag ? pages.find((page) => page.id === drag.id) : undefined;
+  const draggedThumb = dragged && thumbs.get(thumbKey(dragged));
+
+  const pickers = (
+    <>
+      <input
+        ref={fileInput}
+        type="file"
+        multiple
+        hidden
+        accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+        data-testid="tp-files"
+        onChange={(event) => {
+          void addFiles([...(event.currentTarget.files ?? [])]);
+          event.currentTarget.value = '';
+        }}
+      />
+      <input
+        ref={cameraInput}
+        type="file"
+        hidden
+        accept="image/*"
+        capture="environment"
+        onChange={(event) => {
+          void addFiles([...(event.currentTarget.files ?? [])]);
+          event.currentTarget.value = '';
+        }}
+      />
+    </>
+  );
+
   return (
-    <section className="taller" aria-labelledby="taller-heading">
-      <h2 id="taller-heading">{labels.heading}</h2>
-      <p>
-        <label>
-          {labels.choose}{' '}
-          <input
-            type="file"
-            multiple
-            accept="application/pdf,image/jpeg,image/png"
-            data-testid="taller-input"
-            onChange={(event) => void onChoose(event.currentTarget.files)}
-          />
-        </label>{' '}
-        <button type="button" onClick={() => void onExample()} disabled={busy}>
-          {labels.example}
-        </button>{' '}
-        <button
-          type="button"
-          onClick={() => void onDownload()}
-          disabled={busy || pages.length === 0}
-        >
-          {labels.download} · {pages.length} {labels.pages}
-        </button>
+    <div
+      className="tp-app"
+      data-dropping={dropping || undefined}
+      data-dragging={drag ? '' : undefined}
+      onDragOver={onDragOver}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node))
+          setDropping(false);
+      }}
+      onDrop={onDrop}
+    >
+      {pickers}
+      {empty ? (
+        <section className="tp-drop" aria-labelledby="tp-drop-title">
+          <svg className="tp-drop-art" viewBox="0 0 96 72" aria-hidden="true">
+            <rect
+              x="8"
+              y="14"
+              width="34"
+              height="46"
+              rx="3"
+              transform="rotate(-8 25 37)"
+            />
+            <rect x="31" y="8" width="34" height="46" rx="3" />
+            <rect
+              x="54"
+              y="14"
+              width="34"
+              height="46"
+              rx="3"
+              transform="rotate(8 71 37)"
+            />
+          </svg>
+          <h2 id="tp-drop-title">
+            {dropping ? labels.drop.dropping : labels.drop.title}
+          </h2>
+          <p className="tp-note">{labels.drop.promise}</p>
+          <div className="tp-row tp-center">
+            <button
+              type="button"
+              className="tp-button tp-primary tp-big"
+              onClick={() => fileInput.current?.click()}
+              disabled={busy !== null}
+            >
+              {labels.drop.choose}
+            </button>
+            {camera && (
+              <button
+                type="button"
+                className="tp-button tp-big"
+                onClick={() => cameraInput.current?.click()}
+                disabled={busy !== null}
+              >
+                <Icon name="camera" />
+                {labels.drop.camera}
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            className="tp-link"
+            onClick={() => void example()}
+            disabled={busy !== null}
+          >
+            {labels.drop.example}
+          </button>
+          {busy === 'opening' && (
+            <p className="tp-note">{labels.table.loading}</p>
+          )}
+        </section>
+      ) : (
+        <>
+          <div
+            className="tp-tools"
+            role="toolbar"
+            aria-label={labels.tools.label}
+          >
+            <button
+              type="button"
+              className="tp-button"
+              onClick={() => fileInput.current?.click()}
+              disabled={busy !== null}
+            >
+              <Icon name="plus" />
+              {labels.tools.add}
+            </button>
+            {camera && (
+              <button
+                type="button"
+                className="tp-button tp-icon-button"
+                aria-label={labels.drop.camera}
+                onClick={() => cameraInput.current?.click()}
+              >
+                <Icon name="camera" />
+              </button>
+            )}
+            <button
+              type="button"
+              className="tp-button"
+              onClick={() => rotate(new Set(pages.map((page) => page.id)))}
+            >
+              <Icon name="rotate" />
+              {labels.tools.rotateAll}
+            </button>
+            <button
+              type="button"
+              className="tp-button"
+              onClick={() =>
+                setSelection(
+                  chosen === count
+                    ? new Set()
+                    : new Set(pages.map((page) => page.id)),
+                )
+              }
+            >
+              {chosen === count
+                ? labels.tools.clearSelection
+                : labels.tools.selectAll}
+            </button>
+            <span className="tp-tools-gap" />
+            <button
+              type="button"
+              className="tp-button tp-icon-button"
+              aria-label={labels.tools.undo}
+              aria-keyshortcuts="Control+Z"
+              disabled={history.past.length === 0}
+              onClick={() => step('undo')}
+            >
+              <Icon name="undo" />
+            </button>
+            <button
+              type="button"
+              className="tp-button tp-icon-button"
+              aria-label={labels.tools.redo}
+              aria-keyshortcuts="Control+Shift+Z"
+              disabled={history.future.length === 0}
+              onClick={() => step('redo')}
+            >
+              <Icon name="redo" />
+            </button>
+            <button
+              type="button"
+              className="tp-button tp-quiet"
+              onClick={() => setConfirming(true)}
+            >
+              {labels.tools.startOver}
+            </button>
+          </div>
+          {confirming && (
+            <div
+              className="tp-confirm"
+              role="alertdialog"
+              aria-labelledby="tp-confirm-text"
+            >
+              <p id="tp-confirm-text">{labels.tools.startOverConfirm}</p>
+              <div className="tp-row">
+                <button
+                  type="button"
+                  className="tp-button tp-danger"
+                  onClick={startOver}
+                >
+                  {labels.tools.startOverYes}
+                </button>
+                <button
+                  type="button"
+                  className="tp-button"
+                  autoFocus
+                  onClick={() => setConfirming(false)}
+                >
+                  {labels.tools.cancel}
+                </button>
+              </div>
+            </div>
+          )}
+          <p id="tp-table-help" className="tp-visually-hidden">
+            {labels.table.help}
+          </p>
+          <ol
+            ref={grid}
+            className="tp-grid"
+            aria-label={labels.table.label}
+            onKeyDown={onTableKey}
+          >
+            {shown.map((page, index) => {
+              const source = sourceMap.get(page.sourceId);
+              if (!source) return null;
+              const size = source.sizes[page.sourceIndex] ?? {
+                width: 1,
+                height: 1.3,
+              };
+              return (
+                <Card
+                  key={page.id}
+                  page={page}
+                  position={index}
+                  total={shown.length}
+                  sourceName={source.name}
+                  colour={source.color % SOURCE_COLOURS}
+                  ratio={size.width / size.height}
+                  thumb={thumbs.get(thumbKey(page))}
+                  selected={selected.has(page.id)}
+                  active={page.id === (active ?? pages[0]?.id)}
+                  placeholder={page.id === drag?.id}
+                  deal={dealt.get(page.id) ?? null}
+                  labels={labels.table}
+                  onVisible={onVisible}
+                  onFocusCard={setActive}
+                  onToggle={toggle}
+                  onAction={onAction}
+                  onGrab={onGrab}
+                  register={register}
+                />
+              );
+            })}
+          </ol>
+          {busy === 'opening' && (
+            <p className="tp-note">{labels.table.loading}</p>
+          )}
+        </>
+      )}
+      {notices.length > 0 && (
+        <div className="tp-notices" role="alert">
+          {notices.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          <button
+            type="button"
+            className="tp-button tp-quiet tp-icon-button"
+            aria-label={labels.errors.dismiss}
+            onClick={() => setNotices([])}
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+      )}
+      {!empty && (
+        <div className="tp-bar">
+          {toast && (
+            <p className="tp-toast">
+              <span>{toast}</span>
+              <button
+                type="button"
+                className="tp-link"
+                onClick={() => step('undo')}
+              >
+                {labels.tools.undo}
+              </button>
+            </p>
+          )}
+          {chosen > 0 ? (
+            <div className="tp-row tp-bar-row">
+              <p className="tp-bar-count">
+                {chosen === 1
+                  ? labels.bar.selectedOne
+                  : fill(labels.bar.selected, { n: chosen })}
+              </p>
+              <button
+                type="button"
+                className="tp-button"
+                onClick={() => rotate(selected)}
+              >
+                <Icon name="rotate" />
+                {labels.table.rotate}
+              </button>
+              <button
+                type="button"
+                className="tp-button"
+                onClick={() => remove(selected)}
+              >
+                <Icon name="trash" />
+                {labels.table.remove}
+              </button>
+              <button
+                type="button"
+                className="tp-button tp-primary"
+                disabled={busy !== null}
+                onClick={() => void download(selected)}
+              >
+                {labels.bar.saveSelected}
+              </button>
+              <button
+                type="button"
+                className="tp-button tp-quiet"
+                onClick={() => setSelection(new Set())}
+              >
+                {labels.tools.cancel}
+              </button>
+            </div>
+          ) : (
+            <div className="tp-row tp-bar-row">
+              <button
+                type="button"
+                className="tp-button tp-primary tp-big tp-wide"
+                disabled={busy !== null}
+                onClick={() => void download()}
+              >
+                <Icon name="download" />
+                {busy === 'writing'
+                  ? labels.bar.working
+                  : count === 1
+                    ? labels.bar.downloadOne
+                    : fill(labels.bar.download, { n: count })}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      <p className="tp-privacy">{labels.privacy}</p>
+      <p className="tp-visually-hidden" role="status" aria-live="polite">
+        {announcement}
       </p>
-      <p role="status">{message}</p>
-      <ol className="taller-grid">
-        {pages.map((page, index) => {
-          const source = byId.get(page.sourceId);
-          if (!source) return null;
-          const only = new Set([page.id]);
-          return (
-            <li key={page.id} data-turn={page.turn}>
-              <Thumb page={page} source={source} onDrawn={onDrawn} />
-              <span>{index + 1}</span>
-              <button
-                type="button"
-                onClick={() => setPages((list) => rotatePages(list, only))}
-              >
-                {labels.rotate}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPages((list) => removePages(list, only))}
-              >
-                {labels.remove}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setPages((list) => movePage(list, page.id, index - 1))
-                }
-              >
-                {labels.earlier}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setPages((list) => movePage(list, page.id, index + 1))
-                }
-              >
-                {labels.later}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+      {drag && dragged && (
+        <div
+          className="tp-ghost"
+          aria-hidden="true"
+          style={{
+            width: drag.width,
+            height: drag.height,
+            transform: `translate(${drag.x - drag.grabX}px, ${drag.y - drag.grabY}px) rotate(-2deg) scale(1.04)`,
+          }}
+        >
+          <span
+            className="tp-paper"
+            style={{ transform: `rotate(${dragged.turn}deg)` }}
+          >
+            {draggedThumb && draggedThumb !== 'failed' && (
+              <img src={draggedThumb} alt="" />
+            )}
+          </span>
+        </div>
+      )}
+      {viewPage && viewSource && (
+        <Viewer
+          key="viewer"
+          page={viewPage}
+          position={viewIndex}
+          total={count}
+          source={viewSource}
+          selected={selected.has(viewPage.id)}
+          labels={labels}
+          onMove={(delta) => {
+            const next = pages[viewIndex + delta];
+            if (next) setViewing(next.id);
+          }}
+          onRotate={() => rotate(new Set([viewPage.id]))}
+          onRemove={() => {
+            const next = pages[viewIndex + 1] ?? pages[viewIndex - 1];
+            remove(new Set([viewPage.id]));
+            setViewing(next?.id ?? null);
+          }}
+          onToggle={() => toggle(viewPage.id)}
+          onClose={() => {
+            setViewing(null);
+            focusPage(viewPage.id);
+          }}
+        />
+      )}
+    </div>
   );
 }

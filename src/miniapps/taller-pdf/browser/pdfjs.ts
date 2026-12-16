@@ -8,6 +8,7 @@ import { BundledDataFactory } from './resources';
 type PdfJs = typeof import('pdfjs-dist');
 
 let library: Promise<PdfJs> | null = null;
+let sharedWorker: InstanceType<PdfJs['PDFWorker']> | null = null;
 
 export function loadPdfJs(): Promise<PdfJs> {
   library ??= Promise.all([
@@ -32,8 +33,10 @@ export class OpenError extends Error {
 export async function openPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
   const pdfjs = await loadPdfJs();
   const task = pdfjs.getDocument({
-    // pdf.js takes ownership of the buffer it receives.
-    data: bytes.slice(),
+    // pdf.js may take this buffer over; the caller keeps the `File`.
+    data: bytes,
+    // One worker for every document, instead of one per file.
+    worker: (sharedWorker ??= new pdfjs.PDFWorker()),
     enableXfa: false,
     useSystemFonts: false,
     useWorkerFetch: false,
@@ -61,19 +64,19 @@ export async function openPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
 export async function drawPage(
   page: PDFPageProxy,
   canvas: HTMLCanvasElement,
-  width: number,
+  box: { readonly width: number; readonly height: number },
   turn: number,
 ): Promise<void> {
   const pdfjs = await loadPdfJs();
   const rotation = (page.rotate + turn) % 360;
   const base = page.getViewport({ scale: 1, rotation });
+  // The whole page fits in the box, turned as it is on the table.
+  const fit = Math.min(box.width / base.width, box.height / base.height);
   const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
-  const viewport = page.getViewport({
-    scale: (width * ratio) / base.width,
-    rotation,
-  });
+  const viewport = page.getViewport({ scale: fit * ratio, rotation });
   canvas.width = Math.round(viewport.width);
   canvas.height = Math.round(viewport.height);
+  canvas.style.width = `${Math.round(base.width * fit)}px`;
   await page.render({
     canvas,
     viewport,

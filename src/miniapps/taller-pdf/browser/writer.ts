@@ -49,7 +49,6 @@ function run(
       else reject(new WriterError(event.data.problem));
     }
     current.addEventListener('message', onMessage);
-    // Sources are copied, not transferred: the table keeps using them.
     current.postMessage({ ...request, job } as WriterRequest);
   });
 }
@@ -59,14 +58,9 @@ export async function writePdf(
   pages: readonly TablePage[],
   sheet: SheetOptions,
 ): Promise<Uint8Array> {
-  // Only plain data crosses to the worker: never the viewer's objects.
-  const plain = sources.map(({ id, kind, bytes, width, height }) => ({
-    id,
-    kind,
-    bytes,
-    width,
-    height,
-  }));
+  // Only plain data crosses to the worker: never the viewer's objects. A
+  // `File` is passed by reference, so its bytes are not copied here.
+  const plain = sources.map(({ id, kind, file }) => ({ id, kind, file }));
   const [file] = await run({ type: 'build', sources: plain, pages, sheet });
   return file!;
 }

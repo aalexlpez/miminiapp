@@ -47,3 +47,8 @@ export function movePage(
   next.splice(target, 0, page!);
   return next;
 }
+
+/** Sources still used by at least one page. */
+export function usedSources(pages: readonly TablePage[]): Set<string> {
+  return new Set(pages.map((page) => page.sourceId));
+}

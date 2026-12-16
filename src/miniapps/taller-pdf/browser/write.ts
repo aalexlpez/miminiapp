@@ -55,7 +55,7 @@ export async function buildPdf(
       ),
     ];
     if (wanted.length === 0) continue;
-    const doc = await openPdf(source.bytes);
+    const doc = await openPdf(new Uint8Array(await source.file.arrayBuffer()));
     // A page used twice needs two copies.
     const counts = new Map<number, number>();
     for (const page of pages) {
@@ -92,10 +92,11 @@ export async function buildPdf(
     let image = images.get(source.id);
     if (!image) {
       // A JPG is embedded byte for byte: no recompression (ficha, «Fidelidad»).
+      const bytes = new Uint8Array(await source.file.arrayBuffer());
       image =
         source.kind === 'jpg'
-          ? await out.embedJpg(source.bytes)
-          : await out.embedPng(source.bytes);
+          ? await out.embedJpg(bytes)
+          : await out.embedPng(bytes);
       images.set(source.id, image);
     }
     const place = placePhoto(image.width, image.height, sheet);

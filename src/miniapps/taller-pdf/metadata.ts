@@ -1,7 +1,7 @@
 import type { MiniappDescriptor } from '../../lib/miniapp-registry';
 
-// TP-01/I1: technical prototype. Draft and unregistered until the owner
-// approves the direction and the staging listing (TP-01, Q5 and Q6).
+// TP-01: draft and unregistered until the owner approves the table's look
+// and the staging listing (TP-01, Q5 and Q6).
 export const metadata = {
   id: 'taller-pdf',
   slug: 'taller-pdf',

@@ -1,15 +1,13 @@
 import type { SheetOptions } from '../domain/sheet';
 import type { TablePage } from '../domain/table';
 
-export type SourceKind = 'pdf' | 'jpg' | 'png';
+export type WriterKind = 'pdf' | 'jpg' | 'png';
 
+/** A source as the writer sees it: the file itself, never a copy of its bytes. */
 export interface WriterSource {
   readonly id: string;
-  readonly kind: SourceKind;
-  readonly bytes: Uint8Array;
-  /** Pixel size for photos, already upright. */
-  readonly width?: number;
-  readonly height?: number;
+  readonly kind: WriterKind;
+  readonly file: Blob;
 }
 
 export type WriterRequest =
