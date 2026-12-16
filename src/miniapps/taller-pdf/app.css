@@ -1,0 +1,20 @@
+/* TP-01/I1 prototype only: the table's real layout comes in I2. */
+.taller-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.taller-grid li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+.taller-grid canvas,
+.taller-grid img {
+  width: 100%;
+  height: auto;
+  background: #fff;
+}
