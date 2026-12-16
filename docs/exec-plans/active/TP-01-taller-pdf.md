@@ -2,16 +2,16 @@
 
 ## Control
 
-* **Estado:** `Borrador`
+* **Estado:** `En curso`
 * **ID del plan:** TP-01. Reservado según H-009 al integrar en `staging` este documento; el 2026-12-16 estaba libre en `staging` y en todas las ramas remotas.
-* **Rama de trabajo estable:** `feature/tp01-taller-pdf`, que se crea al autorizar el plan. Sale de `staging` si este documento ya está integrado, o de `docs/tp01-taller-pdf` (la rama de esta propuesta, creada desde `staging` en `d79f721`) si el propietario prefiere desarrollar antes de fusionarla, como en MF-01. Es la única rama para todas las iteraciones.
-* **Iteración actual:** I1 — pendiente de aprobación y autorización.
+* **Rama de trabajo estable:** `feature/tp01-taller-pdf`, creada el 2026-12-16 desde `docs/tp01-taller-pdf` (`ffec3c1`), que es `staging` en `d79f721` más los tres commits de registro de la ficha, ADR-MMA-031 y este plan, como en MF-01. Es la única rama para todas las iteraciones y se sincroniza desde `staging` antes de cada PR.
+* **Iteración actual:** I1 · Prototipo técnico y mediciones.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `taller-pdf`. Cambiar de agente se registra aquí antes de continuar.
 * **Creado:** 2026-12-16.
 * **Última actualización:** 2026-12-16.
 * **Dependencias / bloqueos de inicio:** la [ficha v01](../../product-specs/taller-pdf.md) y [ADR-MMA-031](../../design-docs/taller-pdf-librerias.md) están aprobadas desde el 2026-12-16. No depende de otros planes abiertos. PS-03 sigue `En curso`, pero trata la promoción a producción, que este plan no toca. No modifica Plan B, Receta a medida, Sopesa, Minifoto ni Cuentas claras.
-* **Autorización vigente:** ninguna. La aprobación de la ficha y del ADR no autoriza instalar dependencias ni escribir código.
+* **Autorización vigente:** el 2026-12-16 el propietario responde «Apruebo y autorizo TP-01»: aprueba este plan y autoriza su ejecución, con las paradas previstas tras I1 y tras I2. La reserva de ADR-MMA-031 y TP-01 se hace efectiva cuando `docs/tp01-taller-pdf` (o esta rama) se integre en `staging`; ante una colisión, según H-009, conserva el número quien integra primero.
 
 ## Objetivo y resultado esperado
 
@@ -270,10 +270,12 @@ TP-01 a TP-13 de la [ficha v01](../../product-specs/taller-pdf.md#aceptación-y-
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo técnico y mediciones | — | — | — | Aprobación y autorización del plan. |
+| I1 · Prototipo técnico y mediciones | 2026-12-16 | — | En curso. | Parada: consulta de Q1–Q4. |
 
 ## Historial de estado
 
 | Fecha | Estado | Actor | Evidencia o motivo |
 | --- | --- | --- | --- |
 | 2026-12-16 | `Borrador` | Claude Code | Creación del plan tras la aprobación de la ficha v01, ADR-MMA-031 y D-T1 a D-T9 («Apruebo lo que propusiste pero si en el camino algo se complica o falla podemos plantear otros caminos»). Pendiente de la aprobación y autorización del propietario. |
+| 2026-12-16 | `Borrador` → `Autorizado` | Propietario | «Apruebo y autorizo TP-01»: aprueba el plan y autoriza su ejecución. |
+| 2026-12-16 | `En curso` | Claude Code | Empieza I1 en `feature/tp01-taller-pdf`, creada desde `docs/tp01-taller-pdf` (`ffec3c1`). |
