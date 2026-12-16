@@ -35,6 +35,7 @@ export const en = {
         body: [
           'The tools run inside your browser. The text, numbers, photos and choices you enter are not sent to MiMiniApp or stored on any server. We have no user accounts and no database of what you do, so we can’t see it, recover it or delete it for you.',
           'Photo Shrinker resizes your photo on your device and doesn’t keep it. The copy you download has no hidden data, such as location, date or camera model.',
+          'In PDF Workshop, the files you choose are processed in your browser; they aren’t uploaded or kept. PDF Workshop doesn’t use browser storage.',
         ],
       },
       storage: {
