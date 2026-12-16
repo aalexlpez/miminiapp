@@ -8,6 +8,8 @@ El propietario la aprueba el mismo día con «Apruebo lo que propusiste pero si 
 
 La aprobación no autoriza implementación: eso corresponde al ExecPlan TP-01, que requiere su propia aprobación y autorización.
 
+**Enmienda del 2026-12-16 (TP-01/I1).** Tras el prototipo técnico, el propietario responde «Acepto las cuatro» a las cuatro recomendaciones del [informe de I1](../exec-plans/active/TP-01-taller-pdf.md#informe-de-i1). Quedan así: el límite de peso baja a 50 MB (D-T5), «Como la foto» toma el lado mayor de Carta, los presupuestos de rendimiento se confirman, y la vista previa no corrige color con perfiles ICC (ADR-MMA-031, enmienda de A3 y A8).
+
 Si esta ficha y el ADR difieren en un punto técnico, prevalece el ADR una vez aprobado.
 
 ## Identificación y propósito
@@ -45,11 +47,11 @@ Si esta ficha y el ADR difieren en un punto técnico, prevalece el ADR una vez a
 | --- | --- |
 | Formas de agregar | Botón «Elegir archivos» (selección múltiple), arrastrar y soltar sobre la mesa, pegar (Ctrl/Cmd+V) en la computadora, y «Tomar foto» en el celular (cámara trasera). Se puede agregar más en cualquier momento; lo nuevo entra al final. |
 | Tipos admitidos | PDF, JPG, PNG y WebP. HEIC/HEIF solo si el navegador lo abre; si no, el mismo mensaje que Minifoto. Otros tipos se rechazan sin afectar a los demás archivos. |
-| Límites provisionales (D-T5) | Hasta **20 archivos, 200 páginas y 100 MB en total**. Se fijan definitivamente tras medir memoria y tiempo en el prototipo con un celular de gama media. Al superarlos, lo que ya está en la mesa se conserva y se explica qué no entró. |
+| Límites (D-T5) | Hasta **20 archivos, 200 páginas y 50 MB en total**, fijados tras el prototipo (enmienda del 2026-12-16). Se pueden subir a 100 MB si, tras reducir las copias en memoria, una prueba en un celular real de gama media lo permite; el cambio se presenta antes al propietario. Al superarlos, lo que ya está en la mesa se conserva y se explica qué no entró. |
 | PDF protegido (D-T6) | Cualquier PDF cifrado, también los que abren sin contraseña pero tienen restricciones, se rechaza con su mensaje. Desbloquear queda para una versión posterior. |
 | PDF dañado | Si no se puede leer, se rechaza con su mensaje. Si solo falla la vista previa de una página, la página se muestra con un marcador «Sin vista previa» y se sigue pudiendo usar (la salida no depende de la vista previa). |
 | Fotos | Se decodifican respetando la orientación de la cámara. Mayores de 16 000 000 de píxeles se reducen conservando la proporción (límite de Canvas en Safari para iOS), como en Minifoto. |
-| Hoja para fotos (D-T4) | «Carta» (21,6 × 27,9 cm) por defecto, «A4» (21 × 29,7 cm) o «Como la foto». Vertical u horizontal según la foto. Margen de 1 cm por defecto, o «Sin margen». La foto se ajusta completa y centrada, sin recortar. La elección vale para todas las fotos y se recuerda solo mientras la página siga abierta. |
+| Hoja para fotos (D-T4) | «Carta» (21,6 × 27,9 cm) por defecto, «A4» (21 × 29,7 cm) o «Como la foto»: la proporción de la foto con el lado mayor de Carta (27,94 cm), así una foto de 4000 × 3000 px da una hoja de 27,94 × 20,96 cm (enmienda del 2026-12-16). Vertical u horizontal según la foto. Margen de 1 cm por defecto, o «Sin margen». La foto se ajusta completa y centrada, sin recortar. La elección vale para todas las fotos y se recuerda solo mientras la página siga abierta. |
 
 ### La mesa (estado de trabajo)
 
@@ -139,12 +141,12 @@ Contrato del sitio (FE-Q01–Q09, ADR-MMA-018 y ADR-MMA-022):
 * Arrastrar nunca es la única forma de hacer algo.
 * Contraste y axe en claro y oscuro.
 
-### Rendimiento (provisional, con la CPU limitada 4×)
+### Rendimiento (con la CPU limitada 4×)
 
 * Primera miniatura en menos de 1 s y las 20 primeras en menos de 3 s para un PDF de 20 páginas.
 * Descargar la unión de 3 PDF con 30 páginas en total en menos de 2 s.
 * Ninguna tarea larga de más de 200 ms en el hilo principal mientras se arrastra (INP ≤ 200 ms).
-* Las cifras se confirman o ajustan en el prototipo y se registran en el ExecPlan.
+* Confirmadas tal cual tras el prototipo (enmienda del 2026-12-16); las mediciones están en el ExecPlan.
 
 ### Textos de referencia ES / EN
 
@@ -216,7 +218,7 @@ Aprobadas el 2026-12-16 tal como se recomiendan.
 | D-T2 | Categoría | `productivity`, como Minifoto. |
 | D-T3 | Presentación | `focused`. |
 | D-T4 | Hoja para fotos | Carta por defecto, más A4 y «Como la foto». Oficio fuera de la V1, porque su medida cambia según el país. |
-| D-T5 | Límites | 20 archivos, 200 páginas y 100 MB como punto de partida; se fijan tras medir en el prototipo. |
+| D-T5 | Límites | 20 archivos, 200 páginas y 100 MB como punto de partida; se fijan tras medir en el prototipo. **Fijados el 2026-12-16:** 20 archivos, 200 páginas y 50 MB. |
 | D-T6 | PDF protegidos | Rechazarlos en la V1 con un mensaje claro. Desbloquear queda para la V3. |
 | D-T7 | Recorte de fotos | Fuera de la V1. En la V2, evaluar si compartir el recorte de Minifoto (requeriría decidir un componente común). |
 | D-T8 | Aviso al salir con trabajo sin descargar | Sí, con el aviso nativo del navegador. |
@@ -230,3 +232,4 @@ Aprobadas el 2026-12-16 tal como se recomiendan.
 | 2026-12-16 | v01 `Propuesta` | Agente (Claude Code), a petición del propietario | Tras la investigación y la priorización de herramientas PDF, el propietario pide «Preparar ficha y ADR» para la V1 de 9 herramientas. |
 | 2026-12-16 | v01 `Aprobada` | Propietario | «Apruebo lo que propusiste pero si en el camino algo se complica o falla podemos plantear otros caminos»: aprueba esta ficha, el ADR y D-T1 a D-T9 como se recomiendan, con la precisión de plantear alternativas si algo falla. No autoriza implementación. |
 | 2026-12-16 | v01 `Aprobada`, registrada | Agente (Claude Code) | Se registra en el repositorio con el ExecPlan [TP-01](../exec-plans/active/TP-01-taller-pdf.md) en `Borrador`. Sin cambios de contenido: el identificador provisional pasa a ADR-MMA-031 y los enlaces a la investigación previa, que no está en el repositorio, se sustituyen por su descripción. |
+| 2026-12-16 | v01 `Aprobada`, enmendada | Propietario / Claude Code | «Acepto las cuatro»: tras el informe de I1 de TP-01, D-T5 queda en 20 archivos, 200 páginas y 50 MB; «Como la foto» toma el lado mayor de Carta; los presupuestos de rendimiento se confirman; y la vista previa no corrige color con perfiles ICC. |

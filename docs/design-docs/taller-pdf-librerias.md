@@ -6,6 +6,8 @@
 **Identificador:** ADR-MMA-031, reservado según H-009 al integrar en `staging` este documento. El 2026-12-16 estaba libre en `staging` (`d79f721`) y en todas las ramas remotas, sin PR abiertas.
 **Relacionada con:** [ficha de Taller PDF v01](../product-specs/taller-pdf.md), PROD-05, PROD-07, PRIV-01, PROD-15 (Créditos), ADR-MMA-011 (registro modular), ADR-MMA-022 (estándar de frontend), ADR-MMA-025 (iconos y activos), ADR-MMA-028 (Minifoto: procesamiento local).
 
+**Enmienda del 2026-12-16 (A3 y A8, TP-01/I1).** El prototipo confirma la vía de Vite, pero por ella pdf.js no puede usar las piezas que busca por nombre fijo: la gestión de color (`qcms_bg.wasm` y el perfil CMYK `CGATS001Compat-v2-micro.icc`) y las alternativas sin WebAssembly de JPEG 2000 y JBIG2. El propietario acepta con «Acepto las cuatro» la opción recomendada: no se publican esas piezas y no se usa `public/`. Efecto solo en la vista previa: colores un poco distintos en imágenes con perfil ICC, y «Sin vista previa» para esos escaneos en un navegador sin WebAssembly. La salida no cambia. Por lo tanto qcms sale de los créditos de A9. Evidencia: [informe de I1](../exec-plans/active/TP-01-taller-pdf.md#informe-de-i1).
+
 Se registra en el [registro de decisiones](index.md#registro) como `Aprobada`; el identificador queda reservado al integrar en `staging`. La aprobación no autoriza instalar dependencias ni implementar: eso corresponde al ExecPlan TP-01.
 
 ---
@@ -117,7 +119,7 @@ La decisión sobre estos recursos:
 La página de Créditos agrega estas piezas con su licencia y enlace al texto completo:
 
 * **Librerías:** pdf.js (Apache-2.0), pdf-lib (MIT), `@pdf-lib/standard-fonts` (MIT), `@pdf-lib/upng` (MIT), `pako` (MIT y Zlib), `tslib` (0BSD).
-* **Recursos de pdf.js:** OpenJPEG (BSD-2), decodificador JBIG2 de PDFium (BSD-3), qcms (MIT), fuentes Foxit (BSD) y fuentes Liberation (SIL OFL 1.1).
+* **Recursos de pdf.js:** OpenJPEG (BSD-2), decodificador JBIG2 de PDFium (BSD-3), fuentes Foxit (BSD) y fuentes Liberation (SIL OFL 1.1). qcms (MIT) no se publica desde la enmienda del 2026-12-16.
 
 Los avisos de licencia se conservan en el build.
 
@@ -181,3 +183,4 @@ Se acredita con los criterios TP-08, TP-09, TP-11 y TP-12 de la ficha, más:
 | 2026-12-16 | `Propuesta` | Agente (Claude Code), a petición del propietario | El propietario pide «Preparar ficha y ADR» para la V1 de Taller PDF. Versiones, licencias y pesos verificados contra el registro de npm ese mismo día. |
 | 2026-12-16 | `Aprobada` | Propietario | «Apruebo lo que propusiste pero si en el camino algo se complica o falla podemos plantear otros caminos»: aprueba A1–A10 y las condiciones de A2 y A8, con la precisión de plantear alternativas si algo falla. No autoriza implementación. |
 | 2026-12-16 | `Aprobada`, registrada | Agente (Claude Code) | Se registra en el repositorio con el identificador ADR-MMA-031 y la ejecución prevista en el ExecPlan [TP-01](../exec-plans/active/TP-01-taller-pdf.md), en `Borrador`. Sin cambios de contenido. |
+| 2026-12-16 | `Aprobada`, enmendada | Propietario / Claude Code | «Acepto las cuatro»: A3 y A8 por la vía de Vite, sin gestión de color ni alternativas sin WebAssembly, tras el informe de I1 de TP-01. |

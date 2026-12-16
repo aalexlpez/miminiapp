@@ -5,7 +5,7 @@
 * **Estado:** `En curso`
 * **ID del plan:** TP-01. Reservado según H-009 al integrar en `staging` este documento; el 2026-12-16 estaba libre en `staging` y en todas las ramas remotas.
 * **Rama de trabajo estable:** `feature/tp01-taller-pdf`, creada el 2026-12-16 desde `docs/tp01-taller-pdf` (`ffec3c1`), que es `staging` en `d79f721` más los tres commits de registro de la ficha, ADR-MMA-031 y este plan, como en MF-01. Es la única rama para todas las iteraciones y se sincroniza desde `staging` antes de cada PR.
-* **Iteración actual:** I1 · Prototipo técnico y mediciones, en su punto de parada: espera las respuestas del propietario a Q2, Q3, Q4 y Q10.
+* **Iteración actual:** I2 · La mesa.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `taller-pdf`. Cambiar de agente se registra aquí antes de continuar.
 * **Creado:** 2026-12-16.
@@ -65,15 +65,15 @@ El momento principal es la llegada de las páginas a la mesa. Antes de construir
 | # | Cuestión | Propuesta | Bloquea |
 | --- | --- | --- | --- |
 | Q1 | Condición de A2: ¿basta pdf.js sin pdf-lib para TP-01 a TP-05? | **Resuelta en I1 (2026-12-16): no basta.** `extractPages` une, ordena y quita bien, pero copia el giro de cada página sin poder cambiarlo (TP-02) y crea las páginas de fotos con la medida más común del documento, un margen fijo del 10 % y la imagen recodificada (TP-05). Se sigue con A2 tal como está; no hace falta decidir nada. Ver «Informe de I1». | — |
-| Q2 | Condición de A8: ¿se pueden empaquetar con Vite, dentro de la miniapp, el *worker* de pdf.js y los recursos de A3? | **Viable, con una complicación (I1).** El *worker*, las tablas de caracteres, las fuentes estándar y los decodificadores JPEG 2000 y JBIG2 salen con Vite y solo con esta miniapp. Pero por esa vía pdf.js no puede usar la gestión de color (`qcms_bg.wasm` y el perfil CMYK) ni las alternativas sin WebAssembly, que busca por nombre fijo. Solo afecta a la vista previa. Propuesta: aceptar la vía de Vite sin esas piezas (recomendada) o servirlas desde `public/taller-pdf/` (consulta de A8). | **Pendiente del propietario** |
-| Q3 | Límites definitivos D-T5 (20 archivos, 200 páginas, 100 MB de partida). | **Medidos en I1.** 20 archivos y 200 páginas caben con holgura. Con 100 MB, el prototipo llega a unos 1,6 GB más de memoria, porque copia los bytes varias veces. Propuesta: 20 archivos, 200 páginas y **50 MB**, y subir a 100 MB si tras reducir copias en I2 un celular real lo aguanta. | **Pendiente del propietario** |
-| Q4 | Presupuestos de rendimiento de la ficha (provisionales). | **Medidos en I1.** Las 20 primeras miniaturas (1,1–1,2 s) y la unión de 30 páginas (0,1 s) cumplen. La primera miniatura queda al límite (0,46–1,26 s). Dibujar miniaturas deja tareas largas de hasta 1,2 s en el hilo principal, que I2 debe evitar durante el arrastre. Propuesta: mantener los presupuestos tal como están. | **Pendiente del propietario** |
+| Q2 | Condición de A8: ¿se pueden empaquetar con Vite, dentro de la miniapp, el *worker* de pdf.js y los recursos de A3? | **Decidida el 2026-12-16** («Acepto las cuatro»): vía de Vite sin gestión de color ni alternativas sin WebAssembly. ADR-MMA-031 queda enmendada en A3 y A8. | — |
+| Q3 | Límites definitivos D-T5 (20 archivos, 200 páginas, 100 MB de partida). | **Decidida el 2026-12-16** («Acepto las cuatro»): 20 archivos, 200 páginas y 50 MB. Subir a 100 MB requiere una prueba en un celular real tras reducir copias, y se presenta antes. Ficha enmendada. | — |
+| Q4 | Presupuestos de rendimiento de la ficha (provisionales). | **Decidida el 2026-12-16** («Acepto las cuatro»): se mantienen los presupuestos de la ficha. I2 resuelve las tareas largas del dibujo durante el arrastre. | — |
 | Q5 | Aprobación visual de la mesa. | Tras I2, capturas y video del recorrido para el propietario, como en MF-01. | I3 en adelante |
 | Q6 | Alta en el catálogo de staging (`published` con `publishedAt`). | Se pide junto con Q5. Solo staging; producción no está autorizada. | Publicación en staging |
 | Q7 | TP-13: PDF reales (estado de cuenta, escaneo, uno con muchas páginas) y fotos de un Android y un iPhone. | Los aporta el propietario; se revisan en local y nunca se guardan. Si no es posible, TP-13 queda como límite declarado. | Solo TP-13 |
 | Q8 | Icono. | Lo prepara el agente con la familia de siluetas (violeta, zona blanca y acento lima) y su contraste en ambos temas; el propietario puede sustituirlo. | — |
 | Q9 | PDF protegidos de prueba. | Se generan una vez, pequeños, y se guardan en `tests/fixtures/taller-pdf/`. Si generarlos exige una herramienta de desarrollo nueva, se consulta antes. | Solo TP-07 |
-| Q10 | Medida de la hoja en «Como la foto» (la ficha no fija la escala). | Propuesta de I1: la hoja con la proporción de la foto y su lado mayor de 27,94 cm, el de Carta; con el margen de 1 cm, la foto se ajusta dentro. Así una foto de celular de 4000 × 3000 px da una hoja de 27,94 × 20,96 cm. Usar la densidad de la foto no sirve: a 96 ppp esa foto daría 105,8 × 79,4 cm. | **Pendiente del propietario** (antes de I4) |
+| Q10 | Medida de la hoja en «Como la foto» (la ficha no fija la escala). | **Decidida el 2026-12-16** («Acepto las cuatro»): proporción de la foto con el lado mayor de Carta; con margen, la foto se ajusta dentro. Ficha enmendada. | — |
 
 ## Método de diseño
 
@@ -369,7 +369,8 @@ Q1 no requiere decisión: pdf-lib se mantiene. Lo que elija el propietario se re
 
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
-| I1 · Prototipo técnico y mediciones | 2026-12-16 | 2026-12-16 | Ver «Informe de I1». Dependencias exactas, prototipo `draft` (dominio de la mesa y de la hoja, visor con `BundledDataFactory`, *worker* de escritura con tiempo máximo, ejemplo D-T9) y 9 pruebas unitarias. Q1 resuelta; mediciones y pesos registrados. | **Parada:** respuestas del propietario a Q2, Q3, Q4 y Q10. |
+| I1 · Prototipo técnico y mediciones | 2026-12-16 | 2026-12-16 | Ver «Informe de I1». Dependencias exactas, prototipo `draft` (dominio de la mesa y de la hoja, visor con `BundledDataFactory`, *worker* de escritura con tiempo máximo, ejemplo D-T9) y 9 pruebas unitarias. Q1 resuelta; mediciones y pesos registrados. | Respondidas el 2026-12-16 con «Acepto las cuatro». |
+| I2 · La mesa | 2026-12-16 | — | En curso. | Parada: aprobación visual (Q5) y alta en staging (Q6). |
 
 ## Historial de estado
 
@@ -379,3 +380,4 @@ Q1 no requiere decisión: pdf-lib se mantiene. Lo que elija el propietario se re
 | 2026-12-16 | `Borrador` → `Autorizado` | Propietario | «Apruebo y autorizo TP-01»: aprueba el plan y autoriza su ejecución. |
 | 2026-12-16 | `En curso` | Claude Code | Empieza I1 en `feature/tp01-taller-pdf`, creada desde `docs/tp01-taller-pdf` (`ffec3c1`). |
 | 2026-12-16 | `En curso` | Claude Code | I1 completada: A2 resuelta (pdf-lib se mantiene) y A8 viable con una complicación. Se detiene para consultar Q2, Q3, Q4 y Q10. |
+| 2026-12-16 | `En curso` | Propietario / Claude Code | «Acepto las cuatro»: acepta las recomendaciones de Q2, Q3, Q4 y Q10; se enmiendan la ficha y ADR-MMA-031. Cierra I1 y empieza I2. |
