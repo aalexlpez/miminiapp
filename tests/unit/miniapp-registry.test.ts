@@ -92,6 +92,13 @@ describe('explicit miniapp registry', () => {
         publishedAt: '2026-12-10',
         category: 'calculator',
       },
+      {
+        id: 'taller-pdf',
+        slug: 'taller-pdf',
+        status: 'published',
+        publishedAt: '2026-12-16',
+        category: 'productivity',
+      },
     ];
     expect(getPublishedMetadata(miniappRegistry)).toMatchObject(expected);
     expect(getMiniappPaths(miniappRegistry)).toEqual(

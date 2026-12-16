@@ -65,6 +65,16 @@ export async function writePdf(
   return file!;
 }
 
+/** One PDF per group, for «Separar». */
+export function writePdfs(
+  sources: readonly WriterSource[],
+  groups: readonly (readonly TablePage[])[],
+  sheet: SheetOptions,
+): Promise<Uint8Array[]> {
+  const plain = sources.map(({ id, kind, file }) => ({ id, kind, file }));
+  return run({ type: 'split', sources: plain, groups, sheet });
+}
+
 export function writeExample(): Promise<Uint8Array[]> {
   return run({ type: 'example' });
 }

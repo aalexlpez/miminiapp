@@ -18,6 +18,13 @@ export type WriterRequest =
       readonly pages: readonly TablePage[];
       readonly sheet: SheetOptions;
     }
+  | {
+      readonly type: 'split';
+      readonly job: number;
+      readonly sources: readonly WriterSource[];
+      readonly groups: readonly (readonly TablePage[])[];
+      readonly sheet: SheetOptions;
+    }
   | { readonly type: 'example'; readonly job: number };
 
 export type WriterResponse =

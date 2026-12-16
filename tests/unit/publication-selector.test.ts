@@ -59,10 +59,13 @@ describe('production registry and asset projection', () => {
       { slug: 'sopesa', published: true },
       { slug: 'minifoto', published: true },
       { slug: 'cuentas-claras', published: true },
+      { slug: 'taller-pdf', published: true },
     ]);
     expect(
       productionRegistry(actual, { ...release, miniapps: [] }),
-    ).not.toMatch(/plan-b|receta-a-medida|sopesa|minifoto|cuentas-claras/);
+    ).not.toMatch(
+      /plan-b|receta-a-medida|sopesa|minifoto|cuentas-claras|taller-pdf/,
+    );
   });
   it.each(['fixture-draft', 'unknown'])(
     'rejects an unavailable selection: %s',

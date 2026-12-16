@@ -15,7 +15,10 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { baseName } from './domain/kinds';
+import { formatBytes } from './domain/format';
+import { counter, fillName, safeName } from './domain/names';
+import { zip } from './domain/zip';
+import { drawImages, type Resolution } from './browser/images';
 import {
   record,
   redo,
@@ -32,7 +35,7 @@ import {
   usedSources,
   type TablePage,
 } from './domain/table';
-import { loadPdfJs } from './browser/pdfjs';
+import { loadPdfJs, OpenError } from './browser/pdfjs';
 import {
   openSource,
   releaseSource,
@@ -48,7 +51,22 @@ import {
   resumeThumbs,
   ThumbCancelled,
 } from './browser/thumbs';
-import { writeExample, writePdf, WriterError } from './browser/writer';
+import {
+  writeExample,
+  writePdf,
+  writePdfs,
+  WriterError,
+} from './browser/writer';
+import {
+  DoneDialog,
+  type Saved,
+  type ShareLink,
+} from './components/DoneDialog';
+import {
+  defaultChoices,
+  SaveDialog,
+  type SaveChoices,
+} from './components/SaveDialog';
 import { Card, type CardAction } from './components/Card';
 import { Icon } from './components/Icons';
 import { fill, SOURCE_COLOURS } from './components/text';
@@ -100,14 +118,18 @@ const reducedMotion = () =>
   typeof matchMedia === 'function' &&
   matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Characters that no file system accepts, and control characters. */
-function safeName(name: string): string {
-  // eslint-disable-next-line no-control-regex
-  const clean = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').trim();
-  return clean || 'pdf';
+const pdfFile = (bytes: Uint8Array, name: string) =>
+  new File([bytes as Uint8Array<ArrayBuffer>], name, {
+    type: 'application/pdf',
+  });
+
+export interface AppProps {
+  readonly labels: TallerPdfLabels;
+  readonly locale: string;
+  readonly links: { readonly app: ShareLink; readonly site: ShareLink };
 }
 
-export default function App({ labels }: { labels: TallerPdfLabels }) {
+export default function App({ labels, locale, links }: AppProps) {
   const [history, setHistory] = useState<History<Pages>>(() =>
     startHistory([]),
   );
@@ -118,6 +140,10 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
     () => new Map(),
   );
   const [thumbs, setThumbs] = useState(() => new Map<string, string>());
+  const thumbsRef = useRef(thumbs);
+  useLayoutEffect(() => {
+    thumbsRef.current = thumbs;
+  }, [thumbs]);
   const asked = useRef(new Set<string>());
   const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
   const [active, setActive] = useState<string | null>(null);
@@ -125,6 +151,10 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
   const [announcement, setAnnouncement] = useState('');
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState<'opening' | 'writing' | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [choices, setChoices] = useState<SaveChoices>(defaultChoices);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [saved, setSaved] = useState<Saved | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [dropping, setDropping] = useState(false);
@@ -189,9 +219,51 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
     requestAnimationFrame(() => setAnnouncement(text));
   }, []);
 
-  const commit = useCallback((next: Pages) => {
-    setHistory((current) => record(current, next));
-  }, []);
+  // Every change of the table goes through here, so that a file no step can
+  // bring back is released at once: its document, thumbnails and addresses
+  // (PRIV-01, «Las direcciones blob: se liberan… al quitar archivos»).
+  const historyRef = useRef(history);
+  const committed = useRef(new Set<string>());
+  const changeHistory = useCallback(
+    (change: (current: History<Pages>) => History<Pages>) => {
+      const next = change(historyRef.current);
+      if (next === historyRef.current) return;
+      historyRef.current = next;
+      pagesRef.current = next.present;
+      setHistory(next);
+      const kept = new Set<string>();
+      for (const list of [...next.past, next.present, ...next.future]) {
+        for (const page of list) kept.add(page.sourceId);
+      }
+      for (const id of kept) committed.current.add(id);
+      // Files still opening are not on the table yet and stay.
+      const gone = [...committed.current].filter((id) => !kept.has(id));
+      if (gone.length === 0) return;
+      const isGone = (key: string) =>
+        gone.some((id) => key.startsWith(`${id}:`));
+      for (const id of gone) {
+        const source = sources.current.get(id);
+        if (source) releaseSource(source);
+        sources.current.delete(id);
+        committed.current.delete(id);
+      }
+      for (const key of [...asked.current].filter(isGone)) {
+        cancelThumb(key);
+        asked.current.delete(key);
+      }
+      for (const [key, url] of thumbsRef.current) {
+        if (isGone(key) && url !== 'failed') URL.revokeObjectURL(url);
+      }
+      setSourceMap(new Map(sources.current));
+      setThumbs((map) => new Map([...map].filter(([key]) => !isGone(key))));
+    },
+    [],
+  );
+
+  const commit = useCallback(
+    (next: Pages) => changeHistory((current) => record(current, next)),
+    [changeHistory],
+  );
 
   const load = useCallback((list: Pages): Load => {
     const used = usedSources(list);
@@ -378,7 +450,7 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
 
   const step = useCallback(
     (direction: 'undo' | 'redo') => {
-      setHistory((current) =>
+      changeHistory((current) =>
         direction === 'undo' ? undo(current) : redo(current),
       );
       setToast(null);
@@ -386,7 +458,7 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
         direction === 'undo' ? labels.announce.undone : labels.announce.redone,
       );
     },
-    [announce, labels],
+    [announce, changeHistory, labels],
   );
 
   // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z anywhere on the page, except while typing.
@@ -424,23 +496,46 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
   );
 
   const startOver = useCallback(() => {
-    for (const source of sources.current.values()) releaseSource(source);
-    for (const [key, url] of thumbs) {
-      cancelThumb(key);
-      URL.revokeObjectURL(url);
-    }
-    sources.current.clear();
-    setSourceMap(new Map());
-    asked.current.clear();
-    setThumbs(new Map());
-    setHistory(startHistory([]));
+    changeHistory(() => startHistory([]));
     setSelection(new Set());
     setActive(null);
     setNotices([]);
     setToast(null);
     setConfirming(false);
     announce(labels.announce.emptied);
-  }, [announce, labels, thumbs]);
+  }, [announce, changeHistory, labels]);
+
+  const problemText = (error: unknown) =>
+    error instanceof WriterError && error.problem === 'timeout'
+      ? labels.errors.timeout
+      : (error instanceof WriterError || error instanceof OpenError) &&
+          error.problem === 'protected'
+        ? labels.errors.protected
+        : labels.errors.write;
+
+  /** `{name}`: the first file of these pages, without its extension. */
+  const nameOf = (list: Pages) =>
+    safeName(sources.current.get(list[0]!.sourceId)?.name ?? '');
+
+  const sourcesOf = (list: Pages) =>
+    [...usedSources(list)].map((id) => sources.current.get(id)!);
+
+  // The file goes out at once; its address is freed right after (PRIV-01).
+  function deliver(file: File, count: number, reduced = false) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setSaving(false);
+    setSaved({
+      file,
+      pages: count,
+      size: formatBytes(file.size, locale),
+      reduced,
+    });
+  }
 
   async function download(only?: ReadonlySet<string>) {
     const list = only ? pages.filter((page) => only.has(page.id)) : pages;
@@ -448,31 +543,91 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
     setBusy('writing');
     setNotices([]);
     try {
-      const used = [...usedSources(list)].map((id) => sources.current.get(id)!);
+      const used = sourcesOf(list);
       const bytes = await writePdf(used, list, defaultSheet);
-      const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], {
-        type: 'application/pdf',
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download =
+      const name =
         used.length === 1
-          ? fill(labels.files.edited, {
-              name: safeName(baseName(used[0]!.name)),
-            })
+          ? fillName(labels.files.edited, { name: nameOf(list) })
           : labels.files.merged;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
+      deliver(pdfFile(bytes, name), list.length);
+    } catch (error) {
+      setNotices([problemText(error)]);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function split(groups: readonly number[][]) {
+    const parts = groups.map((group) => group.map((index) => pages[index]!));
+    setBusy('writing');
+    setNotices([]);
+    try {
+      const all = parts.flat();
+      // `{name}` is the table's first file, whatever the parts' order.
+      const name = nameOf(pages);
+      const files = await writePdfs(sourcesOf(all), parts, defaultSheet);
+      const partName = (k: number) => fillName(labels.files.part, { name, k });
+      const file =
+        files.length === 1
+          ? pdfFile(files[0]!, partName(1))
+          : new File(
+              [zip(files.map((data, i) => ({ name: partName(i + 1), data })))],
+              fillName(labels.files.split, { name }),
+              { type: 'application/zip' },
+            );
+      deliver(file, all.length);
+    } catch (error) {
+      setNotices([problemText(error)]);
+      setSaving(false);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function saveImages(resolution: Resolution) {
+    const list =
+      selected.size > 0 ? pages.filter((page) => selected.has(page.id)) : pages;
+    if (list.length === 0) return;
+    setBusy('writing');
+    setNotices([]);
+    try {
+      const name = nameOf(pages);
+      const pdf = await writePdf(sourcesOf(list), list, defaultSheet);
+      const { images, reduced } = await drawImages(pdf, resolution, (k, n) =>
+        setProgress(fill(labels.save.drawing, { k, n })),
+      );
+      const imageName = (i: number) =>
+        fillName(labels.files.image, {
+          name,
+          kk: counter(pages.indexOf(list[i]!) + 1, pages.length),
+        });
+      const file =
+        images.length === 1
+          ? new File([images[0]!], imageName(0), { type: 'image/jpeg' })
+          : new File(
+              [
+                zip(
+                  await Promise.all(
+                    images.map(async (image, i) => ({
+                      name: imageName(i),
+                      data: new Uint8Array(await image.arrayBuffer()),
+                    })),
+                  ),
+                ),
+              ],
+              fillName(labels.files.images, { name }),
+              { type: 'application/zip' },
+            );
+      deliver(file, list.length, reduced);
     } catch (error) {
       setNotices([
-        error instanceof WriterError && error.problem === 'timeout'
-          ? labels.errors.timeout
-          : error instanceof WriterError && error.problem === 'protected'
-            ? labels.errors.protected
-            : labels.errors.write,
+        error instanceof WriterError || error instanceof OpenError
+          ? problemText(error)
+          : labels.errors.images,
       ]);
+      setSaving(false);
     } finally {
+      setProgress(null);
       setBusy(null);
     }
   }
@@ -1096,6 +1251,14 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
               </button>
               <button
                 type="button"
+                className="tp-button"
+                disabled={busy !== null}
+                onClick={() => setSaving(true)}
+              >
+                {labels.bar.more}
+              </button>
+              <button
+                type="button"
                 className="tp-button tp-quiet"
                 onClick={() => setSelection(new Set())}
               >
@@ -1116,6 +1279,14 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
                   : count === 1
                     ? labels.bar.downloadOne
                     : fill(labels.bar.download, { n: count })}
+              </button>
+              <button
+                type="button"
+                className="tp-button"
+                disabled={busy !== null}
+                onClick={() => setSaving(true)}
+              >
+                {labels.bar.more}
               </button>
             </div>
           )}
@@ -1144,6 +1315,28 @@ export default function App({ labels }: { labels: TallerPdfLabels }) {
             )}
           </span>
         </div>
+      )}
+      {saving && (
+        <SaveDialog
+          total={count}
+          selected={chosen}
+          choices={choices}
+          busy={busy !== null}
+          progress={progress}
+          labels={labels}
+          onChange={setChoices}
+          onSplit={(groups) => void split(groups)}
+          onImages={(resolution) => void saveImages(resolution)}
+          onClose={() => setSaving(false)}
+        />
+      )}
+      {saved && (
+        <DoneDialog
+          saved={saved}
+          links={links}
+          labels={labels.done}
+          onClose={() => setSaved(null)}
+        />
       )}
       {viewPage && viewSource && (
         <Viewer

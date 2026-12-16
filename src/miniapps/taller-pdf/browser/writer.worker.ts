@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import type { WriterRequest, WriterResponse } from './protocol';
-import { buildExample, buildPdf, WriteProblem } from './write';
+import { buildExample, buildPdf, buildPdfs, WriteProblem } from './write';
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 
@@ -13,7 +13,9 @@ scope.addEventListener(
       const files =
         request.type === 'example'
           ? await buildExample()
-          : [await buildPdf(request.sources, request.pages, request.sheet)];
+          : request.type === 'split'
+            ? await buildPdfs(request.sources, request.groups, request.sheet)
+            : [await buildPdf(request.sources, request.pages, request.sheet)];
       response = { job: request.job, ok: true, files };
     } catch (error) {
       response = {

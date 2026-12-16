@@ -6,6 +6,7 @@
     "minifoto": ["brand/minifoto/**"],
     "plan-b": ["brand/plan-b/**"],
     "receta-a-medida": ["brand/receta-a-medida/**"],
-    "sopesa": ["brand/sopesa/**"]
+    "sopesa": ["brand/sopesa/**"],
+    "taller-pdf": ["brand/taller-pdf/**"]
   }
 }

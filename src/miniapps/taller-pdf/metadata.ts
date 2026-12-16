@@ -1,13 +1,15 @@
 import type { MiniappDescriptor } from '../../lib/miniapp-registry';
 
-// TP-01: draft and unregistered until the owner approves the table's look
-// and the staging listing (TP-01, Q5 and Q6).
+// Listed in staging on the owner's approval of Q6 (TP-01, 2026-12-16).
+// `publishedAt` is set to the real merge date in I6.
 export const metadata = {
   id: 'taller-pdf',
   slug: 'taller-pdf',
-  status: 'draft',
+  status: 'published',
+  publishedAt: '2026-12-16',
   category: 'productivity',
   presentation: 'focused',
+  icon: '/brand/taller-pdf/icon.svg',
   copy: {
     es: {
       title: 'Taller PDF',

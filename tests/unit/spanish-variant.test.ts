@@ -17,6 +17,8 @@ import {
   examples as sopesaExamples,
   labels as sopesaLabels,
 } from '../../src/miniapps/sopesa/i18n/es';
+import { labels as tallerLabels } from '../../src/miniapps/taller-pdf/i18n/es';
+import { metadata as taller } from '../../src/miniapps/taller-pdf/metadata';
 
 // Visible Spanish must be neutral Latin American Spanish: docs/standards/LANGUAGE.md.
 // Each miniapp adds its Spanish dictionaries here.
@@ -38,6 +40,8 @@ const sources: Readonly<Record<string, unknown>> = {
     examples: exampleCopy(sopesaExamples),
     labels: sopesaLabels,
   },
+  'src/miniapps/taller-pdf/i18n/es.ts': tallerLabels,
+  'src/miniapps/taller-pdf/metadata.ts': taller.copy.es,
 };
 
 const terms = [
