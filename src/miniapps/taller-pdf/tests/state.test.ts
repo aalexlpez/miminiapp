@@ -101,6 +101,11 @@ describe('kinds', () => {
     expect(detectKind(bytes(0, 0, 0, 24, 'ftypheic'))).toBe('heic');
   });
 
+  it('keeps a photo whose first bytes quote «%PDF-» a photo', () => {
+    const comment = bytes(0xff, 0xd8, 0xff, 0xfe, 0, 20, 'scanned %PDF-1.4 ok');
+    expect(detectKind(comment)).toBe('jpg');
+  });
+
   it('recognises HEIC by type or name when the bytes do not say', () => {
     expect(detectKind(bytes('????'), 'image/heif')).toBe('heic');
     expect(detectKind(bytes('????'), '', 'IMG_0001.HEIC')).toBe('heic');

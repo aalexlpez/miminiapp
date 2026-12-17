@@ -113,6 +113,7 @@ export const labels: TallerPdfLabels = {
     removed: 'Removed {n} pages',
     removedOne: 'Removed 1 page',
     added: 'Done: {n} pages on the table',
+    addedOne: 'Done: 1 page on the table',
     undone: 'Undone',
     redone: 'Redone',
     emptied: 'The table is empty',

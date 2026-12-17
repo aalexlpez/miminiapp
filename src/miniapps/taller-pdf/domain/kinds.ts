@@ -8,13 +8,15 @@ const ascii = (head: Uint8Array, from: number, to: number) =>
   String.fromCharCode(...head.subarray(from, to));
 
 export function detectKind(head: Uint8Array, type = '', name = ''): FileKind {
-  // %PDF may follow a little junk; readers accept it within the first 1 KB.
-  if (ascii(head, 0, Math.min(head.length, 1024)).includes('%PDF-'))
-    return 'pdf';
+  // A picture's signature at the very start wins: a photo may quote «%PDF-»
+  // in a comment or its XMP within its first bytes.
   if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return 'jpg';
   if (ascii(head, 1, 4) === 'PNG' && head[0] === 0x89) return 'png';
   if (ascii(head, 0, 4) === 'RIFF' && ascii(head, 8, 12) === 'WEBP')
     return 'webp';
+  // %PDF may follow a little junk; readers accept it within the first 1 KB.
+  if (ascii(head, 0, Math.min(head.length, 1024)).includes('%PDF-'))
+    return 'pdf';
   if (
     ascii(head, 4, 8) === 'ftyp' &&
     /^(heic|heix|heim|heis|hevc|hevx|mif1|msf1)$/.test(ascii(head, 8, 12))

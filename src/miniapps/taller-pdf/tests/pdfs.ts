@@ -4,7 +4,7 @@
  * PDF text and rotation (pdf.js in Node), JPG size and STORE ZIP entries.
  */
 import { createHash } from 'node:crypto';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFNumber, StandardFonts } from 'pdf-lib';
 
 export const LETTER = [612, 792] as const;
 
@@ -201,3 +201,14 @@ export function rawPdf(objects: readonly string[]) {
 /** A PDF stream object holding `data`. */
 export const rawStream = (dictionary: string, data: string) =>
   `<< ${dictionary} /Length ${data.length} >>\nstream\n${data}\nendstream`;
+
+/** One page per angle, each with its own /Rotate, even invalid ones. */
+export async function rotatedPdf(angles: readonly number[]) {
+  const doc = await PDFDocument.create();
+  for (const angle of angles) {
+    const page = doc.addPage([...LETTER]);
+    page.drawRectangle({ x: 72, y: 600, width: 40, height: 120 });
+    page.node.set(PDFName.of('Rotate'), PDFNumber.of(angle));
+  }
+  return Buffer.from(await doc.save());
+}

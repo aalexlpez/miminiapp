@@ -30,6 +30,23 @@ async function openPdf(bytes: Uint8Array): Promise<PDFDocument> {
   }
 }
 
+/**
+ * A page's own /Rotate as the viewer shows it: pdf.js reads a value that is
+ * not a multiple of 90 (or not a number) as 0 and brings the rest into
+ * 0–270, so the output turns the page exactly as its thumbnail. pdf-lib would
+ * refuse to write such a value.
+ */
+export function ownTurn(page: Pick<PDFPage, 'getRotation'>): number {
+  let angle: number;
+  try {
+    angle = page.getRotation().angle;
+  } catch {
+    return 0;
+  }
+  if (!Number.isFinite(angle) || angle % 90 !== 0) return 0;
+  return ((angle % 360) + 360) % 360;
+}
+
 /** A new document that copies no document data from the sources. */
 async function blank(): Promise<PDFDocument> {
   const out = await PDFDocument.create({ updateMetadata: false });
@@ -93,7 +110,7 @@ export async function buildPdfs(
       if (source.kind === 'pdf') {
         const copy = copied.get(source.id)?.get(page.sourceIndex)?.shift();
         if (!copy) throw new WriteProblem('damaged');
-        copy.setRotation(degrees((copy.getRotation().angle + page.turn) % 360));
+        copy.setRotation(degrees((ownTurn(copy) + page.turn) % 360));
         // Page-level metadata may name the program or the author (ficha,
         // «Datos ocultos»); it is not needed to show the page.
         copy.node.delete(PDFName.of('Metadata'));
