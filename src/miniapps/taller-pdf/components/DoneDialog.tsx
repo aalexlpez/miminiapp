@@ -1,6 +1,6 @@
 /**
  * «Listo» (ficha, «Salidas»): what was saved, «Compartir» when the browser can
- * share that file, and, after the first download, «Compartir Taller PDF o
+ * share that file, and, after the first download, «Compartir MimoPDF o
  * MiMiniApp», which passes on only the page's link.
  */
 import { useEffect, useId, useRef, useState } from 'react';

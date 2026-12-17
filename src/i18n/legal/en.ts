@@ -35,7 +35,7 @@ export const en = {
         body: [
           'The tools run inside your browser. The text, numbers, photos and choices you enter are not sent to MiMiniApp or stored on any server. We have no user accounts and no database of what you do, so we can’t see it, recover it or delete it for you.',
           'Photo Shrinker resizes your photo on your device and doesn’t keep it. The copy you download has no hidden data, such as location, date or camera model.',
-          'In PDF Workshop, the files you choose are processed in your browser; they aren’t uploaded or kept. PDF Workshop doesn’t use browser storage.',
+          'In MimoPDF, the files you choose are processed in your browser; they aren’t uploaded or kept. MimoPDF doesn’t use browser storage.',
         ],
       },
       storage: {
@@ -234,9 +234,9 @@ export const en = {
         ],
       },
       pdfWorkshop: {
-        title: 'PDF Workshop',
+        title: 'MimoPDF',
         body: [
-          'PDF Workshop uses these libraries and resources to read and write PDFs in your browser.',
+          'MimoPDF uses these libraries and resources to read and write PDFs in your browser.',
           '- **PDF.js** (`pdfjs-dist`), by Mozilla Foundation and contributors. Apache License 2.0 ([license text](/licenses/pdfjs.txt)).',
           '- **pdf-lib**, by Andrew Dillon. MIT License ([license text](/licenses/pdf-lib.txt)).',
           '- **@pdf-lib/standard-fonts**, by Andrew Dillon. MIT License ([license text](/licenses/pdf-lib-standard-fonts.txt)).',

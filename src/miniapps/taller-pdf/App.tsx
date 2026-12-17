@@ -1,5 +1,5 @@
 /**
- * Taller PDF · PDF Workshop (ficha v01). A table where every page of every PDF
+ * MimoPDF, named Taller PDF until 2026-12-17 (ficha v01). A table where every page of every PDF
  * or photo lies side by side, to reorder, rotate, remove and download. Files
  * are processed in this browser only (ADR-MMA-031); nothing is stored.
  */
