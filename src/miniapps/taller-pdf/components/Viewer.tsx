@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TablePage } from '../domain/table';
 import type { TallerPdfLabels } from '../i18n/es';
-import { drawPage } from '../browser/pdfjs';
+import { drawPage, limited, WorkerReset } from '../browser/pdfjs';
 import type { Source } from '../browser/sources';
 import { Icon } from './Icons';
 import { fill } from './text';
@@ -54,17 +54,26 @@ export function Viewer({
     if (source.doc) {
       const doc = source.doc;
       let cancelled = false;
-      void doc
-        .getPage(page.sourceIndex + 1)
-        .then((pdfPage) => {
-          if (cancelled || !canvas.current) return;
-          const box = {
-            width: Math.min(960, window.innerWidth - 48),
-            height: Math.max(240, window.innerHeight - 200),
-          };
-          return drawPage(pdfPage, canvas.current, box, page.turn);
-        })
-        .catch(() => !cancelled && setFailedAt(shownAt));
+      // Another page's time limit may replace the worker meanwhile: then
+      // this page is drawn once more on the new one.
+      const show = (again: boolean): Promise<void> =>
+        doc
+          .get()
+          .then((pdf) => limited(pdf.getPage(page.sourceIndex + 1)))
+          .then((pdfPage) => {
+            if (cancelled || !canvas.current) return;
+            const box = {
+              width: Math.min(960, window.innerWidth - 48),
+              height: Math.max(240, window.innerHeight - 200),
+            };
+            return drawPage(pdfPage, canvas.current, box, page.turn);
+          })
+          .catch((error: unknown) => {
+            if (again && !cancelled && error instanceof WorkerReset)
+              return show(false);
+            throw error;
+          });
+      void show(true).catch(() => !cancelled && setFailedAt(shownAt));
       return () => {
         cancelled = true;
       };

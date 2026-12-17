@@ -12,7 +12,7 @@ import {
   stripJpg,
   webpHasAlpha,
 } from '../domain/photo';
-import { openPdf, OpenError } from './pdfjs';
+import { limited, openPdf, OpenError, ViewerDoc, WorkerReset } from './pdfjs';
 import type { WriterKind } from './protocol';
 
 export type SourceProblem = 'protected' | 'damaged' | 'unsupported' | 'heic';
@@ -37,7 +37,7 @@ export interface Source {
   readonly file: Blob;
   readonly bytes: number;
   readonly sizes: readonly PageSize[];
-  readonly doc?: PDFDocumentProxy;
+  readonly doc?: ViewerDoc;
   /** Index into the source palette (ficha: violet, lime, coral…). */
   readonly color: number;
   /** A photo above 16 MP, drawn smaller (ficha, «Fotos»). */
@@ -47,7 +47,7 @@ export interface Source {
 async function pdfSizes(doc: PDFDocumentProxy): Promise<PageSize[]> {
   const sizes: PageSize[] = [];
   for (let n = 1; n <= doc.numPages; n++) {
-    const page = await doc.getPage(n);
+    const page = await limited(doc.getPage(n));
     const view = page.getViewport({ scale: 1 });
     sizes.push({ width: view.width, height: view.height });
   }
@@ -89,15 +89,20 @@ export async function openSource(
   const base = { id, name: file.name, bytes: file.size, color };
   if (kind === 'other') throw new SourceError('unsupported');
   if (kind === 'pdf') {
-    let doc: PDFDocumentProxy;
+    const read = async () => new Uint8Array(await file.arrayBuffer());
+    let opened: { doc: PDFDocumentProxy; sizes: PageSize[] };
     try {
-      doc = await openPdf(new Uint8Array(await file.arrayBuffer()));
+      opened = await openWithSizes(read);
     } catch (error) {
+      // A file that cannot be read in time is explained as unreadable.
       throw new SourceError(
-        error instanceof OpenError ? error.problem : 'damaged',
+        error instanceof OpenError && error.problem === 'protected'
+          ? 'protected'
+          : 'damaged',
       );
     }
-    return { ...base, kind, file, doc, sizes: await pdfSizes(doc) };
+    const { doc, sizes } = opened;
+    return { ...base, kind, file, doc: new ViewerDoc(doc, read), sizes };
   }
   let bitmap: ImageBitmap;
   try {
@@ -145,7 +150,27 @@ export async function openSource(
   }
 }
 
+/**
+ * Opens a PDF and reads its page sizes. If another file's time limit replaced
+ * the worker meanwhile, this file is not to blame: it tries once more.
+ */
+async function openWithSizes(
+  read: () => Promise<Uint8Array>,
+  again = true,
+): Promise<{ doc: PDFDocumentProxy; sizes: PageSize[] }> {
+  let doc: PDFDocumentProxy | undefined;
+  try {
+    doc = await openPdf(await read());
+    return { doc, sizes: await pdfSizes(doc) };
+  } catch (error) {
+    void doc?.loadingTask.destroy();
+    if (again && error instanceof WorkerReset)
+      return openWithSizes(read, false);
+    throw error;
+  }
+}
+
 /** Frees what pdf.js holds for a source; the file itself goes with the page. */
 export function releaseSource(source: Source): void {
-  void source.doc?.loadingTask.destroy();
+  source.doc?.release();
 }

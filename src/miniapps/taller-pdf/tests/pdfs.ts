@@ -176,3 +176,28 @@ export function protectedPdf({ open }: { open: boolean }) {
   body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Encrypt 4 0 R /ID [${hex(id)} ${hex(id)}] >>\nstartxref\n${xref}\n%%EOF\n`;
   return Buffer.from(body, 'latin1');
 }
+
+/**
+ * A hand-written PDF from its numbered objects (`1 0 obj` first), with a
+ * correct cross-reference table: for the malformed files of TP-09.
+ */
+export function rawPdf(objects: readonly string[]) {
+  let body = '%PDF-1.7\n';
+  const offsets: number[] = [];
+  objects.forEach((object, i) => {
+    offsets.push(body.length);
+    body += `${i + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  body += offsets
+    .map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`)
+    .join('');
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\n`;
+  body += `startxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(body, 'latin1');
+}
+
+/** A PDF stream object holding `data`. */
+export const rawStream = (dictionary: string, data: string) =>
+  `<< ${dictionary} /Length ${data.length} >>\nstream\n${data}\nendstream`;

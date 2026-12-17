@@ -537,7 +537,8 @@ export default function App({ labels, locale, links }: AppProps) {
   }, [announce, changeHistory, labels]);
 
   const problemText = (error: unknown) =>
-    error instanceof WriterError && error.problem === 'timeout'
+    (error instanceof WriterError || error instanceof OpenError) &&
+    error.problem === 'timeout'
       ? labels.errors.timeout
       : (error instanceof WriterError || error instanceof OpenError) &&
           error.problem === 'protected'

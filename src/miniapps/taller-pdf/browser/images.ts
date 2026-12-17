@@ -4,7 +4,7 @@
  * 16 MP. Drawing the written PDF, not the sources, keeps the turn and the photo
  * sheets exactly as in «Descargar PDF».
  */
-import { loadPdfJs, openPdf } from './pdfjs';
+import { limited, loadPdfJs, openPdf } from './pdfjs';
 
 export const IMAGE_QUALITY = 0.9;
 export const MAX_PIXELS = 16_000_000;
@@ -46,7 +46,7 @@ export async function drawImages(
   try {
     for (let n = 1; n <= doc.numPages; n++) {
       progress(n - 1, doc.numPages);
-      const page = await doc.getPage(n);
+      const page = await limited(doc.getPage(n));
       const base = page.getViewport({ scale: 1 });
       const size = imageSize(base.width, base.height, dpi);
       reduced ||= size.reduced;
@@ -54,12 +54,13 @@ export async function drawImages(
       canvas.width = size.width;
       canvas.height = size.height;
       try {
-        await page.render({
+        const task = page.render({
           canvas,
           viewport: page.getViewport({ scale: size.scale }),
           annotationMode: pdfjs.AnnotationMode.DISABLE,
           background: '#ffffff',
-        }).promise;
+        });
+        await limited(task.promise, () => task.cancel());
         images.push(
           await new Promise<Blob>((resolve, reject) =>
             canvas.toBlob(

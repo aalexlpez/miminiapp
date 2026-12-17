@@ -4,8 +4,7 @@
  * answering (INP ≤ 200 ms). Each one is kept as a small JPG `blob:` address and
  * its canvas is freed at once.
  */
-import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { loadPdfJs } from './pdfjs';
+import { limited, loadPdfJs, type ViewerDoc, WorkerReset } from './pdfjs';
 
 /** CSS pixels of the widest thumbnail; drawn at up to 2× for sharp screens. */
 export const THUMB_WIDTH = 200;
@@ -78,13 +77,31 @@ export function cancelThumb(key: string): void {
   }
 }
 
-/** Draws one PDF page at its own rotation; the table's turn is applied by CSS. */
+/**
+ * Draws one PDF page at its own rotation; the table's turn is applied by CSS.
+ * If another page's time limit replaced the worker meanwhile, it tries once
+ * more on the new one; its own time limit gives «Sin vista previa».
+ */
 export async function drawPdfThumb(
-  doc: PDFDocumentProxy,
+  source: ViewerDoc,
+  index: number,
+  again = true,
+): Promise<string> {
+  try {
+    return await drawOnce(await source.get(), index);
+  } catch (error) {
+    if (again && error instanceof WorkerReset)
+      return drawPdfThumb(source, index, false);
+    throw error;
+  }
+}
+
+async function drawOnce(
+  doc: Awaited<ReturnType<ViewerDoc['get']>>,
   index: number,
 ): Promise<string> {
   const pdfjs = await loadPdfJs();
-  const page = await doc.getPage(index + 1);
+  const page = await limited(doc.getPage(index + 1));
   const base = page.getViewport({ scale: 1 });
   const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
   const longest = Math.max(base.width, base.height);
@@ -101,7 +118,11 @@ export async function drawPdfThumb(
     });
     // pdf.js draws in 15 ms slices; hold the next slice while dragging.
     task.onContinue = (next: () => void) => void whenRunning().then(next);
-    await task.promise;
+    await limited(
+      task.promise,
+      () => task.cancel(),
+      () => paused,
+    );
     const blob = await new Promise<Blob | null>((done) =>
       canvas.toBlob(done, 'image/jpeg', 0.82),
     );
