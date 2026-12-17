@@ -1,0 +1,43 @@
+{
+  "purpose": "TP-01 I6: capturas mínimas de Taller PDF para la revisión del propietario; build local con movimiento reducido, el ejemplo de la propia herramienta y archivos sintéticos.",
+  "base": "9193cdc",
+  "generator": "Playwright Chromium; móvil 393 × 851 a deviceScaleFactor 2 con toque, escritorio 1440 × 900 a 1; PNG cuantizados a 256 colores",
+  "files": [
+    {
+      "file": "empty-393-light-es.png",
+      "shows": "Mesa vacía a 393 × 851, claro, ES: «Elegir archivos», «Probar con un ejemplo» y la promesa de privacidad.",
+      "bytes": 45930,
+      "sha256": "906813d1855bc0c9c9e5b98a24aa4284cb1c2ac476288330a8f3e9a1f478cba0"
+    },
+    {
+      "file": "table-393-light-es.png",
+      "shows": "El ejemplo en la mesa a 393 × 851, claro, ES: tres columnas, marca de color por archivo, «Descargar PDF · 4 páginas».",
+      "bytes": 49700,
+      "sha256": "e70aab7ac4a6fdc3591c1c0ac44837088246ed3e42725114230cf67681c2fc8b"
+    },
+    {
+      "file": "save-393-light-es.png",
+      "shows": "«Más formas de guardar» a 393 × 851, claro, ES: «Separar» y «Guardar como imágenes».",
+      "bytes": 49590,
+      "sha256": "4fd7b5a5afc92f8293e2a8a75b3ba59dd3ad09e080b10e0dc289b1371253b9de"
+    },
+    {
+      "file": "stopped-393-dark-es.png",
+      "shows": "TP-09 a 393 × 851, oscuro, ES: la página con una imagen declarada de 60 000 × 60 000 se detuvo por tiempo y muestra «Sin vista previa»; el archivo siguiente se abre y uno ilegible se explica.",
+      "bytes": 49902,
+      "sha256": "c3a179c342d8ae9e746e969a47876ae1ee14fd0733f31d9164eb0d5a44769f0b"
+    },
+    {
+      "file": "table-1440-dark-en.png",
+      "shows": "El ejemplo en la mesa a 1440 × 900, oscuro, EN.",
+      "bytes": 30495,
+      "sha256": "ea473eeedcb27fcede27a2cad0437e97df3b75458e98751f13a7623f004d203f"
+    },
+    {
+      "file": "done-1440-dark-en.png",
+      "shows": "«Done: 4 pages · 3 KB» a 1440 × 900, oscuro, EN, con «Keep editing» y compartir solo el enlace.",
+      "bytes": 31679,
+      "sha256": "aaf39891b3c600d022336f2091a6b1199b535b700b3fbcf1592464163901e760"
+    }
+  ]
+}

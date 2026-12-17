@@ -351,6 +351,74 @@ Las 20 primeras miniaturas del PDF de 20 páginas tardan 1,10 y 1,24 s en dos ej
 
 Q1 no requiere decisión: pdf-lib se mantiene. Lo que elija el propietario se registra en la ficha o en ADR-MMA-031 antes de implementarlo.
 
+## Informe de I6
+
+En curso. Faltan TP-13 (archivos del propietario), la apertura del ZIP en Windows, macOS y Android (TP-03), la medición en un celular de gama media (TP-11) y ajustar `publishedAt` a la fecha real del merge.
+
+### TP-09 · Archivos malformados y enormes
+
+* **Conjunto probado** (generado en la sesión, sin datos reales): archivo vacío, solo cabecera, ruido, truncado, tabla de referencias rota, árbol de páginas cíclico, `/Count` falso, página de 10⁹ puntos, imagen declarada de 60 000 × 60 000, anidamiento de 100 000 niveles, 8,5 MB de operaciones de dibujo, *script* en `OpenAction`, bomba de compresión (400 MB de ceros) y un PDF de 49 MB.
+* **Resultado.** Ninguno bloquea la pestaña: la tarea más larga del hilo principal duró 82 ms. Los ilegibles muestran «No pudimos leer “{nombre}”. Puede estar dañado.» y el vacío, «“{nombre}” no es un PDF ni una foto. Usa PDF, JPG, PNG o WebP.» Los demás se abren. El *script* no abre diálogos ni hace peticiones.
+* **Falla encontrada y corregida (`9193cdc`).** La página con la imagen gigante nunca terminaba su miniatura y dejaba ocupado el *worker* compartido de pdf.js: los archivos agregados después se quedaban en «Abriendo tus archivos…» sin explicación. Contradecía A5. Ahora cada paso de pdf.js (abrir, leer tamaños, miniatura, visor e imágenes) tiene un tiempo máximo de 20 s. Al superarlo se cancela el paso, se termina el *worker*, se crea uno nuevo y cada documento se vuelve a abrir desde su propio archivo. Los pasos que esperaban en el *worker* terminado se reintentan una vez. La página detenida muestra «Sin vista previa»; un archivo que no se abre a tiempo se explica como ilegible y una exportación de imágenes detenida usa el aviso de tiempo agotado que ya existía. No hay textos nuevos.
+* **Pruebas nuevas.** `robust.spec.ts` (E2E): cuatro ilegibles explicados; la imagen gigante seguida de un PDF bueno, que se abre y dibuja mientras la gigante pasa a «Sin vista previa»; el PDF con *script* se abre en el *worker* nuevo sin diálogos; ninguna tarea larga de 1 s o más. `limits.test.ts` (unitarias): resultado y error se transmiten, el tiempo máximo cancela y reemplaza el *worker*, los demás pasos se liberan para reintentar, el tiempo de un arrastre no cuenta.
+
+### TP-12 · Integración y publicación selectiva
+
+* **Otras páginas:** en el build, solo `App` de Taller PDF referencia pdf.js y el escritor. La portada, el catálogo, las demás miniapps, Privacidad, Créditos, Aviso legal y la 404 cargan solo su propio JavaScript y la hoja global.
+* **Publicación de producción con tres selecciones** (`build:production` con manifiestos locales, sin red):
+
+  | Selección | Archivos | Recursos de Taller PDF | `quickjs-eval` |
+  | --- | --- | --- | --- |
+  | Las cinco miniapps previas | 63 | Ninguno: ni pdf.js, ni pdf-lib, ni `cmaps`, fuentes o WebAssembly | No |
+  | Las seis | 256 | 168 `cmaps`, 14 fuentes, 2 WebAssembly, 3 piezas de código | No |
+  | Solo Taller PDF | 231 | Los mismos | No |
+
+* **Textos de licencia:** `/licenses/` es un activo compartido (Q11), así que se publica también sin Taller PDF (13 archivos, 58 KB). Privacidad y Créditos nombran a Taller PDF aunque no se publique, igual que hoy nombran a las demás miniapps (ADR-MMA-030).
+* **Recursos de A3 solo bajo demanda:** al cargar la página y al abrir un PDF sin texto no se pide ninguna fuente, tabla ni WebAssembly. Un PDF con Helvetica sin incrustar pide `LiberationSans-Regular`, del mismo origen.
+
+### Peso servido frente a la base
+
+Build de `staging` frente a `origin/staging` (`d79f721`), HTML más los archivos que cada página referencia, gzip -9:
+
+| Página | Base | Candidato | Diferencia |
+| --- | --- | --- | --- |
+| Portada | 11,5 KB | 11,6 KB | +93 B (hoja global: animación del icono y títulos que parten palabras largas) |
+| Catálogo (`/es/`) | 18,3 KB | 18,6 KB | +0,2 KB (la tarjeta de Taller PDF) |
+| Minifoto | 105,4 KB | 105,5 KB | +97 B (hoja global) |
+| Créditos | 16,6 KB | 17,3 KB | +0,7 KB (sección de Taller PDF) |
+| Privacidad | 18,9 KB | 19,0 KB | +0,1 KB |
+| Taller PDF, al abrir | — | 111,2 KB | — |
+
+Después de abrir, Taller PDF descarga en segundo plano pdf.js (131,6 KB), su *worker* (378,1 KB) y el escritor (177,6 KB): 687 KB gz, por debajo de la estimación de A6 (unos 720 KB). Fuentes, tablas y WebAssembly siguen como en el informe de I1, solo si un PDF los pide. El sitio completo pasa de 50 a 256 archivos; el mayor pesa 1,27 MB.
+
+### Mantenimiento (A10)
+
+* `npm audit`: 18 avisos (13 moderados, 3 altos, 2 críticos), los mismos con el *lockfile* de `origin/staging`. Todos son de herramientas de desarrollo previas (Vite, Astro, ESLint, Wrangler). Con `--omit=dev`, 0. Ninguno es de pdf.js, pdf-lib ni sus dependencias.
+* **pdf.js:** 6.5.438 (1 de noviembre de 2026) sigue siendo la última versión. Sus notas no anuncian correcciones de seguridad; incluyen límites de trabajo para funciones PostScript, *charstrings* y tablas `cmap`. Las dos alertas publicadas (CVE-2024-4367, corregida en 4.2.67, y CVE-2026-16633, en 6.2.108) no afectan a la versión usada, y Taller PDF además tiene los *scripts* desactivados.
+* **pdf-lib** 1.17.1 sigue sin versiones nuevas.
+
+### Verificación
+
+* `npm run verify` en verde sobre `9193cdc`: 1016 unitarias, 112 de componentes y 416 E2E (38 omitidas: las de un solo tamaño de pantalla), más integración, publicación y promoción.
+* Capturas mínimas en [`docs/review/tp01-i6/`](../../review/tp01-i6/manifest.json).
+
+### Trazabilidad
+
+| Criterio | Evidencia | Estado |
+| --- | --- | --- |
+| TP-01, TP-02 | `outputs.spec.ts` y `domain.test.ts`: orden, texto marcador, giro y deshacer leídos de la salida (I3) | Cumple |
+| TP-03 | `outputs.spec.ts` y `outputs.test.ts`: tres modos, error de rango, ZIP con CRC y lector independiente (I3) | Falta abrir el ZIP en Windows, macOS y Android con el propietario |
+| TP-04 | `outputs.spec.ts`: «Guardar solo estas» respeta selección y orden (I3) | Cumple |
+| TP-05 | `photos.spec.ts` y `photo.test.ts`: hojas, giro de cámara, JPG sin recomprimir, sin Exif, XMP ni IPTC (I4) | Cumple |
+| TP-06 | `outputs.spec.ts`: JPG de 1275 × 1650 y 2550 × 3300 px, una página sin ZIP (I3) | Cumple |
+| TP-07 | `table.spec.ts`: protegidos, dañado, tipo no admitido, HEIC y límites, en ES y EN (I5) | Cumple |
+| TP-08 | `table.spec.ts` y `outputs.spec.ts`: red, almacenamiento, URL, título, `blob:`, sin conexión y datos de documento (I3 e I5) | Cumple, con el límite de A3 sin conexión |
+| TP-09 | Configuración (I1) y este informe: `robust.spec.ts` y `limits.test.ts` | Cumple |
+| TP-10 | `table.spec.ts`: teclado, tacto, reflujo, 48 px, movimiento y axe (I5) | Cumple |
+| TP-11 | Medición con CPU 4× (I5) | Falta el celular de gama media, o el límite declarado |
+| TP-12 | Este informe y las pruebas del registro, el selector y los textos de licencia | Cumple |
+| TP-13 | Archivos del propietario | Pendiente (Q7) |
+
 ## Riesgos y recuperación
 
 * **Que pdf.js o pdf-lib no cumplan lo previsto, o que algo se complique o falle.** Se detiene el trabajo afectado, se registra la evidencia y se proponen alternativas al propietario (otra librería, quitar una, otro mecanismo de publicación, otra forma de procesar). Nada de eso se implementa sin su aprobación, que se registra antes en la ficha o en ADR-MMA-031.
@@ -395,3 +463,4 @@ Q1 no requiere decisión: pdf-lib se mantiene. Lo que elija el propietario se re
 | 2026-12-17 | `En curso` | Propietario / Claude Code | «Apruebo Q12»: fuentes Liberation en Créditos con su licencia real. El resto de I5 sigue. |
 | 2026-12-17 | `En curso` | Claude Code | I5 completada; empieza I6. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | Q7: «Los envío». I6 avanza con TP-09 y la regresión mientras llegan los archivos. |
+| 2026-12-17 | `En curso` | Claude Code | I6: TP-09 encontró que una página imposible de dibujar dejaba ocupado el visor; se corrige dentro de A5 (`9193cdc`). Integración, peso y avisos registrados en «Informe de I6». Sigue a la espera de los archivos de TP-13. |
