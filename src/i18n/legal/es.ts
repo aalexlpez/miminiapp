@@ -35,6 +35,7 @@ export const es = {
         body: [
           'Las herramientas funcionan dentro de tu navegador. El texto, los números, las fotos y las decisiones que ingresas no se envían a MiMiniApp ni se guardan en ningún servidor. No tenemos cuentas de usuario ni una base de datos con lo que haces, así que no podemos verlo, recuperarlo ni borrarlo por ti.',
           'Minifoto reduce tu foto en tu dispositivo y no la guarda. La copia que descargas sale sin datos ocultos, como la ubicación, la fecha o el modelo de la cámara.',
+          'En Taller PDF, los archivos que eliges se procesan en tu navegador; no se suben ni se guardan. Taller PDF no usa almacenamiento del navegador.',
         ],
       },
       storage: {
@@ -232,6 +233,23 @@ export const es = {
           '- **React** y **React DOM**, de Meta Platforms, Inc. y colaboradores. Licencia MIT.',
           '- **Astro**, de Fred K. Schott y colaboradores. Licencia MIT.',
           '- **Tailwind CSS**, de Tailwind Labs, Inc. Licencia MIT.',
+        ],
+      },
+      pdfWorkshop: {
+        title: 'Taller PDF',
+        body: [
+          'Taller PDF usa estas librerías y recursos para leer y escribir PDF en tu navegador.',
+          '- **PDF.js** (`pdfjs-dist`), de Mozilla Foundation y colaboradores. Licencia Apache 2.0 ([texto de la licencia](/licenses/pdfjs.txt)).',
+          '- **pdf-lib**, de Andrew Dillon. Licencia MIT ([texto de la licencia](/licenses/pdf-lib.txt)).',
+          '- **@pdf-lib/standard-fonts**, de Andrew Dillon. Licencia MIT ([texto de la licencia](/licenses/pdf-lib-standard-fonts.txt)).',
+          '- **@pdf-lib/upng**, de Photopea. Licencia MIT ([texto de la licencia](/licenses/pdf-lib-upng.txt)).',
+          '- **pako**, de Vitaly Puzrin y Andrei Tuputcyn. Licencias MIT y Zlib ([texto de la licencia](/licenses/pako.txt)).',
+          '- **tslib**, de Microsoft Corporation. Licencia 0BSD ([texto de la licencia](/licenses/tslib.txt)).',
+          '- **OpenJPEG**, de la Université catholique de Louvain y colaboradores. Licencia BSD de 2 cláusulas ([texto de la licencia](/licenses/openjpeg.txt); [adaptación de Mozilla](/licenses/pdfjs-openjpeg.txt)).',
+          '- **Decodificador JBIG2 de PDFium**, de The PDFium Authors. Licencias BSD de 3 cláusulas y Apache 2.0 ([texto de la licencia](/licenses/pdfium-jbig2.txt); [adaptación de Mozilla](/licenses/pdfjs-jbig2.txt)).',
+          '- **Fuentes Foxit**, de The PDFium Authors. Licencia BSD de 3 cláusulas ([texto de la licencia](/licenses/foxit-fonts.txt)).',
+          '- **Fuentes Liberation** 1.07.4, de Red Hat, Inc. Licencia GPL v2 con una excepción para fuentes incrustadas en documentos ([texto de la licencia](/licenses/liberation-fonts.txt)). Se distribuyen sin modificar.',
+          '- **CMaps de Adobe**, de Adobe Systems Incorporated. Licencia BSD de 3 cláusulas ([texto de la licencia](/licenses/adobe-cmaps.txt)).',
         ],
       },
       brand: {

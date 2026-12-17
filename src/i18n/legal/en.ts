@@ -35,6 +35,7 @@ export const en = {
         body: [
           'The tools run inside your browser. The text, numbers, photos and choices you enter are not sent to MiMiniApp or stored on any server. We have no user accounts and no database of what you do, so we can’t see it, recover it or delete it for you.',
           'Photo Shrinker resizes your photo on your device and doesn’t keep it. The copy you download has no hidden data, such as location, date or camera model.',
+          'In PDF Workshop, the files you choose are processed in your browser; they aren’t uploaded or kept. PDF Workshop doesn’t use browser storage.',
         ],
       },
       storage: {
@@ -230,6 +231,23 @@ export const en = {
           '- **React** and **React DOM**, by Meta Platforms, Inc. and contributors. MIT License.',
           '- **Astro**, by Fred K. Schott and contributors. MIT License.',
           '- **Tailwind CSS**, by Tailwind Labs, Inc. MIT License.',
+        ],
+      },
+      pdfWorkshop: {
+        title: 'PDF Workshop',
+        body: [
+          'PDF Workshop uses these libraries and resources to read and write PDFs in your browser.',
+          '- **PDF.js** (`pdfjs-dist`), by Mozilla Foundation and contributors. Apache License 2.0 ([license text](/licenses/pdfjs.txt)).',
+          '- **pdf-lib**, by Andrew Dillon. MIT License ([license text](/licenses/pdf-lib.txt)).',
+          '- **@pdf-lib/standard-fonts**, by Andrew Dillon. MIT License ([license text](/licenses/pdf-lib-standard-fonts.txt)).',
+          '- **@pdf-lib/upng**, by Photopea. MIT License ([license text](/licenses/pdf-lib-upng.txt)).',
+          '- **pako**, by Vitaly Puzrin and Andrei Tuputcyn. MIT and Zlib licenses ([license text](/licenses/pako.txt)).',
+          '- **tslib**, by Microsoft Corporation. 0BSD License ([license text](/licenses/tslib.txt)).',
+          '- **OpenJPEG**, by the Université catholique de Louvain and contributors. BSD 2-Clause License ([license text](/licenses/openjpeg.txt); [Mozilla’s adaptation](/licenses/pdfjs-openjpeg.txt)).',
+          '- **PDFium’s JBIG2 decoder**, by The PDFium Authors. BSD 3-Clause and Apache 2.0 licenses ([license text](/licenses/pdfium-jbig2.txt); [Mozilla’s adaptation](/licenses/pdfjs-jbig2.txt)).',
+          '- **Foxit fonts**, by The PDFium Authors. BSD 3-Clause License ([license text](/licenses/foxit-fonts.txt)).',
+          '- **Liberation fonts** 1.07.4, by Red Hat, Inc. GPL v2 with an exception for fonts embedded in documents ([license text](/licenses/liberation-fonts.txt)). Distributed unmodified.',
+          '- **Adobe CMaps**, by Adobe Systems Incorporated. BSD 3-Clause License ([license text](/licenses/adobe-cmaps.txt)).',
         ],
       },
       brand: {

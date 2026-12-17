@@ -14,6 +14,7 @@ Sitio estático generado con Astro 7. No hay servidor de aplicación, base de da
 | Lenguaje | TypeScript 6.0.3 estricto |
 | Interacción de miniapps | React 19.3.1, hidratado solo donde una herramienta lo necesite |
 | Estilos | Tailwind 4.3.4 mediante `@tailwindcss/vite` |
+| PDF (solo Taller PDF) | pdfjs-dist 6.5.438 para ver y pdf-lib 1.17.1 para escribir, según ADR-MMA-031 |
 | Pruebas | Vitest, React Testing Library, Playwright con axe |
 | Alojamiento | Cloudflare Workers Static Assets |
 | Entrega | Actions para staging; promoción por snapshot entre repositorios; Workers Builds para producción |
@@ -84,6 +85,8 @@ La [guía de miniapps](docs/guides/miniapps.md) explica cómo añadir una. `npm 
 Receta a medida está registrada en el catálogo de la rama candidata desde I4 de [RM-01](docs/exec-plans/completed/RM-01-receta-a-medida.md). Su entrada `focused` carga React y CSS propio solo en sus rutas ES/EN. El dominio escala las cantidades como fracciones exactas y la interfaz prepara la lista para la Clipboard API o para selección manual. ADR-MMA-026 permite recuperar el texto y el ajuste confirmado con `sessionStorage` en la misma pestaña. `browser/session.ts` valida los datos al leerlos y conserva la edición en memoria si el navegador impide guardar.
 
 Cuentas claras está registrada en el catálogo de la rama candidata desde I4 de [CC-01](docs/exec-plans/completed/CC-01-cuentas-claras.md). Es un asistente de cuatro pasos (`App.tsx`) que carga React y su CSS solo en sus rutas ES/EN. El dominio (`domain/`) reparte cada monto en centavos de una sola moneda, escrita con `$` en el formato de cada idioma (D-C10), con `BigInt` en los productos, y busca el mínimo exacto de pagos por subconjuntos. ADR-MMA-029 permite guardar las cuentas en la clave `miminiapp.cuentas-claras.v1` de `localStorage`: `browser/storage.ts` es el único acceso, escribe solo cuando la persona anota algo, valida un esquema cerrado (`domain/stored.ts`, `version: 2`; las cuentas de la versión 1, con moneda, se leen una vez más y pasan a centavos), retira lo caducado a los 30 días o lo que no se puede leer y conserva la edición en memoria si el navegador impide guardar. `?ejemplo=cena|viaje` abre un ejemplo en memoria y se retira de la URL. El resumen sale como texto por la Clipboard API o el menú nativo de compartir, solo como acción explícita. No hace peticiones de red.
+
+Taller PDF está registrada en el catálogo de la rama candidata desde I3 de [TP-01](docs/exec-plans/active/TP-01-taller-pdf.md). Es una mesa de páginas (`App.tsx`) que carga React y su CSS solo en sus rutas ES/EN. El dominio (`domain/`) guarda la mesa como una lista de páginas con deshacer y rehacer, y calcula rangos, nombres, ZIP y la hoja de las fotos sin navegador. pdf.js (`browser/pdfjs.ts`) abre y dibuja los PDF en un *worker* compartido, sin *scripts* ni XFA, con un tiempo máximo por paso que reemplaza el *worker* si se supera. pdf-lib escribe la salida en un *worker* propio (`writer.worker.ts`). Las librerías y sus recursos (tablas de caracteres, fuentes estándar y WebAssembly) entran solo en el grafo de esta miniapp y se piden bajo demanda (`browser/resources.ts`). No usa almacenamiento del navegador. Los textos completos de las licencias de terceros se sirven en `/licenses/` como activo compartido y se enlazan desde Créditos.
 
 ## Interfaz de plataforma
 

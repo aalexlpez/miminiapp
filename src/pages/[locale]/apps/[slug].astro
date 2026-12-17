@@ -67,6 +67,8 @@ const { default: Entry } = await registration.loadEntry();
     font-family: var(--font-heading);
     font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1.1;
+    /* A long word in a title wraps at 320 px with text at 200 % (PEND-013). */
+    overflow-wrap: anywhere;
   }
   p {
     margin-top: 1rem;

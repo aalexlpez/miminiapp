@@ -321,6 +321,10 @@
     transform-box: fill-box;
     transform-origin: 50% 50%;
   }
+  .app-icon-art .icon-deal {
+    transform-box: view-box;
+    transform-origin: 49px 58px;
+  }
   .app-icon-art .icon-line {
     transform-box: fill-box;
     transform-origin: 0 50%;
@@ -356,6 +360,9 @@
      the corners press in. */
   .motion-ready [data-motion-seen='true'][data-icon='minifoto'] .icon-shrink {
     animation: icon-shrink 3.2s ease-in-out infinite;
+  }
+  .motion-ready [data-motion-seen='true'][data-icon='taller-pdf'] .icon-deal {
+    animation: icon-deal 3.4s ease-in-out infinite;
   }
   .motion-ready
     [data-motion-seen='true'][data-icon='minifoto']
@@ -432,6 +439,12 @@
       .icon-coin {
       animation: icon-coin-drop 700ms var(--cat-out);
     }
+    .motion-ready
+      .card-link:is(:focus-visible, :active)
+      [data-motion-seen='true'][data-icon='taller-pdf']
+      .icon-deal {
+      animation: icon-flip 760ms var(--cat-out);
+    }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .motion-ready
@@ -463,6 +476,12 @@
       [data-motion-seen='true'][data-icon='cuentas-claras']
       .icon-coin {
       animation: icon-coin-drop 700ms var(--cat-out);
+    }
+    .motion-ready
+      .card-link:hover
+      [data-motion-seen='true'][data-icon='taller-pdf']
+      .icon-deal {
+      animation: icon-flip 760ms var(--cat-out);
     }
   }
 
@@ -545,6 +564,26 @@
   }
   70% {
     transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes icon-deal {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(6deg) translateX(1.5px);
+  }
+}
+@keyframes icon-flip {
+  0% {
+    transform: rotate(0deg);
+  }
+  55% {
+    transform: rotate(-14deg) translate(-6px, 1px);
   }
   100% {
     transform: rotate(0deg);

@@ -7,6 +7,7 @@ import { metadata as minifoto } from './minifoto/metadata';
 import { metadata as planB } from './plan-b/metadata';
 import { metadata as recipeResizer } from './receta-a-medida/metadata';
 import { metadata as sopesa } from './sopesa/metadata';
+import { metadata as tallerPdf } from './taller-pdf/metadata';
 
 // A real tool is added only after its own approval. Test fixtures live in tests/.
 // Published entry: { descriptor: metadata, loadEntry: () => import('./tool/entry.astro') }
@@ -22,5 +23,9 @@ export const miniappRegistry = validateRegistry([
   {
     descriptor: cuentasClaras,
     loadEntry: () => import('./cuentas-claras/entry.astro'),
+  },
+  {
+    descriptor: tallerPdf,
+    loadEntry: () => import('./taller-pdf/entry.astro'),
   },
 ] satisfies readonly MiniappRegistration[]);

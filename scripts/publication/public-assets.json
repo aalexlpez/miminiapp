@@ -1,11 +1,18 @@
 {
   "schemaVersion": 1,
-  "shared": ["favicon.svg", "_redirects", "fonts/**", "brand/*.svg"],
+  "shared": [
+    "favicon.svg",
+    "_redirects",
+    "fonts/**",
+    "licenses/**",
+    "brand/*.svg"
+  ],
   "miniapps": {
     "cuentas-claras": ["brand/cuentas-claras/**"],
     "minifoto": ["brand/minifoto/**"],
     "plan-b": ["brand/plan-b/**"],
     "receta-a-medida": ["brand/receta-a-medida/**"],
-    "sopesa": ["brand/sopesa/**"]
+    "sopesa": ["brand/sopesa/**"],
+    "taller-pdf": ["brand/taller-pdf/**"]
   }
 }
