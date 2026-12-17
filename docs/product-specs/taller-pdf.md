@@ -1,4 +1,4 @@
-# Taller PDF · PDF Workshop
+# MimoPDF (antes Taller PDF · PDF Workshop)
 
 **Ficha v01 · `Aprobada` · 16 de diciembre de 2026.** Contrato funcional y de experiencia preparado por el agente (Claude Code) a petición del propietario, a partir de la investigación de herramientas PDF y de la priorización V1, investigación previa en la sesión de Claude Code del 2026-12-16 (no se guardó en el repositorio). Fija el alcance de la V1, entradas, salidas, privacidad, experiencia y criterios de prueba. Depende de **ADR-MMA-031** (librerías PDF; identificador reservado según H-009 al integrar en `staging` el documento que lo crea), registrada en el [registro de decisiones](../design-docs/index.md#registro) y desarrollada en [Taller PDF: librerías PDF](../design-docs/taller-pdf-librerias.md).
 
@@ -10,13 +10,15 @@ La aprobación no autoriza implementación: eso corresponde al ExecPlan TP-01, q
 
 **Enmienda del 2026-12-16 (TP-01/I1).** Tras el prototipo técnico, el propietario responde «Acepto las cuatro» a las cuatro recomendaciones del [informe de I1](../exec-plans/active/TP-01-taller-pdf.md#informe-de-i1). Quedan así: el límite de peso baja a 50 MB (D-T5), «Como la foto» toma el lado mayor de Carta, los presupuestos de rendimiento se confirman, y la vista previa no corrige color con perfiles ICC (ADR-MMA-031, enmienda de A3 y A8).
 
+**Enmienda del 2026-12-17 (nombre).** Después de revisar la miniapp en staging, el propietario pidió llamarla «LovePDF» o «PDFLove», en referencia a iLovePDF. El agente desaconsejó ambos nombres: imitar a propósito una marca comercial conocida puede llevar a un reclamo por confusión de marca. Propuso MimoPDF, y el propietario responde «Usar MimoPDF». El nombre pasa a ser **MimoPDF** en español y en inglés. El slug `taller-pdf`, la dirección `/apps/taller-pdf/`, las clases `tp-` y los identificadores ADR-MMA-031 y TP-01 no cambian. Los textos con el nombre («Compartir MimoPDF», Privacidad, Créditos y el aviso sin JavaScript) se actualizan. Las menciones de Taller PDF en el historial quedan como estaban.
+
 Si esta ficha y el ADR difieren en un punto técnico, prevalece el ADR una vez aprobado.
 
 ## Identificación y propósito
 
 | Campo | Propuesta |
 | --- | --- |
-| Nombre ES / EN | **Taller PDF** / **PDF Workshop** (D-T1) |
+| Nombre ES / EN | **MimoPDF** / **MimoPDF** (enmienda del 2026-12-17; antes **Taller PDF** / **PDF Workshop**, D-T1) |
 | ID, slug y categoría | `taller-pdf` · `productivity` (D-T1, D-T2) |
 | Rutas | `/es/apps/taller-pdf/` y `/en/apps/taller-pdf/` |
 | Presentación | `focused`, como Minifoto: las páginas necesitan todo el ancho (D-T3). |
@@ -27,7 +29,7 @@ Si esta ficha y el ADR difieren en un punto técnico, prevalece el ADR una vez a
 
 ### Las 9 herramientas de iLovePDF que cubre la V1
 
-| iLovePDF | En Taller PDF |
+| iLovePDF | En MimoPDF |
 | --- | --- |
 | Unir PDF | Soltar varios archivos: sus páginas quedan en una sola mesa → «Descargar PDF». |
 | Dividir PDF | «Separar» por rangos, página por página o cada N páginas. |
@@ -78,7 +80,7 @@ Cada archivo de origen recibe una marca de color (violeta, lima, coral y sus var
 | Separar | Tres modos: «Cada página en un PDF», «Cada {N} páginas» (N de 1 a 100) y «Por rangos» (texto como `1-3, 5, 8-`, numerado según la mesa). Los rangos inválidos o fuera de la mesa muestran el error junto al campo. Varios PDF se entregan en un ZIP. |
 | Guardar como imágenes | Cada página (o las seleccionadas) en JPG, a 150 ppp («Normal») o 300 ppp («Alta»), con calidad 0,90 y fondo blanco. Ninguna imagen supera 16 MP: si hace falta se reduce y se dice. Una sola página → un JPG; varias → un ZIP. |
 | Compartir | Junto a cada descarga, solo si el navegador puede compartir ese archivo (`navigator.canShare({ files })`). Cancelar no muestra error. |
-| Compartir Taller PDF o MiMiniApp | Tras la primera descarga, igual que en Minifoto: comparte solo el enlace de la página en el idioma actual, nunca archivos ni datos de ellos. |
+| Compartir MimoPDF o MiMiniApp | Tras la primera descarga, igual que en Minifoto: comparte solo el enlace de la página en el idioma actual, nunca archivos ni datos de ellos. |
 
 **Nombres de archivo.** Con un solo origen: `{nombre}-editado.pdf` / `{name}-edited.pdf`. Con varios: `unido.pdf` / `merged.pdf`. Separar: `{nombre}-parte-{k}.pdf` dentro de `{nombre}-separado.zip` / `{name}-part-{k}.pdf` dentro de `{name}-split.zip`. Imágenes: `{nombre}-pagina-{kk}.jpg` dentro de `{nombre}-imagenes.zip` / `{name}-page-{kk}.jpg` dentro de `{name}-images.zip`. `{nombre}` es el del primer archivo, sin extensión y sin caracteres no válidos.
 
@@ -102,7 +104,7 @@ Según PRIV-01 y ADR-MMA-031:
 * La única actividad de red es la carga de la propia página y de sus librerías y recursos, todos servidos desde el mismo sitio.
 * **Sin conexión:** con la página abierta y sus librerías ya cargadas (empiezan a descargarse solas al abrirla), todo funciona sin conexión. Algunos PDF necesitan recursos extra solo para la vista previa (fuentes no incrustadas, ciertos escaneos). Si se usan sin conexión, la miniatura puede verse incompleta, pero la salida no cambia.
 
-**Página de Privacidad.** Agregar la entrada de Taller PDF: «Los archivos que eliges se procesan en tu navegador; no se suben ni se guardan. Taller PDF no usa almacenamiento del navegador». Sin cambios en la tabla de almacenamiento.
+**Página de Privacidad.** Agregar la entrada de MimoPDF: «Los archivos que eliges se procesan en tu navegador; no se suben ni se guardan. MimoPDF no usa almacenamiento del navegador». Sin cambios en la tabla de almacenamiento.
 
 **Página de Créditos.** Agregar las librerías y recursos de terceros con su licencia (lista en el ADR).
 
@@ -214,7 +216,7 @@ Aprobadas el 2026-12-16 tal como se recomiendan.
 
 | # | Decisión | Resolución |
 | --- | --- | --- |
-| D-T1 | Nombre y slug | Taller PDF / PDF Workshop, `taller-pdf` (alternativa: PDF a la mano / PDF at Hand). |
+| D-T1 | Nombre y slug | Taller PDF / PDF Workshop, `taller-pdf` (alternativa: PDF a la mano / PDF at Hand). Enmendado el 2026-12-17: MimoPDF en ambos idiomas, con el mismo slug. |
 | D-T2 | Categoría | `productivity`, como Minifoto. |
 | D-T3 | Presentación | `focused`. |
 | D-T4 | Hoja para fotos | Carta por defecto, más A4 y «Como la foto». Oficio fuera de la V1, porque su medida cambia según el país. |

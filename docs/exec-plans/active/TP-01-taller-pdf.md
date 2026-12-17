@@ -1,4 +1,4 @@
-# TP-01 · Taller PDF
+# TP-01 · MimoPDF (antes Taller PDF)
 
 ## Control
 
@@ -477,6 +477,20 @@ El propietario revisó la mesa y el visor en staging con sus propios archivos y 
 
 **Prueba nueva** en `table.spec.ts`, en computadora y en celular: la nota no cambia el alto de la barra; el visor cabe en la pantalla sin desplazamiento lateral con un nombre largo; un arrastre hacia afuera no lo cierra y un clic afuera sí. Las E2E de Taller PDF, axe incluido, junto con `astro check`, ESLint y Prettier, quedan en verde.
 
+### Cambio de nombre a MimoPDF (2026-12-17)
+
+El propietario pidió llamar la herramienta «LovePDF», o «PDFLove», por su parecido con iLovePDF. El agente lo desaconsejó por el riesgo de confusión con una marca comercial y propuso MimoPDF; el propietario responde «Usar MimoPDF». Se enmienda la ficha (nombre, D-T1 y textos con el nombre).
+
+En el código cambian:
+
+* el título del catálogo y de la página en ES y EN;
+* «Compartir MimoPDF» / "Share MimoPDF";
+* el aviso sin JavaScript;
+* las entradas de Privacidad y Créditos;
+* el título del ícono.
+
+El slug `taller-pdf`, la dirección, las carpetas, las clases `tp-` y los identificadores no cambian, para no tocar la publicación selectiva ni las pruebas que dependen del slug. Este plan sigue usando «Taller PDF» en el historial anterior a esta fecha.
+
 ### Trazabilidad
 
 | Criterio | Evidencia | Estado |
@@ -545,3 +559,4 @@ El propietario revisó la mesa y el visor en staging con sus propios archivos y 
 | 2026-12-17 | `En curso` | Propietario / Claude Code | Pruebas adversariales a pedido del propietario: siete fallas de Taller PDF corregidas, con pruebas nuevas. Quedan riesgos que se proponen aparte (fotos gigantes, imágenes masivas y cabeceras de seguridad del sitio). |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | PR #80 integrada en `staging` (`0d0f310`) y desplegada. El propietario encuentra que el arrastre con mouse hace desaparecer y parpadear páginas; se corrige el movimiento FLIP con una prueba nueva. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | Ajustes pedidos por el propietario: aviso de deshacer pequeño y flotante, el visor cierra al tocar fuera, cabe en el celular con nombres largos y tiene botones más discretos. |
+| 2026-12-17 | `En curso` | Propietario / Claude Code | «Usar MimoPDF»: la miniapp pasa a llamarse MimoPDF en ES y EN; el slug no cambia. Se enmienda la ficha. |
