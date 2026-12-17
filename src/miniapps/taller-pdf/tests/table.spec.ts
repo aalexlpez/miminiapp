@@ -508,8 +508,21 @@ test('every control offers at least 48 × 48 px to a finger', async ({
 }) => {
   test.skip(!isMobile, 'Touch areas are measured on the phone.');
   const labels = es.labels;
-  const small = () =>
-    page.evaluate(() =>
+  // Measured once the deal and the menus have finished moving: a card still
+  // growing into place reads a pixel or two short.
+  const small = async () => {
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every(
+          (animation) =>
+            animation.playState !== 'running' ||
+            !(animation.effect as KeyframeEffect | null)?.target?.closest(
+              '.tp-app, dialog',
+            ),
+        ),
+    );
+    return page.evaluate(() =>
       [
         ...document.querySelectorAll(
           '.tp-app button, .tp-app input, .tp-app a, dialog[open] button, dialog[open] input',
@@ -538,6 +551,7 @@ test('every control offers at least 48 × 48 px to a finger', async ({
         })
         .filter((box) => box.width < 48 || box.height < 48),
     );
+  };
   await open(page, '/es/apps/taller-pdf/');
   expect(await small()).toEqual([]);
   await example(page, labels);
