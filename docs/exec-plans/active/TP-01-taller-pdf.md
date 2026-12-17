@@ -1,4 +1,4 @@
-# TP-01 · Taller PDF
+# TP-01 · MimoPDF (antes Taller PDF)
 
 ## Control
 
@@ -9,7 +9,7 @@
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `taller-pdf`. Cambiar de agente se registra aquí antes de continuar.
 * **Creado:** 2026-12-16.
-* **Última actualización:** 2026-12-17 (merge de la PR #79 y despliegue en staging).
+* **Última actualización:** 2026-12-17 (PR #80 en staging y corrección del arrastre con mouse).
 * **Dependencias / bloqueos de inicio:** la [ficha v01](../../product-specs/taller-pdf.md) y [ADR-MMA-031](../../design-docs/taller-pdf-librerias.md) están aprobadas desde el 2026-12-16. No depende de otros planes abiertos. PS-03 sigue `En curso`, pero trata la promoción a producción, que este plan no toca. No modifica Plan B, Receta a medida, Sopesa, Minifoto ni Cuentas claras.
 * **Autorización vigente:** el 2026-12-16 el propietario responde «Apruebo y autorizo TP-01»: aprueba este plan y autoriza su ejecución, con las paradas previstas tras I1 y tras I2. La reserva de ADR-MMA-031 y TP-01 se hace efectiva cuando `docs/tp01-taller-pdf` (o esta rama) se integre en `staging`; ante una colisión, según H-009, conserva el número quien integra primero.
 
@@ -454,6 +454,43 @@ A pedido del propietario («Puedes hacer pruebas adversariales, intentar consegu
 * Los datos guardados de Cuentas claras se validan al leerlos, y su búsqueda exponencial está acotada a 15 personas.
 * Los flujos de GitHub tienen permisos de solo lectura salvo donde publican, acciones fijadas por SHA y `persist-credentials: false`, y ningún paso `run:` interpola texto de una PR.
 
+Las correcciones entraron en `staging` con la PR #80 (`0d0f310`), a pedido del propietario («Avisame cuando ya todo esté en staging para probar yo»). El flujo de staging quedó en verde (Actions 50085182237). La comprobación en vivo, antes y después del despliegue, mostró el anuncio con 4 páginas en vez de 8 y una sola descarga con tres clics en vez de tres.
+
+### Arrastre con mouse en staging (2026-12-17)
+
+Al probar en staging, el propietario vio que al arrastrar páginas con el mouse «se desaparecen páginas, hay parpadeos».
+
+**Causa.** Cada movimiento del puntero vuelve a dibujar la mesa, y el movimiento FLIP de las demás páginas medía su posición con `getBoundingClientRect`. Ese valor incluye el movimiento que todavía estaba en curso, así que cada nuevo movimiento empezaba desde un lugar equivocado y en sentido contrario. La desviación crecía en cada movimiento del puntero: a los 20 movimientos, las páginas estaban a decenas de miles de píxeles de la mesa. Las pruebas no lo veían porque corren con movimiento reducido, y la de movimiento usaba el teclado (un solo cambio, sin repeticiones).
+
+**Corrección.** El lugar de cada página se mide con su posición en el diseño (`offsetLeft` y `offsetTop`), que no cambia con la animación ni con el desplazamiento de la página. Una página que todavía se está moviendo continúa desde donde se ve, y su movimiento anterior se cancela. El destino del arrastre ya se medía así desde I2.
+
+**Prueba nueva** en `table.spec.ts`: un arrastre lento con mouse y movimiento activo, de ida y vuelta, con temblor. Ninguna página sale de la mesa, cada página tiene a lo sumo un movimiento a la vez, el orden final es el esperado y el movimiento termina. Falla con el código anterior (33 554 428 px fuera de la mesa) y pasa con la corrección. Comprobación aparte con 36 páginas, desplazamiento automático en el borde y seis arrastres al azar: ninguna página fuera de la mesa y el orden siempre correcto. Las E2E de Taller PDF, `astro check`, ESLint y Prettier quedan en verde.
+
+### Ajustes de la revisión del propietario en staging (2026-12-17)
+
+El propietario revisó la mesa y el visor en staging con sus propios archivos y pidió estos ajustes:
+
+* **Aviso «Quitaste 1 página · Deshacer».** Ocupaba todo el ancho encima de la barra, con colores invertidos, y empujaba la mesa. Ahora es una nota pequeña y centrada que flota sobre la mesa, justo encima de la barra, sin mover nada. Mantiene el texto, los 6 s y «Deshacer» con 48 px de alto.
+* **Cerrar el visor tocando fuera.** Antes solo cerraba con `Esc` o con la ✕. Ahora también cierra un clic o toque sobre el fondo. Un arrastre que empieza dentro de la página y termina fuera no lo cierra.
+* **Visor en celular corrido hacia un lado.** Un nombre de archivo largo ensanchaba la columna de la cuadrícula del diálogo hasta 749 px en una pantalla de 412 px, y el visor quedaba desplazado. Ahora la columna no pasa del ancho del diálogo y el nombre se corta con «…».
+* **Botones del visor más discretos.** «Girar», «Seleccionar página n» y «Quitar», junto con las flechas, quedan en una sola fila de botones sin borde ni fondo, con un ícono y una palabra en letra más chica. En el celular queda solo el ícono, con el nombre accesible intacto. Siguen midiendo 48 × 48 px.
+
+**Prueba nueva** en `table.spec.ts`, en computadora y en celular: la nota no cambia el alto de la barra; el visor cabe en la pantalla sin desplazamiento lateral con un nombre largo; un arrastre hacia afuera no lo cierra y un clic afuera sí. Las E2E de Taller PDF, axe incluido, junto con `astro check`, ESLint y Prettier, quedan en verde.
+
+### Cambio de nombre a MimoPDF (2026-12-17)
+
+El propietario pidió llamar la herramienta «LovePDF», o «PDFLove», por su parecido con iLovePDF. El agente lo desaconsejó por el riesgo de confusión con una marca comercial y propuso MimoPDF; el propietario responde «Usar MimoPDF». Se enmienda la ficha (nombre, D-T1 y textos con el nombre).
+
+En el código cambian:
+
+* el título del catálogo y de la página en ES y EN;
+* «Compartir MimoPDF» / "Share MimoPDF";
+* el aviso sin JavaScript;
+* las entradas de Privacidad y Créditos;
+* el título del ícono.
+
+El slug `taller-pdf`, la dirección, las carpetas, las clases `tp-` y los identificadores no cambian, para no tocar la publicación selectiva ni las pruebas que dependen del slug. Este plan sigue usando «Taller PDF» en el historial anterior a esta fecha.
+
 ### Trazabilidad
 
 | Criterio | Evidencia | Estado |
@@ -520,3 +557,6 @@ A pedido del propietario («Puedes hacer pruebas adversariales, intentar consegu
 | 2026-12-17 | `En curso` | Propietario / Claude Code | «Apruebo abrir la PR»: la PR a `staging` se abre antes de cerrar I6; TP-13, el ZIP en tres sistemas y la medición en celular se hacen en staging tras el merge. `publishedAt` pasa a 2026-12-17. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | «Haz la fusión con staging»: PR #79 integrada con merge commit (`1b5cfe1`) y desplegada en staging con el flujo en verde. Reservas de ADR-MMA-031 y TP-01 efectivas. El plan sigue `En curso` hasta registrar TP-13, el ZIP y la medición en celular. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | Pruebas adversariales a pedido del propietario: siete fallas de Taller PDF corregidas, con pruebas nuevas. Quedan riesgos que se proponen aparte (fotos gigantes, imágenes masivas y cabeceras de seguridad del sitio). |
+| 2026-12-17 | `En curso` | Propietario / Claude Code | PR #80 integrada en `staging` (`0d0f310`) y desplegada. El propietario encuentra que el arrastre con mouse hace desaparecer y parpadear páginas; se corrige el movimiento FLIP con una prueba nueva. |
+| 2026-12-17 | `En curso` | Propietario / Claude Code | Ajustes pedidos por el propietario: aviso de deshacer pequeño y flotante, el visor cierra al tocar fuera, cabe en el celular con nombres largos y tiene botones más discretos. |
+| 2026-12-17 | `En curso` | Propietario / Claude Code | «Usar MimoPDF»: la miniapp pasa a llamarse MimoPDF en ES y EN; el slug no cambia. Se enmienda la ficha. |

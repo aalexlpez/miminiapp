@@ -1,5 +1,5 @@
 /**
- * Taller PDF · PDF Workshop (ficha v01). A table where every page of every PDF
+ * MimoPDF, named Taller PDF until 2026-12-17 (ficha v01). A table where every page of every PDF
  * or photo lies side by side, to reorder, rotate, remove and download. Files
  * are processed in this browser only (ADR-MMA-031); nothing is stored.
  */
@@ -888,25 +888,46 @@ export default function App({ labels, locale, links }: AppProps) {
   }, [beginDrag, move, targetIndex, hasPages]);
 
   // Other pages step aside with a 160 ms move (FLIP, `transform` only).
-  const rects = useRef(new Map<string, DOMRect>());
+  // Places are layout offsets, which neither a running move nor the page's
+  // scroll changes: measuring the moving boxes made every pointer move start
+  // a new move from the wrong place, and the cards swung off the table.
+  const places = useRef(new Map<string, { x: number; y: number }>());
+  const flips = useRef(new Map<string, Animation>());
   useLayoutEffect(() => {
-    const before = rects.current;
-    const after = new Map<string, DOMRect>();
+    const before = places.current;
+    const after = new Map<string, { x: number; y: number }>();
     const animate = !reducedMotion();
     for (const [id, element] of cards.current) {
-      const rect = element.getBoundingClientRect();
-      after.set(id, rect);
+      const place = { x: element.offsetLeft, y: element.offsetTop };
+      after.set(id, place);
       const old = before.get(id);
-      if (!animate || !old || id === drag?.id) continue;
-      const dx = old.left - rect.left;
-      const dy = old.top - rect.top;
+      if (!old) continue;
+      let dx = old.x - place.x;
+      let dy = old.y - place.y;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-      element.animate(
+      // A card still on its way starts the new move from where it is seen.
+      const running = flips.current.get(id);
+      if (running) {
+        const shift = getComputedStyle(element).transform;
+        if (shift && shift !== 'none') {
+          const matrix = new DOMMatrixReadOnly(shift);
+          dx += matrix.m41;
+          dy += matrix.m42;
+        }
+        running.cancel();
+        flips.current.delete(id);
+      }
+      if (!animate || id === drag?.id) continue;
+      const flip = element.animate(
         [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
         { duration: 160, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
       );
+      flips.current.set(id, flip);
+      flip.onfinish = () => {
+        if (flips.current.get(id) === flip) flips.current.delete(id);
+      };
     }
-    rects.current = after;
+    places.current = after;
   }, [shown, drag?.id]);
 
   const register = useCallback((id: string, element: HTMLLIElement | null) => {

@@ -508,8 +508,21 @@ test('every control offers at least 48 × 48 px to a finger', async ({
 }) => {
   test.skip(!isMobile, 'Touch areas are measured on the phone.');
   const labels = es.labels;
-  const small = () =>
-    page.evaluate(() =>
+  // Measured once the deal and the menus have finished moving: a card still
+  // growing into place reads a pixel or two short.
+  const small = async () => {
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every(
+          (animation) =>
+            animation.playState !== 'running' ||
+            !(animation.effect as KeyframeEffect | null)?.target?.closest(
+              '.tp-app, dialog',
+            ),
+        ),
+    );
+    return page.evaluate(() =>
       [
         ...document.querySelectorAll(
           '.tp-app button, .tp-app input, .tp-app a, dialog[open] button, dialog[open] input',
@@ -538,6 +551,7 @@ test('every control offers at least 48 × 48 px to a finger', async ({
         })
         .filter((box) => box.width < 48 || box.height < 48),
     );
+  };
   await open(page, '/es/apps/taller-pdf/');
   expect(await small()).toEqual([]);
   await example(page, labels);
@@ -610,6 +624,123 @@ test('a held finger drags a page into place; a quick swipe only scrolls', async 
   await expect(status(page)).toHaveText(
     fill(labels.announce.moved, { from: 1, to: 3 }),
   );
+});
+
+test('the undo note floats without moving the bar, and the viewer fits and closes outside', async ({
+  page,
+}) => {
+  const labels = es.labels;
+  await open(page, '/es/apps/taller-pdf/');
+  const name = `${'Contrato de trabajo con un nombre muy largo '.repeat(3)}.pdf`;
+  await page.getByTestId('tp-files').setInputFiles({
+    name,
+    mimeType: 'application/pdf',
+    buffer: await markerPdf('A', 3),
+  });
+  await expect(page.locator('.tp-thumb img')).toHaveCount(3, {
+    timeout: 15_000,
+  });
+
+  // The note «Quitaste 1 página» does not change the bar's height.
+  const bar = page.locator('.tp-bar');
+  const before = (await bar.boundingBox())!.height;
+  await thumb(page, 0).focus();
+  await page.keyboard.press('Delete');
+  await expect(page.locator('.tp-toast')).toContainText(
+    labels.announce.removedOne,
+  );
+  expect((await bar.boundingBox())!.height).toBeCloseTo(before, 0);
+
+  // The viewer stays on the screen with a long file name.
+  await thumb(page, 0).click();
+  const viewer = page.locator('dialog[open]');
+  await expect(viewer).toBeVisible();
+  const fits = await viewer.evaluate((dialog) => {
+    const box = dialog.getBoundingClientRect();
+    return {
+      inside: box.left >= 0 && box.right <= window.innerWidth,
+      sideways: dialog.scrollWidth - dialog.clientWidth,
+    };
+  });
+  expect(fits).toEqual({ inside: true, sideways: 0 });
+
+  // A press that ends outside after starting on the page leaves it open;
+  // a click outside closes it.
+  const shown = (await page.locator('.tp-viewer-page').boundingBox())!;
+  await page.mouse.move(shown.x + shown.width / 2, shown.y + shown.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await expect(viewer).toBeVisible();
+  await page.mouse.click(2, 2);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
+
+test('a slow mouse drag with motion keeps every page on the table', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The mouse is tried on the computer.');
+  const labels = es.labels;
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, '/es/apps/taller-pdf/');
+  await example(page, labels);
+  await page.waitForTimeout(1000);
+  const start = await order(page);
+  const centre = async (index: number) => {
+    const box = (await thumb(page, index).boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  // How far any page is seen outside the table, and the most moves at once.
+  const strays = () =>
+    page.evaluate(() => {
+      const table = document.querySelector('.tp-grid')!.getBoundingClientRect();
+      const items = [...document.querySelectorAll('.tp-card')];
+      return {
+        out: Math.max(
+          ...items.map((item) => {
+            const box = item.getBoundingClientRect();
+            return Math.max(
+              0,
+              table.left - box.left,
+              box.right - table.right,
+              table.top - box.top,
+              box.bottom - table.bottom,
+            );
+          }),
+        ),
+        moves: Math.max(...items.map((item) => item.getAnimations().length)),
+      };
+    });
+
+  // Every pointer move redraws the table; the pages stepping aside must not
+  // swing further with each one (the bug seen on staging).
+  const from = await centre(0);
+  const to = await centre(3);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  let worst = { out: 0, moves: 0 };
+  for (let step = 1; step <= 80; step++) {
+    const t = step <= 40 ? step / 40 : 2 - step / 40;
+    await page.mouse.move(
+      from.x + (to.x - from.x) * Math.max(t, 0.55),
+      from.y + 3 * Math.sin(step),
+    );
+    const now = await strays();
+    worst = {
+      out: Math.max(worst.out, now.out),
+      moves: Math.max(worst.moves, now.moves),
+    };
+  }
+  expect(worst.out).toBeLessThan(4);
+  expect(worst.moves).toBeLessThanOrEqual(1);
+  await page.mouse.move(to.x, to.y);
+  await page.mouse.up();
+  await expect
+    .poll(() => order(page))
+    .toEqual([start[1], start[2], start[3], start[0]]);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(toolAnimations)).toEqual([]);
 });
 
 test('motion uses only transform and opacity, and stops', async ({ page }) => {

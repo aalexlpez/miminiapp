@@ -35,7 +35,7 @@ export const es = {
         body: [
           'Las herramientas funcionan dentro de tu navegador. El texto, los números, las fotos y las decisiones que ingresas no se envían a MiMiniApp ni se guardan en ningún servidor. No tenemos cuentas de usuario ni una base de datos con lo que haces, así que no podemos verlo, recuperarlo ni borrarlo por ti.',
           'Minifoto reduce tu foto en tu dispositivo y no la guarda. La copia que descargas sale sin datos ocultos, como la ubicación, la fecha o el modelo de la cámara.',
-          'En Taller PDF, los archivos que eliges se procesan en tu navegador; no se suben ni se guardan. Taller PDF no usa almacenamiento del navegador.',
+          'En MimoPDF, los archivos que eliges se procesan en tu navegador; no se suben ni se guardan. MimoPDF no usa almacenamiento del navegador.',
         ],
       },
       storage: {
@@ -236,9 +236,9 @@ export const es = {
         ],
       },
       pdfWorkshop: {
-        title: 'Taller PDF',
+        title: 'MimoPDF',
         body: [
-          'Taller PDF usa estas librerías y recursos para leer y escribir PDF en tu navegador.',
+          'MimoPDF usa estas librerías y recursos para leer y escribir PDF en tu navegador.',
           '- **PDF.js** (`pdfjs-dist`), de Mozilla Foundation y colaboradores. Licencia Apache 2.0 ([texto de la licencia](/licenses/pdfjs.txt)).',
           '- **pdf-lib**, de Andrew Dillon. Licencia MIT ([texto de la licencia](/licenses/pdf-lib.txt)).',
           '- **@pdf-lib/standard-fonts**, de Andrew Dillon. Licencia MIT ([texto de la licencia](/licenses/pdf-lib-standard-fonts.txt)).',

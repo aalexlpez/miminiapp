@@ -1,5 +1,5 @@
 /**
- * Taller PDF in Spanish (ficha v01, «Textos de referencia»). Latin American
+ * MimoPDF in Spanish (ficha v01, «Textos de referencia»). Latin American
  * neutral Spanish, «tú», and “ ” for visible quotes (docs/standards/LANGUAGE.md).
  * `{n}`, `{name}`, `{limit}`… are filled in by the interface.
  */
@@ -102,7 +102,7 @@ export const labels = {
     share: 'Compartir',
     keepEditing: 'Seguir editando',
     afterSave: '¿Alguien más necesita trabajar con PDF?',
-    shareApp: 'Compartir Taller PDF',
+    shareApp: 'Compartir MimoPDF',
     shareSite: 'Compartir MiMiniApp',
     linkCopied: 'Enlace copiado.',
     linkManual: 'Copia este enlace:',
@@ -156,7 +156,7 @@ export const labels = {
   privacy:
     'Gratis y sin cuenta. Tus archivos no salen de este dispositivo: no se suben ni se guardan.',
   noscript:
-    'Taller PDF necesita JavaScript para trabajar con tus archivos en el navegador.',
+    'MimoPDF necesita JavaScript para trabajar con tus archivos en el navegador.',
 };
 
 export type TallerPdfLabels = typeof labels;

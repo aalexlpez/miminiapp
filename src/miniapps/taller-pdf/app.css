@@ -1,4 +1,4 @@
-/* Taller PDF (ficha v01). Tokens come from the platform; every class is `tp-`. */
+/* MimoPDF (ficha v01). Tokens come from the platform; every class is `tp-`. */
 .tp-app {
   --tp-ease: cubic-bezier(0.2, 0, 0, 1);
   --tp-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -502,6 +502,7 @@
 
 /* The bar that stays at the bottom while there are pages. */
 .tp-bar {
+  position: relative;
   z-index: 5;
   display: grid;
   gap: 0.5rem;
@@ -544,20 +545,31 @@
     margin-right: auto;
   }
 }
+/* «Quitaste n páginas · Deshacer»: a small note that floats over the table,
+   just above the bar, without pushing anything. */
 .tp-toast {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-  border-radius: var(--radius-control);
-  padding: 0.25rem 0.25rem 0.25rem 1rem;
-  background: var(--color-ink);
-  color: var(--color-canvas);
+  justify-self: center;
+  width: fit-content;
+  max-width: calc(100% - 1rem);
+  margin-inline: auto;
+  border: 1px solid var(--color-panel-border);
+  border-radius: 999px;
+  padding: 0 0.5rem 0 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px var(--color-shadow);
+  color: var(--color-ink);
+  font-size: 0.875rem;
   animation: tp-deal 200ms var(--tp-out);
 }
 .tp-toast .tp-link {
-  color: inherit;
-  text-decoration-color: currentColor;
+  padding-inline: 0.5rem;
 }
 
 /* «Ver en grande». */
@@ -569,6 +581,7 @@
 .tp-viewer {
   width: min(100vw - 1rem, 64rem);
   margin: auto;
+  overflow: hidden;
   max-height: calc(100dvh - 1rem);
   border: 0;
   border-radius: var(--radius-panel);
@@ -579,6 +592,8 @@
 .tp-viewer[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  /* A long file name must not widen the dialog past the screen. */
+  grid-template-columns: minmax(0, 1fr);
 }
 .tp-viewer::backdrop {
   background: rgb(0 0 0 / 0.6);
@@ -604,16 +619,47 @@
   padding-left: 0.5rem;
   font-weight: 650;
 }
+.tp-viewer-bar .tp-tag {
+  min-width: 0;
+  max-width: 100%;
+}
 .tp-viewer-actions {
   flex-wrap: nowrap;
+  border-top: 1px solid var(--color-panel-border);
+  padding-block: 0.25rem;
 }
 .tp-viewer-tools {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
   min-width: 0;
+}
+/* Quiet tools: icon and a short word, only the icon on a phone. */
+.tp-viewer-tool {
+  min-width: var(--tp-control);
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tp-viewer-tool input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+@media (max-width: 40rem) {
+  .tp-viewer-tool {
+    padding-inline: 0.5rem;
+  }
+  .tp-viewer-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 .tp-viewer-page {
   display: grid;

@@ -42,6 +42,9 @@ export function Viewer({
   const canvas = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const [failedAt, setFailedAt] = useState<string | null>(null);
+  // Only a press that starts and ends outside the page closes it: a drag
+  // from inside that ends on the backdrop must not.
+  const pressedOutside = useRef(false);
   const shownAt = `${source.id}:${page.sourceIndex}:${page.turn}`;
   const failed = failedAt === shownAt;
 
@@ -96,6 +99,14 @@ export function Viewer({
       className="tp-viewer"
       aria-label={fill(labels.viewer.label, { n, total })}
       onClose={onClose}
+      onPointerDown={(event) => {
+        pressedOutside.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && event.target === event.currentTarget)
+          dialog.current?.close();
+        pressedOutside.current = false;
+      }}
       onKeyDown={(event) => {
         if (event.key === 'ArrowLeft') onMove(-1);
         else if (event.key === 'ArrowRight') onMove(1);
@@ -135,7 +146,7 @@ export function Viewer({
       <div className="tp-viewer-actions">
         <button
           type="button"
-          className="tp-button tp-icon-button"
+          className="tp-button tp-quiet tp-icon-button"
           aria-label={labels.viewer.previous}
           disabled={n === 1}
           onClick={() => onMove(-1)}
@@ -143,22 +154,32 @@ export function Viewer({
           <Icon name="left" />
         </button>
         <div className="tp-viewer-tools">
-          <button type="button" className="tp-button" onClick={onRotate}>
+          <button
+            type="button"
+            className="tp-button tp-quiet tp-viewer-tool"
+            onClick={onRotate}
+          >
             <Icon name="rotate" />
-            {labels.table.rotate}
+            <span className="tp-viewer-text">{labels.table.rotate}</span>
           </button>
-          <label className="tp-button tp-toggle">
+          <label className="tp-button tp-quiet tp-viewer-tool tp-toggle">
             <input type="checkbox" checked={selected} onChange={onToggle} />
-            {fill(labels.table.select, { n })}
+            <span className="tp-viewer-text">
+              {fill(labels.table.select, { n })}
+            </span>
           </label>
-          <button type="button" className="tp-button" onClick={onRemove}>
+          <button
+            type="button"
+            className="tp-button tp-quiet tp-viewer-tool"
+            onClick={onRemove}
+          >
             <Icon name="trash" />
-            {labels.table.remove}
+            <span className="tp-viewer-text">{labels.table.remove}</span>
           </button>
         </div>
         <button
           type="button"
-          className="tp-button tp-icon-button"
+          className="tp-button tp-quiet tp-icon-button"
           aria-label={labels.viewer.next}
           disabled={n === total}
           onClick={() => onMove(1)}

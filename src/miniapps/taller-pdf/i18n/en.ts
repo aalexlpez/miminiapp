@@ -99,7 +99,7 @@ export const labels: TallerPdfLabels = {
     share: 'Share',
     keepEditing: 'Keep editing',
     afterSave: 'Does someone else need to work with PDFs?',
-    shareApp: 'Share PDF Workshop',
+    shareApp: 'Share MimoPDF',
     shareSite: 'Share MiMiniApp',
     linkCopied: 'Link copied.',
     linkManual: 'Copy this link:',
@@ -153,6 +153,5 @@ export const labels: TallerPdfLabels = {
   },
   privacy:
     'Free, no account. Your files never leave this device: nothing is uploaded or stored.',
-  noscript:
-    'PDF Workshop needs JavaScript to work with your files in the browser.',
+  noscript: 'MimoPDF needs JavaScript to work with your files in the browser.',
 };
