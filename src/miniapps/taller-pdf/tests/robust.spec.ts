@@ -6,7 +6,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../tests/e2e/fixtures';
 import * as es from '../i18n/es';
-import { rawPdf, rawStream, shapesPdf } from './pdfs';
+import { readFile } from 'node:fs/promises';
+import { rawPdf, rawStream, readPdf, rotatedPdf, shapesPdf } from './pdfs';
 
 const labels = es.labels;
 const fill = (text: string, values: Record<string, string>) =>
@@ -109,6 +110,9 @@ test('malformed files are explained, a stuck page is stopped and the tab keeps a
     buffer: giant,
   });
   await expect(cards).toHaveCount(1);
+  await expect(page.locator('.tp-app [role="status"]')).toHaveText(
+    labels.announce.addedOne,
+  );
   await input.setInputFiles({
     name: 'good.pdf',
     mimeType: 'application/pdf',
@@ -138,4 +142,86 @@ test('malformed files are explained, a stuck page is stopped and the tab keeps a
 
   // The tab answered throughout: no task held it as long as a second.
   expect(await longestBlock(page)).toBeLessThan(1000);
+});
+
+test('files added while others open keep the limits; one press saves once; odd /Rotate saves as shown', async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium-desktop',
+    'One device is enough.',
+  );
+  test.slow();
+  await page.goto('/es/apps/taller-pdf/');
+  await page.waitForLoadState('networkidle');
+  const input = page.getByTestId('tp-files');
+  const cards = page.locator('.tp-card');
+  const status = page.locator('.tp-app [role="status"]');
+
+  // 19 files of 10 pages, and 5 more pasted while they still open.
+  const ten = await shapesPdf(10);
+  await input.setInputFiles(
+    Array.from({ length: 19 }, (_, i) => ({
+      name: `f${i}.pdf`,
+      mimeType: 'application/pdf',
+      buffer: ten,
+    })),
+  );
+  await page.evaluate((data) => {
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    const transfer = new DataTransfer();
+    for (let i = 0; i < 5; i++)
+      transfer.items.add(
+        new File([bytes], `pasted${i}.pdf`, { type: 'application/pdf' }),
+      );
+    document.dispatchEvent(
+      new ClipboardEvent('paste', {
+        clipboardData: transfer,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, ten.toString('base64'));
+  await expect(page.locator('.tp-notices')).toContainText(
+    labels.errors.limitFiles,
+  );
+  await expect(cards).toHaveCount(200);
+  await expect(status).toHaveText(fill(labels.announce.added, { n: '200' }));
+  const files = await page
+    .locator('.tp-tag')
+    .evaluateAll((tags) => new Set(tags.map((tag) => tag.textContent)).size);
+  expect(files).toBe(20);
+
+  // Three presses in a row write one PDF.
+  const downloads: string[] = [];
+  page.on('download', (download) =>
+    downloads.push(download.suggestedFilename()),
+  );
+  await page
+    .getByRole('button', { name: /^Descargar PDF/ })
+    .evaluate((button: HTMLButtonElement) => {
+      button.click();
+      button.click();
+      button.click();
+    });
+  await expect.poll(() => downloads.length, { timeout: 30_000 }).toBe(1);
+  await page.waitForTimeout(1500);
+  expect(downloads).toHaveLength(1);
+
+  // A page with /Rotate 45 (invalid), -90 or 450 is written as pdf.js shows it.
+  await page.goto('/es/apps/taller-pdf/');
+  await page.waitForLoadState('networkidle');
+  await input.setInputFiles({
+    name: 'rotated.pdf',
+    mimeType: 'application/pdf',
+    buffer: await rotatedPdf([45, -90, 450]),
+  });
+  await expect(cards).toHaveCount(3);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /^Descargar PDF/ }).click(),
+  ]);
+  const { pages } = await readPdf(await readFile((await download.path())!));
+  expect(pages.map((one) => one.rotation)).toEqual([0, 270, 90]);
+  await expect(page.locator('.tp-notices')).toHaveCount(0);
 });

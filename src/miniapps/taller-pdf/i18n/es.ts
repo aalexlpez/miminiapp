@@ -116,6 +116,7 @@ export const labels = {
     removed: 'Quitaste {n} páginas',
     removedOne: 'Quitaste 1 página',
     added: 'Listo: {n} páginas en la mesa',
+    addedOne: 'Listo: 1 página en la mesa',
     undone: 'Deshecho',
     redone: 'Rehecho',
     emptied: 'La mesa quedó vacía',

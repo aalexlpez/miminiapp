@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { counter, fillName, safeName } from '../domain/names';
+import { counter, fillName, NAME_BYTES, safeName } from '../domain/names';
 import { eachPage, everyN, parseRanges, readEvery } from '../domain/split';
 import { crc32, zip } from '../domain/zip';
+import { ownTurn } from '../browser/write';
 
 describe('split', () => {
   it('puts each page in its own PDF', () => {
@@ -75,6 +76,18 @@ describe('names', () => {
     expect(safeName('Año ñandú.jpg')).toBe('Año ñandú');
   });
 
+  it('drops the marks that reorder text and cuts long names', () => {
+    expect(safeName('factura\u202Efdp.exe.pdf')).toBe('facturafdp.exe');
+    expect(safeName('a\u2066b\u200fc.pdf')).toBe('abc');
+    expect(safeName(`${'a'.repeat(300)}.pdf`)).toBe('a'.repeat(NAME_BYTES));
+    // Four-byte characters are never split, and the bytes stay in budget.
+    const emoji = safeName(`${'😀'.repeat(100)}.pdf`);
+    expect(emoji).toBe('😀'.repeat(Math.floor(NAME_BYTES / 4)));
+    expect(new TextEncoder().encode(emoji).length).toBeLessThanOrEqual(
+      NAME_BYTES,
+    );
+  });
+
   it('pads the page number to two digits, or more when needed', () => {
     expect(counter(3, 9)).toBe('03');
     expect(counter(12, 40)).toBe('12');
@@ -138,5 +151,34 @@ describe('zip', () => {
 
   it('writes an empty archive as just its end record', () => {
     expect(zip([]).length).toBe(22);
+  });
+});
+
+describe('own turn of a source page', () => {
+  const page = (angle: number | (() => never)) => ({
+    getRotation: () => {
+      if (typeof angle === 'function') angle();
+      return { type: 'degrees', angle } as ReturnType<
+        Parameters<typeof ownTurn>[0]['getRotation']
+      >;
+    },
+  });
+
+  it('reads /Rotate as the viewer shows it', () => {
+    expect(ownTurn(page(0))).toBe(0);
+    expect(ownTurn(page(90))).toBe(90);
+    expect(ownTurn(page(-90))).toBe(270);
+    expect(ownTurn(page(450))).toBe(90);
+    expect(ownTurn(page(-720))).toBe(0);
+    // Not a multiple of 90, or not a number: pdf.js shows it upright.
+    expect(ownTurn(page(45))).toBe(0);
+    expect(ownTurn(page(Number.NaN))).toBe(0);
+    expect(
+      ownTurn(
+        page(() => {
+          throw new Error('not a number');
+        }),
+      ),
+    ).toBe(0);
   });
 });

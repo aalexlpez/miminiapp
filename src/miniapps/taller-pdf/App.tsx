@@ -267,6 +267,13 @@ export default function App({ labels, locale, links }: AppProps) {
         for (const page of list) kept.add(page.sourceId);
       }
       for (const id of kept) committed.current.add(id);
+      // A file that only an undo or redo step can bring back keeps its
+      // `File` but not its open document: pdf.js holds a copy of every byte,
+      // and opens it again from the file if the page returns.
+      const shown = usedSources(next.present);
+      for (const id of kept) {
+        if (!shown.has(id)) sources.current.get(id)?.doc?.release();
+      }
       // Files still opening are not on the table yet and stay.
       const gone = [...committed.current].filter((id) => !kept.has(id));
       if (gone.length === 0) return;
@@ -315,7 +322,17 @@ export default function App({ labels, locale, links }: AppProps) {
     [labels],
   );
 
-  const addFiles = useCallback(
+  // One file job at a time: files dropped or pasted while others open, or
+  // while a PDF is written, wait their turn. So the limits count everything
+  // already on the table and «busy» is not cleared under a running job.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const inLine = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const run = queue.current.then(task);
+    queue.current = run.catch(() => undefined);
+    return run;
+  }, []);
+
+  const openFiles = useCallback(
     async (files: readonly File[]) => {
       if (files.length === 0) return;
       setBusy('opening');
@@ -377,15 +394,36 @@ export default function App({ labels, locale, links }: AppProps) {
         setDealt(new Map(added.slice(0, 16).map((page, i) => [page.id, i])));
         commit([...pagesRef.current, ...added]);
         setActive((id) => id ?? added[0]!.id);
+        // `commit` has already put the new pages in `pagesRef`.
+        const total = pagesRef.current.length;
         announce(
-          fill(labels.announce.added, {
-            n: pagesRef.current.length + added.length,
-          }),
+          total === 1
+            ? labels.announce.addedOne
+            : fill(labels.announce.added, { n: total }),
         );
       }
       setBusy(null);
     },
     [announce, commit, labels, limitText, load],
+  );
+
+  const addFiles = useCallback(
+    (files: readonly File[]) => inLine(() => openFiles(files)),
+    [inLine, openFiles],
+  );
+
+  // A save runs once per press, after any files still opening; a second
+  // press while it runs (a quick double click) is ignored.
+  const saveRunning = useRef(false);
+  const saveOnce = useCallback(
+    (task: () => Promise<void>) => {
+      if (saveRunning.current) return;
+      saveRunning.current = true;
+      void inLine(task).finally(() => {
+        saveRunning.current = false;
+      });
+    },
+    [inLine],
   );
 
   const onVisible = useCallback((page: TablePage) => {
@@ -1330,7 +1368,7 @@ export default function App({ labels, locale, links }: AppProps) {
                 type="button"
                 className="tp-button tp-primary"
                 disabled={busy !== null}
-                onClick={() => void download(selected)}
+                onClick={() => saveOnce(() => download(selected))}
               >
                 {labels.bar.saveSelected}
               </button>
@@ -1356,7 +1394,7 @@ export default function App({ labels, locale, links }: AppProps) {
                 type="button"
                 className="tp-button tp-primary tp-big tp-wide"
                 disabled={busy !== null}
-                onClick={() => void download()}
+                onClick={() => saveOnce(() => download())}
               >
                 <Icon name="download" />
                 {busy === 'writing'
@@ -1410,8 +1448,8 @@ export default function App({ labels, locale, links }: AppProps) {
           progress={progress}
           labels={labels}
           onChange={setChoices}
-          onSplit={(groups) => void split(groups)}
-          onImages={(resolution) => void saveImages(resolution)}
+          onSplit={(groups) => saveOnce(() => split(groups))}
+          onImages={(resolution) => saveOnce(() => saveImages(resolution))}
           onClose={() => setSaving(false)}
         />
       )}
