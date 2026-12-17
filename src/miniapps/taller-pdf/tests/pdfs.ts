@@ -3,6 +3,7 @@
  * PDFs with a marker text on each page (made with pdf-lib), and readers for
  * PDF text and rotation (pdf.js in Node), JPG size and STORE ZIP entries.
  */
+import { createHash } from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 export const LETTER = [612, 792] as const;
@@ -17,6 +18,21 @@ export async function markerPdf(marker: string, pages: number) {
   for (let k = 1; k <= pages; k++) {
     const page = doc.addPage([...LETTER]);
     page.drawText(`${marker}${k}`, { x: 72, y: 700, size: 40, font });
+  }
+  return Buffer.from(await doc.save());
+}
+
+/**
+ * A PDF of `pages` pages drawn with shapes only: it needs no font, so the
+ * viewer shows it without the extra resources of A3 (for the offline test).
+ */
+export async function shapesPdf(pages: number) {
+  const doc = await PDFDocument.create();
+  doc.setAuthor('Secret Author');
+  for (let k = 1; k <= pages; k++) {
+    const page = doc.addPage([...LETTER]);
+    for (let bar = 0; bar < k; bar++)
+      page.drawRectangle({ x: 72 + bar * 40, y: 600, width: 24, height: 120 });
   }
   return Buffer.from(await doc.save());
 }
@@ -96,4 +112,67 @@ export function unzip(bytes: Uint8Array) {
     at += 46 + nameLength;
   }
   return entries;
+}
+
+const PAD = Buffer.from(
+  '28bf4e5e4e758a4164004e56fffa01082e2e00b6d0683e802f0ca9fe6453697a',
+  'hex',
+);
+
+function padded(password: string) {
+  return Buffer.concat([Buffer.from(password, 'latin1'), PAD]).subarray(0, 32);
+}
+
+function rc4(key: Buffer, data: Buffer) {
+  const s = [...Array(256).keys()];
+  for (let i = 0, j = 0; i < 256; i++) {
+    j = (j + s[i]! + key[i % key.length]!) & 255;
+    [s[i], s[j]] = [s[j]!, s[i]!];
+  }
+  const out = Buffer.alloc(data.length);
+  for (let k = 0, i = 0, j = 0; k < data.length; k++) {
+    i = (i + 1) & 255;
+    j = (j + s[i]!) & 255;
+    [s[i], s[j]] = [s[j]!, s[i]!];
+    out[k] = data[k]! ^ s[(s[i]! + s[j]!) & 255]!;
+  }
+  return out;
+}
+
+/**
+ * A one-page PDF under the standard security handler (40-bit RC4, revision 2),
+ * written by hand so no new tool is needed (Q9). With `open`, it asks for a
+ * password to open; without it, it opens but forbids printing and copying.
+ * It holds no strings or streams, so nothing else has to be encrypted.
+ */
+export function protectedPdf({ open }: { open: boolean }) {
+  const md5 = (...parts: Buffer[]) =>
+    createHash('md5').update(Buffer.concat(parts)).digest();
+  const user = open ? 'abrir' : '';
+  const id = Buffer.from('0123456789abcdef0123456789abcdef', 'hex');
+  const permissions = -3904; // no print, modify, copy or notes
+  const owner = rc4(md5(padded('dueño')).subarray(0, 5), padded(user));
+  const p = Buffer.alloc(4);
+  p.writeInt32LE(permissions);
+  const key = md5(padded(user), owner, p, id).subarray(0, 5);
+  const check = rc4(key, PAD);
+  const hex = (bytes: Buffer) => `<${bytes.toString('hex')}>`;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>',
+    `<< /Filter /Standard /V 1 /R 2 /O ${hex(owner)} /U ${hex(check)} /P ${permissions} >>`,
+  ];
+  let body = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objects.forEach((object, index) => {
+    offsets.push(body.length);
+    body += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets)
+    body += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Encrypt 4 0 R /ID [${hex(id)} ${hex(id)}] >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(body, 'latin1');
 }

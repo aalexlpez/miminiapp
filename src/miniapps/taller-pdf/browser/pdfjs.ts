@@ -16,6 +16,9 @@ export function loadPdfJs(): Promise<PdfJs> {
     import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
   ]).then(([pdfjs, worker]) => {
     pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+    // Start the worker now, so it is downloaded before the first file and
+    // the table opens files offline once the page has loaded (A6).
+    sharedWorker ??= new pdfjs.PDFWorker();
     return pdfjs;
   });
   return library;

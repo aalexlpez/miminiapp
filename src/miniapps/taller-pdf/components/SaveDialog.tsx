@@ -146,15 +146,16 @@ export function SaveDialog({
               {text.each}
             </label>
             <div className="tp-choice">
-              <input
-                id={`${id}-every-mode`}
-                type="radio"
-                name={`${id}-mode`}
-                aria-label={`${text.everyBefore} ${choices.every.trim() || 'N'} ${text.everyAfter}`}
-                checked={choices.mode === 'every'}
-                onChange={() => set({ mode: 'every' })}
-              />
-              <label htmlFor={`${id}-every-mode`}>{text.everyBefore}</label>
+              <label>
+                <input
+                  type="radio"
+                  name={`${id}-mode`}
+                  aria-label={`${text.everyBefore} ${choices.every.trim() || 'N'} ${text.everyAfter}`}
+                  checked={choices.mode === 'every'}
+                  onChange={() => set({ mode: 'every' })}
+                />
+                {text.everyBefore}
+              </label>
               <input
                 className="tp-field tp-number-field"
                 inputMode="numeric"
@@ -170,7 +171,9 @@ export function SaveDialog({
                 onBlur={() => setChecked(true)}
                 onChange={(event) => set({ every: event.currentTarget.value })}
               />
-              <label htmlFor={`${id}-every-mode`}>{text.everyAfter}</label>
+              <label onClick={() => set({ mode: 'every' })} aria-hidden="true">
+                {text.everyAfter}
+              </label>
             </div>
             <label className="tp-choice">
               <input

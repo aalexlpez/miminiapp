@@ -26,6 +26,14 @@ function start(): Worker {
   return worker;
 }
 
+/**
+ * Starts the worker, and so downloads pdf-lib, before it is needed (A6): the
+ * table keeps working when the connection drops after the page loaded.
+ */
+export function warmWriter(): void {
+  start();
+}
+
 type Job<T> = T extends unknown ? Omit<T, 'job'> : never;
 
 function run(

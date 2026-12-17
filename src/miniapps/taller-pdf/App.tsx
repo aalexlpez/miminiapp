@@ -59,6 +59,7 @@ import {
 import {
   writeExample,
   writePdf,
+  warmWriter,
   writePdfs,
   WriterError,
 } from './browser/writer';
@@ -204,9 +205,11 @@ export default function App({ labels, locale, links }: AppProps) {
     pagesRef.current = pages;
   }, [pages]);
 
-  // Start downloading the viewer as soon as the page is interactive (A6).
+  // Start downloading the viewer and the writer as soon as the page is
+  // interactive (A6), so both are ready offline once the page has loaded.
   useEffect(() => {
     void loadPdfJs();
+    warmWriter();
   }, []);
 
   // Leaving with pages on the table asks first (D-T8, the browser's own prompt).
