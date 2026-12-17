@@ -413,6 +413,10 @@
   position: relative;
   z-index: 6;
 }
+.tp-menu[data-side='start'] {
+  right: auto;
+  left: 0.25rem;
+}
 .tp-menu {
   position: absolute;
   top: 3rem;
@@ -580,8 +584,12 @@
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
 }
+.tp-viewer-bar {
+  flex-wrap: nowrap;
+}
 .tp-viewer-bar p {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   min-width: 0;
@@ -589,7 +597,15 @@
   font-weight: 650;
 }
 .tp-viewer-actions {
+  flex-wrap: nowrap;
+}
+.tp-viewer-tools {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
 }
 .tp-viewer-page {
   display: grid;

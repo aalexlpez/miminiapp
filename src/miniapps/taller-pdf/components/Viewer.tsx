@@ -133,18 +133,20 @@ export function Viewer({
         >
           <Icon name="left" />
         </button>
-        <button type="button" className="tp-button" onClick={onRotate}>
-          <Icon name="rotate" />
-          {labels.table.rotate}
-        </button>
-        <label className="tp-button tp-toggle">
-          <input type="checkbox" checked={selected} onChange={onToggle} />
-          {fill(labels.table.select, { n })}
-        </label>
-        <button type="button" className="tp-button" onClick={onRemove}>
-          <Icon name="trash" />
-          {labels.table.remove}
-        </button>
+        <div className="tp-viewer-tools">
+          <button type="button" className="tp-button" onClick={onRotate}>
+            <Icon name="rotate" />
+            {labels.table.rotate}
+          </button>
+          <label className="tp-button tp-toggle">
+            <input type="checkbox" checked={selected} onChange={onToggle} />
+            {fill(labels.table.select, { n })}
+          </label>
+          <button type="button" className="tp-button" onClick={onRemove}>
+            <Icon name="trash" />
+            {labels.table.remove}
+          </button>
+        </div>
         <button
           type="button"
           className="tp-button tp-icon-button"

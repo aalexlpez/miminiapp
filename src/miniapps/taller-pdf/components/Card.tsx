@@ -6,6 +6,7 @@
 import {
   memo,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -83,6 +84,16 @@ export const Card = memo(function Card({
     observer.observe(node);
     return () => observer.disconnect();
   }, [page, thumb, onVisible]);
+
+  // The menu opens towards the inside of the screen: a card in the first
+  // column is narrower than the menu.
+  const menuBox = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = menuBox.current;
+    if (!node) return;
+    node.removeAttribute('data-side');
+    if (node.getBoundingClientRect().left < 8) node.dataset.side = 'start';
+  }, [menu]);
 
   useEffect(() => {
     if (!menu) return;
@@ -198,6 +209,7 @@ export const Card = memo(function Card({
         </button>
         {menu && (
           <div
+            ref={menuBox}
             className="tp-menu"
             role="group"
             aria-label={fill(labels.page, { n })}

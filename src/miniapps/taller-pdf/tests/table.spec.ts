@@ -545,6 +545,10 @@ test('every control offers at least 48 × 48 px to a finger', async ({
   await page
     .getByRole('button', { name: fill(labels.table.more, { n: 1 }) })
     .click();
+  // The first column's menu opens towards the screen, not off it.
+  const menu = (await page.locator('.tp-menu').boundingBox())!;
+  expect(menu.x).toBeGreaterThanOrEqual(0);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(await small()).toEqual([]);
   await page.locator('.tp-check input').nth(1).check();
   expect(await small()).toEqual([]);
