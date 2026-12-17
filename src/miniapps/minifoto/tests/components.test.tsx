@@ -123,9 +123,10 @@ describe('Cropper', () => {
     expect(frame.style.height).toBe('100%');
     expect(frame).toHaveAttribute('tabindex', '0');
     expect(frame).toHaveAccessibleDescription(es.labels.frameHelp);
+    // Marked, not disabled, so the keyboard stays on it (MF-02).
     expect(
       screen.getByRole('button', { name: es.labels.zoomOut }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('moves with the arrows, faster with Shift, and zooms with + and −', () => {
@@ -143,9 +144,11 @@ describe('Cropper', () => {
 
   it('zooms with the buttons and the wheel, between 1× and 5×', () => {
     const { container, onChange } = setup({ cx: 0.5, cy: 0.5, zoom: 5 });
-    expect(
-      screen.getByRole('button', { name: es.labels.zoomIn }),
-    ).toBeDisabled();
+    const zoomIn = screen.getByRole('button', { name: es.labels.zoomIn });
+    expect(zoomIn).toHaveAttribute('aria-disabled', 'true');
+    // At 5×, «Acercar» keeps the keyboard and does nothing.
+    fireEvent.click(zoomIn);
+    expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: es.labels.zoomOut }));
     expect(last(onChange)?.zoom).toBeCloseTo(4);
     const box = container.querySelector('.mf-crop');
