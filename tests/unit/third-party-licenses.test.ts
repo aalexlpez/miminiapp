@@ -20,6 +20,7 @@ const sources: Readonly<Record<string, string>> = {
   'pdfium-jbig2.txt': 'pdfjs-dist/wasm/LICENSE_JBIG2',
   'pdfjs-jbig2.txt': 'pdfjs-dist/wasm/LICENSE_PDFJS_JBIG2',
   'foxit-fonts.txt': 'pdfjs-dist/standard_fonts/LICENSE_FOXIT',
+  'liberation-fonts.txt': 'pdfjs-dist/standard_fonts/LICENSE_LIBERATION',
   'pdf-lib.txt': 'pdf-lib/LICENSE.md',
   'pdf-lib-standard-fonts.txt': '@pdf-lib/standard-fonts/LICENSE.md',
   'pdf-lib-upng.txt': '@pdf-lib/upng/LICENSE',

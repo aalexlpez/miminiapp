@@ -246,6 +246,7 @@ export const en = {
           '- **OpenJPEG**, by the Université catholique de Louvain and contributors. BSD 2-Clause License ([license text](/licenses/openjpeg.txt); [Mozilla’s adaptation](/licenses/pdfjs-openjpeg.txt)).',
           '- **PDFium’s JBIG2 decoder**, by The PDFium Authors. BSD 3-Clause and Apache 2.0 licenses ([license text](/licenses/pdfium-jbig2.txt); [Mozilla’s adaptation](/licenses/pdfjs-jbig2.txt)).',
           '- **Foxit fonts**, by The PDFium Authors. BSD 3-Clause License ([license text](/licenses/foxit-fonts.txt)).',
+          '- **Liberation fonts** 1.07.4, by Red Hat, Inc. GPL v2 with an exception for fonts embedded in documents ([license text](/licenses/liberation-fonts.txt)). Distributed unmodified.',
           '- **Adobe CMaps**, by Adobe Systems Incorporated. BSD 3-Clause License ([license text](/licenses/adobe-cmaps.txt)).',
         ],
       },

@@ -248,6 +248,7 @@ export const es = {
           '- **OpenJPEG**, de la Université catholique de Louvain y colaboradores. Licencia BSD de 2 cláusulas ([texto de la licencia](/licenses/openjpeg.txt); [adaptación de Mozilla](/licenses/pdfjs-openjpeg.txt)).',
           '- **Decodificador JBIG2 de PDFium**, de The PDFium Authors. Licencias BSD de 3 cláusulas y Apache 2.0 ([texto de la licencia](/licenses/pdfium-jbig2.txt); [adaptación de Mozilla](/licenses/pdfjs-jbig2.txt)).',
           '- **Fuentes Foxit**, de The PDFium Authors. Licencia BSD de 3 cláusulas ([texto de la licencia](/licenses/foxit-fonts.txt)).',
+          '- **Fuentes Liberation** 1.07.4, de Red Hat, Inc. Licencia GPL v2 con una excepción para fuentes incrustadas en documentos ([texto de la licencia](/licenses/liberation-fonts.txt)). Se distribuyen sin modificar.',
           '- **CMaps de Adobe**, de Adobe Systems Incorporated. Licencia BSD de 3 cláusulas ([texto de la licencia](/licenses/adobe-cmaps.txt)).',
         ],
       },
