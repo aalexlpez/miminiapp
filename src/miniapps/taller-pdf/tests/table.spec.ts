@@ -612,6 +612,56 @@ test('a held finger drags a page into place; a quick swipe only scrolls', async 
   );
 });
 
+test('the undo note floats without moving the bar, and the viewer fits and closes outside', async ({
+  page,
+}) => {
+  const labels = es.labels;
+  await open(page, '/es/apps/taller-pdf/');
+  const name = `${'Contrato de trabajo con un nombre muy largo '.repeat(3)}.pdf`;
+  await page.getByTestId('tp-files').setInputFiles({
+    name,
+    mimeType: 'application/pdf',
+    buffer: await markerPdf('A', 3),
+  });
+  await expect(page.locator('.tp-thumb img')).toHaveCount(3, {
+    timeout: 15_000,
+  });
+
+  // The note «Quitaste 1 página» does not change the bar's height.
+  const bar = page.locator('.tp-bar');
+  const before = (await bar.boundingBox())!.height;
+  await thumb(page, 0).focus();
+  await page.keyboard.press('Delete');
+  await expect(page.locator('.tp-toast')).toContainText(
+    labels.announce.removedOne,
+  );
+  expect((await bar.boundingBox())!.height).toBeCloseTo(before, 0);
+
+  // The viewer stays on the screen with a long file name.
+  await thumb(page, 0).click();
+  const viewer = page.locator('dialog[open]');
+  await expect(viewer).toBeVisible();
+  const fits = await viewer.evaluate((dialog) => {
+    const box = dialog.getBoundingClientRect();
+    return {
+      inside: box.left >= 0 && box.right <= window.innerWidth,
+      sideways: dialog.scrollWidth - dialog.clientWidth,
+    };
+  });
+  expect(fits).toEqual({ inside: true, sideways: 0 });
+
+  // A press that ends outside after starting on the page leaves it open;
+  // a click outside closes it.
+  const shown = (await page.locator('.tp-viewer-page').boundingBox())!;
+  await page.mouse.move(shown.x + shown.width / 2, shown.y + shown.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await expect(viewer).toBeVisible();
+  await page.mouse.click(2, 2);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
+
 test('a slow mouse drag with motion keeps every page on the table', async ({
   page,
   isMobile,
