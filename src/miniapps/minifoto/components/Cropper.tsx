@@ -6,6 +6,7 @@
  */
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   type CSSProperties,
   type KeyboardEvent,
@@ -95,6 +96,26 @@ export function Cropper({
     width: pct(rect.width, source.width),
     height: pct(rect.height, source.height),
   } as CSSProperties;
+
+  // A frame that grows while it eases towards its new place would cross the
+  // photo's edge on the way (Centrar, Alejar, the wheel): it jumps instead.
+  // Turning the easing off, applying the change and turning it back on
+  // within the same frame leaves nothing to ease.
+  const shown = useRef<{ width: number; height: number }>(undefined);
+  useLayoutEffect(() => {
+    const before = shown.current;
+    shown.current = { width: rect.width, height: rect.height };
+    const element = box.current;
+    if (
+      !before ||
+      !element ||
+      (rect.width <= before.width && rect.height <= before.height)
+    )
+      return;
+    element.dataset.instant = '';
+    frame.current?.getBoundingClientRect();
+    delete element.dataset.instant;
+  }, [rect.width, rect.height]);
 
   // On the box, so the frame and its shade stop easing together.
   const setDragging = (on: boolean) => {
@@ -285,10 +306,11 @@ export function Cropper({
           type="button"
           className="mf-button mf-icon-button"
           aria-label={labels.zoomOut}
-          disabled={view.zoom <= minZoom}
-          onClick={() =>
-            onChange(zoomView(source, target, view, view.zoom / zoomStep))
-          }
+          aria-disabled={view.zoom <= minZoom}
+          onClick={() => {
+            if (view.zoom > minZoom)
+              onChange(zoomView(source, target, view, view.zoom / zoomStep));
+          }}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3.5 8h9" />
@@ -298,10 +320,11 @@ export function Cropper({
           type="button"
           className="mf-button mf-icon-button"
           aria-label={labels.zoomIn}
-          disabled={view.zoom >= maxZoom}
-          onClick={() =>
-            onChange(zoomView(source, target, view, view.zoom * zoomStep))
-          }
+          aria-disabled={view.zoom >= maxZoom}
+          onClick={() => {
+            if (view.zoom < maxZoom)
+              onChange(zoomView(source, target, view, view.zoom * zoomStep));
+          }}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3.5 8h9M8 3.5v9" />

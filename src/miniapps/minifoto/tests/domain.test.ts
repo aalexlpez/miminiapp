@@ -371,6 +371,49 @@ describe('fit', () => {
     expect((await encode(proposal, 0.3)).bytes).toBeLessThanOrEqual(20_000);
   });
 
+  // MF-02: before, 8000 × 16 at 20 KB proposed 4811 × 10, which the size
+  // fields then refused («Usa de 16 a 8000 píxeles»).
+  it('never proposes a side the size fields would refuse', async () => {
+    const { encode } = fakeEncoder();
+    const thin = await fitPhoto({
+      size: { width: 8000, height: 16 },
+      fixed: true,
+      limitBytes: 20_000,
+      encode,
+    });
+    expect(thin).toMatchObject({ kind: 'too-big', proposal: undefined });
+
+    for (const [width, height, limitBytes] of [
+      [8000, 16, 40_000],
+      [16, 8000, 40_000],
+      [5000, 16, 20_000],
+      [8000, 30, 20_000],
+      [8000, 8000, 10_000],
+      [600, 17, 1_000],
+    ] as const) {
+      const result = await fitPhoto({
+        size: { width, height },
+        fixed: true,
+        limitBytes,
+        encode,
+      });
+      if (result.kind === 'fit') continue;
+      expect(result.kind).toBe('too-big');
+      if (result.kind !== 'too-big' || !result.proposal) continue;
+      const { proposal } = result;
+      expect(
+        Math.min(proposal.width, proposal.height),
+        `${width} × ${height} → ${proposal.width} × ${proposal.height}`,
+      ).toBeGreaterThanOrEqual(16);
+      expect(Math.max(proposal.width, proposal.height)).toBeLessThanOrEqual(
+        8000,
+      );
+      expect((await encode(proposal, 0.3)).bytes).toBeLessThanOrEqual(
+        limitBytes,
+      );
+    }
+  });
+
   it('gives up «as is» below 320 px on the long side', async () => {
     const { encode } = fakeEncoder(50);
     const result = await fitPhoto({

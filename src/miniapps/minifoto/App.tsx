@@ -11,8 +11,10 @@ import {
   useState,
   useSyncExternalStore,
   type DragEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import type { Locale } from '../../lib/locales';
 import { Compare } from './components/Compare';
 import { Cropper } from './components/Cropper';
@@ -85,11 +87,17 @@ const initialRequirement: Requirement = {
   ppi: '300',
 };
 
+/**
+ * A finished result carries the key of what it was made for: the photo, the
+ * limit, the size, the frame and the attempt. Once any of them changes it is
+ * no longer shown, not even while the next calculation waits to start.
+ */
 type Result =
   | { readonly kind: 'idle' }
   | { readonly kind: 'working'; readonly slow: boolean }
   | {
       readonly kind: 'ready';
+      readonly key: string;
       readonly outcome: Extract<ShrinkOutcome, { kind: 'fit' }>;
       readonly url: string;
       readonly file: File;
@@ -98,12 +106,17 @@ type Result =
     }
   | {
       readonly kind: 'too-big';
+      readonly key: string;
       readonly size: Size;
       readonly proposal: Size | undefined;
       readonly limit: number;
     }
-  | { readonly kind: 'impossible'; readonly limit: number }
-  | { readonly kind: 'failed' };
+  | {
+      readonly kind: 'impossible';
+      readonly key: string;
+      readonly limit: number;
+    }
+  | { readonly kind: 'failed'; readonly key: string };
 
 export function fill(
   template: string,
@@ -127,6 +140,10 @@ function useWide() {
   );
 }
 
+function holdsFocus(element: HTMLElement | null) {
+  return element?.contains(document.activeElement) ?? false;
+}
+
 function reducedMotion() {
   return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -140,18 +157,25 @@ function hiddenKey(hidden: HiddenData) {
 /** The size asked for, if the fields hold one. */
 function targetSize(requirement: Requirement): {
   size?: Size;
-  error?: { field: 'size' | 'ppi'; parsed: Parsed<number> };
+  error?: {
+    field: 'size' | 'ppi';
+    /** The first field to correct. */
+    input: 'mf-width' | 'mf-height' | 'mf-ppi';
+    parsed: Parsed<number>;
+  };
 } {
   if (requirement.mode === 'as-is') return {};
   const parse = requirement.mode === 'px' ? parsePixels : parseCentimetres;
   const width = parse(requirement.width);
   const height = parse(requirement.height);
-  if (!width.ok) return { error: { field: 'size', parsed: width } };
-  if (!height.ok) return { error: { field: 'size', parsed: height } };
+  if (!width.ok)
+    return { error: { field: 'size', input: 'mf-width', parsed: width } };
+  if (!height.ok)
+    return { error: { field: 'size', input: 'mf-height', parsed: height } };
   if (requirement.mode === 'px')
     return { size: { width: width.value, height: height.value } };
   const ppi = parsePpi(requirement.ppi);
-  if (!ppi.ok) return { error: { field: 'ppi', parsed: ppi } };
+  if (!ppi.ok) return { error: { field: 'ppi', input: 'mf-ppi', parsed: ppi } };
   return {
     size: {
       width: centimetresToPixels(width.value, ppi.value),
@@ -185,15 +209,26 @@ export default function App({ locale, labels, links }: AppProps) {
   const [rotating, setRotating] = useState(false);
   const [savedUrl, setSavedUrl] = useState<string>();
   const [linkNote, setLinkNote] = useState<LinkNote>();
-  // An empty weight asks for one only once the person has typed in it.
+  // An empty weight asks for one only once the person has typed in it; an
+  // empty size, once «Reducir foto» was tried without one.
   const [weightEdited, setWeightEdited] = useState(false);
+  const [sizeTried, setSizeTried] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const appRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const afterSaveRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<LoadedPhoto>(undefined);
   const resultUrl = useRef<string>(undefined);
   const lastShown = useRef<number>(undefined);
   const movedStep = useRef(false);
+  // Only the photo given last is opened, whichever finishes first.
+  const openTicket = useRef(0);
+  // One copy per click, however fast the clicks come.
+  const lastSave = useRef<{ url: string; at: number }>(undefined);
+  // Where the keyboard goes after the next render if the button it was on
+  // has gone with it.
+  const focusNext = useRef<string>(undefined);
 
   const weight = parseWeight(requirement.weight);
   const limit = weight.ok ? weight.value * 1000 : undefined;
@@ -212,8 +247,23 @@ export default function App({ locale, labels, links }: AppProps) {
     photo !== undefined &&
     limit !== undefined &&
     (requirement.mode === 'as-is' || target.size !== undefined);
-  // With no complete requirement there is nothing to show, whatever ran last.
-  const result: Result = runnable ? stored : { kind: 'idle' };
+  const sizeKey = target.size
+    ? `${target.size.width}x${target.size.height}`
+    : 'as-is';
+  const cropKey = crop
+    ? `${crop.x.toFixed(2)},${crop.y.toFixed(2)},${crop.width.toFixed(2)},${crop.height.toFixed(2)}`
+    : '';
+  const [attempt, setAttempt] = useState(0);
+  const runKey = runnable
+    ? `${photo?.url}|${limit}|${sizeKey}|${cropKey}|${attempt}`
+    : '';
+  // With no complete requirement there is nothing to show, whatever ran last;
+  // a result made for anything else is on its way out.
+  const result: Result = !runnable
+    ? { kind: 'idle' }
+    : 'key' in stored && stored.key !== runKey
+      ? { kind: 'working', slow: false }
+      : stored;
   const ready = result.kind === 'ready' ? result : undefined;
   const saved = ready !== undefined && savedUrl === ready.url;
 
@@ -226,12 +276,20 @@ export default function App({ locale, labels, links }: AppProps) {
 
   const open = useCallback(
     async (file: File | Promise<File>, kind: 'photo' | 'example') => {
+      openTicket.current += 1;
+      const ticket = openTicket.current;
+      const current = () => ticket === openTicket.current;
+      const hadFocus = holdsFocus(appRef.current);
       setOpening(kind);
       setProblem(undefined);
       const started = performance.now();
       try {
         const loaded = await loadPhoto(await file);
         performance.measure(`minifoto:${kind}`, { start: started });
+        if (!current()) {
+          releasePhoto(loaded);
+          return;
+        }
         releasePhoto(photoRef.current);
         revokeResult();
         photoRef.current = loaded;
@@ -241,10 +299,14 @@ export default function App({ locale, labels, links }: AppProps) {
         setResult({ kind: 'idle' });
         movedStep.current = true;
         setStep(1);
+        if (hadFocus) focusNext.current = '#mf-weight';
       } catch (error) {
-        setProblem(error instanceof PhotoError ? error.problem : 'unreadable');
+        if (current())
+          setProblem(
+            error instanceof PhotoError ? error.problem : 'unreadable',
+          );
       } finally {
-        setOpening(undefined);
+        if (current()) setOpening(undefined);
       }
     },
     [revokeResult],
@@ -283,6 +345,7 @@ export default function App({ locale, labels, links }: AppProps) {
     setAnnouncement('');
     movedStep.current = true;
     setStep(0);
+    if (holdsFocus(appRef.current)) focusNext.current = '[data-step-title]';
   };
 
   useEffect(
@@ -313,15 +376,9 @@ export default function App({ locale, labels, links }: AppProps) {
 
   /* ---- The calculation: 250 ms after the last change ---- */
 
-  const sizeKey = target.size
-    ? `${target.size.width}x${target.size.height}`
-    : 'as-is';
-  const cropKey = crop
-    ? `${crop.x.toFixed(2)},${crop.y.toFixed(2)},${crop.width.toFixed(2)},${crop.height.toFixed(2)}`
-    : '';
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!photo || !crop || limit === undefined || !runnable) return;
+    const key = runKey;
     const controller = new AbortController();
     const size = target.size ?? asIsSize(crop);
     let slowTimer = 0;
@@ -360,7 +417,7 @@ export default function App({ locale, labels, links }: AppProps) {
             });
             const from = lastShown.current ?? photo.bytes;
             lastShown.current = outcome.file.bytes;
-            setResult({ kind: 'ready', outcome, url, file, limit, from });
+            setResult({ kind: 'ready', key, outcome, url, file, limit, from });
             setCanShareFiles(
               typeof navigator.canShare === 'function' &&
                 navigator.canShare({ files: [file] }),
@@ -375,14 +432,15 @@ export default function App({ locale, labels, links }: AppProps) {
           } else if (outcome.kind === 'too-big') {
             setResult({
               kind: 'too-big',
+              key,
               size,
               proposal: outcome.proposal,
               limit,
             });
           } else if (outcome.kind === 'impossible') {
-            setResult({ kind: 'impossible', limit });
+            setResult({ kind: 'impossible', key, limit });
           } else {
-            setResult({ kind: 'failed' });
+            setResult({ kind: 'failed', key });
           }
         })
         .catch(() => {
@@ -399,8 +457,15 @@ export default function App({ locale, labels, links }: AppProps) {
 
   /* ---- After saving ---- */
 
-  const save = () => {
+  const save = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!ready) return;
+    const now = performance.now();
+    const last = lastSave.current;
+    if (last?.url === ready.url && now - last.at < 1000) {
+      event.preventDefault();
+      return;
+    }
+    lastSave.current = { url: ready.url, at: now };
     setSavedUrl(ready.url);
     setLinkNote(undefined);
   };
@@ -464,6 +529,18 @@ export default function App({ locale, labels, links }: AppProps) {
       { duration: 280, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
     );
   }, [step, wide]);
+
+  // After the step's own focus, so a new step keeps its title focused.
+  useLayoutEffect(() => {
+    const selector = focusNext.current;
+    if (!selector) return;
+    focusNext.current = undefined;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    appRef.current
+      ?.querySelector<HTMLElement>(selector)
+      ?.focus({ preventScroll: true });
+  });
 
   const go = (next: Step) => {
     movedStep.current = true;
@@ -555,8 +632,10 @@ export default function App({ locale, labels, links }: AppProps) {
       <button
         type="button"
         className="mf-button mf-primary mf-big"
-        disabled={opening !== undefined}
-        onClick={() => input.current?.click()}
+        aria-disabled={opening !== undefined}
+        onClick={() => {
+          if (opening === undefined) input.current?.click();
+        }}
       >
         {labels.choose}
       </button>
@@ -566,8 +645,11 @@ export default function App({ locale, labels, links }: AppProps) {
       <button
         type="button"
         className="mf-link"
-        disabled={opening !== undefined}
-        onClick={() => void open(createExample(labels.exampleName), 'example')}
+        aria-disabled={opening !== undefined}
+        onClick={() => {
+          if (opening === undefined)
+            void open(createExample(labels.exampleName), 'example');
+        }}
       >
         {labels.tryExample}
       </button>
@@ -618,7 +700,7 @@ export default function App({ locale, labels, links }: AppProps) {
           className="mf-button mf-quiet mf-small"
           aria-label={labels.rotateLabel}
           title={labels.rotateLabel}
-          disabled={rotating}
+          aria-disabled={rotating}
           onClick={() => void rotate()}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -657,6 +739,7 @@ export default function App({ locale, labels, links }: AppProps) {
     target.error &&
     (target.error.parsed.ok === false &&
     (target.error.parsed.error !== 'empty' ||
+      sizeTried ||
       requirement.width.trim() ||
       requirement.height.trim())
       ? (target.error.field === 'ppi'
@@ -665,6 +748,10 @@ export default function App({ locale, labels, links }: AppProps) {
             ? labels.pxErrors
             : labels.cmErrors)[target.error.parsed.error]
       : undefined);
+  const sizeInvalid = (field: 'size' | 'ppi') =>
+    sizeError && target.error?.field === field
+      ? { 'aria-invalid': true, 'aria-describedby': 'mf-size-error' }
+      : {};
 
   const form = (
     <form className="mf-ask" onSubmit={(event) => event.preventDefault()}>
@@ -748,6 +835,7 @@ export default function App({ locale, labels, links }: AppProps) {
                   onChange={() => {
                     update({ mode, width: '', height: '' });
                     setView(centredView);
+                    setSizeTried(false);
                   }}
                 />
                 <span>{labels.modes[mode]}</span>
@@ -778,12 +866,13 @@ export default function App({ locale, labels, links }: AppProps) {
                 <span>{labels.width}</span>
                 <span className="mf-unit-input">
                   <input
+                    id="mf-width"
                     inputMode={
                       requirement.mode === 'px' ? 'numeric' : 'decimal'
                     }
                     autoComplete="off"
                     value={requirement.width}
-                    aria-invalid={sizeError ? true : undefined}
+                    {...sizeInvalid('size')}
                     onChange={(event) =>
                       update({ width: event.currentTarget.value })
                     }
@@ -798,12 +887,13 @@ export default function App({ locale, labels, links }: AppProps) {
                 <span>{labels.height}</span>
                 <span className="mf-unit-input">
                   <input
+                    id="mf-height"
                     inputMode={
                       requirement.mode === 'px' ? 'numeric' : 'decimal'
                     }
                     autoComplete="off"
                     value={requirement.height}
-                    aria-invalid={sizeError ? true : undefined}
+                    {...sizeInvalid('size')}
                     onChange={(event) =>
                       update({ height: event.currentTarget.value })
                     }
@@ -815,9 +905,11 @@ export default function App({ locale, labels, links }: AppProps) {
                 <label className="mf-ppi">
                   <span>{labels.ppi}</span>
                   <input
+                    id="mf-ppi"
                     inputMode="numeric"
                     autoComplete="off"
                     value={requirement.ppi}
+                    {...sizeInvalid('ppi')}
                     onChange={(event) =>
                       update({ ppi: event.currentTarget.value })
                     }
@@ -826,7 +918,6 @@ export default function App({ locale, labels, links }: AppProps) {
               )}
             </div>
           )}
-          {sizeError && <span className="mf-error">{sizeError}</span>}
           {requirement.mode === 'cm' && target.size && (
             <p className="mf-note">
               {fill(
@@ -836,6 +927,12 @@ export default function App({ locale, labels, links }: AppProps) {
             </p>
           )}
         </div>
+        {/* Outside the folding part, so folding never hides a mistake. */}
+        {sizeError && (
+          <span id="mf-size-error" className="mf-error">
+            {sizeError}
+          </span>
+        )}
       </div>
     </form>
   );
@@ -871,6 +968,7 @@ export default function App({ locale, labels, links }: AppProps) {
             onClick={() => {
               const proposal = result.proposal;
               if (!proposal) return;
+              resultRef.current?.focus({ preventScroll: true });
               update({
                 mode: 'px',
                 width: String(proposal.width),
@@ -899,7 +997,10 @@ export default function App({ locale, labels, links }: AppProps) {
         <button
           type="button"
           className="mf-button"
-          onClick={() => setAttempt((n) => n + 1)}
+          onClick={() => {
+            resultRef.current?.focus({ preventScroll: true });
+            setAttempt((n) => n + 1);
+          }}
         >
           {labels.retry}
         </button>
@@ -959,7 +1060,9 @@ export default function App({ locale, labels, links }: AppProps) {
 
   const outcome = (
     <div
+      ref={resultRef}
       className="mf-result"
+      tabIndex={-1}
       aria-busy={result.kind === 'working' ? true : undefined}
     >
       {scale}
@@ -1071,7 +1174,7 @@ export default function App({ locale, labels, links }: AppProps) {
 
   if (wide) {
     return (
-      <div className="mf-app" data-layout="wide" {...dropTarget}>
+      <div ref={appRef} className="mf-app" data-layout="wide" {...dropTarget}>
         <div className="mf-left">{photo ? photoView : picker}</div>
         <div className="mf-right">
           {photo ? (
@@ -1093,9 +1196,11 @@ export default function App({ locale, labels, links }: AppProps) {
   }
 
   const stepTitles = labels.steps;
-  const canReduce = photo !== undefined && weight.ok;
+  // A weight, and a size when one is asked for: the same as a calculation.
+  const canReduce = runnable;
   return (
     <div
+      ref={appRef}
       className="mf-app"
       data-layout="steps"
       data-step={step}
@@ -1179,7 +1284,17 @@ export default function App({ locale, labels, links }: AppProps) {
               aria-disabled={!canReduce}
               onClick={() => {
                 if (canReduce) go(2);
-                else document.getElementById('mf-weight')?.focus();
+                else if (!weight.ok)
+                  document.getElementById('mf-weight')?.focus();
+                else if (target.error) {
+                  // Open «Medida» if it is folded, and go to what is missing.
+                  const missing = target.error.input;
+                  flushSync(() => {
+                    setSizeTried(true);
+                    setMeasureOpen(true);
+                  });
+                  document.getElementById(missing)?.focus();
+                }
               }}
             >
               {labels.reduce}

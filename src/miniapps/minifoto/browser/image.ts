@@ -96,6 +96,16 @@ export async function loadPhoto(file: File): Promise<LoadedPhoto> {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, working.width, working.height);
   ctx.drawImage(image, 0, 0, working.width, working.height);
+  // An SVG that draws HTML locks the canvas: no copy could ever be read
+  // from it, so it is refused now rather than failing at every try.
+  try {
+    ctx.getImageData(0, 0, 1, 1);
+  } catch {
+    URL.revokeObjectURL(url);
+    source.width = 0;
+    source.height = 0;
+    throw new PhotoError('unreadable');
+  }
   return {
     bytes: file.size,
     original,

@@ -24,7 +24,9 @@
   outline-offset: 2px;
 }
 .mf-app [data-step-title]:focus,
-.mf-app [data-step-title]:focus-visible {
+.mf-app [data-step-title]:focus-visible,
+.mf-app .mf-result:focus,
+.mf-app .mf-result:focus-visible {
   outline: none;
 }
 .mf-app :is(input, button, a, [tabindex]) {
@@ -132,6 +134,7 @@
   color: var(--color-action-ink);
 }
 .mf-primary[aria-disabled='true'],
+.mf-button[aria-disabled='true'],
 .mf-button:disabled {
   border-color: var(--color-control-border);
   background: var(--color-surface);
@@ -152,7 +155,7 @@
   padding: 0;
 }
 @media (hover: hover) {
-  .mf-button:not(:disabled):hover {
+  .mf-button:not([aria-disabled='true']):not(:disabled):hover {
     background: var(--color-panel);
   }
   .mf-primary:not([aria-disabled='true']):not(:disabled):hover {
@@ -162,7 +165,7 @@
     border-color: var(--color-brand);
   }
 }
-.mf-button:not(:disabled):active,
+.mf-button:not([aria-disabled='true']):not(:disabled):active,
 .mf-chip:active {
   transform: scale(0.97);
 }
@@ -180,6 +183,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
+.mf-link[aria-disabled='true'],
 .mf-link:disabled {
   color: var(--color-muted);
   cursor: default;
@@ -332,7 +336,7 @@
   );
   transition: transform 160ms var(--mf-out);
 }
-.mf-crop[data-dragging] :is(.mf-shade, .mf-frame) {
+.mf-crop:is([data-dragging], [data-instant]) :is(.mf-shade, .mf-frame) {
   transition: none;
 }
 .mf-shade {
@@ -693,6 +697,7 @@
 }
 .mf-zoom {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.375rem;
 }
 
@@ -745,6 +750,8 @@
 }
 .mf-disclosure {
   display: flex;
+  /* With large text the value goes under the name, never past the edge. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   min-height: 3rem;
@@ -967,6 +974,7 @@
   bottom: 0;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
   margin-inline: -0.75rem;
@@ -978,7 +986,7 @@
   margin-inline-end: auto;
 }
 .mf-nav .mf-primary {
-  min-width: 9rem;
+  min-width: min(9rem, 100%);
 }
 .mf-privacy {
   color: var(--color-muted);

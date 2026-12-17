@@ -5,7 +5,7 @@
  * Canvas.
  */
 import { limits, type Size } from './requirement';
-import { longSide, scaleSize } from './geometry';
+import { longSide, scaleSize, shortSide } from './geometry';
 
 export const qualityRange = {
   min: 0.3,
@@ -116,12 +116,14 @@ const maxRounds = 12;
 
 /**
  * Shrinks with the same proportion until a size fits, never below `floor`
- * on the long side. Returns the first size that fits, or undefined.
+ * on the side `side` measures. Returns the first size that fits, or
+ * undefined.
  */
 async function shrinkUntilFits<T extends Encoded>(
   start: Size,
   firstSmallest: T,
   floor: number,
+  side: (size: Size) => number,
   limitBytes: number,
   encode: (size: Size, quality: number) => Promise<T>,
   signal: AbortSignal | undefined,
@@ -131,13 +133,13 @@ async function shrinkUntilFits<T extends Encoded>(
   let size = start;
   let smallest = firstSmallest;
   for (let round = 0; round < maxRounds; round += 1) {
-    if (longSide(size) <= floor) return undefined;
+    if (side(size) <= floor) return undefined;
     let next = scaleSize(size, reductionFactor(limitBytes, smallest.bytes));
     if (longSide(next) >= longSide(size)) {
       next = scaleSize(size, 0.9);
     }
-    if (longSide(next) < floor) {
-      next = scaleSize(size, floor / longSide(size));
+    if (side(next) < floor) {
+      next = scaleSize(size, floor / side(size));
     }
     size = next;
     const search = await searchQuality(
@@ -216,11 +218,14 @@ export async function fitPhoto<T extends Encoded>(options: {
   const floorQuality = fixed ? qualityRange.min : qualityRange.low;
   const first = await search(size, limitBytes, floorQuality);
   if (first.fits) return fitted(size, first);
+  // A fixed size is proposed back to the size fields, which take 16 px or
+  // more on each side; «Como está» stops at 320 px on the long side.
   const floor = fixed ? limits.minPx : limits.minLongSide;
   const found = await shrinkUntilFits(
     size,
     first.smallest,
     floor,
+    fixed ? shortSide : longSide,
     limitBytes,
     encode,
     signal,
