@@ -96,7 +96,7 @@ describe('explicit miniapp registry', () => {
         id: 'taller-pdf',
         slug: 'taller-pdf',
         status: 'published',
-        publishedAt: '2026-12-16',
+        publishedAt: '2026-12-17',
         category: 'productivity',
       },
     ];
