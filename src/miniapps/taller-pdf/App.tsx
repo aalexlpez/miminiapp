@@ -196,6 +196,7 @@ export default function App({ labels, locale, links }: AppProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const grid = useRef<HTMLOListElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const cards = useRef(new Map<string, HTMLLIElement>());
   const pending = useRef<Pending | null>(null);
   const dragRef = useRef<Drag | null>(null);
@@ -874,6 +875,19 @@ export default function App({ labels, locale, links }: AppProps) {
     else cards.current.delete(id);
   }, []);
 
+  // A page that takes the focus scrolls clear of the bar that stays at the
+  // bottom: the bar's height goes to the cards' scroll margin (CSS).
+  useEffect(() => {
+    const node = bar.current;
+    const app = node?.closest<HTMLElement>('.tp-app');
+    if (!node || !app) return;
+    const observer = new ResizeObserver(() =>
+      app.style.setProperty('--tp-bar-height', `${node.offsetHeight}px`),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasPages]);
+
   // ---- Keyboard on the table (ficha, «Pantalla y accesibilidad»).
 
   const columns = useCallback(() => {
@@ -1275,7 +1289,7 @@ export default function App({ labels, locale, links }: AppProps) {
         </div>
       )}
       {!empty && (
-        <div className="tp-bar">
+        <div ref={bar} className="tp-bar">
           {toast && (
             <p className="tp-toast">
               <span>{toast}</span>

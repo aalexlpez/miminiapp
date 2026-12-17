@@ -634,3 +634,26 @@ test('motion uses only transform and opacity, and stops', async ({ page }) => {
   await page.waitForTimeout(1000);
   expect(await page.evaluate(toolAnimations)).toEqual([]);
 });
+
+test('the bar at the bottom never hides the page that has the focus', async ({
+  page,
+}) => {
+  await open(page, '/es/apps/taller-pdf/');
+  await page.getByTestId('tp-files').setInputFiles({
+    name: 'Treinta.pdf',
+    mimeType: 'application/pdf',
+    buffer: await shapesPdf(30),
+  });
+  await expect(cards(page)).toHaveCount(30);
+  await thumb(page, 0).focus();
+  for (let step = 0; step < 12; step++) {
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(120);
+    const covered = await page.evaluate(() => {
+      const focused = document.activeElement!.getBoundingClientRect();
+      const bar = document.querySelector('.tp-bar')!.getBoundingClientRect();
+      return Math.round(focused.bottom - bar.top);
+    });
+    expect(covered).toBeLessThanOrEqual(0);
+  }
+});

@@ -521,6 +521,9 @@
     position: sticky;
     bottom: 0;
   }
+  .tp-thumb {
+    scroll-margin-bottom: calc(var(--tp-bar-height, 6rem) + 3rem);
+  }
 }
 /* With text at 200 % on 320 px, a long word may break instead of pushing
    the bar past the screen (reflow, WCAG 1.4.10). */
@@ -558,6 +561,11 @@
 }
 
 /* «Ver en grande». */
+.tp-viewer,
+.tp-save,
+.tp-done {
+  overscroll-behavior: contain;
+}
 .tp-viewer {
   width: min(100vw - 1rem, 64rem);
   margin: auto;
