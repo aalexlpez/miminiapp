@@ -9,7 +9,7 @@
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `taller-pdf`. Cambiar de agente se registra aquí antes de continuar.
 * **Creado:** 2026-12-16.
-* **Última actualización:** 2026-12-17 (merge de la PR #79 y despliegue en staging).
+* **Última actualización:** 2026-12-17 (PR #80 en staging y corrección del arrastre con mouse).
 * **Dependencias / bloqueos de inicio:** la [ficha v01](../../product-specs/taller-pdf.md) y [ADR-MMA-031](../../design-docs/taller-pdf-librerias.md) están aprobadas desde el 2026-12-16. No depende de otros planes abiertos. PS-03 sigue `En curso`, pero trata la promoción a producción, que este plan no toca. No modifica Plan B, Receta a medida, Sopesa, Minifoto ni Cuentas claras.
 * **Autorización vigente:** el 2026-12-16 el propietario responde «Apruebo y autorizo TP-01»: aprueba este plan y autoriza su ejecución, con las paradas previstas tras I1 y tras I2. La reserva de ADR-MMA-031 y TP-01 se hace efectiva cuando `docs/tp01-taller-pdf` (o esta rama) se integre en `staging`; ante una colisión, según H-009, conserva el número quien integra primero.
 
@@ -454,6 +454,18 @@ A pedido del propietario («Puedes hacer pruebas adversariales, intentar consegu
 * Los datos guardados de Cuentas claras se validan al leerlos, y su búsqueda exponencial está acotada a 15 personas.
 * Los flujos de GitHub tienen permisos de solo lectura salvo donde publican, acciones fijadas por SHA y `persist-credentials: false`, y ningún paso `run:` interpola texto de una PR.
 
+Las correcciones entraron en `staging` con la PR #80 (`0d0f310`), a pedido del propietario («Avisame cuando ya todo esté en staging para probar yo»). El flujo de staging quedó en verde (Actions 50085182237). La comprobación en vivo, antes y después del despliegue, mostró el anuncio con 4 páginas en vez de 8 y una sola descarga con tres clics en vez de tres.
+
+### Arrastre con mouse en staging (2026-12-17)
+
+Al probar en staging, el propietario vio que al arrastrar páginas con el mouse «se desaparecen páginas, hay parpadeos».
+
+**Causa.** Cada movimiento del puntero vuelve a dibujar la mesa, y el movimiento FLIP de las demás páginas medía su posición con `getBoundingClientRect`. Ese valor incluye el movimiento que todavía estaba en curso, así que cada nuevo movimiento empezaba desde un lugar equivocado y en sentido contrario. La desviación crecía en cada movimiento del puntero: a los 20 movimientos, las páginas estaban a decenas de miles de píxeles de la mesa. Las pruebas no lo veían porque corren con movimiento reducido, y la de movimiento usaba el teclado (un solo cambio, sin repeticiones).
+
+**Corrección.** El lugar de cada página se mide con su posición en el diseño (`offsetLeft` y `offsetTop`), que no cambia con la animación ni con el desplazamiento de la página. Una página que todavía se está moviendo continúa desde donde se ve, y su movimiento anterior se cancela. El destino del arrastre ya se medía así desde I2.
+
+**Prueba nueva** en `table.spec.ts`: un arrastre lento con mouse y movimiento activo, de ida y vuelta, con temblor. Ninguna página sale de la mesa, cada página tiene a lo sumo un movimiento a la vez, el orden final es el esperado y el movimiento termina. Falla con el código anterior (33 554 428 px fuera de la mesa) y pasa con la corrección. Comprobación aparte con 36 páginas, desplazamiento automático en el borde y seis arrastres al azar: ninguna página fuera de la mesa y el orden siempre correcto. Las E2E de Taller PDF, `astro check`, ESLint y Prettier quedan en verde.
+
 ### Trazabilidad
 
 | Criterio | Evidencia | Estado |
@@ -520,3 +532,4 @@ A pedido del propietario («Puedes hacer pruebas adversariales, intentar consegu
 | 2026-12-17 | `En curso` | Propietario / Claude Code | «Apruebo abrir la PR»: la PR a `staging` se abre antes de cerrar I6; TP-13, el ZIP en tres sistemas y la medición en celular se hacen en staging tras el merge. `publishedAt` pasa a 2026-12-17. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | «Haz la fusión con staging»: PR #79 integrada con merge commit (`1b5cfe1`) y desplegada en staging con el flujo en verde. Reservas de ADR-MMA-031 y TP-01 efectivas. El plan sigue `En curso` hasta registrar TP-13, el ZIP y la medición en celular. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | Pruebas adversariales a pedido del propietario: siete fallas de Taller PDF corregidas, con pruebas nuevas. Quedan riesgos que se proponen aparte (fotos gigantes, imágenes masivas y cabeceras de seguridad del sitio). |
+| 2026-12-17 | `En curso` | Propietario / Claude Code | PR #80 integrada en `staging` (`0d0f310`) y desplegada. El propietario encuentra que el arrastre con mouse hace desaparecer y parpadear páginas; se corrige el movimiento FLIP con una prueba nueva. |
