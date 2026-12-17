@@ -235,6 +235,22 @@ export const es = {
           '- **Tailwind CSS**, de Tailwind Labs, Inc. Licencia MIT.',
         ],
       },
+      pdfWorkshop: {
+        title: 'Taller PDF',
+        body: [
+          'Taller PDF usa estas librerías y recursos para leer y escribir PDF en tu navegador.',
+          '- **PDF.js** (`pdfjs-dist`), de Mozilla Foundation y colaboradores. Licencia Apache 2.0 ([texto de la licencia](/licenses/pdfjs.txt)).',
+          '- **pdf-lib**, de Andrew Dillon. Licencia MIT ([texto de la licencia](/licenses/pdf-lib.txt)).',
+          '- **@pdf-lib/standard-fonts**, de Andrew Dillon. Licencia MIT ([texto de la licencia](/licenses/pdf-lib-standard-fonts.txt)).',
+          '- **@pdf-lib/upng**, de Photopea. Licencia MIT ([texto de la licencia](/licenses/pdf-lib-upng.txt)).',
+          '- **pako**, de Vitaly Puzrin y Andrei Tuputcyn. Licencias MIT y Zlib ([texto de la licencia](/licenses/pako.txt)).',
+          '- **tslib**, de Microsoft Corporation. Licencia 0BSD ([texto de la licencia](/licenses/tslib.txt)).',
+          '- **OpenJPEG**, de la Université catholique de Louvain y colaboradores. Licencia BSD de 2 cláusulas ([texto de la licencia](/licenses/openjpeg.txt); [adaptación de Mozilla](/licenses/pdfjs-openjpeg.txt)).',
+          '- **Decodificador JBIG2 de PDFium**, de The PDFium Authors. Licencias BSD de 3 cláusulas y Apache 2.0 ([texto de la licencia](/licenses/pdfium-jbig2.txt); [adaptación de Mozilla](/licenses/pdfjs-jbig2.txt)).',
+          '- **Fuentes Foxit**, de The PDFium Authors. Licencia BSD de 3 cláusulas ([texto de la licencia](/licenses/foxit-fonts.txt)).',
+          '- **CMaps de Adobe**, de Adobe Systems Incorporated. Licencia BSD de 3 cláusulas ([texto de la licencia](/licenses/adobe-cmaps.txt)).',
+        ],
+      },
       brand: {
         title: 'Marca e iconos',
         body: [

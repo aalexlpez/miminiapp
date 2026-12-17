@@ -233,6 +233,22 @@ export const en = {
           '- **Tailwind CSS**, by Tailwind Labs, Inc. MIT License.',
         ],
       },
+      pdfWorkshop: {
+        title: 'PDF Workshop',
+        body: [
+          'PDF Workshop uses these libraries and resources to read and write PDFs in your browser.',
+          '- **PDF.js** (`pdfjs-dist`), by Mozilla Foundation and contributors. Apache License 2.0 ([license text](/licenses/pdfjs.txt)).',
+          '- **pdf-lib**, by Andrew Dillon. MIT License ([license text](/licenses/pdf-lib.txt)).',
+          '- **@pdf-lib/standard-fonts**, by Andrew Dillon. MIT License ([license text](/licenses/pdf-lib-standard-fonts.txt)).',
+          '- **@pdf-lib/upng**, by Photopea. MIT License ([license text](/licenses/pdf-lib-upng.txt)).',
+          '- **pako**, by Vitaly Puzrin and Andrei Tuputcyn. MIT and Zlib licenses ([license text](/licenses/pako.txt)).',
+          '- **tslib**, by Microsoft Corporation. 0BSD License ([license text](/licenses/tslib.txt)).',
+          '- **OpenJPEG**, by the Université catholique de Louvain and contributors. BSD 2-Clause License ([license text](/licenses/openjpeg.txt); [Mozilla’s adaptation](/licenses/pdfjs-openjpeg.txt)).',
+          '- **PDFium’s JBIG2 decoder**, by The PDFium Authors. BSD 3-Clause and Apache 2.0 licenses ([license text](/licenses/pdfium-jbig2.txt); [Mozilla’s adaptation](/licenses/pdfjs-jbig2.txt)).',
+          '- **Foxit fonts**, by The PDFium Authors. BSD 3-Clause License ([license text](/licenses/foxit-fonts.txt)).',
+          '- **Adobe CMaps**, by Adobe Systems Incorporated. BSD 3-Clause License ([license text](/licenses/adobe-cmaps.txt)).',
+        ],
+      },
       brand: {
         title: 'Brand and icons',
         body: ['The name, logo and tool icons are MiMiniApp’s own.'],

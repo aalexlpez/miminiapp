@@ -1,6 +1,12 @@
 {
   "schemaVersion": 1,
-  "shared": ["favicon.svg", "_redirects", "fonts/**", "brand/*.svg"],
+  "shared": [
+    "favicon.svg",
+    "_redirects",
+    "fonts/**",
+    "licenses/**",
+    "brand/*.svg"
+  ],
   "miniapps": {
     "cuentas-claras": ["brand/cuentas-claras/**"],
     "minifoto": ["brand/minifoto/**"],
