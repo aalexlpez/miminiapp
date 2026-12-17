@@ -405,6 +405,55 @@ Después de abrir, Taller PDF descarga en segundo plano pdf.js (131,6 KB), su *w
 * `npm run verify` en verde sobre `9193cdc`: 1016 unitarias, 112 de componentes y 416 E2E (38 omitidas: las de un solo tamaño de pantalla), más integración, publicación y promoción.
 * Capturas mínimas en [`docs/review/tp01-i6/`](../../review/tp01-i6/manifest.json).
 
+### Pruebas adversariales después del merge (2026-12-17)
+
+A pedido del propietario («Puedes hacer pruebas adversariales, intentar conseguir fallos…»), se atacó la miniapp sobre un build local con archivos sintéticos: concurrencia, nombres hostiles, PDF con valores fuera de norma, fotos gigantes, rangos enormes, guardado masivo y secuencias de teclado al azar. También se revisó el resto del repositorio en busca de fallas de seguridad.
+
+**Fallas encontradas y corregidas:**
+
+* **Archivos agregados mientras otros se abrían.** Pegar o soltar archivos durante la apertura saltaba los límites de D-T5: quedaron 24 archivos y 240 páginas en la mesa (máximo 20 y 200). Soltar archivos mientras se escribía un PDF, además, volvía a habilitar los botones antes de tiempo. Ahora los archivos esperan su turno detrás de lo que ya está en curso.
+* **Doble clic en «Descargar PDF».** Tres clics seguidos daban tres descargas. Ahora un guardado en curso ignora las pulsaciones repetidas.
+* **Anuncio para lectores de pantalla.** Después de agregar archivos se anunciaba el doble de páginas (8 en vez de 4), y con una sola página decía «1 páginas». Se corrige la cuenta y se agrega la forma singular, «Listo: 1 página en la mesa» / "Done: 1 page on the table", como ya tenían los demás textos con número.
+* **PDF con giro fuera de norma.** Un PDF con una página de `/Rotate 45` se veía bien en la mesa, pero no se podía guardar: «No pudimos crear el PDF». Ahora la salida toma el giro propio igual que el visor (un valor que no es múltiplo de 90 cuenta como 0, y -90 o 450 se llevan a 0–270).
+* **Foto rechazada como PDF.** Un JPG válido con el texto «%PDF-» en sus primeros bytes (un comentario o sus datos XMP) se rechazaba como dañado. Ahora la firma de imagen al inicio tiene prioridad.
+* **Nombres de archivo.** Un nombre de 300 caracteres pasaba entero a los nombres de salida y a las entradas del ZIP, por encima de los 255 bytes que aceptan los sistemas de archivos. Las marcas invisibles que invierten el texto (U+202E y similares) pasaban a las entradas del ZIP y podían disfrazar una extensión. Ahora `{nombre}` se corta en 150 bytes sin partir caracteres, y esas marcas se quitan.
+* **Memoria de lo quitado.** Un archivo quitado de la mesa, que solo se puede recuperar con «Deshacer», conservaba su documento abierto en pdf.js con todos sus bytes. Ahora conserva solo el `File` y se vuelve a abrir si regresa.
+
+**Pruebas nuevas:**
+
+* En `robust.spec.ts`:
+  - pegar 5 archivos mientras se abren 19 respeta 20 archivos y 200 páginas, con su aviso y el anuncio correcto;
+  - tres clics dan una sola descarga;
+  - `/Rotate` de 45, -90 y 450 se guarda como 0, 270 y 90;
+  - el anuncio en singular.
+* `sequences.spec.ts`: cinco secuencias de 60 teclas al azar con semilla fija (mover, girar, seleccionar, quitar, deshacer y rehacer). El PDF guardado tiene exactamente las páginas de la mesa, en su orden y con su giro.
+* Unitarias: firma de imagen antes que «%PDF-», nombres con marcas invisibles, largos y con emojis, y el giro propio.
+
+**Sin falla:**
+
+* Un nombre `<img src=x onerror=…>` se muestra como texto, sin diálogos.
+* Las cajas de página de tamaño 0, de 14 400 puntos y de 3 × 200 000 puntos se abren y se guardan.
+* 60 rangos `1-200` sobre 200 páginas (12 000 páginas en un ZIP de 1,9 MB) tardan 3,7 s.
+* 200 páginas como imágenes en «Alta» tardan 15 s, sin tareas largas de más de 75 ms.
+* Minifoto acepta las mismas fotos gigantes sin bloquear.
+
+`npm run verify` en verde con las correcciones: 1019 unitarias, 112 de componentes y 422 E2E (44 omitidas: las de un solo tamaño de pantalla), más integración, publicación y promoción.
+
+**Riesgos que quedan, para decidir aparte:**
+
+* **Fotos gigantes en Taller PDF.** Un PNG de 20 000 × 20 000 (1,2 MB comprimido) se decodifica completo antes de reducirse a 16 MP. En la computadora bloquea el hilo principal unos 0,8 s; en un celular puede agotar la memoria. Una foto de celular normal (12 a 50 MP) no tiene ese problema. Hay dos caminos: leer las medidas antes de decodificar y pedir al navegador la imagen ya reducida, o rechazar las fotos de más de un límite con un aviso. El segundo agrega un límite y un texto a la ficha.
+* **«Guardar como imágenes» de muchas páginas densas.** El ZIP se arma en memoria: imágenes, una copia de cada una y el ZIP. Con 200 páginas con mucho texto a 300 ppp puede pasar de algunos cientos de MB en un celular.
+* **Sin cabeceras de seguridad en el sitio.** El sitio no envía `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy` ni protección contra inclusión en marcos. No hay una falla explotable hoy: no hay datos ni sesiones que robar, y pdf.js ya tiene los *scripts* apagados. Pero las alertas de pdf.js recomiendan una CSP como segunda barrera. Agregarla (por ejemplo con un archivo `_headers` de Workers Static Assets) es una decisión técnica de seguridad y despliegue que afecta a todo el sitio.
+* **Avisos de `npm audit` de desarrollo** (Vite, Astro, ESLint, Wrangler), previos a TP-01. El de Vite (servidor de desarrollo expuesto en la red) no aplica mientras `dev` y `preview` escuchen solo en `127.0.0.1`, como hoy. Actualizarlos cambia versiones aprobadas.
+
+**Resto del repositorio:**
+
+* No se encontró inyección de HTML con datos de la persona: solo `set:html` con CSS e iconos propios, en build.
+* No hay `eval`, `new Function` ni `innerHTML` de escritura.
+* Los enlaces externos llevan `noopener` o `noreferrer`, y la URL de Google Calendar se arma con `URL`.
+* Los datos guardados de Cuentas claras se validan al leerlos, y su búsqueda exponencial está acotada a 15 personas.
+* Los flujos de GitHub tienen permisos de solo lectura salvo donde publican, acciones fijadas por SHA y `persist-credentials: false`, y ningún paso `run:` interpola texto de una PR.
+
 ### Trazabilidad
 
 | Criterio | Evidencia | Estado |
@@ -470,3 +519,4 @@ Después de abrir, Taller PDF descarga en segundo plano pdf.js (131,6 KB), su *w
 | 2026-12-17 | `En curso` | Claude Code | I6: TP-09 encontró que una página imposible de dibujar dejaba ocupado el visor; se corrige dentro de A5 (`9193cdc`). Integración, peso y avisos registrados en «Informe de I6». Sigue a la espera de los archivos de TP-13. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | «Apruebo abrir la PR»: la PR a `staging` se abre antes de cerrar I6; TP-13, el ZIP en tres sistemas y la medición en celular se hacen en staging tras el merge. `publishedAt` pasa a 2026-12-17. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | «Haz la fusión con staging»: PR #79 integrada con merge commit (`1b5cfe1`) y desplegada en staging con el flujo en verde. Reservas de ADR-MMA-031 y TP-01 efectivas. El plan sigue `En curso` hasta registrar TP-13, el ZIP y la medición en celular. |
+| 2026-12-17 | `En curso` | Propietario / Claude Code | Pruebas adversariales a pedido del propietario: siete fallas de Taller PDF corregidas, con pruebas nuevas. Quedan riesgos que se proponen aparte (fotos gigantes, imágenes masivas y cabeceras de seguridad del sitio). |
