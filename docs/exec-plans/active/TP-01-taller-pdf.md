@@ -466,6 +466,17 @@ Al probar en staging, el propietario vio que al arrastrar páginas con el mouse 
 
 **Prueba nueva** en `table.spec.ts`: un arrastre lento con mouse y movimiento activo, de ida y vuelta, con temblor. Ninguna página sale de la mesa, cada página tiene a lo sumo un movimiento a la vez, el orden final es el esperado y el movimiento termina. Falla con el código anterior (33 554 428 px fuera de la mesa) y pasa con la corrección. Comprobación aparte con 36 páginas, desplazamiento automático en el borde y seis arrastres al azar: ninguna página fuera de la mesa y el orden siempre correcto. Las E2E de Taller PDF, `astro check`, ESLint y Prettier quedan en verde.
 
+### Ajustes de la revisión del propietario en staging (2026-12-17)
+
+El propietario revisó la mesa y el visor en staging con sus propios archivos y pidió estos ajustes:
+
+* **Aviso «Quitaste 1 página · Deshacer».** Ocupaba todo el ancho encima de la barra, con colores invertidos, y empujaba la mesa. Ahora es una nota pequeña y centrada que flota sobre la mesa, justo encima de la barra, sin mover nada. Mantiene el texto, los 6 s y «Deshacer» con 48 px de alto.
+* **Cerrar el visor tocando fuera.** Antes solo cerraba con `Esc` o con la ✕. Ahora también cierra un clic o toque sobre el fondo. Un arrastre que empieza dentro de la página y termina fuera no lo cierra.
+* **Visor en celular corrido hacia un lado.** Un nombre de archivo largo ensanchaba la columna de la cuadrícula del diálogo hasta 749 px en una pantalla de 412 px, y el visor quedaba desplazado. Ahora la columna no pasa del ancho del diálogo y el nombre se corta con «…».
+* **Botones del visor más discretos.** «Girar», «Seleccionar página n» y «Quitar», junto con las flechas, quedan en una sola fila de botones sin borde ni fondo, con un ícono y una palabra en letra más chica. En el celular queda solo el ícono, con el nombre accesible intacto. Siguen midiendo 48 × 48 px.
+
+**Prueba nueva** en `table.spec.ts`, en computadora y en celular: la nota no cambia el alto de la barra; el visor cabe en la pantalla sin desplazamiento lateral con un nombre largo; un arrastre hacia afuera no lo cierra y un clic afuera sí. Las E2E de Taller PDF, axe incluido, junto con `astro check`, ESLint y Prettier, quedan en verde.
+
 ### Trazabilidad
 
 | Criterio | Evidencia | Estado |
@@ -533,3 +544,4 @@ Al probar en staging, el propietario vio que al arrastrar páginas con el mouse 
 | 2026-12-17 | `En curso` | Propietario / Claude Code | «Haz la fusión con staging»: PR #79 integrada con merge commit (`1b5cfe1`) y desplegada en staging con el flujo en verde. Reservas de ADR-MMA-031 y TP-01 efectivas. El plan sigue `En curso` hasta registrar TP-13, el ZIP y la medición en celular. |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | Pruebas adversariales a pedido del propietario: siete fallas de Taller PDF corregidas, con pruebas nuevas. Quedan riesgos que se proponen aparte (fotos gigantes, imágenes masivas y cabeceras de seguridad del sitio). |
 | 2026-12-17 | `En curso` | Propietario / Claude Code | PR #80 integrada en `staging` (`0d0f310`) y desplegada. El propietario encuentra que el arrastre con mouse hace desaparecer y parpadear páginas; se corrige el movimiento FLIP con una prueba nueva. |
+| 2026-12-17 | `En curso` | Propietario / Claude Code | Ajustes pedidos por el propietario: aviso de deshacer pequeño y flotante, el visor cierra al tocar fuera, cabe en el celular con nombres largos y tiene botones más discretos. |
