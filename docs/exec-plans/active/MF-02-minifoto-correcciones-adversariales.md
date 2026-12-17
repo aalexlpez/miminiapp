@@ -5,7 +5,7 @@
 * **Estado:** `Verificado`
 * **ID del plan:** MF-02.
 * **Rama de trabajo estable:** `claude/fervent-mayer-w2ghbc`, creada el 2026-12-17 desde `staging` en `f739921` (merge de la PR #81). Es la rama que la sesión de Claude Code tiene asignada; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. Espera la aceptación del propietario y su indicación sobre la PR.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. La [PR #82](https://github.com/aalexlpez/miminiapp/pull/82) hacia `staging` está abierta a pedido del propietario y espera su revisión y aceptación.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `minifoto` mientras el plan esté abierto.
 * **Creado / última actualización:** 2026-12-17 / 2026-12-17.
@@ -124,7 +124,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
 | I1 | 2026-12-17 | 2026-12-17 | Pruebas que fallaban antes y nueve correcciones; `0a9055b` (propuesta) y `93137c1` (resto). | Terminada. |
-| I2 | 2026-12-17 | 2026-12-17 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | Aceptación del propietario y su indicación sobre la PR. |
+| I2 | 2026-12-17 | 2026-12-17 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió «Abrir la PR»: [PR #82](https://github.com/aalexlpez/miminiapp/pull/82) hacia `staging`. Faltan su revisión, el merge y la aceptación. |
 
 ## Historial de estado
 
