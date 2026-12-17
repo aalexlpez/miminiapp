@@ -8,7 +8,7 @@
 
 **Enmienda del 2026-12-16 (A3 y A8, TP-01/I1).** El prototipo confirma la vía de Vite, pero por ella pdf.js no puede usar las piezas que busca por nombre fijo: la gestión de color (`qcms_bg.wasm` y el perfil CMYK `CGATS001Compat-v2-micro.icc`) y las alternativas sin WebAssembly de JPEG 2000 y JBIG2. El propietario acepta con «Acepto las cuatro» la opción recomendada: no se publican esas piezas y no se usa `public/`. Efecto solo en la vista previa: colores un poco distintos en imágenes con perfil ICC, y «Sin vista previa» para esos escaneos en un navegador sin WebAssembly. La salida no cambia. Por lo tanto qcms sale de los créditos de A9. Evidencia: [informe de I1](../exec-plans/active/TP-01-taller-pdf.md#informe-de-i1).
 
-**Enmienda del 2026-12-17 (A9, Q11 de TP-01/I5).** El build del sitio descarta los comentarios de licencia de los *chunks* (también los `@license` de React); solo el *worker* de pdf.js conserva el suyo porque se copia tal cual. El propietario aprueba con «Apruebo Q11» la opción recomendada: los textos completos de licencia se publican como archivos del sitio en `public/licenses/`, compartidos y siempre publicados, como `/fonts/*-OFL.txt`; Créditos enlaza cada uno, y una prueba unitaria comprueba que son copias exactas de los de `node_modules`. «Se conservan en el build» significa que se publican con él. Se agregan los CMaps de Adobe (BSD-3), que se publican y faltaban en la lista. **Hallazgo pendiente (Q12):** las fuentes Liberation que trae pdf.js son la versión 1.07.4, con la licencia de Red Hat (GPL v2 con excepción para fuentes), no SIL OFL 1.1 como dice A3; no se agregan a Créditos hasta que el propietario decida.
+**Enmienda del 2026-12-17 (A9, Q11 de TP-01/I5).** El build del sitio descarta los comentarios de licencia de los *chunks* (también los `@license` de React); solo el *worker* de pdf.js conserva el suyo porque se copia tal cual. El propietario aprueba con «Apruebo Q11» la opción recomendada: los textos completos de licencia se publican como archivos del sitio en `public/licenses/`, compartidos y siempre publicados, como `/fonts/*-OFL.txt`; Créditos enlaza cada uno, y una prueba unitaria comprueba que son copias exactas de los de `node_modules`. «Se conservan en el build» significa que se publican con él. Se agregan los CMaps de Adobe (BSD-3), que se publican y faltaban en la lista. **Q12 (aprobada el 2026-12-17 con «Apruebo Q12»):** las fuentes Liberation que trae pdf.js son la versión 1.07.4, con la licencia de Red Hat (GPL v2 con excepción para fuentes), no SIL OFL 1.1 como decía A3. Se mantienen sin modificar, su licencia se publica en `/licenses/` y Créditos las lista con su licencia real; A3 queda corregida.
 
 Se registra en el [registro de decisiones](index.md#registro) como `Aprobada`; el identificador queda reservado al integrar en `staging`. La aprobación no autoriza instalar dependencias ni implementar: eso corresponde al ExecPlan TP-01.
 
@@ -67,7 +67,7 @@ Algunos PDF necesitan recursos adicionales **solo para la vista previa**:
 La decisión sobre estos recursos:
 * Se publican desde el mismo sitio y **se descargan solo cuando un PDF los pide**.
 * No se publica `quickjs-eval` (469 KB), porque es el motor de scripts de PDF.
-* Todas sus licencias son permisivas: Apache-2.0, MIT, BSD-2/BSD-3 (OpenJPEG, PDFium JBIG2, fuentes Foxit) y SIL OFL 1.1 (fuentes Liberation).
+* Licencias: Apache-2.0, MIT, BSD-2/BSD-3 (OpenJPEG, PDFium JBIG2, fuentes Foxit, CMaps de Adobe), todas permisivas, y la licencia de Red Hat para las fuentes Liberation 1.07.4: GPL v2 con una excepción para fuentes incrustadas en documentos (corregido el 2026-12-17, Q12; antes decía SIL OFL 1.1). Se publican sin modificar, como archivos aparte que el navegador descarga, así que la GPL no alcanza al código del sitio.
 * Sin estos recursos, la salida no cambia, porque `pdf-lib` copia los datos de la página tal cual. Solo la miniatura podría verse incompleta.
 
 ### A4. ZIP con código propio
@@ -121,7 +121,7 @@ La decisión sobre estos recursos:
 La página de Créditos agrega estas piezas con su licencia y enlace al texto completo:
 
 * **Librerías:** pdf.js (Apache-2.0), pdf-lib (MIT), `@pdf-lib/standard-fonts` (MIT), `@pdf-lib/upng` (MIT), `pako` (MIT y Zlib), `tslib` (0BSD).
-* **Recursos de pdf.js:** OpenJPEG (BSD-2), decodificador JBIG2 de PDFium (BSD-3 y Apache-2.0), fuentes Foxit (BSD-3), CMaps de Adobe (BSD-3, agregados el 2026-12-17) y fuentes Liberation (licencia pendiente de Q12: GPL v2 con excepción para fuentes, no SIL OFL 1.1). qcms (MIT) no se publica desde la enmienda del 2026-12-16.
+* **Recursos de pdf.js:** OpenJPEG (BSD-2), decodificador JBIG2 de PDFium (BSD-3 y Apache-2.0), fuentes Foxit (BSD-3), CMaps de Adobe (BSD-3, agregados el 2026-12-17) y fuentes Liberation 1.07.4 (GPL v2 con excepción para fuentes, Q12). qcms (MIT) no se publica desde la enmienda del 2026-12-16.
 
 Los avisos de licencia se conservan en el build: desde la enmienda del 2026-12-17, sus textos completos se publican en `/licenses/` y Créditos los enlaza.
 
@@ -187,3 +187,4 @@ Se acredita con los criterios TP-08, TP-09, TP-11 y TP-12 de la ficha, más:
 | 2026-12-16 | `Aprobada`, registrada | Agente (Claude Code) | Se registra en el repositorio con el identificador ADR-MMA-031 y la ejecución prevista en el ExecPlan [TP-01](../exec-plans/active/TP-01-taller-pdf.md), en `Borrador`. Sin cambios de contenido. |
 | 2026-12-16 | `Aprobada`, enmendada | Propietario / Claude Code | «Acepto las cuatro»: A3 y A8 por la vía de Vite, sin gestión de color ni alternativas sin WebAssembly, tras el informe de I1 de TP-01. |
 | 2026-12-17 | `Aprobada`, enmendada | Propietario / Claude Code | «Apruebo Q11»: textos de licencia publicados en `/licenses/` y enlazados desde Créditos; se agregan los CMaps de Adobe. Queda abierta Q12 (licencia de las fuentes Liberation). |
+| 2026-12-17 | `Aprobada`, enmendada | Propietario / Claude Code | «Apruebo Q12»: las fuentes Liberation 1.07.4 se mantienen, con su licencia real (GPL v2 con excepción para fuentes) publicada y en Créditos; A3 corregida. |
