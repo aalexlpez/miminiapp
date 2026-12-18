@@ -178,4 +178,6 @@ Registrado el 2026-12-18, al revisar el propietario Cuentas claras en `staging` 
   - 1031 pruebas unitarias y 115 de componentes;
   - 460 E2E en verde y 54 omitidas, las de un solo tamaño de pantalla;
   - integración, publicación y promoción en verde.
-* **Estado:** corregido en `claude/cc-empezar-nuevas`; falta que el propietario indique la PR a `staging` y lo revise.
+* **Integración:** el propietario pide «Subir a staging». La [PR #84](https://github.com/aalexlpez/miminiapp/pull/84) se fusiona en `staging` el 2026-12-18 con `quality` en verde (`21202ec`), y el despliegue a staging termina en verde.
+* **Comprobación en staging:** con nombres sintéticos, en la computadora y en el celular, el enlace aparece una vez en los pagos. Al tocarlo, la clave falta y se abre «¿Quiénes estaban?». «Deshacer» devuelve «Beto le paga $50 a Ana», la clave y el foco en el enlace. Si no se deshace, después de 6,5 s una recarga abre el paso 1 sin cuentas. En inglés aparece «Start new ones», y en el ejemplo no hay enlace. Sin errores de consola, respuestas 4xx ni pedidos fuera del sitio.
+* **Estado:** corregido e integrado en `staging`; falta que el propietario lo revise.
