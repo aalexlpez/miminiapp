@@ -2,7 +2,7 @@
 
 ## Control
 
-* **Estado:** `Verificado`
+* **Estado:** `Aceptado` el 2026-12-18 por el propietario («Acepto ambos»), tras revisarlo en `staging`. Plan cerrado en `completed/`. Producción no está autorizada.
 * **ID del plan:** CC-02.
 * **Rama de trabajo estable:** `claude/cc-02-correcciones-adversariales`, creada el 2026-12-18 desde `staging` en `49b3630` (merge de la PR #82). El propietario la autoriza con el plan; no se usa para otro plan.
 * **Iteración actual:** ninguna; I1 e I2 terminadas. El 2026-12-18 el propietario responde «Si, sube a staging» a «¿Abro la PR de CC-02 hacia staging?»: la [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) se fusiona en `staging` ese mismo día, con `quality` en verde (`4f4c098`), y el despliegue a staging termina en verde. Producción sigue sin autorizar.
@@ -155,7 +155,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-18 | 2026-12-18 | Pruebas que fallaban antes y diez correcciones; `af851ea`. Pruebas de Cuentas claras, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-18 | 2026-12-18 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió «Si, sube a staging»: [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) fusionada en `staging` (`4f4c098`), despliegue en verde y reproducciones repetidas en staging sin fallas. Falta su aceptación. |
+| I2 · Regresión y análisis final | 2026-12-18 | 2026-12-18 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió «Si, sube a staging»: [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) fusionada en `staging` (`4f4c098`), despliegue en verde y reproducciones repetidas en staging sin fallas. Aceptado por el propietario. |
 
 ## Historial de estado
 
@@ -165,3 +165,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | 2026-12-18 | `Aprobado` y `Autorizado` | Propietario | «Si, corrigelo», en respuesta a «¿Corrijo las 10 en CC-02, en esa rama nueva, con la opción A en C4 y la pausa en C6, o solo lo que no cambia la ficha?». Aprueba también la ficha v06 y la rama. Registrado por Claude Code. |
 | 2026-12-18 | `En curso` | Claude Code | Inicio de I1. |
 | 2026-12-18 | `En curso` → `Verificado` | Claude Code | Diez fallas corregidas, cada una con su prueba; `npm run verify` en verde. Falta la aceptación del propietario. |
+| 2026-12-18 | `Verificado` → `Aceptado` | Propietario | A «¿Aceptas CC-02 y este cambio tras probarlos en staging?» el propietario responde «Acepto ambos»: acepta CC-02 y [PEND-018](../tech-debt-tracker.md#pend-018--empezar-unas-cuentas-nuevas-desde-los-pagos). Antes, la [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) se integró en `staging` en `4f4c098` con el despliegue en verde. Los riesgos fuera del alcance quedan registrados en «Pruebas adversariales». Registrado por Claude Code. |
