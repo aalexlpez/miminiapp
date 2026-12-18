@@ -138,6 +138,9 @@ test('the payments start new ones at once, and «Deshacer» brings them back', a
   await expect(fresh).toBeFocused();
   expect(await saved(page)).not.toBeNull();
   await fresh.click();
+  // «Deshacer» can appear right under the resting pointer, and it waits
+  // while the pointer is over it (ficha v06): the pointer moves away first.
+  await page.mouse.move(0, 0);
   await page.clock.runFor(6_000);
   await expect(page.getByText('Empezaste unas cuentas nuevas.')).toBeHidden();
   await page.reload();
