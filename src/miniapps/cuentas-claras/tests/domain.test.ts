@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { evaluate } from '../domain/accounts';
 import {
+  cleanName,
+  evaluate,
+  inLanguage,
+  nameProblem,
+} from '../domain/accounts';
+import {
+  amountIn,
   editableAmount,
   formatMoney,
   legacySum,
@@ -317,5 +323,61 @@ describe('summary for the group chat', () => {
       'Total: $4.400 ($1.100 por persona)',
       '',
     ]);
+  });
+});
+
+describe('names that look alike count as the same (CC-02, ficha v06)', () => {
+  const people = [
+    { id: 'p1', name: 'José' },
+    { id: 'p2', name: 'Ana' },
+  ];
+
+  it('drops characters that turn the text around or cannot be seen', () => {
+    // Before CC-02 the right-to-left override stayed: «‮otoB».
+    expect(cleanName('\u202eotoB')).toBe('otoB');
+    expect(cleanName('\u2066Ana\u2069 \u200bLópez\u200e')).toBe('Ana López');
+    expect(cleanName('Ana\u0000\u00ad')).toBe('Ana');
+  });
+
+  it('keeps the joiners that build an emoji', () => {
+    expect(cleanName('Fer 👩‍💻')).toBe('Fer 👩‍💻');
+  });
+
+  it('writes accents in one way', () => {
+    // «e» and a combining accent: before CC-02, a second José was accepted.
+    expect(cleanName('Jose\u0301')).toBe('José');
+    expect(nameProblem(people, cleanName('Jose\u0301'))).toBe('repeated');
+    expect(nameProblem(people, cleanName('Ana\u200b'))).toBe('repeated');
+    expect(nameProblem(people, cleanName('Ana\u200d'))).toBe('repeated');
+  });
+});
+
+describe('saved amounts in the other language (CC-02, ficha v06)', () => {
+  it('take the decimal mark of the language when it cannot be a separator', () => {
+    expect(amountIn('1234,50', 'en')).toBe('1234.50');
+    expect(amountIn('1234.50', 'es')).toBe('1234,50');
+    expect(amountIn('0,5', 'en')).toBe('0.5');
+    expect(amountIn('12,', 'en')).toBe('12.');
+    expect(amountIn('12,50', 'es')).toBe('12,50');
+  });
+
+  it('leave anything else to the strict reading', () => {
+    for (const text of ['1.234,5', '1,234', '12.345', '1234', ',5', 'x'])
+      expect(amountIn(text, 'en')).toBe(text);
+  });
+
+  it('turn the bill and a fixed tip, and nothing else', () => {
+    const dinner = exampleWorkspace('cena');
+    const written = {
+      ...dinner,
+      bill: { 'cena-1': '1234,50', 'cena-2': '1.234,5' },
+      tip: { kind: 'fixed' as const, amount: '15,5', payer: 'cena-1' },
+    };
+    expect(inLanguage(written, 'en')).toEqual({
+      ...written,
+      bill: { 'cena-1': '1234.50', 'cena-2': '1.234,5' },
+      tip: { kind: 'fixed', amount: '15.5', payer: 'cena-1' },
+    });
+    expect(evaluate(inLanguage(written, 'en'), 'en').kind).toBe('invalid');
   });
 });

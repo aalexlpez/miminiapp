@@ -89,7 +89,7 @@ test('a reload and the other language reopen the accounts at once', async ({
   await expect(payments(page)).toHaveText(['Beto pays Ana $50']);
 });
 
-test('a later visit asks first, and «Empezar unas nuevas» erases after six seconds', async ({
+test('a later visit asks first, and «Empezar unas nuevas» erases at once', async ({
   page,
   context,
 }) => {
@@ -110,7 +110,8 @@ test('a later visit asks first, and «Empezar unas nuevas» erases after six sec
   await later.getByRole('button', { name: 'Empezar unas nuevas' }).click();
   await expect(later.getByText('Empezaste unas cuentas nuevas.')).toBeVisible();
   await expect(later.getByRole('button', { name: 'Deshacer' })).toBeFocused();
-  expect(await saved(later)).not.toBeNull();
+  // Ficha v06 (CC-02): the key goes at once, not when «Deshacer» does.
+  expect(await saved(later)).toBeNull();
   await later.clock.runFor(6_000);
   await expect(later.getByText('Empezaste unas cuentas nuevas.')).toBeHidden();
   expect(await saved(later)).toBeNull();

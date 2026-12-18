@@ -23,6 +23,7 @@ export const labels: CuentasLabels = {
     open: 'Add a tip',
     current: 'Tip: {amount} · put in by {name}',
     change: 'Change',
+    check: 'Tip: check the amount',
     title: 'Tip',
     kindLabel: 'How much tip?',
     none: 'No tip',

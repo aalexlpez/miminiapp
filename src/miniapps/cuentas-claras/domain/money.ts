@@ -102,6 +102,20 @@ export function typedAmount(text: string, locale: AmountLocale): string {
 }
 
 /**
+ * A saved amount read in the other language (ficha v06). What the field writes
+ * (digits and one mark with up to two decimals) cannot hold a thousands
+ * separator, so its mark becomes the decimal mark of this language: «1234,50»
+ * reads «1234.50» in English. Anything else stays as it was and is read
+ * strictly.
+ */
+export function amountIn(text: string, locale: AmountLocale): string {
+  const match = /^(\d+)[.,](\d{0,2})$/.exec(text);
+  return match
+    ? `${match[1] ?? ''}${marksOf(locale).decimal}${match[2] ?? ''}`
+    : text;
+}
+
+/**
  * A sum saved before the ficha v05 («350+120», «12,5+3»), turned into its
  * total with the same decimal mark. Anything else, or a sum that mixes marks,
  * stays as it was and is read as usual.

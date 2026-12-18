@@ -46,12 +46,32 @@ function arrowPath(from: Point, to: Point, gap: number): string {
   return `M${round(start.x)} ${round(start.y)}Q${round(control.x)} ${round(control.y)} ${round(end.x)} ${round(end.y)}`;
 }
 
+/**
+ * What a person sees as one character: an emoji with its joiners or a letter
+ * with its accent. Cutting by code units split «😀» in two (CC-02).
+ */
+function characters(text: string): string[] {
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter(undefined, {
+      granularity: 'grapheme',
+    });
+    return [...segmenter.segment(text)].map((part) => part.segment);
+  }
+  return [...text];
+}
+
 function initials(name: string): string {
   const letters = name
     .split(' ')
     .filter(Boolean)
-    .map((part) => [...part][0] ?? '');
+    .map((part) => characters(part)[0] ?? '');
   return letters.slice(0, 2).join('').toLocaleUpperCase();
+}
+
+/** Up to twelve characters; a longer name keeps eleven and «…». */
+function shortName(name: string): string {
+  const all = characters(name);
+  return all.length > 12 ? `${all.slice(0, 11).join('')}…` : name;
 }
 
 export interface PaymentsMapProps {
@@ -177,9 +197,7 @@ export function PaymentsMap({
                     className="cc-map__name"
                     dy={below ? radius + 15 : -radius - 7}
                   >
-                    {person.name.length > 12
-                      ? `${person.name.slice(0, 11)}…`
-                      : person.name}
+                    {shortName(person.name)}
                   </text>
                 )}
               </g>

@@ -4,7 +4,8 @@
  * repaired; accounts untouched for more than 30 days are not shown again.
  * Version 1 also kept the currency chosen among seven (ficha v02); since the
  * single `$` currency (v04) it is read once more and its amounts turned into
- * cents.
+ * cents. Since the ficha v06, names and concepts saved with invisible
+ * characters are read without them, as a name is written now.
  */
 import {
   cleanName,
@@ -12,18 +13,27 @@ import {
   hasAmounts,
   maxExpenses,
   maxPeople,
+  nameKey,
   type Payment,
   type Person,
   type SavedExpense,
   type TipSetting,
   type Workspace,
 } from './accounts';
-import { centsPerUnit, legacySum, legacyUnits } from './money';
+import { centsPerUnit, legacySum, legacyUnits, maxUnits } from './money';
 import { tipRates } from './tip';
 
 export const storageKey = 'miminiapp.cuentas-claras.v1';
 export const storageVersion = 2;
 export const maxAgeMilliseconds = 30 * 24 * 60 * 60 * 1000;
+/**
+ * A last change ahead of the clock by more than this was not written by this
+ * browser's clock as it is: those accounts would never expire (CC-02).
+ */
+const maxAheadMilliseconds = 24 * 60 * 60 * 1000;
+/** Largest expense, and largest payment: every expense together. */
+const maxExpense = maxUnits * centsPerUnit;
+const maxPayment = maxExpenses * maxExpense;
 
 const maxNameLength = 40;
 const maxConceptLength = 40;
@@ -75,6 +85,16 @@ const isId = (value: unknown): value is string =>
 const isMinor = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 
+/**
+ * Spaces as a name was always saved; what else `cleanName` takes away since
+ * the ficha v06 is taken away here too.
+ */
+function readName(value: unknown, max: number): string | undefined {
+  if (!isText(value, max) || value.trim().replace(/\s+/g, ' ') !== value)
+    return undefined;
+  return cleanName(value);
+}
+
 function readPeople(value: unknown): Person[] | undefined {
   if (!Array.isArray(value) || value.length > maxPeople) return undefined;
   const ids = new Set<string>();
@@ -82,10 +102,10 @@ function readPeople(value: unknown): Person[] | undefined {
   const people: Person[] = [];
   for (const item of value) {
     if (!isShape(item, ['id', 'name'])) return undefined;
-    const { id, name } = item;
-    if (!isId(id) || !isText(name, maxNameLength)) return undefined;
-    if (name === '' || cleanName(name) !== name) return undefined;
-    const key = name.toLocaleLowerCase();
+    const { id } = item;
+    const name = readName(item.name, maxNameLength);
+    if (!isId(id) || name === undefined || name === '') return undefined;
+    const key = nameKey(name);
     if (ids.has(id) || names.has(key)) return undefined;
     ids.add(id);
     names.add(key);
@@ -140,11 +160,11 @@ function readExpenses(
   for (const item of value) {
     if (!isShape(item, ['id', 'payer', 'amount', 'participants', 'concept']))
       return undefined;
-    const { id, payer, amount, participants, concept } = item;
+    const { id, payer, amount, participants } = item;
     if (!isId(id) || ids.has(id)) return undefined;
     if (!isId(payer) || !known.has(payer) || !isMinor(amount)) return undefined;
-    if (!isText(concept, maxConceptLength) || cleanName(concept) !== concept)
-      return undefined;
+    const concept = readName(item.concept, maxConceptLength);
+    if (concept === undefined) return undefined;
     if (!Array.isArray(participants)) return undefined;
     const members = new Set<string>();
     for (const member of participants) {
@@ -217,10 +237,11 @@ function readFields(value: Shape, factor: number): Workspace | undefined {
     ...item,
     amount: item.amount * factor,
   });
+  // The limits of the ficha, in cents, once version 1 is turned into them.
   if (
-    factor !== 1 &&
-    [...expenses, ...billPaid, ...expensesPaid].some(
-      (item) => !Number.isSafeInteger(item.amount * factor),
+    expenses.some((item) => item.amount * factor > maxExpense) ||
+    [...billPaid, ...expensesPaid].some(
+      (item) => item.amount * factor > maxPayment,
     )
   )
     return undefined;
@@ -242,7 +263,8 @@ export function readStored(value: unknown, now: number): ReadResult {
   if (version !== storageVersion && version !== 1) return { kind: 'invalid' };
   if (typeof changedAt !== 'number' || !Number.isSafeInteger(changedAt))
     return { kind: 'invalid' };
-  if (changedAt <= 0) return { kind: 'invalid' };
+  if (changedAt <= 0 || changedAt - now > maxAheadMilliseconds)
+    return { kind: 'invalid' };
   if (now - changedAt > maxAgeMilliseconds) return { kind: 'expired' };
   const accounts =
     version === 1
