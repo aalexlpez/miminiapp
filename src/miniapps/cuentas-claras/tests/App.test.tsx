@@ -577,6 +577,40 @@ describe('saved accounts', () => {
     expect(saved()).toBeNull();
   });
 
+  // PEND-018, ficha v07: the payments offer a way to start again, instead of
+  // going back three steps to «Borrar estas cuentas». Before, there was none.
+  it('start new ones from the payments, and «Deshacer» brings the payments back', () => {
+    renderApp();
+    toBill(['Ana', 'Beto']);
+    typeAmounts('100', '0');
+    expect(title()).toBe('Para quedar a mano');
+    expect(saved()).not.toBeNull();
+    const fresh = button('Empezar unas nuevas');
+    fresh.focus();
+    fireEvent.click(fresh);
+    expect(title()).toBe('¿Quiénes estaban?');
+    expect(screen.queryByText('Ana')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Empezaste unas cuentas nuevas.'),
+    ).toBeInTheDocument();
+    expect(saved()).toBeNull();
+    fireEvent.click(button('Deshacer'));
+    expect(title()).toBe('Para quedar a mano');
+    expect(payments()).toEqual(['Beto le paga $50 a Ana']);
+    expect(saved()).not.toBeNull();
+    expect(button('Empezar unas nuevas')).toHaveFocus();
+  });
+
+  it('are not started anew from an example, which has its own way out', () => {
+    renderApp();
+    fireEvent.click(button('Ver un ejemplo'));
+    expect(title()).toBe('Para quedar a mano');
+    expect(button('Salir del ejemplo')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Empezar unas nuevas' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('keep what was written after erasing, instead of erasing it later', () => {
     saveTwo();
     vi.useFakeTimers();
