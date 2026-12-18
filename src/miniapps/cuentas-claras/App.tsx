@@ -113,6 +113,8 @@ interface Undo {
   readonly previous: Workspace;
   /** Selector of what gets the focus back after undoing. */
   readonly focus: string;
+  /** The step that undoing goes back to, when the action left it. */
+  readonly step?: Step;
 }
 
 const undoMilliseconds = 6_000;
@@ -462,6 +464,7 @@ export default function App({ locale, labels }: AppProps) {
   function restore() {
     if (!undo) return;
     update(() => undo.previous);
+    if (undo.step) go(undo.step);
     focusNext.current = undo.focus;
   }
 
@@ -481,10 +484,15 @@ export default function App({ locale, labels }: AppProps) {
    * or a closed tab brings nothing back. «Deshacer» writes them again from
    * memory (ficha v06).
    */
-  function erase(previous: Workspace, message: string, focus: string) {
+  function erase(
+    previous: Workspace,
+    message: string,
+    focus: string,
+    step?: Step,
+  ) {
     setOwn(emptyWorkspace);
     if (!forgetAccounts()) storageFailed();
-    setUndo({ message, previous, focus });
+    setUndo({ message, previous, focus, step });
     setBillIndex(0);
     focusNext.current = '[data-undo]';
   }
@@ -500,6 +508,16 @@ export default function App({ locale, labels }: AppProps) {
     if (!recovery) return;
     setRecovery(undefined);
     erase(recovery.accounts, labels.storage.freshDone, '[data-name-field]');
+    go('people');
+  }
+
+  /**
+   * «Empezar unas nuevas» from the payments (ficha v07): the same erase as on
+   * a later visit, and «Deshacer» goes back to the payments.
+   */
+  function startOver() {
+    setCopyState('idle');
+    erase(own, labels.storage.freshDone, '[data-fresh]', 'result');
     go('people');
   }
 
@@ -1516,6 +1534,18 @@ export default function App({ locale, labels }: AppProps) {
           onUnmark={unmark}
           detail={detail}
         />
+        {example ? null : (
+          <p className="cc-fresh">
+            <button
+              type="button"
+              className="cc-link"
+              data-fresh
+              onClick={startOver}
+            >
+              {labels.storage.fresh}
+            </button>
+          </p>
+        )}
       </>
     );
     actions = (
