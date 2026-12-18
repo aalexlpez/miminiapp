@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `Verificado`
+* **Estado:** `Aceptado` el 2026-12-18 por el propietario («Acepto ambos»), tras revisarlo en `staging`. Plan cerrado en `completed/`. Producción no está autorizada.
 * **ID del plan:** CC-02.
 * **Rama de trabajo estable:** `claude/cc-02-correcciones-adversariales`, creada el 2026-12-18 desde `staging` en `49b3630` (merge de la PR #82). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. El 2026-12-18 el propietario responde «Si, sube a staging» a «¿Abro la PR de CC-02 hacia staging?»: la [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) hacia `staging` se abre y se fusiona cuando `quality` esté en verde. Producción sigue sin autorizar.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. El 2026-12-18 el propietario responde «Si, sube a staging» a «¿Abro la PR de CC-02 hacia staging?»: la [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) se fusiona en `staging` ese mismo día, con `quality` en verde (`4f4c098`), y el despliegue a staging termina en verde. Producción sigue sin autorizar.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `cuentas-claras` mientras el plan esté abierto.
 * **Creado / última actualización:** 2026-12-18 / 2026-12-18.
@@ -132,7 +132,9 @@ A pedido del propietario, se atacó Cuentas claras sobre un build local con nomb
 * Varias pestañas no se sincronizan. Ya es un límite declarado.
 * Observado después de las correcciones: a 320 px con el texto al 200 %, un total de unos $224 millones sale unos 20 px del borde de la tarjeta, sin desplazamiento lateral. Esa combinación va más allá de lo que pide WCAG (320 px al 100 %, o texto al 200 % a 1280 px), y ahí no hay desbordes.
 
-**Comprobaciones no realizadas:** un lector de pantalla real, Safari en un iPhone real y la reproducción en staging con las correcciones, que llega cuando se fusionen.
+**En staging.** Después del despliegue de `4f4c098`, las diez reproducciones del informe, repetidas en staging, ya no fallan. No hubo errores de consola, respuestas 4xx ni pedidos fuera del sitio.
+
+**Comprobaciones no realizadas:** un lector de pantalla real y Safari en un iPhone real.
 
 **Verificación.** `npm run verify` terminó en verde sobre `af851ea` en unos 14 minutos:
 
@@ -153,7 +155,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-18 | 2026-12-18 | Pruebas que fallaban antes y diez correcciones; `af851ea`. Pruebas de Cuentas claras, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-18 | 2026-12-18 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió «Si, sube a staging»: [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) hacia `staging`, que se fusiona cuando `quality` esté en verde. Falta su aceptación. |
+| I2 · Regresión y análisis final | 2026-12-18 | 2026-12-18 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió «Si, sube a staging»: [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) fusionada en `staging` (`4f4c098`), despliegue en verde y reproducciones repetidas en staging sin fallas. Aceptado por el propietario. |
 
 ## Historial de estado
 
@@ -163,3 +165,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | 2026-12-18 | `Aprobado` y `Autorizado` | Propietario | «Si, corrigelo», en respuesta a «¿Corrijo las 10 en CC-02, en esa rama nueva, con la opción A en C4 y la pausa en C6, o solo lo que no cambia la ficha?». Aprueba también la ficha v06 y la rama. Registrado por Claude Code. |
 | 2026-12-18 | `En curso` | Claude Code | Inicio de I1. |
 | 2026-12-18 | `En curso` → `Verificado` | Claude Code | Diez fallas corregidas, cada una con su prueba; `npm run verify` en verde. Falta la aceptación del propietario. |
+| 2026-12-18 | `Verificado` → `Aceptado` | Propietario | A «¿Aceptas CC-02 y este cambio tras probarlos en staging?» el propietario responde «Acepto ambos»: acepta CC-02 y [PEND-018](../tech-debt-tracker.md#pend-018--empezar-unas-cuentas-nuevas-desde-los-pagos). Antes, la [PR #83](https://github.com/aalexlpez/miminiapp/pull/83) se integró en `staging` en `4f4c098` con el despliegue en verde. Los riesgos fuera del alcance quedan registrados en «Pruebas adversariales». Registrado por Claude Code. |

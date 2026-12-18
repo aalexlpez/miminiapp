@@ -158,7 +158,7 @@ Registrado el 2026-12-10 al preparar [LG-01](completed/LG-01-privacidad-y-aviso-
 
 ## PEND-018 — Empezar unas cuentas nuevas desde los pagos
 
-Registrado el 2026-12-18, al revisar el propietario Cuentas claras en `staging` después de [CC-02](active/CC-02-cuentas-claras-correcciones-adversariales.md).
+Registrado el 2026-12-18, al revisar el propietario Cuentas claras en `staging` después de [CC-02](completed/CC-02-cuentas-claras-correcciones-adversariales.md).
 
 * **Qué pasó:** en el paso de pagos no había forma de empezar un cálculo nuevo: «No hay una forma clara de volver al inicio, de reiniciar un nuevo calculo. No hay forma de resetear la información por ningun lado, debo ir al home, entrar en cuentas claras nuevamente y darle al boton "empezar nuevas cuentas"». La única acción estaba en el paso 1, «Borrar estas cuentas», a tres toques de «Atrás».
 * **Decisión:** entre tres ubicaciones (al final de los pagos, arriba en todos los pasos, o un botón solo al quedar a mano), el propietario elige la recomendada, «Al final de los pagos»: el enlace «Empezar unas nuevas» debajo de la lista, que borra al instante como al regresar, con «Deshacer» durante seis segundos de vuelta a los pagos, y no aparece en los ejemplos. [Ficha v07](../product-specs/cuentas-claras.md).
@@ -178,4 +178,6 @@ Registrado el 2026-12-18, al revisar el propietario Cuentas claras en `staging` 
   - 1031 pruebas unitarias y 115 de componentes;
   - 460 E2E en verde y 54 omitidas, las de un solo tamaño de pantalla;
   - integración, publicación y promoción en verde.
-* **Estado:** corregido en `claude/cc-empezar-nuevas`; falta que el propietario indique la PR a `staging` y lo revise.
+* **Integración:** el propietario pide «Subir a staging». La [PR #84](https://github.com/aalexlpez/miminiapp/pull/84) se fusiona en `staging` el 2026-12-18 con `quality` en verde (`21202ec`), y el despliegue a staging termina en verde.
+* **Comprobación en staging:** con nombres sintéticos, en la computadora y en el celular, el enlace aparece una vez en los pagos. Al tocarlo, la clave falta y se abre «¿Quiénes estaban?». «Deshacer» devuelve «Beto le paga $50 a Ana», la clave y el foco en el enlace. Si no se deshace, después de 6,5 s una recarga abre el paso 1 sin cuentas. En inglés aparece «Start new ones», y en el ejemplo no hay enlace. Sin errores de consola, respuestas 4xx ni pedidos fuera del sitio.
+* **Estado:** resuelto el 2026-12-18. A «¿Aceptas CC-02 y este cambio tras probarlos en staging?» el propietario responde «Acepto ambos». Producción no está autorizada.
