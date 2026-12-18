@@ -155,3 +155,12 @@ Registrado el 2026-12-10 al preparar [LG-01](completed/LG-01-privacidad-y-aviso-
 * **Responsable:** propietario de MiMiniApp.
 * **Decisión del titular (2026-12-11):** tras conocer que el art. 10 de la LSSI-CE pide nombre, NIF, domicilio y correo si la web es una actividad económica, y las alternativas (domicilio profesional o sociedad), el propietario decide publicar solo «Alexander López aalexlpez@gmail.com Zaragoza. Solo eso». Se publican nombre, correo y ciudad («Zaragoza, España»), sin NIF, domicilio ni sitio web. El texto deja de citar el art. 10, porque los datos no lo cubren completo. El riesgo de no publicar NIF ni domicilio queda aceptado por el propietario mientras no haya ingresos; si empieza la monetización, se revisa con un domicilio profesional o una sociedad.
 * **Estado:** parcialmente resuelto. Faltan la fecha de publicación (se fija al promover a producción), el dominio, la revisión del panel de Cloudflare y la revisión profesional recomendada.
+
+## PEND-018 — Empezar unas cuentas nuevas desde los pagos
+
+Registrado el 2026-12-18, al revisar el propietario Cuentas claras en `staging` después de [CC-02](active/CC-02-cuentas-claras-correcciones-adversariales.md).
+
+* **Qué pasó:** en el paso de pagos no había forma de empezar un cálculo nuevo: «No hay una forma clara de volver al inicio, de reiniciar un nuevo calculo. No hay forma de resetear la información por ningun lado, debo ir al home, entrar en cuentas claras nuevamente y darle al boton "empezar nuevas cuentas"». La única acción estaba en el paso 1, «Borrar estas cuentas», a tres toques de «Atrás».
+* **Decisión:** entre tres ubicaciones (al final de los pagos, arriba en todos los pasos, o un botón solo al quedar a mano), el propietario elige la recomendada, «Al final de los pagos»: el enlace «Empezar unas nuevas» debajo de la lista, que borra al instante como al regresar, con «Deshacer» durante seis segundos de vuelta a los pagos, y no aparece en los ejemplos. [Ficha v07](../product-specs/cuentas-claras.md).
+* **Plan:** corrección sin ExecPlan, localizada en `src/miniapps/cuentas-claras/`, reversible y verificable en un ciclo corto, como PEND-016. Rama `claude/cc-empezar-nuevas`, desde `staging` en `4f4c098`, aprobada por el propietario con la misma respuesta; PR a `staging` cuando el propietario lo indique.
+* **Estado:** en curso.
