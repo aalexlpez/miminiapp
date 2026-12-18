@@ -23,6 +23,7 @@ export const labels = {
     open: 'Agregar propina',
     current: 'Propina: {amount} · la puso {name}',
     change: 'Cambiar',
+    check: 'Propina: revisa el monto',
     title: 'Propina',
     kindLabel: '¿Cuánta propina?',
     none: 'Sin propina',

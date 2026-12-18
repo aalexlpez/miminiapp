@@ -549,7 +549,9 @@ describe('saved accounts', () => {
     expect(payments()).toEqual(['Beto pays Ana $50']);
   });
 
-  it('start new ones with six seconds to undo, then leave the browser', () => {
+  // Ficha v06 (CC-02): the accounts leave the browser at once, and «Deshacer»
+  // writes them back from memory for six seconds.
+  it('start new ones and leave the browser at once, with six seconds to undo', () => {
     saveTwo();
     vi.useFakeTimers();
     renderApp();
@@ -558,13 +560,20 @@ describe('saved accounts', () => {
     expect(
       screen.getByText('Empezaste unas cuentas nuevas.'),
     ).toBeInTheDocument();
+    expect(saved()).toBeNull();
     fireEvent.click(button('Deshacer'));
     expect(button('Quitar a Beto')).toBeInTheDocument();
     expect(saved()).not.toBeNull();
-    fireEvent.click(button(/Borrar estas cuentas/));
+    // A pointer focuses the button it clicks, as Chromium does; jsdom's click
+    // does not, and the focus left in the name field would pass to «Deshacer»
+    // as keyboard focus, which pauses it.
+    const eraseButton = button(/Borrar estas cuentas/);
+    eraseButton.focus();
+    fireEvent.click(eraseButton);
     expect(screen.queryByText('Ana')).not.toBeInTheDocument();
-    expect(saved()).not.toBeNull();
+    expect(saved()).toBeNull();
     act(() => vi.advanceTimersByTime(6_000));
+    expect(screen.queryByText('Deshacer')).not.toBeInTheDocument();
     expect(saved()).toBeNull();
   });
 

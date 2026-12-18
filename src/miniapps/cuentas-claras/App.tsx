@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type SubmitEvent,
 } from 'react';
@@ -29,7 +30,9 @@ import {
   emptyWorkspace,
   evaluate,
   hasAmounts,
+  inLanguage,
   maxExpenses,
+  nameKey,
   nameProblem,
   recordPayment,
   removePerson,
@@ -101,14 +104,15 @@ const emptyDraft: ExpenseDraft = {
   left: [],
 };
 
-/** «Deshacer» brings back the accounts as they were for six seconds. */
+/**
+ * «Deshacer» brings back the accounts as they were for six seconds, until the
+ * next change (ficha v06). What it brings back lives only in memory.
+ */
 interface Undo {
   readonly message: string;
   readonly previous: Workspace;
   /** Selector of what gets the focus back after undoing. */
   readonly focus: string;
-  /** The saved accounts leave the browser when «Deshacer» does. */
-  readonly erase?: boolean;
 }
 
 const undoMilliseconds = 6_000;
@@ -176,6 +180,20 @@ function stillWriting(): boolean {
 const isExampleId = (value: string | null): value is ExampleId =>
   exampleIds.some((id) => id === value);
 
+/**
+ * A double click or two quick taps act once (ficha v06): after the first,
+ * what was under the pointer may have moved there, as the next chip after a
+ * removed one or the next payment after a marked one. The keyboard is not
+ * counted, so Enter always acts.
+ */
+function actOnce(event: MouseEvent<HTMLDivElement>) {
+  if (event.detail < 2) return;
+  if (!(event.target instanceof Element) || !event.target.closest('button'))
+    return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 const cssId = (value: string) =>
   typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
     ? CSS.escape(value)
@@ -208,6 +226,13 @@ export default function App({ locale, labels }: AppProps) {
   const [nameIssue, setNameIssue] = useState<NameProblem | undefined>();
   const [billIndex, setBillIndex] = useState(0);
   const [billShown, setBillShown] = useState<string | undefined>();
+  /**
+   * The amount being typed in this visit to its field (`seq:id`). A problem
+   * waits for the field to be left only while it is typed; one that was
+   * there before, as a text saved in another format, shows on arrival
+   * (ficha v06).
+   */
+  const [billTyping, setBillTyping] = useState<string | undefined>();
   /** The bill amount whose «looks off» warning was already shown. */
   const [billWarned, setBillWarned] = useState<string | undefined>();
   const [draft, setDraft] = useState<ExpenseDraft>(emptyDraft);
@@ -259,18 +284,17 @@ export default function App({ locale, labels }: AppProps) {
       arrived.current = true;
       const found = recoverAccounts();
       if (found.kind === 'ok') {
+        // Written in the other language, the cents keep counting (ficha v06).
+        const accounts = inLanguage(found.accounts, locale);
         if (stillWriting()) {
-          setOwn(found.accounts);
+          setOwn(accounts);
           setView({
-            step: resumeStep(found.accounts, locale),
+            step: resumeStep(accounts, locale),
             sub: undefined,
             seq: 0,
           });
         } else {
-          setRecovery({
-            accounts: found.accounts,
-            changedAt: found.changedAt,
-          });
+          setRecovery({ accounts, changedAt: found.changedAt });
         }
       } else if (found.kind === 'invalid') setStorageIssue('invalid');
       else if (found.kind === 'unavailable') setStorageIssue('failed');
@@ -304,14 +328,15 @@ export default function App({ locale, labels }: AppProps) {
    * are saved, and only now: visiting or looking at an example writes nothing.
    */
   const update = (change: (current: Workspace) => Workspace) => {
+    // Any change closes a pending «Deshacer»: undoing after it would take the
+    // change back too (ficha v06).
+    if (undo) setUndo(undefined);
     if (example) {
       setExample({ ...example, space: change(example.space) });
       return;
     }
     const next = change(own);
     setOwn(next);
-    // Writing something new ends a pending «Borrar estas cuentas».
-    if (undo?.erase) setUndo(undefined);
     if (saveAccounts(next)) setStorageIssue(undefined);
     else storageFailed();
   };
@@ -372,19 +397,48 @@ export default function App({ locale, labels }: AppProps) {
     };
   }, []);
 
-  // «Deshacer» lasts six seconds; erased accounts leave the browser then.
-  useEffect(() => {
+  // «Deshacer» lasts six seconds, and waits while the keyboard is on it or
+  // the pointer over it (ficha v06, WCAG 2.2.1). If it goes with the focus in
+  // it, the focus moves to the step instead of falling to the page.
+  const undoBox = useRef<HTMLDivElement>(null);
+  const undoLeft = useRef(undoMilliseconds);
+  const [undoHeld, setUndoHeld] = useState<{
+    readonly undo: Undo;
+    readonly focus: boolean;
+    readonly pointer: boolean;
+  }>();
+  const held =
+    undoHeld !== undefined &&
+    undoHeld.undo === undo &&
+    (undoHeld.focus || undoHeld.pointer);
+  const holdUndo = (change: { focus?: boolean; pointer?: boolean }) => {
     if (!undo) return;
-    const timer = window.setTimeout(() => {
-      setUndo(undefined);
-      if (undo.erase && !forgetAccounts()) storageFailed();
-    }, undoMilliseconds);
-    return () => window.clearTimeout(timer);
+    setUndoHeld((before) => ({
+      undo,
+      focus: before?.undo === undo ? before.focus : false,
+      pointer: before?.undo === undo ? before.pointer : false,
+      ...change,
+    }));
+  };
+  useEffect(() => {
+    undoLeft.current = undoMilliseconds;
   }, [undo]);
+  useEffect(() => {
+    if (!undo || held) return;
+    const started = Date.now();
+    const timer = window.setTimeout(() => {
+      if (undoBox.current?.contains(document.activeElement)) {
+        focusNext.current = '[data-autofocus], [data-name-field]';
+      }
+      setUndo(undefined);
+    }, undoLeft.current);
+    return () => {
+      window.clearTimeout(timer);
+      undoLeft.current = Math.max(0, undoLeft.current - (Date.now() - started));
+    };
+  }, [undo, held]);
 
-  /** Leaving «Deshacer» early: erased accounts go at once. */
   function dropUndo() {
-    if (undo?.erase && !forgetAccounts()) storageFailed();
     setUndo(undefined);
   }
 
@@ -399,8 +453,9 @@ export default function App({ locale, labels }: AppProps) {
 
   function remove(change: Workspace, message: string, focus: string) {
     setNotice('');
-    setUndo({ message, previous: space, focus });
     update(() => change);
+    // After `update`, which closes the «Deshacer» before this one.
+    setUndo({ message, previous: space, focus });
     focusNext.current = '[data-undo]';
   }
 
@@ -408,7 +463,6 @@ export default function App({ locale, labels }: AppProps) {
     if (!undo) return;
     update(() => undo.previous);
     focusNext.current = undo.focus;
-    setUndo(undefined);
   }
 
   function addPerson(event: SubmitEvent<HTMLFormElement>) {
@@ -422,10 +476,15 @@ export default function App({ locale, labels }: AppProps) {
     setName('');
   }
 
-  /** Empties the accounts; the key goes when «Deshacer» does. */
+  /**
+   * Empties the accounts and takes them out of the browser at once: a reload
+   * or a closed tab brings nothing back. «Deshacer» writes them again from
+   * memory (ficha v06).
+   */
   function erase(previous: Workspace, message: string, focus: string) {
     setOwn(emptyWorkspace);
-    setUndo({ message, previous, focus, erase: true });
+    if (!forgetAccounts()) storageFailed();
+    setUndo({ message, previous, focus });
     setBillIndex(0);
     focusNext.current = '[data-undo]';
   }
@@ -718,9 +777,7 @@ export default function App({ locale, labels }: AppProps) {
             {fill(labels.nameErrors[nameIssue], {
               name:
                 space.people.find(
-                  (person) =>
-                    person.name.toLocaleLowerCase() ===
-                    cleanName(name).toLocaleLowerCase(),
+                  (person) => nameKey(person.name) === nameKey(cleanName(name)),
                 )?.name ?? cleanName(name),
             })}
           </p>
@@ -968,13 +1025,19 @@ export default function App({ locale, labels }: AppProps) {
   } else if (view.step === 'amounts' && space.mode === 'bill') {
     const person = space.people[Math.min(billIndex, space.people.length - 1)];
     const problem = person ? problems.get(person.id) : undefined;
-    const shown = person && problem && billShown === person.id;
+    const shown =
+      person &&
+      problem &&
+      (billShown === person.id || billTyping !== `${view.seq}:${person.id}`);
     const looksOff =
       person &&
       !problem &&
       unusual.has(person.id) &&
       billWarned === `${person.id}:${space.bill[person.id] ?? ''}`;
     const tipSplit = ready?.tip;
+    // A fixed tip that cannot be read is marked where it is reached (v06).
+    const tipProblem =
+      result.kind === 'invalid' && result.tipProblem !== undefined;
     title = labels.billTitle;
     backButton = back('setup');
     const describedBy = shown
@@ -1017,6 +1080,7 @@ export default function App({ locale, labels }: AppProps) {
                   bill: { ...current.bill, [person.id]: value },
                 }));
                 setBillShown(undefined);
+                setBillTyping(`${view.seq}:${person.id}`);
               }}
               onBlur={() => {
                 if (problem) setBillShown(person.id);
@@ -1076,6 +1140,7 @@ export default function App({ locale, labels }: AppProps) {
         <button
           type="button"
           className="cc-link"
+          data-problem={tipProblem ? true : undefined}
           onClick={() => go('amounts', 'tip')}
         >
           {tipSplit
@@ -1083,7 +1148,9 @@ export default function App({ locale, labels }: AppProps) {
                 amount: money(tipSplit.tip),
                 name: names.get(tipSplit.payer) ?? '',
               })} · ${labels.tip.change}`
-            : labels.tip.open}
+            : tipProblem
+              ? labels.tip.check
+              : labels.tip.open}
         </button>
       </>
     ) : null;
@@ -1523,7 +1590,7 @@ export default function App({ locale, labels }: AppProps) {
   }
 
   return (
-    <div ref={attach} className="cc-app" lang={locale}>
+    <div ref={attach} className="cc-app" lang={locale} onClickCapture={actOnce}>
       {example ? (
         <div className="cc-example">
           <p className="cc-example__tag">{labels.exampleSwitchLabel}</p>
@@ -1598,7 +1665,23 @@ export default function App({ locale, labels }: AppProps) {
           className={`cc-wizard__actions${pinned ? ' is-pinned' : ''}`}
         >
           {undo ? (
-            <div className="cc-undo" role="status">
+            <div
+              ref={undoBox}
+              className="cc-undo"
+              role="status"
+              onFocus={(event) => {
+                if (event.target.matches(':focus-visible'))
+                  holdUndo({ focus: true });
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget))
+                  holdUndo({ focus: false });
+              }}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') holdUndo({ pointer: true });
+              }}
+              onPointerLeave={() => holdUndo({ pointer: false })}
+            >
               <p>{undo.message}</p>
               <button
                 type="button"
