@@ -1,6 +1,11 @@
 /** Saved accounts (ADR-MMA-029): the closed schema and the 30-day expiry. */
 import { describe, expect, it } from 'vitest';
-import { emptyWorkspace, type Workspace } from '../domain/accounts';
+import {
+  emptyWorkspace,
+  maxExpenses,
+  type Workspace,
+} from '../domain/accounts';
+import { centsPerUnit, maxUnits } from '../domain/money';
 import {
   isBlank,
   maxAgeMilliseconds,
@@ -175,6 +180,73 @@ describe('saved accounts', () => {
     ],
   ])('discard accounts with %s', (_, change) => {
     expect(withAccounts(change)).toEqual({ kind: 'invalid' });
+  });
+
+  // Before CC-02 these were read: «Total: $90.071.992.547.409,91» for an
+  // expense of 2^53 − 1 cents, and a change in 2099 that never expired.
+  it.each<[string, (accounts: Record<string, unknown>) => void]>([
+    [
+      'an expense above the largest amount',
+      (a) =>
+        ((a.expenses as { amount: number }[])[0]!.amount =
+          maxUnits * centsPerUnit + 1),
+    ],
+    [
+      'a payment above every expense together',
+      (a) =>
+        (a.paid = {
+          bill: [],
+          expenses: [
+            {
+              from: 'viaje-4',
+              to: 'viaje-1',
+              amount: maxExpenses * maxUnits * centsPerUnit + 1,
+            },
+          ],
+        }),
+    ],
+  ])('discard accounts with %s', (_, change) => {
+    expect(withAccounts(change)).toEqual({ kind: 'invalid' });
+  });
+
+  it('take the largest amount of one expense', () => {
+    expect(
+      withAccounts(
+        (a) =>
+          ((a.expenses as { amount: number }[])[0]!.amount =
+            maxUnits * centsPerUnit),
+      ).kind,
+    ).toBe('ok');
+  });
+
+  it('discard a last change in the future, beyond a clock a day ahead', () => {
+    const day = 24 * 60 * 60 * 1000;
+    expect(readStored(roundTrip(toStored(trip, now + day)), now).kind).toBe(
+      'ok',
+    );
+    expect(readStored(roundTrip(toStored(trip, now + day + 1)), now)).toEqual({
+      kind: 'invalid',
+    });
+  });
+
+  it('clean names and concepts saved before the ficha v06', () => {
+    const read = withAccounts((a) => {
+      (a.people as { name: string }[])[0]!.name = '\u202eAna';
+      (a.expenses as { concept: string }[])[0]!.concept = 'Jose\u0301';
+    });
+    if (read.kind !== 'ok') throw new Error(`read as ${read.kind}`);
+    // Before CC-02 the override stayed in the name: «\u202eAna».
+    expect(read.accounts.people[0]!.name).toBe('Ana');
+    expect(read.accounts.expenses[0]!.concept).toBe('José');
+    expect(
+      withAccounts(
+        (a) =>
+          (a.people = [
+            { id: 'p1', name: 'José' },
+            { id: 'p2', name: 'Jose\u0301' },
+          ]),
+      ),
+    ).toEqual({ kind: 'invalid' });
   });
 
   it('take people while nothing has an amount', () => {

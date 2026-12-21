@@ -89,7 +89,7 @@ test('a reload and the other language reopen the accounts at once', async ({
   await expect(payments(page)).toHaveText(['Beto pays Ana $50']);
 });
 
-test('a later visit asks first, and «Empezar unas nuevas» erases after six seconds', async ({
+test('a later visit asks first, and «Empezar unas nuevas» erases at once', async ({
   page,
   context,
 }) => {
@@ -110,10 +110,43 @@ test('a later visit asks first, and «Empezar unas nuevas» erases after six sec
   await later.getByRole('button', { name: 'Empezar unas nuevas' }).click();
   await expect(later.getByText('Empezaste unas cuentas nuevas.')).toBeVisible();
   await expect(later.getByRole('button', { name: 'Deshacer' })).toBeFocused();
-  expect(await saved(later)).not.toBeNull();
+  // Ficha v06 (CC-02): the key goes at once, not when «Deshacer» does.
+  expect(await saved(later)).toBeNull();
   await later.clock.runFor(6_000);
   await expect(later.getByText('Empezaste unas cuentas nuevas.')).toBeHidden();
   expect(await saved(later)).toBeNull();
+});
+
+// PEND-018, ficha v07: before, the payments had no way to start again, and
+// the count of «Empezar unas nuevas» there was 0.
+test('the payments start new ones at once, and «Deshacer» brings them back', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto(path);
+  await ready(page);
+  await writeBill(page);
+  const fresh = page.getByRole('button', { name: 'Empezar unas nuevas' });
+  await expect(fresh).toHaveCount(1);
+  await fresh.click();
+  await expect(title(page)).toHaveText('¿Quiénes estaban?');
+  await expect(page.getByText('Empezaste unas cuentas nuevas.')).toBeVisible();
+  expect(await saved(page)).toBeNull();
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(title(page)).toHaveText('Para quedar a mano');
+  await expect(payments(page)).toHaveText(['Beto le paga $50 a Ana']);
+  await expect(fresh).toBeFocused();
+  expect(await saved(page)).not.toBeNull();
+  await fresh.click();
+  // «Deshacer» can appear right under the resting pointer, and it waits
+  // while the pointer is over it (ficha v06): the pointer moves away first.
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6_000);
+  await expect(page.getByText('Empezaste unas cuentas nuevas.')).toBeHidden();
+  await page.reload();
+  await ready(page);
+  await expect(title(page)).toHaveText('¿Quiénes estaban?');
+  expect(await saved(page)).toBeNull();
 });
 
 test('saved accounts that cannot be read are discarded with a warning', async ({

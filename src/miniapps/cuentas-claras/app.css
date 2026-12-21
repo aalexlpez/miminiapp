@@ -385,6 +385,27 @@
 .cc-chips span {
   overflow-wrap: anywhere;
 }
+/*
+ * Names and concepts are typed by people: a long one without spaces wraps
+ * anywhere instead of pushing the step sideways (CC-02).
+ */
+.cc-app
+  :is(
+    .cc-note,
+    .cc-error,
+    .cc-warning,
+    .cc-live,
+    .cc-undo,
+    .cc-link,
+    .cc-transfers,
+    .cc-paid,
+    .cc-expenses,
+    .cc-people-strip,
+    .cc-person-amount__name,
+    .cc-summary
+  ) {
+  overflow-wrap: anywhere;
+}
 /* Names that are only read, as when offering saved accounts. */
 .cc-chips--still li {
   min-height: 2.25rem;
@@ -393,6 +414,7 @@
 }
 .cc-chips button {
   display: inline-grid;
+  flex-shrink: 0;
   place-items: center;
   width: var(--cc-control);
   height: var(--cc-control);
@@ -567,6 +589,9 @@
 .cc-people-strip [data-problem] .cc-people-strip__amount {
   color: var(--color-error-ink);
 }
+.cc-link[data-problem] {
+  color: var(--color-error-ink);
+}
 
 /* ---- Amounts ---- */
 .cc-warning {
@@ -674,6 +699,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   min-height: var(--cc-control);
   border: 1px solid var(--color-control-border);
   border-radius: 999px;
@@ -681,6 +707,10 @@
   background: var(--color-surface);
   font-weight: 600;
   cursor: pointer;
+}
+.cc-pick span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .cc-pick input {
   position: absolute;
@@ -705,21 +735,28 @@
 .cc-wizard[data-step='result'] .cc-wizard__body {
   container-type: inline-size;
 }
+/*
+ * The total and «Ver detalle» share a line while both fit; a total in the
+ * millions on a narrow screen sends the link to the next line instead of
+ * running into it (CC-02).
+ */
 .cc-total {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   column-gap: 0.75rem;
 }
 .cc-total > * {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
 }
 .cc-total > .cc-total__value {
-  grid-column: 1;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .cc-total > .cc-total__detail {
-  grid-row: 1;
-  grid-column: 2;
+  flex: 0 0 auto;
 }
 .cc-total__value {
   font-family: var(--font-heading);

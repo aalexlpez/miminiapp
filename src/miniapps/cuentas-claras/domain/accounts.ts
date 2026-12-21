@@ -3,7 +3,12 @@
  * ways of paying share the people and keep their own amounts and
  * their own recorded payments.
  */
-import { parseAmount, type AmountLocale, type AmountProblem } from './money';
+import {
+  amountIn,
+  parseAmount,
+  type AmountLocale,
+  type AmountProblem,
+} from './money';
 import { settle, type Settlement } from './settle';
 import {
   countedExpenses,
@@ -85,9 +90,33 @@ export const emptyWorkspace: Workspace = {
 
 export type NameProblem = 'empty' | 'repeated' | 'full';
 
-/** Spaces trimmed and collapsed; names are told apart without case. */
+/**
+ * Characters nobody can see, or that turn the rest of the line around (U+202E
+ * made «$30» read «03$»): controls, bidirectional marks, zero widths and the
+ * soft hyphen (CC-02, ficha v06). The joiners that build an emoji stay.
+ */
+const invisible =
+  /[\p{Cc}\u00ad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f]/gu;
+
+/**
+ * Accents written in one way (NFC), invisible characters gone, spaces trimmed
+ * and collapsed.
+ */
 export function cleanName(text: string): string {
-  return text.trim().replace(/\s+/g, ' ');
+  return text
+    .normalize('NFC')
+    .replace(/\s/g, ' ')
+    .replace(invisible, '')
+    .trim()
+    .replace(/ +/g, ' ');
+}
+
+/**
+ * How two names are told apart: without case, and without the joiners that
+ * look like nothing next to a letter.
+ */
+export function nameKey(name: string): string {
+  return name.replace(/[\u200c\u200d]/g, '').toLocaleLowerCase();
 }
 
 export function nameProblem(
@@ -96,8 +125,8 @@ export function nameProblem(
 ): NameProblem | undefined {
   if (name === '') return 'empty';
   if (people.length >= maxPeople) return 'full';
-  const key = name.toLocaleLowerCase();
-  if (people.some((person) => person.name.toLocaleLowerCase() === key)) {
+  const key = nameKey(name);
+  if (people.some((person) => nameKey(person.name) === key)) {
     return 'repeated';
   }
   return undefined;
@@ -163,6 +192,24 @@ export function unrecordPayment(space: Workspace, index: number): Workspace {
       ),
     },
   };
+}
+
+/**
+ * Saved accounts as this language reads them (ficha v06): the amounts typed
+ * for one bill and a fixed tip take its decimal mark when that is certain.
+ */
+export function inLanguage(space: Workspace, locale: AmountLocale): Workspace {
+  const bill = Object.fromEntries(
+    Object.entries(space.bill).map(([id, text]) => [
+      id,
+      amountIn(text, locale),
+    ]),
+  );
+  const tip =
+    space.tip?.kind === 'fixed'
+      ? { ...space.tip, amount: amountIn(space.tip.amount, locale) }
+      : space.tip;
+  return { ...space, bill, tip };
 }
 
 /** Whether anything was written in either way of paying. */

@@ -30,4 +30,23 @@ describe('payments map', () => {
     expect(container.querySelectorAll('.cc-map__name')).toHaveLength(0);
     expect(container.querySelectorAll('.cc-map__initials')).toHaveLength(9);
   });
+
+  it('never cuts a character in half', () => {
+    const { container } = render(
+      <PaymentsMap
+        people={[
+          { id: 'p1', name: 'Ana 😀😀😀😀😀😀😀' },
+          { id: 'p2', name: 'Beto 👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻' },
+        ]}
+        raw={[]}
+        minimal={[]}
+        replay="a"
+      />,
+    );
+    const names = [...container.querySelectorAll('.cc-map__name')].map(
+      (name) => name.textContent ?? '',
+    );
+    // Before CC-02: «Ana 😀😀😀\ud83d…», half an emoji.
+    expect(names).toEqual(['Ana 😀😀😀😀😀😀😀', 'Beto 👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻…']);
+  });
 });
