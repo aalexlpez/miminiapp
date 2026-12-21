@@ -2,13 +2,13 @@
 
 ## Control
 
-* **Estado:** `Verificado`
+* **Estado:** `Aceptado` el 2026-12-21 por el propietario («acepto MF-02»), tras revisar Minifoto en `staging`. Plan cerrado en `completed/`. Producción no está autorizada.
 * **ID del plan:** MF-02.
 * **Rama de trabajo estable:** `claude/fervent-mayer-w2ghbc`, creada el 2026-12-17 desde `staging` en `f739921` (merge de la PR #81). Es la rama que la sesión de Claude Code tiene asignada; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. La [PR #82](https://github.com/aalexlpez/miminiapp/pull/82) está fusionada en `staging` y desplegada. Espera la aceptación del propietario. Producción sigue sin autorizar.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. La [PR #82](https://github.com/aalexlpez/miminiapp/pull/82) está fusionada en `staging` y desplegada. Aceptado el 2026-12-21. Producción sigue sin autorizar.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `minifoto` mientras el plan esté abierto.
-* **Creado / última actualización:** 2026-12-17 / 2026-12-17.
+* **Creado / última actualización:** 2026-12-17 / 2026-12-21.
 * **Dependencias / bloqueos de inicio:** ninguno. [MF-01](../completed/MF-01-minifoto.md) está `Aceptado` y cerrado; según [PLANS.md](../../PLANS.md), un defecto posterior se corrige en un plan nuevo y MF-01 no se reabre.
 * **Autorización vigente:** el 2026-12-17, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir las nueve» a la pregunta «¿Apruebas corregir las 9 fallas en un ExecPlan nuevo MF-02 y dejar los riesgos como límites declarados?». Aprueba este plan y autoriza I1 e I2. No autoriza abrir la PR ni producción.
 
@@ -126,7 +126,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración | Inicio | Fin | Evidencia y commit | Siguiente condición |
 | --- | --- | --- | --- | --- |
 | I1 | 2026-12-17 | 2026-12-17 | Pruebas que fallaban antes y nueve correcciones; `0a9055b` (propuesta) y `93137c1` (resto). | Terminada. |
-| I2 | 2026-12-17 | 2026-12-17 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió «Abrir la PR» y después «vigilalo tú y subelo a staging cuando esté listo»: [PR #82](https://github.com/aalexlpez/miminiapp/pull/82) fusionada en `staging` (`49b3630`), despliegue en verde y reproducciones en staging sin fallas. Falta su aceptación. |
+| I2 | 2026-12-17 | 2026-12-17 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió «Abrir la PR» y después «vigilalo tú y subelo a staging cuando esté listo»: [PR #82](https://github.com/aalexlpez/miminiapp/pull/82) fusionada en `staging` (`49b3630`), despliegue en verde y reproducciones en staging sin fallas. Aceptado por el propietario el 2026-12-21. |
 
 ## Historial de estado
 
@@ -134,3 +134,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | --- | --- | --- | --- |
 | 2026-12-17 | `Borrador` → `Aprobado` → `Autorizado` → `En curso` | Propietario / Claude Code | Pruebas adversariales de Minifoto a pedido del propietario. Con el informe de nueve fallas y cuatro riesgos, responde «Corregir las nueve»: aprueba este plan y autoriza I1 e I2. Empieza I1. |
 | 2026-12-17 | `En curso` → `Verificado` | Claude Code | Nueve fallas corregidas, cada una con su prueba; `npm run verify` en verde. Los riesgos quedan en «Límites declarados». Falta la aceptación del propietario. |
+| 2026-12-21 | `Verificado` → `Aceptado` | Propietario | Tras revisar Minifoto en `staging` («La he revisado un poco y la veo bien»), a «¿Aceptas MF-02?» el propietario responde «acepto MF-02». Los límites declarados quedan registrados en este plan. Registrado por Claude Code. |
