@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `En curso`.
+* **Estado:** `Verificado`. Falta la aceptación del propietario.
 * **ID del plan:** SP-03. No confundir con el criterio SP-03 de la [ficha](../../product-specs/sopesa.md#aceptación-y-evidencia), que comprueba los límites, los nombres y el borrado con deshacer.
 * **Rama de trabajo estable:** `claude/sp-03-correcciones-adversariales`, creada el 2026-12-21 desde `staging` en `58098b7` (merge de la PR #86). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** I1 · Correcciones con pruebas.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. Parada: el propietario decide la PR hacia `staging`.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `sopesa` mientras el plan esté abierto.
 * **Creado / última actualización:** 2026-12-21 / 2026-12-21.
@@ -62,6 +62,43 @@ Las tres fallas, confirmadas en local y en staging (`58098b7`) con los mismos n�
 * SP-01 a SP-10 de la ficha siguen cumpliéndose: las pruebas existentes pasan sin debilitarse.
 * `npm run verify` en verde.
 
+## Pruebas adversariales (2026-12-21)
+
+A pedido del propietario, se atacó Sopesa sobre un build local con los ejemplos de la propia miniapp y nombres sintéticos escritos en la prueba: «Deshacer», doble clic y doble toque, borrados seguidos, navegación por pasos, panel «¿Y si…?», pantallas angostas, teclado y foco. Cada falla se confirmó también en staging (`58098b7`), con los mismos números, antes de corregirla. Las tres se corrigieron en I1; cada una tiene una prueba que falló con el código anterior, con el número que lo mostró.
+
+**Fallas corregidas:**
+
+1. **S1 · «Deshacer» se cierra con el siguiente cambio.** Quitar, calificar, cambiar una importancia, renombrar, escribir la pregunta o agregar cierra el «Deshacer» pendiente. Quitar, aplicar una sugerencia, empezar otra vez y sustituir el trabajo abren el suyo, que reemplaza al anterior. Confirmar la importancia que ya estaba no es un cambio. Antes, después de quitar Luz y subir Barrio a «Muchísimo» quedaba 1 «Deshacer» abierto, y tocarlo devolvía Barrio a 4. Ahora quedan 0 y Barrio sigue en 5.
+2. **S2 · La cuenta atrás espera.** Se pausa mientras el foco del teclado (`:focus-visible`) está en «Deshacer» o el puntero del mouse sobre el aviso, y sigue con el tiempo que quedaba al salir. Si vence con el foco dentro, el foco pasa al título del paso. Antes, con el teclado en «Deshacer», a los 10 s no quedaba ningún aviso; con el mouse encima, tampoco; y el foco caía al `body` (`BODY`). Ahora el aviso sigue mientras el teclado o el mouse están en él, vence 3 s después de salir si quedaban 3 s, y el foco queda en el título del paso.
+3. **S3 · Dos borrados seguidos.** El borrado termina sobre la decisión tal como está al acabar su salida de 120 ms, no sobre la de cuando empezó. Antes, quitar Laptop A y Laptop B en el mismo instante dejaba `["Quitar Laptop A", "Quitar Laptop C"]`. Ahora queda solo Laptop C, el aviso dice «Se quitó “Laptop B”.» y «Deshacer» devuelve Laptop B.
+
+**Pruebas nuevas:** `src/miniapps/sopesa/tests/undo.spec.ts`, cinco pruebas en la computadora y en el celular, salvo la del mouse, que solo corre en la computadora. Las cuentas atrás se miden con un reloj simulado (`page.clock`). Todas fallaron con el código anterior, en los dos tamaños, con los números de arriba. Las que ya tenía Sopesa pasan sin cambios: 90 de Vitest y 55 E2E, con 11 omitidas porque corren en un solo tamaño de pantalla.
+
+**Sin falla:**
+
+* Un doble clic en «Siguiente» avanza un solo paso.
+* Escape en «¿Y si…?» devuelve el foco a la sugerencia.
+* El panel que se cierra mientras se vuelve a abrir no se alcanza: el velo bloquea los clics.
+* En el celular (Pixel 7), el aviso no tapa «Siguiente».
+* A 320 px, con nombres realistas, no hay desplazamiento lateral.
+* En ninguna corrida hubo errores de consola, respuestas 4xx ni pedidos fuera del sitio.
+
+**Riesgo que no es falla,** fuera del alcance según «Exclusiones relevantes»: con un nombre de 40 letras sin espacios, 5 opciones y 8 criterios, a 320 px, los puntajes de la clasificación salen de la pantalla.
+
+**Reproducciones del informe sobre el build final:** S1 deja 0 avisos y Barrio en 5; S2 conserva el aviso y el foco en «Deshacer» a los 7 s; S3, con los dos clics a 40 ms como en el informe, deja solo Laptop C.
+
+**Comprobaciones no realizadas:** un lector de pantalla real, Safari en un iPhone real y las reproducciones en staging, que esperan a que el propietario decida la PR.
+
+**Verificación.** `npm run verify` terminó en verde sobre `e3d2299` en unos 14 minutos:
+
+* `astro check` sin errores, avisos ni sugerencias;
+* ESLint y Prettier limpios;
+* 1032 pruebas unitarias y 115 de componentes;
+* 477 E2E en verde y 61 omitidas, las de un solo tamaño de pantalla;
+* integración, publicación y promoción en verde.
+
+Las pruebas de Sopesa solas: 90 de Vitest y 64 E2E en verde, con 12 omitidas por la misma razón. Las cinco nuevas, repetidas cinco veces en los dos tamaños, no fallaron ninguna vez.
+
 ## Punto de parada
 
 Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `staging`.
@@ -70,8 +107,8 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
-| I1 · Correcciones con pruebas | 2026-12-21 | | | Pruebas que fallan con el código actual. |
-| I2 · Regresión y análisis final | | | | Pendiente de I1. |
+| I1 · Correcciones con pruebas | 2026-12-21 | 2026-12-21 | Pruebas que fallaban antes y tres correcciones; `e3d2299`. Pruebas de Sopesa, `astro check`, ESLint y Prettier sin errores. | Terminada. |
+| I2 · Regresión y análisis final | 2026-12-21 | 2026-12-21 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario decide si se abre la PR hacia `staging`. |
 
 ## Historial de estado
 
@@ -80,3 +117,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | 2026-12-21 | `Borrador` | Claude Code | Informe de pruebas adversariales de Sopesa con tres fallas confirmadas en local y en staging. |
 | 2026-12-21 | `Aprobado` y `Autorizado` | Propietario | «Corregir las tres», en respuesta a «¿Preparo SP-03 y la ficha v04 para corregir las tres fallas de Sopesa, o solo las de gravedad alta y media?». Aprueba también la ficha v04 y la rama. Registrado por Claude Code. |
 | 2026-12-21 | `En curso` | Claude Code | Inicio de I1. |
+| 2026-12-21 | `En curso` → `Verificado` | Claude Code | Tres fallas corregidas, cada una con su prueba; `npm run verify` en verde. Falta la aceptación del propietario. |
