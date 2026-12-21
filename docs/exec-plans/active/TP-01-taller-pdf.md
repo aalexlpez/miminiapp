@@ -538,22 +538,30 @@ Las ocho E2E nuevas pasan 8 veces seguidas (64 de 64). Las E2E de MimoPDF (48 pa
 
 `npm run verify` en verde sobre `be3dcd3`: 1032 unitarias, 115 de componentes y 468 E2E (60 omitidas: las de un solo tamaño de pantalla), más integración, publicación y promoción. A pedido del propietario («Abrir la PR», «Vigilar y fusionar»), la PR #86 se integra en `staging` (`58098b7`). En el primer intento del flujo de staging, la prueba remota recibió por unos segundos la versión anterior en 3 pruebas, aunque la publicación había salido bien. Relanzar solo esa prueba está bloqueado a propósito: el flujo solo publica lo que armó en el mismo intento. Por eso, con el «Relanzar el flujo» del propietario, se relanzó completo y quedó en verde (Actions 50815570513, intento 3). La comprobación en vivo en `staging` muestra que otro cambio cierra el aviso (0), que con la mesa vacía «Deshacer» sigue en el celular (1), que el aviso sigue a los 8 s con el foco en «Deshacer», y que «Empezar de nuevo» queda desactivado mientras se guarda.
 
+### Pruebas del propietario en staging (2026-12-21)
+
+El propietario prueba en `staging` (`58098b7`) con sus propios archivos. Los archivos no pasan por la sesión ni se guardan en el repositorio, y aquí solo se registran los resultados.
+
+- **TP-13, parcial.** Usó varios PDF reales, entre digitales y escaneados, más una foto guardada en una computadora con Windows: 28 páginas de 9 archivos en total. Todas las páginas mostraron su miniatura. En el PDF descargado, el propietario confirma el orden y el giro de la mesa, el texto seleccionable y la imagen derecha. Faltan fotos tomadas con un Android y con un iPhone.
+- **TP-03, parcial.** El ZIP de «Separar» se abre en Windows. Faltan macOS y Android.
+- **TP-11.** Pendiente: el propietario medirá en un celular de gama media.
+
 ### Trazabilidad
 
-| Criterio     | Evidencia                                                                                                                   | Estado                                                                            |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| TP-01, TP-02 | `outputs.spec.ts` y `domain.test.ts`: orden, texto marcador, giro y deshacer leídos de la salida (I3)                       | Cumple                                                                            |
-| TP-03        | `outputs.spec.ts` y `outputs.test.ts`: tres modos, error de rango, ZIP con CRC y lector independiente (I3)                  | Falta abrir el ZIP en Windows, macOS y Android: el propietario, en staging        |
-| TP-04        | `outputs.spec.ts`: «Guardar solo estas» respeta selección y orden (I3)                                                      | Cumple                                                                            |
-| TP-05        | `photos.spec.ts` y `photo.test.ts`: hojas, giro de cámara, JPG sin recomprimir, sin Exif, XMP ni IPTC (I4)                  | Cumple                                                                            |
-| TP-06        | `outputs.spec.ts`: JPG de 1275 × 1650 y 2550 × 3300 px, una página sin ZIP (I3)                                             | Cumple                                                                            |
-| TP-07        | `table.spec.ts`: protegidos, dañado, tipo no admitido, HEIC y límites, en ES y EN (I5)                                      | Cumple                                                                            |
-| TP-08        | `table.spec.ts` y `outputs.spec.ts`: red, almacenamiento, URL, título, `blob:`, sin conexión y datos de documento (I3 e I5) | Cumple, con el límite de A3 sin conexión                                          |
-| TP-09        | Configuración (I1) y este informe: `robust.spec.ts` y `limits.test.ts`                                                      | Cumple                                                                            |
-| TP-10        | `table.spec.ts`: teclado, tacto, reflujo, 48 px, movimiento y axe (I5); `recover.spec.ts`: deshacer y foco (2026-12-21)     | Cumple                                                                            |
-| TP-11        | Medición con CPU 4× (I5)                                                                                                    | Falta el celular de gama media, o el límite declarado: el propietario, en staging |
-| TP-12        | Este informe y las pruebas del registro, el selector y los textos de licencia                                               | Cumple                                                                            |
-| TP-13        | Archivos del propietario                                                                                                    | Pendiente: el propietario, en staging (Q7)                                        |
+| Criterio     | Evidencia                                                                                                                   | Estado                                                                              |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| TP-01, TP-02 | `outputs.spec.ts` y `domain.test.ts`: orden, texto marcador, giro y deshacer leídos de la salida (I3)                       | Cumple                                                                              |
+| TP-03        | `outputs.spec.ts` y `outputs.test.ts`: tres modos, error de rango, ZIP con CRC y lector independiente (I3)                  | Se abre en Windows (2026-12-21); faltan macOS y Android: el propietario, en staging |
+| TP-04        | `outputs.spec.ts`: «Guardar solo estas» respeta selección y orden (I3)                                                      | Cumple                                                                              |
+| TP-05        | `photos.spec.ts` y `photo.test.ts`: hojas, giro de cámara, JPG sin recomprimir, sin Exif, XMP ni IPTC (I4)                  | Cumple                                                                              |
+| TP-06        | `outputs.spec.ts`: JPG de 1275 × 1650 y 2550 × 3300 px, una página sin ZIP (I3)                                             | Cumple                                                                              |
+| TP-07        | `table.spec.ts`: protegidos, dañado, tipo no admitido, HEIC y límites, en ES y EN (I5)                                      | Cumple                                                                              |
+| TP-08        | `table.spec.ts` y `outputs.spec.ts`: red, almacenamiento, URL, título, `blob:`, sin conexión y datos de documento (I3 e I5) | Cumple, con el límite de A3 sin conexión                                            |
+| TP-09        | Configuración (I1) y este informe: `robust.spec.ts` y `limits.test.ts`                                                      | Cumple                                                                              |
+| TP-10        | `table.spec.ts`: teclado, tacto, reflujo, 48 px, movimiento y axe (I5); `recover.spec.ts`: deshacer y foco (2026-12-21)     | Cumple                                                                              |
+| TP-11        | Medición con CPU 4× (I5)                                                                                                    | Falta el celular de gama media, o el límite declarado: el propietario, en staging   |
+| TP-12        | Este informe y las pruebas del registro, el selector y los textos de licencia                                               | Cumple                                                                              |
+| TP-13        | Archivos del propietario: 9 PDF reales y una foto de Windows (2026-12-21)                                                   | Parcial: faltan fotos de Android y iPhone (Q7)                                      |
 
 ## Riesgos y recuperación
 
@@ -609,3 +617,4 @@ Las ocho E2E nuevas pasan 8 veces seguidas (64 de 64). Las E2E de MimoPDF (48 pa
 | 2026-12-17 | `En curso`                | Propietario / Claude Code | «Usar MimoPDF»: la miniapp pasa a llamarse MimoPDF en ES y EN; el slug no cambia. Se enmienda la ficha.                                                                                                                                                |
 | 2026-12-21 | `En curso`                | Propietario / Claude Code | Segunda ronda de pruebas adversariales («Vamos con lo que me recomiendas»): nueve fallas confirmadas en local y en `staging`. «Corregir las nueve»: se enmienda la ficha y se corrigen en I6.                                                          |
 | 2026-12-21 | `En curso`                | Propietario / Claude Code | PR #86 integrada en `staging` (`58098b7`) y desplegada; el flujo, relanzado completo a pedido del propietario, queda en verde. Siguen pendientes TP-13, el ZIP en tres sistemas y la medición en celular.                                              |
+| 2026-12-21 | `En curso`                | Propietario / Claude Code | Pruebas del propietario en `staging`. TP-13 sale bien con 9 PDF reales y una foto de Windows; faltan fotos de Android y de iPhone. El ZIP se abre en Windows; faltan macOS y Android. TP-11 queda pendiente de la medición en un celular.              |
