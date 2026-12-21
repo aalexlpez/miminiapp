@@ -104,6 +104,12 @@ interface Pending {
 }
 
 const UNDO_TOAST_MS = 6000;
+
+/** «Quitaste…» with the pages it took away. */
+interface Toast {
+  readonly text: string;
+  readonly ids: readonly string[];
+}
 const HOLD_MS = 300;
 const EDGE = 64;
 
@@ -175,7 +181,7 @@ export default function App({ labels, locale, links }: AppProps) {
   const [active, setActive] = useState<string | null>(null);
   const [notices, setNotices] = useState<readonly string[]>([]);
   const [announcement, setAnnouncement] = useState('');
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<Toast | null>(null);
   const [busy, setBusy] = useState<'opening' | 'writing' | null>(null);
   const [saving, setSaving] = useState(false);
   const [choices, setChoices] = useState<SaveChoices>(defaultChoices);
@@ -200,7 +206,13 @@ export default function App({ labels, locale, links }: AppProps) {
   const cards = useRef(new Map<string, HTMLLIElement>());
   const pending = useRef<Pending | null>(null);
   const dragRef = useRef<Drag | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const choose = useRef<HTMLButtonElement>(null);
+  const startOverButton = useRef<HTMLButtonElement>(null);
+  // Where the focus goes after the next render if it was lost: the control
+  // that started a save or a confirmation, or else the active page.
+  const restoreFocus = useRef<HTMLElement | 'page' | null>(null);
+  // The control that started the running save («Listo» returns to it).
+  const saveFrom = useRef<HTMLElement | null>(null);
   const pagesRef = useRef(pages);
   useLayoutEffect(() => {
     pagesRef.current = pages;
@@ -243,6 +255,41 @@ export default function App({ labels, locale, links }: AppProps) {
     () => new Set([...selection].filter((id) => present.has(id))),
     [selection, present],
   );
+  // The page with the table's Tab stop. One that an undo or redo took away
+  // gives it to the first page, so the table never leaves the Tab order.
+  const current =
+    active !== null && present.has(active) ? active : pages[0]?.id;
+
+  // A change that took away the focused control (a page, a menu, «Deshacer»,
+  // a dialog) gives the focus back instead of leaving it at the top of the
+  // page (ficha, 2026-12-21).
+  useLayoutEffect(() => {
+    const target = restoreFocus.current;
+    if (!target) return;
+    restoreFocus.current = null;
+    const focused = document.activeElement;
+    if (focused && focused !== document.body && focused.isConnected) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (target !== 'page' && target.isConnected && !target.matches(':disabled'))
+      target.focus();
+    else if (current)
+      cards.current
+        .get(current)
+        ?.querySelector<HTMLElement>('[data-card-focus]')
+        ?.focus();
+    else choose.current?.focus();
+  });
+
+  const focusPage = useCallback((id: string | undefined) => {
+    if (!id) return;
+    setActive(id);
+    requestAnimationFrame(() =>
+      cards.current
+        .get(id)
+        ?.querySelector<HTMLElement>('[data-card-focus]')
+        ?.focus(),
+    );
+  }, []);
 
   const announce = useCallback((text: string) => {
     // Clear first so the same words are read again.
@@ -262,6 +309,12 @@ export default function App({ labels, locale, links }: AppProps) {
       historyRef.current = next;
       pagesRef.current = next.present;
       setHistory(next);
+      // Any change closes «Quitaste…», so its «Deshacer» cannot take away
+      // what came after (ficha, 2026-12-21); `remove` opens a new one.
+      setToast(null);
+      const present = new Set(next.present.map((page) => page.id));
+      setViewing((id) => (id && present.has(id) ? id : null));
+      restoreFocus.current ??= 'page';
       const kept = new Set<string>();
       for (const list of [...next.past, next.present, ...next.future]) {
         for (const page of list) kept.add(page.sourceId);
@@ -388,7 +441,7 @@ export default function App({ labels, locale, links }: AppProps) {
         }
       }
       if (limitHit) found.push(limitText(limitHit));
-      setNotices(found);
+      setNotices([...new Set(found)]);
       if (added.length > 0) {
         setSourceMap(new Map(sources.current));
         setDealt(new Map(added.slice(0, 16).map((page, i) => [page.id, i])));
@@ -458,16 +511,56 @@ export default function App({ labels, locale, links }: AppProps) {
   }, [addFiles]);
 
   const showRemoved = useCallback(
-    (count: number) => {
+    (ids: readonly string[]) => {
       const text =
-        count === 1 ? labels.removedOne : fill(labels.removed, { n: count });
-      clearTimeout(toastTimer.current);
-      setToast(text);
-      toastTimer.current = setTimeout(() => setToast(null), UNDO_TOAST_MS);
+        ids.length === 1
+          ? labels.removedOne
+          : fill(labels.removed, { n: ids.length });
+      setToast({ text, ids });
       announce(text);
     },
     [announce, labels],
   );
+
+  // «Quitaste…» lasts 6 s, and waits while the keyboard is on «Deshacer» or
+  // the pointer over the note (ficha, 2026-12-21; WCAG 2.2.1).
+  const toastLeft = useRef(UNDO_TOAST_MS);
+  const [toastHeld, setToastHeld] = useState<{
+    readonly toast: Toast;
+    readonly focus: boolean;
+    readonly pointer: boolean;
+  }>();
+  const toastWaits =
+    toast !== null &&
+    toastHeld?.toast === toast &&
+    (toastHeld.focus || toastHeld.pointer);
+  const holdToast = (change: { focus?: boolean; pointer?: boolean }) => {
+    if (!toast) return;
+    setToastHeld((before) => ({
+      toast,
+      focus: before?.toast === toast ? before.focus : false,
+      pointer: before?.toast === toast ? before.pointer : false,
+      ...change,
+    }));
+  };
+  useEffect(() => {
+    toastLeft.current = UNDO_TOAST_MS;
+  }, [toast]);
+  useEffect(() => {
+    if (!toast || toastWaits) return;
+    const started = Date.now();
+    const timer = setTimeout(() => {
+      restoreFocus.current ??= 'page';
+      setToast(null);
+    }, toastLeft.current);
+    return () => {
+      clearTimeout(timer);
+      toastLeft.current = Math.max(
+        0,
+        toastLeft.current - (Date.now() - started),
+      );
+    };
+  }, [toast, toastWaits]);
 
   const remove = useCallback(
     (ids: ReadonlySet<string>) => {
@@ -478,7 +571,9 @@ export default function App({ labels, locale, links }: AppProps) {
       const first = list.findIndex((page) => ids.has(page.id));
       setActive(next[Math.min(first, next.length - 1)]?.id ?? null);
       commit(next);
-      showRemoved(list.length - next.length);
+      showRemoved(
+        list.filter((page) => ids.has(page.id)).map((page) => page.id),
+      );
     },
     [commit, showRemoved],
   );
@@ -522,7 +617,6 @@ export default function App({ labels, locale, links }: AppProps) {
       changeHistory((current) =>
         direction === 'undo' ? undo(current) : redo(current),
       );
-      setToast(null);
       announce(
         direction === 'undo' ? labels.announce.undone : labels.announce.redone,
       );
@@ -557,11 +651,12 @@ export default function App({ labels, locale, links }: AppProps) {
       const index = list.findIndex((page) => page.id === id);
       if (action === 'rotate') rotate(new Set([id]));
       else if (action === 'remove') remove(new Set([id]));
-      else if (action === 'earlier') move(id, index - 1);
-      else if (action === 'later') move(id, index + 1);
-      else setViewing(id);
+      else if (action === 'earlier' || action === 'later') {
+        move(id, index + (action === 'earlier' ? -1 : 1));
+        focusPage(id);
+      } else setViewing(id);
     },
-    [move, remove, rotate],
+    [focusPage, move, remove, rotate],
   );
 
   const startOver = useCallback(() => {
@@ -569,7 +664,6 @@ export default function App({ labels, locale, links }: AppProps) {
     setSelection(new Set());
     setActive(null);
     setNotices([]);
-    setToast(null);
     setConfirming(false);
     announce(labels.announce.emptied);
   }, [announce, changeHistory, labels]);
@@ -623,6 +717,8 @@ export default function App({ labels, locale, links }: AppProps) {
     } catch (error) {
       setNotices([problemText(error)]);
     } finally {
+      // The button was disabled meanwhile, which took the focus away.
+      restoreFocus.current = saveFrom.current;
       setBusy(null);
     }
   }
@@ -650,6 +746,8 @@ export default function App({ labels, locale, links }: AppProps) {
       setNotices([problemText(error)]);
       setSaving(false);
     } finally {
+      // The button was disabled meanwhile, which took the focus away.
+      restoreFocus.current = saveFrom.current;
       setBusy(null);
     }
   }
@@ -697,6 +795,7 @@ export default function App({ labels, locale, links }: AppProps) {
       ]);
       setSaving(false);
     } finally {
+      restoreFocus.current = saveFrom.current;
       setProgress(null);
       setBusy(null);
     }
@@ -961,19 +1060,9 @@ export default function App({ labels, locale, links }: AppProps) {
     return Math.max(1, count);
   }, []);
 
-  const focusPage = useCallback((id: string | undefined) => {
-    if (!id) return;
-    setActive(id);
-    requestAnimationFrame(() =>
-      cards.current
-        .get(id)
-        ?.querySelector<HTMLElement>('[data-card-focus]')
-        ?.focus(),
-    );
-  }, []);
-
   function onTableKey(event: KeyboardEvent<HTMLOListElement>) {
     const target = event.target as HTMLElement;
+    const active = current;
     if (!target.matches('[data-card-focus]') || !active) return;
     const index = pages.findIndex((page) => page.id === active);
     if (index < 0) return;
@@ -1009,12 +1098,8 @@ export default function App({ labels, locale, links }: AppProps) {
       rotate(new Set([active]));
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
+      // `remove` makes the next page the active one, and it takes the focus.
       remove(new Set([active]));
-      requestAnimationFrame(() => {
-        const next =
-          pagesRef.current[Math.min(index, pagesRef.current.length - 1)];
-        focusPage(next?.id);
-      });
     }
   }
 
@@ -1044,6 +1129,37 @@ export default function App({ labels, locale, links }: AppProps) {
   const chosen = selected.size;
   const dragged = drag ? pages.find((page) => page.id === drag.id) : undefined;
   const draggedThumb = dragged && thumbs.get(thumbKey(dragged));
+
+  // «Quitaste…»: over the bar, or alone when the table was left empty.
+  const toastNote = toast && (
+    <p
+      className="tp-toast"
+      onFocus={(event) => {
+        if (event.target.matches(':focus-visible')) holdToast({ focus: true });
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          holdToast({ focus: false });
+      }}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') holdToast({ pointer: true });
+      }}
+      onPointerLeave={() => holdToast({ pointer: false })}
+    >
+      <span>{toast.text}</span>
+      <button
+        type="button"
+        className="tp-link"
+        onClick={() => {
+          // The focus goes to the first page that comes back.
+          setActive(toast.ids[0] ?? null);
+          step('undo');
+        }}
+      >
+        {labels.tools.undo}
+      </button>
+    </p>
+  );
 
   const pickers = (
     <>
@@ -1087,63 +1203,67 @@ export default function App({ labels, locale, links }: AppProps) {
     >
       {pickers}
       {empty ? (
-        <section className="tp-drop" aria-labelledby="tp-drop-title">
-          <svg className="tp-drop-art" viewBox="0 0 96 72" aria-hidden="true">
-            <rect
-              x="8"
-              y="14"
-              width="34"
-              height="46"
-              rx="3"
-              transform="rotate(-8 25 37)"
-            />
-            <rect x="31" y="8" width="34" height="46" rx="3" />
-            <rect
-              x="54"
-              y="14"
-              width="34"
-              height="46"
-              rx="3"
-              transform="rotate(8 71 37)"
-            />
-          </svg>
-          <h2 id="tp-drop-title">
-            {dropping ? labels.drop.dropping : labels.drop.title}
-          </h2>
-          <p className="tp-note">{labels.drop.promise}</p>
-          <div className="tp-row tp-center">
-            <button
-              type="button"
-              className="tp-button tp-primary tp-big"
-              onClick={() => fileInput.current?.click()}
-              disabled={busy !== null}
-            >
-              {labels.drop.choose}
-            </button>
-            {camera && (
+        <>
+          <section className="tp-drop" aria-labelledby="tp-drop-title">
+            <svg className="tp-drop-art" viewBox="0 0 96 72" aria-hidden="true">
+              <rect
+                x="8"
+                y="14"
+                width="34"
+                height="46"
+                rx="3"
+                transform="rotate(-8 25 37)"
+              />
+              <rect x="31" y="8" width="34" height="46" rx="3" />
+              <rect
+                x="54"
+                y="14"
+                width="34"
+                height="46"
+                rx="3"
+                transform="rotate(8 71 37)"
+              />
+            </svg>
+            <h2 id="tp-drop-title">
+              {dropping ? labels.drop.dropping : labels.drop.title}
+            </h2>
+            <p className="tp-note">{labels.drop.promise}</p>
+            <div className="tp-row tp-center">
               <button
+                ref={choose}
                 type="button"
-                className="tp-button tp-big"
-                onClick={() => cameraInput.current?.click()}
+                className="tp-button tp-primary tp-big"
+                onClick={() => fileInput.current?.click()}
                 disabled={busy !== null}
               >
-                <Icon name="camera" />
-                {labels.drop.camera}
+                {labels.drop.choose}
               </button>
+              {camera && (
+                <button
+                  type="button"
+                  className="tp-button tp-big"
+                  onClick={() => cameraInput.current?.click()}
+                  disabled={busy !== null}
+                >
+                  <Icon name="camera" />
+                  {labels.drop.camera}
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className="tp-link"
+              onClick={() => void example()}
+              disabled={busy !== null}
+            >
+              {labels.drop.example}
+            </button>
+            {busy === 'opening' && (
+              <p className="tp-note">{labels.table.loading}</p>
             )}
-          </div>
-          <button
-            type="button"
-            className="tp-link"
-            onClick={() => void example()}
-            disabled={busy !== null}
-          >
-            {labels.drop.example}
-          </button>
-          {busy === 'opening' && (
-            <p className="tp-note">{labels.table.loading}</p>
-          )}
-        </section>
+          </section>
+          {toastNote && <div className="tp-undo-alone">{toastNote}</div>}
+        </>
       ) : (
         <>
           <div
@@ -1215,8 +1335,10 @@ export default function App({ labels, locale, links }: AppProps) {
               <Icon name="redo" />
             </button>
             <button
+              ref={startOverButton}
               type="button"
               className="tp-button tp-quiet"
+              disabled={busy !== null}
               onClick={() => setConfirming(true)}
             >
               {labels.tools.startOver}
@@ -1233,6 +1355,7 @@ export default function App({ labels, locale, links }: AppProps) {
                 <button
                   type="button"
                   className="tp-button tp-danger"
+                  disabled={busy !== null}
                   onClick={startOver}
                 >
                   {labels.tools.startOverYes}
@@ -1241,7 +1364,10 @@ export default function App({ labels, locale, links }: AppProps) {
                   type="button"
                   className="tp-button"
                   autoFocus
-                  onClick={() => setConfirming(false)}
+                  onClick={() => {
+                    restoreFocus.current = startOverButton.current;
+                    setConfirming(false);
+                  }}
                 >
                   {labels.tools.cancel}
                 </button>
@@ -1314,7 +1440,7 @@ export default function App({ labels, locale, links }: AppProps) {
                   photoInset={shape?.inset}
                   thumb={thumbs.get(thumbKey(page))}
                   selected={selected.has(page.id)}
-                  active={page.id === (active ?? pages[0]?.id)}
+                  active={page.id === current}
                   placeholder={page.id === drag?.id}
                   deal={dealt.get(page.id) ?? null}
                   labels={labels.table}
@@ -1350,18 +1476,7 @@ export default function App({ labels, locale, links }: AppProps) {
       )}
       {!empty && (
         <div ref={bar} className="tp-bar">
-          {toast && (
-            <p className="tp-toast">
-              <span>{toast}</span>
-              <button
-                type="button"
-                className="tp-link"
-                onClick={() => step('undo')}
-              >
-                {labels.tools.undo}
-              </button>
-            </p>
-          )}
+          {toastNote}
           {chosen > 0 ? (
             <div className="tp-row tp-bar-row">
               <p className="tp-bar-count">
@@ -1389,7 +1504,10 @@ export default function App({ labels, locale, links }: AppProps) {
                 type="button"
                 className="tp-button tp-primary"
                 disabled={busy !== null}
-                onClick={() => saveOnce(() => download(selected))}
+                onClick={(event) => {
+                  saveFrom.current = event.currentTarget;
+                  saveOnce(() => download(selected));
+                }}
               >
                 {labels.bar.saveSelected}
               </button>
@@ -1397,7 +1515,10 @@ export default function App({ labels, locale, links }: AppProps) {
                 type="button"
                 className="tp-button"
                 disabled={busy !== null}
-                onClick={() => setSaving(true)}
+                onClick={(event) => {
+                  saveFrom.current = event.currentTarget;
+                  setSaving(true);
+                }}
               >
                 {labels.bar.more}
               </button>
@@ -1415,7 +1536,10 @@ export default function App({ labels, locale, links }: AppProps) {
                 type="button"
                 className="tp-button tp-primary tp-big tp-wide"
                 disabled={busy !== null}
-                onClick={() => saveOnce(() => download())}
+                onClick={(event) => {
+                  saveFrom.current = event.currentTarget;
+                  saveOnce(() => download());
+                }}
               >
                 <Icon name="download" />
                 {busy === 'writing'
@@ -1428,7 +1552,10 @@ export default function App({ labels, locale, links }: AppProps) {
                 type="button"
                 className="tp-button"
                 disabled={busy !== null}
-                onClick={() => setSaving(true)}
+                onClick={(event) => {
+                  saveFrom.current = event.currentTarget;
+                  setSaving(true);
+                }}
               >
                 {labels.bar.more}
               </button>
@@ -1479,7 +1606,10 @@ export default function App({ labels, locale, links }: AppProps) {
           saved={saved}
           links={links}
           labels={labels.done}
-          onClose={() => setSaved(null)}
+          onClose={() => {
+            restoreFocus.current = saveFrom.current;
+            setSaved(null);
+          }}
         />
       )}
       {viewPage && viewSource && (
