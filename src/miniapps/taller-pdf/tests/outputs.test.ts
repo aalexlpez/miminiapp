@@ -34,6 +34,19 @@ describe('split', () => {
     expect(parseRanges('3,1', 3)).toEqual({ ok: true, groups: [[2], [0]] });
   });
 
+  it('takes the minus sign and the typographic hyphens as dashes', () => {
+    // «1−3» comes from pasted text, «1‑3» and «1‐3» from some keyboards.
+    for (const dash of ['\u2212', '\u2011', '\u2010']) {
+      expect(parseRanges(`1${dash}3, 5${dash}`, 6)).toEqual({
+        ok: true,
+        groups: [
+          [0, 1, 2],
+          [4, 5],
+        ],
+      });
+    }
+  });
+
   it('says what is wrong and quotes it', () => {
     expect(parseRanges(' , ', 5)).toEqual({
       ok: false,
