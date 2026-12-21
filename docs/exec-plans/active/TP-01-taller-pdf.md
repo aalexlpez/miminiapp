@@ -511,6 +511,33 @@ El propietario pide seguir con las pruebas adversariales recomendadas («Vamos c
 
 El propietario responde «Corregir las nueve» a la lista con sus propuestas. Se enmienda la ficha (Quitar, Empezar de nuevo, Por rangos y el foco). Las correcciones entran en este plan, en I6, porque TP-01 sigue `En curso`.
 
+**Correcciones** (`be3dcd3`):
+
+- Cualquier cambio en la mesa cierra «Quitaste…», y quitar abre uno nuevo con las páginas que se llevó. Su «Deshacer» pone el foco en la primera página que vuelve.
+- Con la mesa vacía, el aviso queda solo, fijo abajo y a la vista (comprobado a 320 × 568 y en Pixel 7).
+- La cuenta de 6 s se pausa mientras el foco del teclado está en «Deshacer» o el mouse sobre el aviso, como en Cuentas claras v06.
+- La parada de Tab de la mesa pasa a la primera página cuando un deshacer o rehacer se lleva la página activa. El visor de una página que desaparece se cierra para siempre.
+- Cuando un cambio se lleva el control con el foco, el foco vuelve al botón que empezó la acción («Descargar PDF», «Guardar solo estas», «Más formas de guardar», «Empezar de nuevo»), al botón del menú de la página, a la página activa o, con la mesa vacía, a «Elegir archivos».
+- «Empezar de nuevo» y «Vaciar la mesa» quedan desactivados mientras se abren archivos o se guarda.
+- Los rangos aceptan el signo menos (U+2212) y los guiones U+2010 y U+2011.
+- Los avisos repetidos se muestran una sola vez.
+
+**Pruebas nuevas** (`0469428`), que fallan con el código anterior y pasan con la corrección:
+
+- `recover.spec.ts`:
+  - otro cambio cierra el aviso: con el código anterior seguía visible (1 en vez de 0);
+  - quitar la última página, o las cuatro seleccionadas, ofrece «Deshacer», en computadora y en celular: antes no había aviso (0);
+  - después de deshacer, una página tiene la parada de Tab (antes 0) y el foco; el visor no vuelve a abrirse con rehacer;
+  - el aviso sigue visible a los 10 s con el foco en «Deshacer» o el mouse encima (antes se iba a los 6 s), se va 6 s después de salir, y «Deshacer» deja el foco en la página que vuelve;
+  - el foco vuelve a su origen en los siete casos: antes quedaba en el inicio de la página (`BODY`);
+  - «Empezar de nuevo» y «Vaciar la mesa» desactivados mientras se escribe un PDF de 200 páginas (antes, activos);
+  - un aviso repetido se ve una vez (antes, 2).
+- `outputs.test.ts`: `1−3`, `1‑3` y `1‐3` se leen como `1-3` (antes, error de sintaxis).
+
+Las ocho E2E nuevas pasan 8 veces seguidas (64 de 64). Las E2E de MimoPDF (48 pasan, 26 omitidas por tamaño de pantalla), las unitarias de la miniapp, `astro check`, ESLint y Prettier quedan en verde.
+
+`npm run verify` en verde sobre `be3dcd3`: 1032 unitarias, 115 de componentes y 468 E2E (60 omitidas: las de un solo tamaño de pantalla), más integración, publicación y promoción. Las correcciones llegan a `staging` cuando el propietario pida la PR.
+
 ### Trazabilidad
 
 | Criterio     | Evidencia                                                                                                                   | Estado                                                                            |
@@ -523,7 +550,7 @@ El propietario responde «Corregir las nueve» a la lista con sus propuestas. Se
 | TP-07        | `table.spec.ts`: protegidos, dañado, tipo no admitido, HEIC y límites, en ES y EN (I5)                                      | Cumple                                                                            |
 | TP-08        | `table.spec.ts` y `outputs.spec.ts`: red, almacenamiento, URL, título, `blob:`, sin conexión y datos de documento (I3 e I5) | Cumple, con el límite de A3 sin conexión                                          |
 | TP-09        | Configuración (I1) y este informe: `robust.spec.ts` y `limits.test.ts`                                                      | Cumple                                                                            |
-| TP-10        | `table.spec.ts`: teclado, tacto, reflujo, 48 px, movimiento y axe (I5)                                                      | Cumple                                                                            |
+| TP-10        | `table.spec.ts`: teclado, tacto, reflujo, 48 px, movimiento y axe (I5); `recover.spec.ts`: deshacer y foco (2026-12-21)     | Cumple                                                                            |
 | TP-11        | Medición con CPU 4× (I5)                                                                                                    | Falta el celular de gama media, o el límite declarado: el propietario, en staging |
 | TP-12        | Este informe y las pruebas del registro, el selector y los textos de licencia                                               | Cumple                                                                            |
 | TP-13        | Archivos del propietario                                                                                                    | Pendiente: el propietario, en staging (Q7)                                        |
