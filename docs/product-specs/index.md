@@ -124,7 +124,7 @@ El 2026-11-27, el propietario elige Receta a medida como siguiente miniapp. Apru
 
 **Cierre — 2026-12-09:** el propietario revisa Receta a medida en staging y acepta [RM-01](../exec-plans/completed/RM-01-receta-a-medida.md) y [RM-02](../exec-plans/completed/RM-02-receta-a-medida-experiencia-movil.md), con las pruebas en dispositivos físicos como límite declarado. Producción sigue sin autorizar.
 
-El 2026-12-22, tras unas pruebas adversariales que pide, el propietario responde «Corregir las seis»: aprueba la [enmienda v05](receta-a-medida.md#enmienda-v05--aprobada-el-2026-12-22) de la ficha y el [ExecPlan RM-03](../exec-plans/active/RM-03-receta-a-medida-correcciones-adversariales.md), y autoriza su ejecución.
+El 2026-12-22, tras unas pruebas adversariales que pide, el propietario responde «Corregir las seis»: aprueba la [enmienda v05](receta-a-medida.md#enmienda-v05--aprobada-el-2026-12-22) de la ficha y el [ExecPlan RM-03](../exec-plans/completed/RM-03-receta-a-medida-correcciones-adversariales.md), y autoriza su ejecución. Se integra en `staging` con la [PR #89](https://github.com/aalexlpez/miminiapp/pull/89), y ese mismo día el propietario acepta RM-03 tras revisarlo («Acepto RM-03»). Producción no está autorizada.
 
 ## Siguiente miniapp · Sopesa
 

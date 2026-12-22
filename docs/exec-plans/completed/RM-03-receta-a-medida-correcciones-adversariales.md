@@ -2,15 +2,15 @@
 
 ## Control
 
-* **Estado:** `Verificado`. Falta la aceptación del propietario.
+* **Estado:** `Aceptado` el 2026-12-22 por el propietario («Acepto RM-03»), tras revisarlo en `staging`. Plan cerrado en `completed/`. Producción no está autorizada.
 * **ID del plan:** RM-03. No confundir con el criterio RM-03 de la [ficha](../../product-specs/receta-a-medida.md#aceptación-y-evidencia), que comprueba los valores pequeños y las fracciones.
 * **Rama de trabajo estable:** `claude/rm-03-correcciones-adversariales`, creada el 2026-12-22 desde `staging` en `eb8d943` (merge de la PR #88). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) abierta hacia `staging`; el propietario decide si se fusiona.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) fusionada en `staging` el 2026-12-22 (`ff6af50`), con el despliegue en verde en el segundo intento. Producción sigue sin autorizar.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `receta-a-medida` mientras el plan esté abierto.
 * **Creado / última actualización:** 2026-12-22 / 2026-12-22.
 * **Dependencias / bloqueos de inicio:** ninguno. [RM-01](../completed/RM-01-receta-a-medida.md) y [RM-02](../completed/RM-02-receta-a-medida-experiencia-movil.md) están `Aceptado` y cerrados; según [PLANS.md](../../PLANS.md), un defecto posterior se corrige en un plan nuevo y no se reabren.
-* **Autorización vigente:** el 2026-12-22, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir las seis» a la pregunta «¿Preparo RM-03 y la ficha v05 para corregir las seis fallas, o solo las de gravedad alta y media?». Aprueba este plan, la [enmienda v05 de la ficha](../../product-specs/receta-a-medida.md#enmienda-v05--aprobada-el-2026-12-22), con las correcciones que proponía el informe, y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción. El 2026-12-22, a «¿Abro la PR de RM-03 hacia staging?» el propietario responde «Abrir la PR»: autoriza abrir la [PR #89](https://github.com/aalexlpez/miminiapp/pull/89). Fusionarla y producción siguen sin autorizar.
+* **Autorización vigente:** el 2026-12-22, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir las seis» a la pregunta «¿Preparo RM-03 y la ficha v05 para corregir las seis fallas, o solo las de gravedad alta y media?». Aprueba este plan, la [enmienda v05 de la ficha](../../product-specs/receta-a-medida.md#enmienda-v05--aprobada-el-2026-12-22), con las correcciones que proponía el informe, y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción. El 2026-12-22, a «¿Abro la PR de RM-03 hacia staging?» el propietario responde «Abrir la PR»: autoriza abrir la [PR #89](https://github.com/aalexlpez/miminiapp/pull/89). Fusionarla y producción siguen sin autorizar. El mismo día, con «Vigilar y fusionar», autoriza fusionarla en `staging` cuando sus comprobaciones pasen; producción sigue sin autorizar.
 
 ## Objetivo y resultado esperado
 
@@ -109,7 +109,11 @@ Las pruebas que ya tenía Receta a medida pasan sin cambios: 63 de Vitest y 50 E
 
 **Reproducciones del informe sobre el build final:** R1 ajusta las tres líneas numeradas y la copia lleva «1. 4 tazas de harina»; R2 ofrece 1 «Deshacer»; R3 deja el campo vacío y después «12»; R4 deja las temperaturas «Tal cual»; R5 no muestra alertas; R6 pide revisar las dos líneas.
 
-**Comprobaciones no realizadas:** un lector de pantalla real, Safari en un iPhone real y las reproducciones en staging, que esperan a que el propietario decida la PR.
+**En staging.** El despliegue de `ff6af50` (Actions 51067147567) preparó y publicó la versión, pero la prueba remota falló en 5 de 36 pruebas: accesibilidad de las portadas, las páginas institucionales y el 404, y el foco visible en inglés. Todas pidieron `/_astro/global.CBzG_Uqx.css`, la hoja de estilos de la versión anterior, que respondió 404: el borde servía todavía el HTML anterior en caché, con la versión nueva ya publicada. Sin estilos, axe vio dianas pequeñas y el foco sin contorno. Es la misma propagación que en el despliegue de TP-01 del 2026-12-21, y el diff no toca la plataforma ni esas páginas. Minutos después, staging servía el HTML nuevo con `global._P0O07Bd.css`, la misma hoja que el build local, con respuesta 200. Repetidas desde aquí contra staging, las mismas pruebas remotas pasan: 30 en verde. La de identidad de la versión no se pudo repetir, porque pide la huella del paquete que solo tiene el flujo, pero en el flujo ya había pasado. Las reproducciones del informe, repetidas en staging, ya no fallan: R1 ajusta las líneas numeradas y la copia lleva «1. 4 tazas de harina»; R2 ofrece «Deshacer»; R3 deja el campo vacío y después «12»; R4 deja las temperaturas «Tal cual»; R5 no muestra alertas; R6 pide revisar. No hubo errores de consola.
+
+El propietario pidió «Relanzar el flujo»: el segundo intento de Actions 51067147567 terminó en verde, con la preparación y la prueba remota completas.
+
+**Comprobaciones no realizadas:** un lector de pantalla real y Safari en un iPhone real.
 
 **Verificación.** `npm run verify` terminó en verde sobre `21612a5` en unos 14 minutos:
 
@@ -130,7 +134,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-22 | 2026-12-22 | Pruebas que fallaban antes (`f27d722`) y seis correcciones (`21612a5`). Pruebas de Receta a medida, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR: [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) hacia `staging`. Falta su decisión de fusionarla. |
+| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR y fusionarla: [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) fusionada en `staging` (`ff6af50`). Prueba remota en rojo por la caché en el primer intento y en verde en el segundo, relanzado a pedido del propietario; reproducciones repetidas en staging sin fallas. Aceptado por el propietario. |
 
 ## Historial de estado
 
@@ -140,3 +144,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | 2026-12-22 | `Aprobado` y `Autorizado` | Propietario | «Corregir las seis», en respuesta a «¿Preparo RM-03 y la ficha v05 para corregir las seis fallas, o solo las de gravedad alta y media?». Aprueba también la enmienda v05 de la ficha y la rama. Registrado por Claude Code. |
 | 2026-12-22 | `En curso` | Claude Code | Inicio de I1. |
 | 2026-12-22 | `En curso` → `Verificado` | Claude Code | Seis fallas corregidas, cada una con su prueba; `npm run verify` en verde. Falta la aceptación del propietario. |
+| 2026-12-22 | `Verificado` → `Aceptado` | Propietario | A «¿Pruebas Receta a medida en staging y me dices si aceptas RM-03?» el propietario responde «Acepto RM-03». Antes, la [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) se integró en `staging` en `ff6af50`, con el despliegue en verde en el segundo intento. El riesgo fuera del alcance queda registrado en «Pruebas adversariales». Registrado por Claude Code. |
