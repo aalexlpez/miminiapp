@@ -66,6 +66,7 @@ export const Card = memo(function Card({
   register,
 }: CardProps) {
   const sheet = useRef<HTMLDivElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false);
   const n = position + 1;
 
@@ -102,8 +103,15 @@ export const Card = memo(function Card({
         event instanceof KeyboardEvent
           ? event.key === 'Escape'
           : !sheet.current?.parentElement?.contains(event.target as Node)
-      )
+      ) {
+        // `Esc` inside the menu returns the focus to its button.
+        if (
+          event instanceof KeyboardEvent &&
+          menuBox.current?.contains(document.activeElement)
+        )
+          moreButton.current?.focus();
         setMenu(false);
+      }
     };
     document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', close);
@@ -128,6 +136,9 @@ export const Card = memo(function Card({
   } as CSSProperties;
   const act = (action: CardAction) => {
     setMenu(false);
+    // The page stays where it is after a turn: the focus goes back to the
+    // menu's button. The table places it after the other actions.
+    if (action === 'rotate') moreButton.current?.focus();
     onAction(page.id, action);
   };
 
@@ -197,6 +208,7 @@ export const Card = memo(function Card({
           <Icon name="rotate" />
         </button>
         <button
+          ref={moreButton}
           type="button"
           className="tp-round tp-more"
           tabIndex={tab}

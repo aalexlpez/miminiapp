@@ -216,3 +216,72 @@ describe('recipe resizer domain', () => {
     });
   });
 });
+
+// Plan RM-03: failures found in the adversarial round of 2026-12-22.
+describe('adversarial round fixes', () => {
+  it('scales numbered ingredient lines and keeps numbered steps as notes', () => {
+    // Before amendment v05 these lines were left «Tal cual», unscaled.
+    expect(ingredient('1. 2 tazas de harina')).toMatchObject({
+      before: '1. ',
+      after: ' tazas de harina',
+      quantities: [amount(2n)],
+    });
+    expect(ingredient('3) 100 g de azúcar')).toMatchObject({
+      before: '3) ',
+      unit: 'g',
+      quantities: [amount(100n)],
+    });
+    expect(ingredient(' - 2. ½ taza de leche').before).toBe(' - 2. ');
+    expect(parseIngredient('1. Mezcla 200 g de harina').kind).toBe('unchanged');
+    expect(parseIngredient('2. 20 min de reposo').kind).toBe('unchanged');
+    expect(parseIngredient('4. 180 °C')).toMatchObject({ kind: 'unchanged' });
+    expect(parseIngredient('1. 2 huevos y 1 yema')).toMatchObject({
+      kind: 'review',
+      reason: 'multiple',
+    });
+  });
+
+  it.each([
+    'Para la masa: 200 g de harina',
+    'For the dough: 2 cups flour',
+    'Para decorar: ½ taza de azúcar',
+  ])('asks to review the labelled line %s', (text) => {
+    expect(parseIngredient(text)).toMatchObject({
+      kind: 'review',
+      reason: 'multiple',
+    });
+  });
+
+  it.each(['Para la salsa', 'Para la salsa:', 'For the topping (optional)'])(
+    'keeps the heading %s as written',
+    (text) => {
+      expect(parseIngredient(text).kind).toBe('unchanged');
+    },
+  );
+
+  it.each([
+    '180 ºC',
+    '180º',
+    '180°',
+    '180 grados',
+    '350 degrees',
+    '350 F',
+    '180 C',
+  ])('keeps the temperature %s as a note', (text) => {
+    // Before amendment v05, «180 ºC» became 360 ºC at ×2.
+    expect(parseIngredient(text).kind).toBe('unchanged');
+  });
+
+  it('still reads short amounts next to a capital letter as ingredients', () => {
+    expect(ingredient('2 Cebollas').quantities).toEqual([amount(2n)]);
+    expect(ingredient('1 Cup flour').unit).toBe('Cup');
+  });
+
+  it.each([
+    ['２ huevos', 'quantity'],
+    ['٢ tazas de leche', 'quantity'],
+    ['2 tazas de harina ٣', 'multiple'],
+  ])('asks to review %s, written with other digits', (text, reason) => {
+    expect(parseIngredient(text)).toMatchObject({ kind: 'review', reason });
+  });
+});

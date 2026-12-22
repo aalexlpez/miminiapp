@@ -124,11 +124,15 @@ El 2026-11-27, el propietario elige Receta a medida como siguiente miniapp. Apru
 
 **Cierre — 2026-12-09:** el propietario revisa Receta a medida en staging y acepta [RM-01](../exec-plans/completed/RM-01-receta-a-medida.md) y [RM-02](../exec-plans/completed/RM-02-receta-a-medida-experiencia-movil.md), con las pruebas en dispositivos físicos como límite declarado. Producción sigue sin autorizar.
 
+El 2026-12-22, tras unas pruebas adversariales que pide, el propietario responde «Corregir las seis»: aprueba la [enmienda v05](receta-a-medida.md#enmienda-v05--aprobada-el-2026-12-22) de la ficha y el [ExecPlan RM-03](../exec-plans/completed/RM-03-receta-a-medida-correcciones-adversariales.md), y autoriza su ejecución. Se integra en `staging` con la [PR #89](https://github.com/aalexlpez/miminiapp/pull/89), y ese mismo día el propietario acepta RM-03 tras revisarlo («Acepto RM-03»). Producción no está autorizada.
+
 ## Siguiente miniapp · Sopesa
 
 El 2026-12-02, el propietario aporta la [experiencia de Sopesa](sopesa-experiencia.md) y pide al agente completar el resto. Aprueba con «apruebo y autorizo» la [ficha v02](sopesa.md), ADR-MMA-027 y el [ExecPlan SP-01](../exec-plans/completed/SP-01-sopesa.md), y autoriza su ejecución con alta en el catálogo de staging. Producción no está autorizada.
 
 El 2026-12-03, tras revisar SP-01 en staging, el propietario pide una experiencia más pulida y guiada. Ese día, con «apruebo y autorizo», acepta SP-01 como base funcional y aprueba la [experiencia v02](sopesa-experiencia.md), la [ficha v03](sopesa.md) y el [ExecPlan SP-02](../exec-plans/completed/SP-02-sopesa-guiada.md), cuya ejecución autoriza. SP-02 empieza con un prototipo para su aprobación visual. Se publica en `staging` con la [PR #56](https://github.com/aalexlpez/miminiapp/pull/56) y el propietario lo acepta el mismo día («Acepto»); producción no está autorizada.
+
+El 2026-12-21, tras unas pruebas adversariales que pide, el propietario responde «Corregir las tres»: aprueba la [ficha v04](sopesa.md) y el [ExecPlan SP-03](../exec-plans/completed/SP-03-sopesa-correcciones-adversariales.md), y autoriza su ejecución. Corrige tres fallas de «Deshacer». Se integra en `staging` con la [PR #87](https://github.com/aalexlpez/miminiapp/pull/87), y el 2026-12-22 el propietario acepta SP-03 tras revisarlo («I accept SP-03»). Producción no está autorizada.
 
 ## Siguiente miniapp · Minifoto
 

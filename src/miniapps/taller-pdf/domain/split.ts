@@ -41,8 +41,9 @@ export function readEvery(text: string): number | null {
 
 /**
  * `1-3, 5, 8-`: single pages, closed ranges, ranges open to the end (`8-`)
- * or from the start (`-3`). Commas or semicolons; any dash. Each part is
- * one PDF, in the order written.
+ * or from the start (`-3`). Commas or semicolons; any dash, the minus sign
+ * and the typographic hyphens included (ficha, 2026-12-21). Each part is one
+ * PDF, in the order written.
  */
 export function parseRanges(text: string, total: number): RangeResult {
   const parts = text
@@ -52,7 +53,8 @@ export function parseRanges(text: string, total: number): RangeResult {
   if (parts.length === 0) return { ok: false, problem: 'empty', part: '' };
   const groups: number[][] = [];
   for (const part of parts) {
-    const match = /^(\d*)\s*[-–—]\s*(\d*)$|^(\d+)$/.exec(part);
+    const match =
+      /^(\d*)\s*[-\u2010\u2011\u2013\u2014\u2212]\s*(\d*)$|^(\d+)$/.exec(part);
     if (!match || (match[3] === undefined && !match[1] && !match[2])) {
       return { ok: false, problem: 'syntax', part };
     }

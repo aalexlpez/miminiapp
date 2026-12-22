@@ -571,6 +571,18 @@
 .tp-toast .tp-link {
   padding-inline: 0.5rem;
 }
+/* With the table left empty there is no bar: the note stays in view at the
+   bottom of the screen (ficha, 2026-12-21). */
+.tp-undo-alone {
+  position: sticky;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: grid;
+  margin-top: 1rem;
+}
+.tp-undo-alone .tp-toast {
+  position: static;
+}
 
 /* «Ver en grande». */
 .tp-viewer,
