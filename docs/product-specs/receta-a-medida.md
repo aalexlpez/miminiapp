@@ -10,6 +10,17 @@ Aprobada por el propietario con [ES-01](../exec-plans/completed/ES-01-espanol-la
 * **Ejemplo ES.** `2 tazas de harina · 1 taza de azúcar · 3 huevos · 1 taza de leche · ½ taza de aceite · 2 cdtas de polvo para hornear · una pizca de sal`, con 8 porciones de partida. Ajustado a 2 huevos (×⅔): 1⅓ tazas de harina, ⅔ taza de azúcar, 2 huevos, ⅔ taza de leche, ⅓ taza de aceite, 1⅓ cdtas de polvo para hornear, una pizca de sal; rinde ≈ 5,3 porciones.
 * El analizador sigue aceptando medidas de España («vaso de yogur», «bote», «sobre») y de Latinoamérica.
 
+## Enmienda v05 — aprobada el 2026-12-22
+
+Aprobada por el propietario el 2026-12-22 con «Corregir las seis», tras las pruebas adversariales de ese día, junto con el [ExecPlan RM-03](../exec-plans/active/RM-03-receta-a-medida-correcciones-adversariales.md). Corrige seis fallas confirmadas en local y en `staging`. Donde esta ficha diga otra cosa, prevalece esta enmienda; el cálculo, el almacenamiento y la imagen no cambian.
+
+* **Listas numeradas.** Un número de lista al principio de la línea («1.», «3)») seguido de una cantidad se trata como una viñeta: «1. 2 tazas de harina» se ajusta como «2 tazas de harina» y conserva el «1. » delante. Si lo que sigue no empieza con una cantidad, la línea sigue siendo una nota, como «1. Mezcla…».
+* **Rótulos con cantidad.** Una línea como «Para la masa: 200 g de harina» o «For the dough: 2 cups flour», con una cantidad después de los dos puntos, pasa a **Revisar** con la ayuda de poner cada cantidad en su propia línea. «Para la salsa», sin cantidad, sigue siendo un encabezado.
+* **Temperaturas.** Además de `180 °C`, se reconocen como notas `180 ºC` (con el indicador ordinal que se usa en teclados en español), `180°`, `180 grados`, `350 degrees` y una C o F mayúscula tras dos o tres cifras, como `350 F`.
+* **Cifras de otros alfabetos.** Una línea con cifras que no sean 0–9, como «２ huevos» o «٢ tazas», pasa a **Revisar** en lugar de quedar «Tal cual».
+* **Porciones.** Los campos de porciones ignoran los espacios al principio y al final. «Porciones que quiero» se puede vaciar mientras se escribe: el resultado conserva el último objetivo válido y, si se sale del campo vacío, vuelve a mostrarlo.
+* **Ejemplo.** Si ya hay una receta escrita o porciones, «Probar con…» la reemplaza y ofrece «Deshacer» junto a «Empezar otra vez», que restaura la receta anterior y su sesión. En ese caso el editor queda abierto para que se vea «Deshacer».
+
 ## Identificación y propósito
 
 | Campo | Propuesta |
