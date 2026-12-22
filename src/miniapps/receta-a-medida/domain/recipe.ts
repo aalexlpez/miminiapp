@@ -33,7 +33,15 @@ const range = new RegExp(
 );
 const preparation = /^(?:preparación|instrucciones|method|directions)\s*:?$/i;
 const note =
-  /^(?:(?:para|for)\s+\p{L}|\d+\s*(?:°\s*[cf]|min(?:utos?|utes?)?\b|horas?\b|hours?\b)|\d+[.)]\s+)/iu;
+  /^(?:(?:para|for)\s+\p{L}|\d+\s*(?:[°º]\s*[cf]?|grados?\b|degrees?\b|min(?:utos?|utes?)?\b|horas?\b|hours?\b)|\d+[.)]\s+)/iu;
+// «350 F» or «180 C»: a capital letter alone after an oven temperature.
+const bareTemperature = /^\d{2,3}\s*[CF](?!\p{L})/u;
+// «1. 2 tazas»: a list number before an amount works like a bullet (v05).
+const listNumber = /^\d{1,2}[.)]\s+(?=[\d¼-¾⅐-⅞])/;
+// «Para la masa: 200 g…»: a label and an amount that belong on two lines.
+const labelledAmount = /^(?:para|for)\s+\p{L}[^:]*:\s*[\p{Nd}¼-¾⅐-⅞]/iu;
+// Any decimal digit, from any script, or a fraction glyph.
+const anyDigit = /[\p{Nd}¼-¾⅐-⅞]/u;
 const packageNames = {
   jar: 'botes?|tarros?|frascos?|botellas?|jars?|bottles?',
   can: 'latas?|cans?|tins?',
@@ -118,8 +126,12 @@ export function kitchenMeasureKind(
 
 export function parseIngredient(raw: string): RecipeLine {
   const text = raw.trimStart();
-  const content = text.replace(/^(?:[-*•]\s+|•)/, '').trimStart();
-  if (note.test(content)) return { kind: 'unchanged', raw };
+  const bulleted = text.replace(/^(?:[-*•]\s+|•)/, '').trimStart();
+  const content = bulleted.replace(listNumber, '');
+  if (labelledAmount.test(content))
+    return { kind: 'review', raw, reason: 'multiple' };
+  if (note.test(content) || bareTemperature.test(content))
+    return { kind: 'unchanged', raw };
   if (
     /^[1-9]\d{0,2}(?:[ \u00a0\u202f]+\d{3}(?!\d|\s*[/⁄])|[.,]\d{3}(?=[.,]))/.test(
       content,
@@ -134,7 +146,7 @@ export function parseIngredient(raw: string): RecipeLine {
     !match &&
     (!word || !kitchenMeasureKind(null, content.slice(word.length).trimStart()))
   ) {
-    return /[\d¼-¾⅐-⅞]/u.test(content)
+    return anyDigit.test(content)
       ? { kind: 'review', raw, reason: 'quantity' }
       : { kind: 'unchanged', raw };
   }
@@ -173,7 +185,7 @@ export function parseIngredient(raw: string): RecipeLine {
     /\(\d+(?:[.,]\d+)?\s*(?:kg|mg|g|ml|l|oz)\s*(?:por sobre|per packet)\)/gi,
     '',
   );
-  if (/[\d¼-¾⅐-⅞]/u.test(qualifiers))
+  if (anyDigit.test(qualifiers))
     return { kind: 'review', raw, reason: 'multiple' };
   const declared = !per
     ? inline?.slice(2)
