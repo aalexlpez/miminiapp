@@ -5,12 +5,12 @@
 * **Estado:** `Verificado`. Falta la aceptación del propietario.
 * **ID del plan:** SP-03. No confundir con el criterio SP-03 de la [ficha](../../product-specs/sopesa.md#aceptación-y-evidencia), que comprueba los límites, los nombres y el borrado con deshacer.
 * **Rama de trabajo estable:** `claude/sp-03-correcciones-adversariales`, creada el 2026-12-21 desde `staging` en `58098b7` (merge de la PR #86). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #87](https://github.com/aalexlpez/miminiapp/pull/87) abierta hacia `staging`; el propietario decide si se fusiona.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #87](https://github.com/aalexlpez/miminiapp/pull/87) fusionada en `staging` el 2026-12-22 (`1ad8a04`), con el despliegue en verde. Falta la aceptación del propietario tras probarlo en staging.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `sopesa` mientras el plan esté abierto.
 * **Creado / última actualización:** 2026-12-21 / 2026-12-21.
 * **Dependencias / bloqueos de inicio:** ninguno. [SP-02](../completed/SP-02-sopesa-guiada.md) está `Aceptado` y cerrado; según [PLANS.md](../../PLANS.md), un defecto posterior se corrige en un plan nuevo y SP-02 no se reabre.
-* **Autorización vigente:** el 2026-12-21, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir las tres» a la pregunta «¿Preparo SP-03 y la ficha v04 para corregir las tres fallas de Sopesa, o solo las de gravedad alta y media?». Aprueba este plan, la [ficha v04](../../product-specs/sopesa.md) y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción. El 2026-12-21, a «¿Abro la PR de SP-03 hacia staging?» el propietario responde «Open the PR»: autoriza abrir la [PR #87](https://github.com/aalexlpez/miminiapp/pull/87). Fusionarla y producción siguen sin autorizar.
+* **Autorización vigente:** el 2026-12-21, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir las tres» a la pregunta «¿Preparo SP-03 y la ficha v04 para corregir las tres fallas de Sopesa, o solo las de gravedad alta y media?». Aprueba este plan, la [ficha v04](../../product-specs/sopesa.md) y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción. El 2026-12-21, a «¿Abro la PR de SP-03 hacia staging?» el propietario responde «Open the PR»: autoriza abrir la [PR #87](https://github.com/aalexlpez/miminiapp/pull/87). Fusionarla y producción siguen sin autorizar. El 2026-12-22, con «Watch and merge», autoriza fusionarla en `staging` cuando sus comprobaciones pasen; producción sigue sin autorizar.
 
 ## Objetivo y resultado esperado
 
@@ -87,7 +87,9 @@ A pedido del propietario, se atacó Sopesa sobre un build local con los ejemplos
 
 **Reproducciones del informe sobre el build final:** S1 deja 0 avisos y Barrio en 5; S2 conserva el aviso y el foco en «Deshacer» a los 7 s; S3, con los dos clics a 40 ms como en el informe, deja solo Laptop C.
 
-**Comprobaciones no realizadas:** un lector de pantalla real, Safari en un iPhone real y las reproducciones en staging, que esperan a que el propietario decida la PR.
+**En staging.** Después del despliegue de `1ad8a04` (Actions 51009347719, en verde al primer intento), las tres reproducciones del informe, repetidas en staging, ya no fallan: S1 deja 0 avisos y Barrio en 5; S2 conserva el aviso y el foco en «Deshacer» a los 7 s; S3 deja solo Laptop C. No hubo errores de consola.
+
+**Comprobaciones no realizadas:** un lector de pantalla real y Safari en un iPhone real.
 
 **Verificación.** `npm run verify` terminó en verde sobre `e3d2299` en unos 14 minutos:
 
@@ -108,7 +110,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-21 | 2026-12-21 | Pruebas que fallaban antes y tres correcciones; `e3d2299`. Pruebas de Sopesa, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-21 | 2026-12-21 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR: [PR #87](https://github.com/aalexlpez/miminiapp/pull/87) hacia `staging`. Falta su decisión de fusionarla. |
+| I2 · Regresión y análisis final | 2026-12-21 | 2026-12-21 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR y fusionarla: [PR #87](https://github.com/aalexlpez/miminiapp/pull/87) fusionada en `staging` (`1ad8a04`), despliegue en verde y reproducciones repetidas en staging sin fallas. Falta la aceptación del propietario. |
 
 ## Historial de estado
 
