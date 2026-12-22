@@ -447,4 +447,125 @@ describe('recipe resizer interface', () => {
       screen.queryByText(/browser could not clear the saved recipe/),
     ).not.toBeInTheDocument();
   });
+
+  it('copies numbered ingredient lines scaled (plan RM-03)', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(window.navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    try {
+      renderRecipe('es');
+      fireEvent.change(screen.getByLabelText('Pega los ingredientes'), {
+        target: {
+          value:
+            '1. 2 tazas de harina\n2. 3 huevos\n3) 100 g de azúcar\nPara la masa: 200 g de harina',
+        },
+      });
+      fireEvent.change(
+        screen.getByLabelText('Porciones de la receta (opcional)'),
+        { target: { value: '4' } },
+      );
+      fireEvent.change(screen.getByLabelText('Porciones que quiero'), {
+        target: { value: '8' },
+      });
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Copiar ingredientes' }),
+      );
+      await screen.findByText('Ingredientes copiados.');
+      // Before amendment v05: "1. 2 tazas de harina", unscaled, no warning.
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(
+        'Ingredientes ajustados · ×2 · 8 porciones\n' +
+          'Las líneas marcadas para revisar se conservaron sin ajustar.\n\n' +
+          '1. 4 tazas de harina\n2. 6 huevos\n3) 200 g de azúcar\n' +
+          'Para la masa: 200 g de harina',
+      );
+    } finally {
+      Reflect.deleteProperty(window.navigator, 'clipboard');
+    }
+  });
+
+  it('offers to undo when the example replaces a recipe (plan RM-03)', () => {
+    renderRecipe('es');
+    const source = screen.getByLabelText('Pega los ingredientes');
+    fireEvent.change(source, {
+      target: { value: '500 g de lentejas\n2 zanahorias' },
+    });
+    fireEvent.change(
+      screen.getByLabelText('Porciones de la receta (opcional)'),
+      { target: { value: '6' } },
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Probar con 2 huevos' }),
+    );
+    expect(source).toHaveValue(examples.es.text);
+    // Before amendment v05 there was no «Deshacer»: 0 buttons.
+    const undo = screen.getByRole('button', { name: 'Deshacer' });
+    expect(document.getElementById('rm-source-body')).not.toHaveClass(
+      'rm-source-collapsed',
+    );
+    fireEvent.click(undo);
+    expect(source).toHaveValue('500 g de lentejas\n2 zanahorias');
+    expect(JSON.parse(sessionStorage.getItem(sessionKey)!)).toMatchObject({
+      text: '500 g de lentejas\n2 zanahorias',
+      original: '6',
+      isExample: false,
+    });
+
+    // With nothing written, the example opens the result as before.
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar otra vez' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Probar con 2 huevos' }),
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Deshacer' }),
+    ).not.toBeInTheDocument();
+    expect(document.getElementById('rm-source-body')).toHaveClass(
+      'rm-source-collapsed',
+    );
+  });
+
+  it('lets the servings I want be cleared while typing (plan RM-03)', () => {
+    renderRecipe('es');
+    fireEvent.change(screen.getByLabelText('Pega los ingredientes'), {
+      target: { value: '3 huevos' },
+    });
+    fireEvent.change(
+      screen.getByLabelText('Porciones de la receta (opcional)'),
+      { target: { value: '8' } },
+    );
+    const target = screen.getByLabelText('Porciones que quiero');
+    expect(target).toHaveValue('8');
+    fireEvent.change(target, { target: { value: '12' } });
+    expect(screen.getByText('×1½')).toBeInTheDocument();
+    target.focus();
+    fireEvent.change(target, { target: { value: '' } });
+    // Before amendment v05 the field showed "8" again at once.
+    expect(target).toHaveValue('');
+    expect(screen.getByText('×1½')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.change(target, { target: { value: '4' } });
+    expect(target).toHaveValue('4');
+    expect(screen.getByText('×½')).toBeInTheDocument();
+    fireEvent.change(target, { target: { value: '' } });
+    fireEvent.blur(target);
+    expect(target).toHaveValue('4');
+  });
+
+  it('ignores spaces around the servings (plan RM-03)', () => {
+    renderRecipe('es');
+    fireEvent.change(screen.getByLabelText('Pega los ingredientes'), {
+      target: { value: '3 huevos' },
+    });
+    const original = screen.getByLabelText('Porciones de la receta (opcional)');
+    fireEvent.change(original, { target: { value: '8 ' } });
+    // Before amendment v05: «Escribe un número entero del 1 al 99.»
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(original).toHaveValue('8');
+    fireEvent.change(screen.getByLabelText('Porciones que quiero'), {
+      target: { value: ' 12' },
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('×1½')).toBeInTheDocument();
+  });
 });
