@@ -401,6 +401,8 @@ export default function App({ locale, labels, examples }: AppProps) {
   const swipe = useRef<{ x: number; y: number } | null>(null);
   // A selector to focus once the next decision renders (remove, undo).
   const refocus = useRef<string | null>(null);
+  // The decision as last changed, for work that ends after a render (remove).
+  const latest = useRef<Decision>(emptyDecision);
   const formatScore = useMemo(() => scoreFormatter(locale), [locale]);
 
   const [warning, setWarning] = useState<SessionWarning | null>(null);
@@ -449,6 +451,7 @@ export default function App({ locale, labels, examples }: AppProps) {
           if (!saveSession(current)) setWarning('unavailable');
         }
         const step = firstOpenStep(current);
+        latest.current = current;
         setDecision(current);
         setView((v) => ({
           ...v,
@@ -489,8 +492,12 @@ export default function App({ locale, labels, examples }: AppProps) {
     Math.max(decision.criteria.length - 1, 0),
   );
 
-  const update = useCallback((next: Decision) => {
+  // Any change closes a pending «Deshacer», unless it offers its own: undoing
+  // must never take back what came after it (spec v04).
+  const update = useCallback((next: Decision, offer: Undo | null = null) => {
+    latest.current = next;
     setDecision(next);
+    setUndo(offer);
     setCopyState(null);
     if (!progress(next).complete) revealed.current = false;
     if (!saveSession(next)) setWarning('unavailable');
@@ -569,12 +576,6 @@ export default function App({ locale, labels, examples }: AppProps) {
         ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, [view.seq, view.focus]);
 
-  const offerUndo = useCallback(
-    (snapshot: Decision, message: string, jump = false, focus?: string) =>
-      setUndo({ snapshot, message, jump, focus }),
-    [],
-  );
-
   // Focus never falls to the page when its control goes away (spec SP-07).
   useEffect(() => {
     const selector = refocus.current;
@@ -586,11 +587,50 @@ export default function App({ locale, labels, examples }: AppProps) {
       panel?.querySelector<HTMLElement>('[data-step-title]')
     )?.focus();
   }, [decision]);
-  useEffect(() => {
+
+  // «Deshacer» lasts six seconds, and waits while the keyboard is on it or
+  // the mouse over it (spec v04, WCAG 2.2.1). If it goes with the focus in
+  // it, the focus moves to the step title instead of falling to the page.
+  const toast = useRef<HTMLDivElement>(null);
+  const undoLeft = useRef(undoMs);
+  const [undoHeld, setUndoHeld] = useState<{
+    readonly undo: Undo;
+    readonly focus: boolean;
+    readonly pointer: boolean;
+  } | null>(null);
+  const held =
+    undoHeld !== null &&
+    undoHeld.undo === undo &&
+    (undoHeld.focus || undoHeld.pointer);
+  const holdUndo = (change: { focus?: boolean; pointer?: boolean }) => {
     if (!undo) return;
-    const timer = window.setTimeout(() => setUndo(null), undoMs);
-    return () => window.clearTimeout(timer);
+    setUndoHeld((before) => ({
+      undo,
+      focus: before?.undo === undo ? before.focus : false,
+      pointer: before?.undo === undo ? before.pointer : false,
+      ...change,
+    }));
+  };
+  useEffect(() => {
+    undoLeft.current = undoMs;
   }, [undo]);
+  useEffect(() => {
+    if (!undo || held) return;
+    const started = Date.now();
+    const timer = window.setTimeout(() => {
+      if (toast.current?.contains(document.activeElement))
+        stage.current
+          ?.querySelector<HTMLElement>(
+            '.sp-panel:not(.sp-leaving) [data-step-title]',
+          )
+          ?.focus();
+      setUndo(null);
+    }, undoLeft.current);
+    return () => {
+      window.clearTimeout(timer);
+      undoLeft.current = Math.max(0, undoLeft.current - (Date.now() - started));
+    };
+  }, [undo, held]);
   useEffect(
     () => () => {
       window.clearTimeout(advanceTimer.current);
@@ -600,8 +640,12 @@ export default function App({ locale, labels, examples }: AppProps) {
   );
 
   const replaceWith = (next: Decision) => {
-    if (!isEmpty(decision)) offerUndo(decision, labels.replaced, true);
-    update(next);
+    update(
+      next,
+      isEmpty(decision)
+        ? null
+        : { snapshot: decision, message: labels.replaced, jump: true },
+    );
     setGut(null);
     revealed.current = false;
     go({
@@ -679,23 +723,26 @@ export default function App({ locale, labels, examples }: AppProps) {
     item: Item,
     node: HTMLElement | null,
   ) => {
-    const list = kind === 'options' ? decision.options : decision.criteria;
-    const at = list.findIndex((other) => other.id === item.id);
-    const neighbour = list[at + 1] ?? list[at - 1];
+    // The removal ends after its exit, so it starts from the decision as it
+    // is then: another removal may have ended meanwhile.
     const done = () => {
-      offerUndo(
-        decision,
-        fill(labels.removed, { name: item.name }),
-        false,
-        `[data-item="${item.id}"] .sp-remove`,
-      );
+      const current = latest.current;
+      const list = kind === 'options' ? current.options : current.criteria;
+      const at = list.findIndex((other) => other.id === item.id);
+      if (at === -1) return;
+      const neighbour = list[at + 1] ?? list[at - 1];
       refocus.current = neighbour
         ? `[data-item="${neighbour.id}"] .sp-remove`
         : `#sp-add-${kind === 'options' ? 'option' : 'criterion'}`;
       update(
         kind === 'options'
-          ? removeOption(decision, item.id)
-          : removeCriterion(decision, item.id),
+          ? removeOption(current, item.id)
+          : removeCriterion(current, item.id),
+        {
+          snapshot: current,
+          message: fill(labels.removed, { name: item.name }),
+          focus: `[data-item="${item.id}"] .sp-remove`,
+        },
       );
     };
     if (!node?.animate || reducedMotion()) return done();
@@ -769,19 +816,21 @@ export default function App({ locale, labels, examples }: AppProps) {
 
   const reset = () => {
     if (isEmpty(decision)) return;
-    offerUndo(decision, labels.cleared, true);
-    update(emptyDecision);
+    update(emptyDecision, {
+      snapshot: decision,
+      message: labels.cleared,
+      jump: true,
+    });
     setGut(null);
     go({ step: 0, criterion: 0 });
   };
 
   const apply = () => {
     if (!preview) return;
-    offerUndo(
-      decision,
-      fill(labels.applied, { criterion: name(preview.criterionId) }),
-    );
-    update(setWeight(decision, preview.criterionId, preview.weight));
+    update(setWeight(decision, preview.criterionId, preview.weight), {
+      snapshot: decision,
+      message: fill(labels.applied, { criterion: name(preview.criterionId) }),
+    });
     closeSheet();
   };
 
@@ -1149,9 +1198,11 @@ export default function App({ locale, labels, examples }: AppProps) {
                 label={fill(labels.weightQuestion, { name: criterion.name })}
                 value={criterion.weight}
                 names={labels.weights}
-                onPick={(value) =>
-                  update(setWeight(decision, criterion.id, value))
-                }
+                onPick={(value) => {
+                  // Confirming the same weight is not a change.
+                  if (value !== criterion.weight)
+                    update(setWeight(decision, criterion.id, value));
+                }}
               />
             );
           },
@@ -1652,7 +1703,22 @@ export default function App({ locale, labels, examples }: AppProps) {
         )}
       </dialog>
 
-      <div className="sp-toast" role="status">
+      <div
+        ref={toast}
+        className="sp-toast"
+        role="status"
+        onFocus={(event) => {
+          if (event.target.matches(':focus-visible')) holdUndo({ focus: true });
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            holdUndo({ focus: false });
+        }}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') holdUndo({ pointer: true });
+        }}
+        onPointerLeave={() => holdUndo({ pointer: false })}
+      >
         {undo && (
           <>
             <span>{undo.message}</span>
@@ -1664,7 +1730,6 @@ export default function App({ locale, labels, examples }: AppProps) {
                   ? null
                   : (undo.focus ?? '[data-step-title]');
                 update(undo.snapshot);
-                setUndo(null);
                 if (undo.jump)
                   go({
                     step: firstOpenStep(undo.snapshot),
