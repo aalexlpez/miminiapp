@@ -5,12 +5,12 @@
 * **Estado:** `Verificado`. Falta la aceptación del propietario.
 * **ID del plan:** RM-03. No confundir con el criterio RM-03 de la [ficha](../../product-specs/receta-a-medida.md#aceptación-y-evidencia), que comprueba los valores pequeños y las fracciones.
 * **Rama de trabajo estable:** `claude/rm-03-correcciones-adversariales`, creada el 2026-12-22 desde `staging` en `eb8d943` (merge de la PR #88). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. Parada: el propietario decide la PR hacia `staging`.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) abierta hacia `staging`; el propietario decide si se fusiona.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `receta-a-medida` mientras el plan esté abierto.
 * **Creado / última actualización:** 2026-12-22 / 2026-12-22.
 * **Dependencias / bloqueos de inicio:** ninguno. [RM-01](../completed/RM-01-receta-a-medida.md) y [RM-02](../completed/RM-02-receta-a-medida-experiencia-movil.md) están `Aceptado` y cerrados; según [PLANS.md](../../PLANS.md), un defecto posterior se corrige en un plan nuevo y no se reabren.
-* **Autorización vigente:** el 2026-12-22, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir las seis» a la pregunta «¿Preparo RM-03 y la ficha v05 para corregir las seis fallas, o solo las de gravedad alta y media?». Aprueba este plan, la [enmienda v05 de la ficha](../../product-specs/receta-a-medida.md#enmienda-v05--aprobada-el-2026-12-22), con las correcciones que proponía el informe, y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción.
+* **Autorización vigente:** el 2026-12-22, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir las seis» a la pregunta «¿Preparo RM-03 y la ficha v05 para corregir las seis fallas, o solo las de gravedad alta y media?». Aprueba este plan, la [enmienda v05 de la ficha](../../product-specs/receta-a-medida.md#enmienda-v05--aprobada-el-2026-12-22), con las correcciones que proponía el informe, y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción. El 2026-12-22, a «¿Abro la PR de RM-03 hacia staging?» el propietario responde «Abrir la PR»: autoriza abrir la [PR #89](https://github.com/aalexlpez/miminiapp/pull/89). Fusionarla y producción siguen sin autorizar.
 
 ## Objetivo y resultado esperado
 
@@ -130,7 +130,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-22 | 2026-12-22 | Pruebas que fallaban antes (`f27d722`) y seis correcciones (`21612a5`). Pruebas de Receta a medida, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario decide si se abre la PR hacia `staging`. |
+| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR: [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) hacia `staging`. Falta su decisión de fusionarla. |
 
 ## Historial de estado
 
