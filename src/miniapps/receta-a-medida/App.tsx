@@ -183,6 +183,8 @@ export default function App({
     index: -1,
   });
   const [lostReference, setLostReference] = useState(false);
+  // «Porciones que quiero» left empty while typing a new number (v05).
+  const [targetCleared, setTargetCleared] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [editorMotion, setEditorMotion] = useState<
     'edit' | 'result' | 'reset' | 'undo' | null
@@ -611,15 +613,20 @@ export default function App({
             className="rm-quiet-button rm-press"
             type="button"
             onClick={() => {
+              // Replacing a recipe can be undone, so the editor stays open
+              // where «Deshacer» is (v05).
+              const replaced = recipe.text || recipe.original ? shown : null;
               setDraft(null);
               setLostReference(false);
+              setTargetCleared(false);
               changeRecipe({
                 ...empty,
                 text: sample.text,
                 original: sample.servings,
                 isExample: true,
               });
-              showResult();
+              if (replaced) setUndo(replaced);
+              else showResult();
             }}
           >
             <span>{example}</span>
@@ -649,7 +656,8 @@ export default function App({
             aria-describedby={invalidOriginal ? 'rm-original-error' : undefined}
             onChange={(event) => {
               setDraft(null);
-              const original = event.target.value;
+              setTargetCleared(false);
+              const original = event.target.value.trim();
               const target =
                 !original && invalidTarget ? lastValid.target : recipe.target;
               changeRecipe({ ...recipe, original, target });
@@ -780,6 +788,7 @@ export default function App({
                     }
                     onClick={() => {
                       setDraft(null);
+                      setTargetCleared(false);
                       changeRecipe({
                         ...recipe,
                         target: String(Number(targetValue) - 1),
@@ -792,19 +801,25 @@ export default function App({
                   <input
                     id="rm-target"
                     inputMode="numeric"
-                    value={targetValue}
+                    value={targetCleared ? '' : targetValue}
                     aria-invalid={invalidTarget}
                     aria-describedby={
                       invalidTarget ? 'rm-target-error' : undefined
                     }
                     onChange={(event) => {
                       setDraft(null);
+                      const target = event.target.value.trim();
+                      // Emptied to type another number: the result keeps the
+                      // last target until there is one (v05).
+                      setTargetCleared(!target);
+                      if (!target) return;
                       changeRecipe({
                         ...recipe,
-                        target: event.target.value,
+                        target,
                         reference: null,
                       });
                     }}
+                    onBlur={() => setTargetCleared(false)}
                   />
                   <button
                     className="rm-press"
@@ -815,6 +830,7 @@ export default function App({
                     }
                     onClick={() => {
                       setDraft(null);
+                      setTargetCleared(false);
                       changeRecipe({
                         ...recipe,
                         target: String(Number(targetValue) + 1),
