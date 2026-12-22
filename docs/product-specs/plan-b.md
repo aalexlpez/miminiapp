@@ -8,6 +8,16 @@
 * **Plan único:** [PB-01](../exec-plans/completed/PB-01-plan-b.md), aprobado el 2026-11-16 y con I1–I5 integradas e I6 autorizada y revisada técnicamente, con seis iteraciones internas desde base lógica hasta [regresión global](../exec-plans/completed/PB-01-plan-b.md#iteración-6--regresión-y-análisis-global). **Decisiones de Plan B:** [ADR-MMA-020/021](../design-docs/plan-b-contracts.md).
 * **Revisión agrupada:** [paquete de aprobación](../design-docs/plan-b-approval.md). Tras integrar PR #24, el propietario solicita continuar con I6: revisión global, correcciones locales, commit/push/PR en la misma rama. Registro de I5 autorizado y staging integrado/validado; quedan pruebas físicas de I4, revisión humana/compatibilidad de I5 y staging del candidato corregido. No es aceptación del producto ni autorización de merge por el agente.
 
+## Enmienda v10 — aprobada el 2026-12-22
+
+Aprobada por el propietario el 2026-12-22 con «Corregir los cinco», tras las pruebas adversariales de ese día, junto con el [ExecPlan PB-02](../exec-plans/active/PB-02-plan-b-correcciones-adversariales.md). Corrige cinco fallas confirmadas en local y en `staging`. Donde esta ficha diga otra cosa, prevalece esta enmienda; la clave, el esquema v1, las salidas y la privacidad no cambian.
+
+* **Texto en edición.** Lo que se está escribiendo se conserva al recargar o al cambiar de idioma, aunque supere el máximo, tenga un salto de línea o un carácter no permitido: vuelve con su mensaje de error y no invalida el progreso. Los pasos ya completados siguen exigiendo texto válido. La app no guarda una copia que después no pueda recuperar: si un texto pegado es tan largo que la copia guardada no lo admite, se conserva la anterior.
+* **Enter en Situación y Acción.** Enter avanza como en Propósito, en lugar de escribir un salto de línea. Los saltos de línea pegados se siguen rechazando con su mensaje.
+* **Ejemplo.** Si ya hay algo escrito, «Ver un ejemplo» lo reemplaza y ofrece «Deshacer» junto a él. «Deshacer» devuelve el texto, el obstáculo, la hora, los días y la sesión anteriores. Cualquier otro cambio, avance o «Empezar otra vez» lo cierra.
+* **Etiqueta del ejemplo.** Elegir otra vez los días que ya estaban elegidos no quita la etiqueta «Ejemplo».
+* **Caracteres de control.** Un texto con caracteres de control, que no se ven y el calendario no admite, se rechaza en su campo con el mensaje «Hay un carácter invisible que no se puede usar. Vuelve a escribir el texto.» / «There's an invisible character that can't be used. Type the text again.». El tabulador sigue permitido. No se quita nada del texto por su cuenta.
+
 ## Enmienda v09 — aprobada el 2026-12-02
 
 Aprobada por el propietario con [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md) y la enmienda de PROD-03: el español visible es latinoamericano neutro según la [norma de idioma](../standards/LANGUAGE.md). **Solo cambian textos**; comportamiento, claves, slug, almacenamiento, `.ics`, privacidad y formato de hora (24 h con `Intl` y `es`) se conservan.
