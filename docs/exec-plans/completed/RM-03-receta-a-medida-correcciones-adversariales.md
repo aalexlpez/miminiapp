@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `Verificado`. Falta la aceptación del propietario.
+* **Estado:** `Aceptado` el 2026-12-22 por el propietario («Acepto RM-03»), tras revisarlo en `staging`. Plan cerrado en `completed/`. Producción no está autorizada.
 * **ID del plan:** RM-03. No confundir con el criterio RM-03 de la [ficha](../../product-specs/receta-a-medida.md#aceptación-y-evidencia), que comprueba los valores pequeños y las fracciones.
 * **Rama de trabajo estable:** `claude/rm-03-correcciones-adversariales`, creada el 2026-12-22 desde `staging` en `eb8d943` (merge de la PR #88). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) fusionada en `staging` el 2026-12-22 (`ff6af50`). El primer intento del despliegue falló en la prueba remota por la propagación de la caché; a pedido del propietario («Relanzar el flujo»), el segundo intento terminó en verde (ver «En staging»). Falta la aceptación del propietario tras probarlo en staging.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) fusionada en `staging` el 2026-12-22 (`ff6af50`), con el despliegue en verde en el segundo intento. Producción sigue sin autorizar.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `receta-a-medida` mientras el plan esté abierto.
 * **Creado / última actualización:** 2026-12-22 / 2026-12-22.
@@ -134,7 +134,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-22 | 2026-12-22 | Pruebas que fallaban antes (`f27d722`) y seis correcciones (`21612a5`). Pruebas de Receta a medida, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR y fusionarla: [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) fusionada en `staging` (`ff6af50`). Prueba remota en rojo por la caché en el primer intento y en verde en el segundo, relanzado a pedido del propietario; reproducciones repetidas en staging sin fallas. Falta la aceptación del propietario. |
+| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR y fusionarla: [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) fusionada en `staging` (`ff6af50`). Prueba remota en rojo por la caché en el primer intento y en verde en el segundo, relanzado a pedido del propietario; reproducciones repetidas en staging sin fallas. Aceptado por el propietario. |
 
 ## Historial de estado
 
@@ -144,3 +144,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | 2026-12-22 | `Aprobado` y `Autorizado` | Propietario | «Corregir las seis», en respuesta a «¿Preparo RM-03 y la ficha v05 para corregir las seis fallas, o solo las de gravedad alta y media?». Aprueba también la enmienda v05 de la ficha y la rama. Registrado por Claude Code. |
 | 2026-12-22 | `En curso` | Claude Code | Inicio de I1. |
 | 2026-12-22 | `En curso` → `Verificado` | Claude Code | Seis fallas corregidas, cada una con su prueba; `npm run verify` en verde. Falta la aceptación del propietario. |
+| 2026-12-22 | `Verificado` → `Aceptado` | Propietario | A «¿Pruebas Receta a medida en staging y me dices si aceptas RM-03?» el propietario responde «Acepto RM-03». Antes, la [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) se integró en `staging` en `ff6af50`, con el despliegue en verde en el segundo intento. El riesgo fuera del alcance queda registrado en «Pruebas adversariales». Registrado por Claude Code. |

@@ -12,7 +12,7 @@ Aprobada por el propietario con [ES-01](../exec-plans/completed/ES-01-espanol-la
 
 ## Enmienda v05 — aprobada el 2026-12-22
 
-Aprobada por el propietario el 2026-12-22 con «Corregir las seis», tras las pruebas adversariales de ese día, junto con el [ExecPlan RM-03](../exec-plans/active/RM-03-receta-a-medida-correcciones-adversariales.md). Corrige seis fallas confirmadas en local y en `staging`. Donde esta ficha diga otra cosa, prevalece esta enmienda; el cálculo, el almacenamiento y la imagen no cambian.
+Aprobada por el propietario el 2026-12-22 con «Corregir las seis», tras las pruebas adversariales de ese día, junto con el [ExecPlan RM-03](../exec-plans/completed/RM-03-receta-a-medida-correcciones-adversariales.md). Corrige seis fallas confirmadas en local y en `staging`. Donde esta ficha diga otra cosa, prevalece esta enmienda; el cálculo, el almacenamiento y la imagen no cambian. Integrada en `staging` con la [PR #89](https://github.com/aalexlpez/miminiapp/pull/89) y aceptada por el propietario el mismo día («Acepto RM-03»).
 
 * **Listas numeradas.** Un número de lista al principio de la línea («1.», «3)») seguido de una cantidad se trata como una viñeta: «1. 2 tazas de harina» se ajusta como «2 tazas de harina» y conserva el «1. » delante. Si lo que sigue no empieza con una cantidad, la línea sigue siendo una nota, como «1. Mezcla…».
 * **Rótulos con cantidad.** Una línea como «Para la masa: 200 g de harina» o «For the dough: 2 cups flour», con una cantidad después de los dos puntos, pasa a **Revisar** con la ayuda de poner cada cantidad en su propia línea. «Para la salsa», sin cantidad, sigue siendo un encabezado.
