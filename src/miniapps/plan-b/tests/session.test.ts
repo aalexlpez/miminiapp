@@ -361,3 +361,59 @@ it('starts a valid legacy home draft on navigation even if it has no narrative y
   ).toMatchObject({ year: 2026, month: 1, day: 31 });
   expect(controller.getSnapshot().session.inputs.action).toBe(example.action);
 });
+
+describe('adversarial round fixes (PB-02)', () => {
+  const draft = (step: 'purpose' | 'obstacle' | 'plan' | 'result') => ({
+    ...saved(),
+    step,
+    example: false,
+  });
+  it.each([
+    ['plan', { action: 'a'.repeat(91) }],
+    ['plan', { action: 'leo una página\n' }],
+    ['plan', { situation: 'llego\ntarde' }],
+    ['plan', { action: 'leo una página\u0007' }],
+    ['purpose', { purpose: 'b'.repeat(81) }],
+    ['obstacle', { obstacle: 'other', otherObstacle: 'o'.repeat(61) }],
+    ['result', { obstacle: 'time', otherObstacle: 'o'.repeat(61) }],
+  ] as const)(
+    'restores an unfinished %s field instead of discarding the plan (%j)',
+    (step, changes) => {
+      const state = {
+        ...draft(step),
+        inputs: { ...example, ...changes },
+      };
+      expect(parseSession(JSON.stringify(state))).toEqual(state);
+    },
+  );
+  it('still requires valid text in completed steps', () => {
+    expect(
+      parseSession(
+        JSON.stringify({
+          ...draft('result'),
+          inputs: { ...example, action: 'a'.repeat(91) },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      parseSession(
+        JSON.stringify({
+          ...draft('plan'),
+          inputs: { ...example, purpose: 'b'.repeat(81) },
+        }),
+      ),
+    ).toBeNull();
+  });
+  it('keeps the last copy it can restore when a pasted text is too large to save', () => {
+    const port = storage();
+    const store = createSessionStore(() => port);
+    const valid = { ...draft('plan'), inputs: { ...example } };
+    store.save(valid);
+    store.save({
+      ...valid,
+      inputs: { ...example, action: 'a'.repeat(9000) },
+    });
+    expect(port.data.get(sessionKey)).toBe(JSON.stringify(valid));
+    expect(createSessionStore(() => port).load()).toEqual(valid);
+  });
+});
