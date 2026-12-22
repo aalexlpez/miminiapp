@@ -4,7 +4,7 @@
 
 Guía práctica del contrato aprobado en ADR-MMA-011 y ADR-MMA-016. Una miniapp es una carpeta autocontenida más una línea en el registro: añadirla no debe exigir tocar rutas, layouts, estilos globales ni otras herramientas.
 
-**PS-01, preparación local:** `published` conserva su significado actual de candidata disponible en staging. La publicación selectiva de producción y la propiedad de los activos se prueban mediante el [selector local](selective-publication.md); no hay activación ni alta de Plan B en producción. Añadir archivos a `public/` exige asignarles propietario en `scripts/publication/public-assets.json` para que el build selectivo los admita.
+**PS-01, preparación local:** `published` conserva su significado actual de candidata disponible en staging. La propiedad de los activos se prueba mediante el [selector local](selective-publication.md); llegar a producción es un paso aparte, descrito en la [guía de producción](production.md). Una miniapp que cambia la plataforma o añade dependencias no puede publicarse todavía con ese circuito ([PEND-019](../exec-plans/tech-debt-tracker.md#pend-019--la-plataforma-de-producción-no-se-actualiza), [PEND-020](../exec-plans/tech-debt-tracker.md#pend-020--mimopdf-no-compila-en-producción)). Añadir archivos a `public/` exige asignarles propietario en `scripts/publication/public-assets.json` para que el build selectivo los admita.
 
 ## Antes de escribir código
 

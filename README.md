@@ -11,7 +11,7 @@ Colección pública de miniapps bilingües (ES/EN): calculadoras, utilidades, ex
 | Plataforma | Portada y catálogo ES/EN, identidad animada y apariencia clara/oscura/sistema. |
 | Miniapps | Plan B integrada en staging con catálogo/rutas ES/EN, recorrido, sesión y exportaciones. FE-01 integrada por PR #28; refinamiento FE-02 de selección rápida, recordatorio y marca en regresión local. Deuda de dependencias no bloqueante aprobada; entrega/CI/staging FE-02 y pruebas físicas pendientes. PB-01 sigue En curso. |
 | Staging | Publicado automáticamente con cada merge a `staging`. |
-| Producción | Publicada desde `soycerobytes/miminiapp` mediante Workers Builds tras merge manual; promoción por snapshot del SHA validado en staging. |
+| Producción | Catálogo vacío en `soycerobytes/miminiapp`; ninguna miniapp publicada ni autorizada. Cada una se publica por separado, con merge y activación manuales: [guía de producción](docs/guides/production.md). |
 | Licencia | Sin decidir (`UNLICENSED`). El código no es todavía software libre. |
 
 El detalle de cada iteración está en el [roadmap](docs/roadmap.md). Lo que existe hoy se describe en [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -68,6 +68,7 @@ El [mapa documental](docs/README.md) reúne las fuentes, guías, normas e inform
 | [docs/design-docs/index.md](docs/design-docs/index.md) | Decisiones técnicas y su estado. |
 | [docs/roadmap.md](docs/roadmap.md) | Iteraciones y su situación. |
 | [docs/guides/staging.md](docs/guides/staging.md) | Operación de staging. |
+| [docs/guides/production.md](docs/guides/production.md) | Cómo publicar una miniapp en producción. |
 | [docs/exec-plans/tech-debt-tracker.md](docs/exec-plans/tech-debt-tracker.md) | Pendientes y deuda. |
 
 ## Trabajar con agentes de IA

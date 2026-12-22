@@ -34,6 +34,8 @@ Categorías, etiquetas, demo, fechas o dependencias específicas solo se añadir
 
 Desarrollo y pruebas funcionales en `aalexlpez/miminiapp`, staging. Promoción manual por SHA completo validado a `soycerobytes/miminiapp`: snapshot completo con altas/modificaciones/borrados, controles preservados y secretos excluidos. Historial independiente mediante commit propio, rama y PR con única quality ligera. El propietario fusiona manualmente a main y Workers Builds reconstruye y publica. Sin identidad binaria obligatoria ni auto-merge. Detalle y límites en [fiabilidad](../standards/RELIABILITY.md).
 
+**Desde el 2026-12-22** consta que producción usa otro circuito: copia una miniapp en lugar del proyecto completo, y la versión se activa a mano. Está en [ADR-MMA-032](index.md#adr-mma-032--publicación-desde-un-repositorio-de-control), `Propuesta`; hasta su decisión, el párrafo anterior conserva el objetivo aprobado.
+
 ## Límites
 
 La aprobación documental no autoriza nuevas operaciones, cambios de credenciales/protecciones o publicaciones. La primera miniapp sigue sin implementar; su selección/ficha, decisiones específicas y autorización se tratan en el [plan de Plan B](../exec-plans/completed/PB-01-plan-b.md). No se afirman ensayos de rollback o aislamiento de escritura que no se realizaron.

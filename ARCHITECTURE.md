@@ -17,7 +17,7 @@ Sitio estático generado con Astro 7. No hay servidor de aplicación, base de da
 | PDF (solo MimoPDF) | pdfjs-dist 6.5.438 para ver y pdf-lib 1.17.1 para escribir, según ADR-MMA-031 |
 | Pruebas | Vitest, React Testing Library, Playwright con axe |
 | Alojamiento | Cloudflare Workers Static Assets |
-| Entrega | Actions para staging; promoción por snapshot entre repositorios; Workers Builds para producción |
+| Entrega | Actions para staging; PR por miniapp desde un repositorio de control; Workers Builds y activación manual para producción |
 | Runtime | Node 24 (referencia 24.22.2) y npm 11, dependencias exactas y un solo lockfile |
 
 Las ayudas frontend de H-008 se versionan en .agents/skills como herramientas de
@@ -111,12 +111,18 @@ Space Grotesk y DM Sans se sirven desde `public/fonts/` en WOFF2 variable, sin C
 aalexlpez/miminiapp: feature → PR → staging → Actions → miminiapp-staging
                                       │ SHA completo validado
                                       ↓ dispatch manual
-soycerobytes/miminiapp: snapshot → commit propio → rama/PR → quality
-                                                        ↓ merge manual a main
-                                               Workers Builds → miminiapp
+soycerobytes/miminiapp-release-control: prepare → build → submit
+                                      ↓ PR borrador con una miniapp
+soycerobytes/miminiapp: quality → merge manual a main
+                                      ↓
+Workers Builds: versión sin tráfico → activación manual → miminiapp
 ```
 
-Las filas siguientes describen solo los workflows del repositorio de desarrollo. Sus stubs de producción no son el publicador vigente. El [informe de contraste](docs/reports/i03/contract-verification-2026-11-16.md) acredita la implementación en el repositorio de producción, su PR #7 y la publicación satisfactoria.
+La [guía de producción](docs/guides/production.md) explica el circuito y separa lo comprobado de lo que solo consta por la descripción del propietario: el repositorio de control es privado y no se ha leído. Su decisión es [ADR-MMA-032](docs/design-docs/index.md#adr-mma-032--publicación-desde-un-repositorio-de-control), `Propuesta`.
+
+El repositorio de producción contiene la plataforma del 2026-11-24, el catálogo vacío y sus propios controles en `scripts/release/` y `.release/`, distintos de los de este repositorio. Sustituye al que describe el [informe de I-03](docs/reports/i03/contract-verification-2026-11-16.md), con otro identificador e historial.
+
+Las filas siguientes describen solo los workflows del repositorio de desarrollo. Sus stubs de producción no son el publicador vigente.
 
 | Workflow | Disparador | Estado |
 | --- | --- | --- |
@@ -130,7 +136,7 @@ Las filas siguientes describen solo los workflows del repositorio de desarrollo.
 
 * `gate.ts` valida `.github/deployment-policy.json` y decide quién puede publicar. El propietario puede hacerlo en cualquier destino; las cuentas listadas en `maintainers` solo en staging.
 * `github.ts` y `pr-ci.ts` comprueban contra la API de GitHub que el push procede de un PR realmente fusionado y que su CI pasó. `ci.yml` está fijado por hash: cambiarlo exige actualizar `CI_WORKFLOW_BLOB_SHA`. GitHub puede tardar unos minutos en asociar el commit de merge a su PR; si la respuesta llega vacía, `checkMerged` espera y vuelve a preguntar hasta cinco veces (≈ 2 min) antes de fallar. Dos o más PR candidatas fallan al instante, y la PR encontrada pasa por todos los controles.
-* `manifest.ts` empaqueta `dist/` con hashes. Staging publica exactamente el artefacto probado. Producción sincroniza fuentes y Workers Builds reconstruye; no se exige equivalencia binaria.
+* `manifest.ts` empaqueta `dist/` con hashes. Staging publica exactamente el artefacto probado. Producción recibe el código de cada miniapp y Workers Builds reconstruye; no se exige equivalencia binaria.
 * `cloudflare.ts` comprueba el acceso y publica con Wrangler.
 
 Las credenciales de Cloudflare están en el Environment `staging` de GitHub y solo las reciben los pasos de publicación. `deploy/cloudflare/` describe los dos Workers como recursos estáticos sin script; `npm run validate:hosting` lo comprueba sin conectarse. Los JSON de `deploy/github/` son plantillas de los ajustes deseados del repositorio, no la configuración real.
@@ -154,12 +160,13 @@ El navegador de pruebas es el Chromium que fija Playwright 1.64.1, en perfiles d
 
 ## Límites conocidos
 
-PS-01 añade únicamente preparación local: `scripts/publication/` valida un manifiesto, genera el registro antes de compilar y proyecta activos públicos. `build:production` es una entrada explícita y falla sin manifiesto; los workflows y el comando remoto de Workers Builds siguen sin cambios. El [procedimiento](docs/guides/selective-publication.md) distingue las pruebas de la activación futura; Plan B no tiene autorización de alta en producción.
+PS-01 añade únicamente preparación local: `scripts/publication/` valida un manifiesto, genera el registro antes de compilar y proyecta activos públicos. `build:production` es una entrada explícita y falla sin manifiesto; es una herramienta local que el circuito de producción actual no usa. El [procedimiento](docs/guides/selective-publication.md) describe sus pruebas; ninguna miniapp tiene autorización de alta en producción.
 
-PS-02 incorpora el contrato controlado `scripts/promotion/miniapp-manifest.ts`, reexportado por el selector. `test:promotion` conecta las funciones reales de producción mediante fixtures exactas con hashes a builds aislados vacío/A/A+B. Solo se interceptan las APIs de GitHub; no se modifica el registro real. Las recetas de integración del repositorio de producción se entregan desactivadas en una rama, sin instalarlas en `main`.
+PS-02 incorpora el contrato controlado `scripts/promotion/miniapp-manifest.ts`, reexportado por el selector. `test:promotion` conecta las funciones reales de producción mediante fixtures exactas con hashes a builds aislados vacío/A/A+B. Solo se interceptan las APIs de GitHub; no se modifica el registro real. Esas fixtures copian los controles del repositorio de producción anterior, no los vigentes ([PEND-021](docs/exec-plans/tech-debt-tracker.md#pend-021--cerrar-el-flujo-de-publicación-anterior)).
 
-* Promoción y producción verificadas en el repositorio independiente `soycerobytes/miminiapp`; rollback antiguo de Actions no ensayado ni activado.
-* El propietario configuró `quality` obligatorio de GitHub Actions y base actualizada en producción el 2026-11-23; ambos campos se corroboraron por API. La revisión y el merge siguen siendo manuales.
+* El circuito de producción actual no ha publicado ninguna miniapp. Volver a una versión anterior en Cloudflare no se ha ensayado; el rollback antiguo de Actions sigue desactivado.
+* La plataforma de producción no se actualiza con el circuito actual ([PEND-019](docs/exec-plans/tech-debt-tracker.md#pend-019--la-plataforma-de-producción-no-se-actualiza)).
+* El `quality` obligatorio que se corroboró por API el 2026-11-23 era del repositorio de producción anterior; en el actual falta comprobarlo.
 * El aislamiento de escritura entre los dos Workers no está probado; solo el de lectura.
 * La rama por defecto de GitHub es `master`, que no participa en la entrega.
 * El resto de pendientes está en el [registro de deuda](docs/exec-plans/tech-debt-tracker.md).

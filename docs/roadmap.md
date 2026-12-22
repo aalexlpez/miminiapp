@@ -1,6 +1,6 @@
 # Roadmap de MiMiniApp
 
-**Actualizado:** 2026-11-17. **Responsable:** propietario de MiMiniApp.
+**Actualizado:** 2026-12-22. **Responsable:** propietario de MiMiniApp.
 
 Este documento orienta. No aprueba ni autoriza nada: el estado canónico de cada iteración es el de su ExecPlan, conforme a [PLANS.md](PLANS.md). No fija fechas de lanzamiento ni compromete un ritmo semanal a costa de la calidad.
 
@@ -40,7 +40,7 @@ La prioridad declarada es el producto: elegir y construir la primera miniapp. El
 PB-01, FE-01, FE-02, RM-01 y RM-02 quedan aceptados el 2026-12-09; las pruebas en dispositivos físicos de Plan B y Receta a medida son un límite declarado, no superado. Siguen abiertos:
 
 * la licencia (ADR-MMA-010), si el repositorio va a aceptar contribuciones externas;
-* la decisión de producción (PS-03 y [PEND-014](exec-plans/tech-debt-tracker.md)); producción no está autorizada.
+* la decisión de producción; producción no está autorizada. El circuito para publicar está en la [guía de producción](guides/production.md) y su decisión, [ADR-MMA-032](design-docs/index.md#adr-mma-032--publicación-desde-un-repositorio-de-control), sigue `Propuesta`. Antes hay que resolver PEND-019 (plataforma y páginas legales) y PEND-020 (MimoPDF), y decidir PEND-014 (bloqueos de LaLiga) y PEND-021 (cierre de PS-03), todos en el [registro de deuda](exec-plans/tech-debt-tracker.md).
 
 La investigación de skills se retoma por solicitud del propietario y se planifica en FE-01. Selección/configuración aprobadas en H-008; su incorporación y uso manual fueron comprobados en I2, con el alcance aceptado por el propietario, según [PEND-001](exec-plans/tech-debt-tracker.md#pend-001--skills-opcionales-al-final). Aprobar la planificación y comenzar su ejecución son pasos distintos; el estado de cada plan es canónico.
 

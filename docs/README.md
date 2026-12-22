@@ -12,6 +12,7 @@ Este mapa dirige a las fuentes del proyecto. La autoridad y los estados se defin
 | Preparar entorno, ramas y PR | [Contribuir](../CONTRIBUTING.md) |
 | Añadir una miniapp | [Guía de miniapps](guides/miniapps.md) y [ficha funcional](product-specs/miniapp-template.md) |
 | Operar staging | [Guía de staging](guides/staging.md) |
+| Publicar una miniapp en producción | [Guía de producción](guides/production.md) |
 | Consultar trabajo y pendientes | [Roadmap](roadmap.md), [planes activos](exec-plans/active/) y [deuda](exec-plans/tech-debt-tracker.md) |
 | Revisar Plan B | [Ficha v08](product-specs/plan-b.md) aprobada y [PB-01](exec-plans/completed/PB-01-plan-b.md) aceptado el 2026-12-09, con las pruebas en dispositivos físicos como límite declarado; su [iteración 6](exec-plans/completed/PB-01-plan-b.md#iteración-6--regresión-y-análisis-global) cierra con regresión y análisis global |
 | Usar las skills frontend locales | [Guía de uso y límites comprobados](guides/frontend-skills.md), sin hooks ni dependencias de producto |
@@ -24,7 +25,7 @@ Este mapa dirige a las fuentes del proyecto. La autoridad y los estados se defin
 | `product-specs/` | Propósito, requisitos y aceptación funcional de plataforma y miniapps. El estado de cada ficha es explícito. |
 | `design-docs/` | Decisiones y diseños técnicos, con su estado en el índice; sus activos de referencia siguen en `assets/`. |
 | `exec-plans/` | Planes con estado y progreso propios, plantillas y deuda. `active/` conserva los no terminales; `completed/` los aceptados o cancelados. |
-| `guides/` | Procedimientos vigentes: añadir miniapps y operar staging. |
+| `guides/` | Procedimientos vigentes: añadir miniapps, operar staging y publicar en producción. |
 | `standards/` | Criterios de [frontend](standards/FRONTEND.md), [seguridad](standards/SECURITY.md), [calidad/evidencia](standards/QUALITY_SCORE.md) y [fiabilidad](standards/RELIABILITY.md) e [idioma](standards/LANGUAGE.md). |
 | `reports/<iteración>/` | Informes y antecedentes de una iteración, incluso si su plan sigue abierto. Las rutas literales históricas describen su época; los enlaces navegables apuntan a las ubicaciones actuales. |
 | `review/` | Evidencia visual organizada por revisión, con el criterio de conservación de la política de calidad. |

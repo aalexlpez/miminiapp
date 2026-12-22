@@ -181,3 +181,42 @@ Registrado el 2026-12-18, al revisar el propietario Cuentas claras en `staging` 
 * **Integración:** el propietario pide «Subir a staging». La [PR #84](https://github.com/aalexlpez/miminiapp/pull/84) se fusiona en `staging` el 2026-12-18 con `quality` en verde (`21202ec`), y el despliegue a staging termina en verde.
 * **Comprobación en staging:** con nombres sintéticos, en la computadora y en el celular, el enlace aparece una vez en los pagos. Al tocarlo, la clave falta y se abre «¿Quiénes estaban?». «Deshacer» devuelve «Beto le paga $50 a Ana», la clave y el foco en el enlace. Si no se deshace, después de 6,5 s una recarga abre el paso 1 sin cuentas. En inglés aparece «Start new ones», y en el ejemplo no hay enlace. Sin errores de consola, respuestas 4xx ni pedidos fuera del sitio.
 * **Estado:** resuelto el 2026-12-18. A «¿Aceptas CC-02 y este cambio tras probarlos en staging?» el propietario responde «Acepto ambos». Producción no está autorizada.
+
+## PEND-019 — La plataforma de producción no se actualiza
+
+Registrado el 2026-12-22, al documentar el circuito en la [guía de producción](../guides/production.md).
+
+* **Qué pasa:** `soycerobytes/miminiapp` tiene la plataforma del 2026-11-24 y su control `quality` rechaza cualquier archivo que no sea de la miniapp elegida o del catálogo. No hay en la parte pública una vía para actualizar portada, cabecera, pie, estilos, páginas comunes o dependencias.
+* **Efectos:**
+  - faltan Privacidad, Aviso legal y Créditos, que [PROD-15](../product-specs/index.md#criterios-observables-del-producto) exige en producción. `check-build.mjs` también rechazaría esas páginas, porque su lista solo admite portada, 404 y miniapps;
+  - el catálogo es el antiguo: sin los iconos de cada miniapp, sin las filas de CA-01 y sin la etiqueta «Nueva»;
+  - faltan las correcciones comunes posteriores, como el texto al 200 % (PEND-013).
+* **Evidencia:** comparación de producción en `1abce66` con staging en `eb8d943`. Con los controles de producción, en local, añadir Plan B se acepta. Añadirlo junto con un cambio en el pie, en `package.json` o con las páginas legales se rechaza: «The proposal changes files outside the selected miniapps.»
+* **Límite:** el repositorio de control no se pudo leer. Puede tener una vía que no se ve desde fuera; `initialize_rehearsal` es la candidata a revisar.
+* **Propuesta:** añadir un tipo de propuesta de plataforma, firmado y revisado aparte, en el repositorio de control y en los controles de producción. Como el catálogo está vacío, conviene usarlo antes de la primera miniapp. Requiere decidir [ADR-MMA-032](../design-docs/index.md#adr-mma-032--publicación-desde-un-repositorio-de-control) y un ExecPlan.
+* **Responsable:** propietario de MiMiniApp.
+* **Estado:** pendiente. Bloquea la primera publicación mientras PROD-15 siga vigente.
+
+## PEND-020 — MimoPDF no compila en producción
+
+Registrado el 2026-12-22, junto con PEND-019.
+
+* **Qué pasa:** MimoPDF (`taller-pdf`) usa `pdfjs-dist` y `pdf-lib`, que no están en el `package.json` de producción, y el circuito no permite añadirlos.
+* **Evidencia:** en local, con Node 24.22.2 y npm 11.19.1, sobre producción en `1abce66` y las miniapps de staging en `eb8d943`. El build falla con «Rolldown failed to resolve import "pdfjs-dist"». Plan B, Receta a medida, Sopesa, Minifoto y Cuentas claras compilan por separado y juntas; sus páginas en español cargan sin errores de consola. No se repitieron sus pruebas funcionales sobre la plataforma de producción.
+* **También falta:** los textos de `public/licenses/` son recursos compartidos, así que tampoco llegarían con la miniapp.
+* **Propuesta:** resolverlo con la propuesta de plataforma de PEND-019. Hasta entonces, no elegir `taller-pdf` en el workflow.
+* **Estado:** pendiente. Solo bloquea MimoPDF.
+
+## PEND-021 — Cerrar el flujo de publicación anterior
+
+Registrado el 2026-12-22, junto con PEND-019.
+
+* **Qué pasa:** el repositorio de producción actual (ID 1470909606, un solo commit del 2026-11-24 y ninguna PR) sustituye al que usaron I-03 y PS-01 a PS-03 (ID 1455524397). Los informes de esos planes son historia: sus enlaces a PR y ejecuciones de producción pueden no abrir.
+* **Por decidir:** el destino de [PS-03](active/PS-03-instalacion-selectiva-catalogo-vacio.md), que sigue `En curso` sobre una instalación que ya no existe. Se recomienda cancelarlo y enlazar ADR-MMA-032; solo puede hacerlo el propietario.
+* **Por limpiar, tras esa decisión:** `test:promotion` y las fixtures de `tests/fixtures/selective-controls/` comprueban los controles anteriores. Pasan en `npm run verify`, pero no dicen nada del circuito actual. Conviene retirarlas o sustituirlas por los controles vigentes.
+* **Por comprobar en la configuración:**
+  - en GitHub, que `main` de `soycerobytes/miminiapp` exige PR y `quality`;
+  - en Cloudflare, que el comando de build es `npm run build` y no el que preveía PS-03, cuyos scripts ya no existen;
+  - en Cloudflare, que el comando de despliegue es `wrangler versions upload` con la configuración `deploy/cloudflare/production.jsonc`.
+* **Responsable:** propietario de MiMiniApp.
+* **Estado:** pendiente. Las tres comprobaciones se hacen antes de la primera publicación.

@@ -25,7 +25,7 @@ Los PR ejecutan verificaciones sin secretos de despliegue. El circuito privilegi
 
 Staging es público y separado de producción: https://miminiapp-staging.miminiapp-lab.workers.dev. Su manifest y run satisfactorio 44060190659 acreditan I5 en sourceSha 3d28184f3c90db44fe57a7592e23a5e71c071f23; no acreditan todavía las correcciones I6. noindex y excluirlo del sitemap no aportan autenticación. Las normas de Markdown orientan el comportamiento; permisos, aislamiento, identidad y secretos deben respaldarlas mediante controles reales.
 
-El modelo de promoción se desarrolla en [fiabilidad](RELIABILITY.md) y el [informe I-03](../reports/i03/contract-verification-2026-11-16.md): inicio manual con SHA completo, sincronización del proyecto excluyendo secretos y preservando controles de producción, historiales independientes y PR con quality ligero. El propietario fusiona manualmente a main; Cloudflare Workers Builds es el único publicador de producción y reconstruye el código. Este documento no crea infraestructura ni cambia protecciones.
+El modelo de promoción se desarrolla en [fiabilidad](RELIABILITY.md) y la [guía de producción](../guides/production.md): inicio manual con SHA completo desde un repositorio de control privado, copia de la miniapp elegida, historiales independientes y PR creada por una GitHub App con una prueba firmada (Ed25519) que `quality` verifica con los controles de `main`. La clave de la App y la de firma son secretos del repositorio de control; la clave pública está en `.release/policy.json` de producción. El SHA de staging no aparece en la prueba pública. El propietario fusiona y activa la versión manualmente. Este documento no crea infraestructura ni cambia protecciones.
 
 ## Excepción aprobada de apariencia — ADR-MMA-019
 

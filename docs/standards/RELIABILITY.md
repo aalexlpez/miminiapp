@@ -1,6 +1,6 @@
 # Fiabilidad y entrega
 
-**Actualizado:** 2026-11-16. **Responsable:** propietario de MiMiniApp. Contrato aprobado en la [enmienda de I-03](../design-docs/index.md#enmienda-del-2026-11-16--promoción-entre-repositorios); implementación y límites en el [informe](../reports/i03/contract-verification-2026-11-16.md).
+**Actualizado:** 2026-12-22. **Responsable:** propietario de MiMiniApp. Staging sigue el contrato aprobado en la [enmienda de I-03](../design-docs/index.md#enmienda-del-2026-11-16--promoción-entre-repositorios). Producción funciona de otra manera, descrita en [ADR-MMA-032](../design-docs/index.md#adr-mma-032--publicación-desde-un-repositorio-de-control), todavía `Propuesta`.
 
 ## Desarrollo y staging
 
@@ -8,15 +8,23 @@ En `aalexlpez/miminiapp`: feature → PR a staging → quality funcional → rev
 
 ## Promoción y producción
 
-En `soycerobytes/miminiapp`: el propietario inicia prepare-release manualmente desde main con el SHA completo publicado y validado. Se comprueban identidad HTTPS de staging, repo/ID/SHA/tree, pruebas y procedencia, pin del workflow y vigencia de refs/evidencia. Se sincroniza el snapshot completo con altas, cambios y bajas, preservando controles propios y excluyendo secretos; sin autorización individual de miniapps.
+El procedimiento completo está en la [guía de producción](../guides/production.md). En resumen:
 
-La release añade un commit con único padre del destino, sin importar historial del origen. Se prepara rama y PR y se solicita una única quality ligera de procedencia/integridad, sin repetir pruebas funcionales. El propietario revisa diff y evidencia vigente y fusiona manualmente a main. No hay auto-merge. **Cloudflare Workers Builds es el único publicador de producción:** reconstruye el código; no exige identidad binaria con staging. Los antiguos workflows de publicación de Actions siguen inactivos.
+1. El propietario inicia a mano **Prepare selective release** en `soycerobytes/miminiapp-release-control`, un repositorio privado, con el SHA completo validado en staging y el slug de la miniapp.
+2. El workflow copia solo esa miniapp y crea una PR borrador en `soycerobytes/miminiapp`, con un commit propio de producción y sin el historial de staging.
+3. `quality` verifica la firma, los archivos permitidos y la compilación. No repite las pruebas funcionales de staging.
+4. El propietario fusiona a mano. No hay auto-merge.
+5. **Cloudflare Workers Builds es el único que compila y sube versiones de producción.** La versión no recibe tráfico hasta que el propietario la activa en Cloudflare.
+
+Producción reconstruye el código, así que no hay identidad binaria con staging. Los antiguos workflows de publicación de Actions siguen inactivos. El flujo anterior, `prepare-release` con copia del proyecto completo, ya no existe en el repositorio de producción.
 
 ## Protecciones, fallos y recuperación
 
-Conservar los controles de producción; esta documentación no cambia reglas ni permisos. La PR #7 acreditó quality satisfactorio, merge del propietario y publicación de Workers Builds. El ruleset observado exige PR y bloquea borrado/force push, pero no exige quality como status check: comprobar su resultado y vigencia antes del merge manual. Las relecturas detectan concurrencia durante verificación; si cambia el candidato/base después, volver a validarlo.
+El repositorio de producción actual (ID 1470909606) sustituye al que acreditó I-03 (ID 1455524397). La evidencia de aquel, incluidas su PR #7 y sus protecciones de rama, no demuestra la configuración del actual. Falta comprobar que `quality` es obligatorio en `main`; mientras tanto, no fusionar sin verlo en verde. Seguimiento en [PEND-021](../exec-plans/tech-debt-tracker.md#pend-021--cerrar-el-flujo-de-publicación-anterior).
 
-Ante fallo o timeout, inspeccionar la versión/evidencia reales antes de declarar éxito o repetir. Una preparación obsoleta se rehace; no actualizar release/* mediante merges ni sobrescribir ramas. La recuperación se propone por PR revisado y merge humano, sin reset/force push, auto-merge ni activación del rollback antiguo. No se ha ensayado ese rollback y ya no es criterio de cierre del contrato actual.
+Ante un fallo o un tiempo agotado, revisar la versión real antes de declarar éxito o repetir. Una propuesta desactualizada se genera de nuevo; no se edita ni se le fusiona `main`. Para volver atrás se activa una versión anterior en Cloudflare, procedimiento que no se ha ensayado. Sin reset, force push, auto-merge ni activación del rollback antiguo de Actions.
+
+La plataforma común de producción no se actualiza con este circuito: [PEND-019](../exec-plans/tech-debt-tracker.md#pend-019--la-plataforma-de-producción-no-se-actualiza).
 
 ## Límites y coste
 

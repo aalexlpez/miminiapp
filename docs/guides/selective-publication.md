@@ -1,5 +1,7 @@
 # Publicación selectiva · preparación y pruebas PS-01/PS-02
 
+> **Actualizado el 2026-12-22: esta guía no sirve para publicar.** Para eso, usa la [guía de producción](production.md). Los comandos locales `build:production`, `test:publication` y `test:promotion` siguen en este repositorio y en `npm run verify`. En cambio, el repositorio de producción que se describe aquí se sustituyó: ya no tiene `scripts/promotion/`, `selective-cli.ts`, `production-identity.ts` ni `.github/miniapp-release.json`. No configures en Cloudflare el comando de la sección «Dependencias futuras». Pendiente de cierre en [PEND-021](../exec-plans/tech-debt-tracker.md#pend-021--cerrar-el-flujo-de-publicación-anterior).
+
 PS-01 y PS-02 están aceptados. El propietario autoriza [PS-03](../exec-plans/active/PS-03-instalacion-selectiva-catalogo-vacio.md) el 2026-11-23 para instalar y comprobar el flujo con catálogo vacío. I1 prepara la candidata; las acciones de Cloudflare y los merges siguen pendientes de los pasos del propietario. Plan B continúa en staging y no tiene autorización de alta en producción. No ejecutar el preparador legacy: no aplica la selección. Main todavía conserva el flujo anterior; la candidata nueva no se ha instalado.
 
 El [informe PS-02](../reports/ps02/verification.md) reúne los resultados del circuito, la regresión y los límites de la entrega.
