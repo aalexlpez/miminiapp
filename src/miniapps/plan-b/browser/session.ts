@@ -42,8 +42,11 @@ export function createSessionStore(resolveStorage: () => SessionStoragePort) {
     },
     save(session: PlanSession) {
       if (memoryOnly) return;
+      const raw = JSON.stringify(session);
+      // Never store a copy that loading would discard; keep the previous one.
+      if (!parseSession(raw)) return;
       try {
-        resolveStorage().setItem(sessionKey, JSON.stringify(session));
+        resolveStorage().setItem(sessionKey, raw);
       } catch {
         memoryOnly = true;
         warn('unavailable');

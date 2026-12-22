@@ -72,6 +72,7 @@ export const en = {
     loading: 'Preparing your plan…',
     start: 'Start',
     exampleButton: 'See an example',
+    undo: 'Undo',
     back: 'Back',
     next: 'Next',
     viewPlan: 'See my plan',
@@ -105,6 +106,8 @@ export const en = {
       'Changing language will lose your progress because your browser cannot save it.',
     errorLength: 'Enter between {min} and {max} characters.',
     errorLine: 'Enter a single line without line breaks.',
+    errorControl:
+      "There's an invisible character that can't be used. Type the text again.",
     errorRequired: 'Complete this field.',
     errorTime: 'Choose a valid time.',
     errorDays: 'Select at least one day or remove the time.',

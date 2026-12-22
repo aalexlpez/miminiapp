@@ -34,6 +34,7 @@ export type ValidationError =
   | 'invalid-type'
   | 'required'
   | 'line-break'
+  | 'control-character'
   | 'too-short'
   | 'too-long'
   | 'invalid-choice'
@@ -56,6 +57,10 @@ export function validateText(
   // Inspect before trim: even a pasted trailing newline must be reported.
   if (/[\r\n\v\f\u0085\u2028\u2029]/u.test(input))
     return { ok: false, error: 'line-break' };
+  // Line breaks are reported above; other invisible controls and lone
+  // surrogates cannot reach the calendar. The tab can.
+  if (/(?!\t)\p{Cc}|\p{Cs}/u.test(input))
+    return { ok: false, error: 'control-character' };
   const value = input.trim();
   const length = codePointLength(value);
   const { min, max } = textLimits[field];

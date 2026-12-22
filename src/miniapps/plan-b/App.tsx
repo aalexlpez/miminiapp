@@ -10,6 +10,7 @@ import type { Locale } from '../../lib/locales';
 import { createPlanController } from './browser/controller';
 import { createSessionStore } from './browser/session';
 import { questions, type PlanView } from './domain/flow';
+import type { PlanSession } from './domain/session-state';
 import {
   codePointLength,
   defaultDays,
@@ -27,6 +28,12 @@ import ExportPanel from './ExportPanel';
 import PlanPreview, { Arrow } from './PlanPreview';
 import ScheduleEditor from './ScheduleEditor';
 import PhraseChoices from './PhraseChoices';
+
+const shownWithoutSubmit: readonly ValidationError[] = [
+  'line-break',
+  'control-character',
+  'too-long',
+];
 
 export default function App({
   locale,
@@ -53,6 +60,10 @@ export default function App({
   const lastView = useRef<PlanView | null>(null);
   const otherInput = useRef<HTMLInputElement>(null);
   const exampleFocus = useRef(false);
+  const [undo, setUndo] = useState<{
+    previous: PlanSession;
+    offered: PlanSession;
+  } | null>(null);
   const ui = copy.ui,
     flow = copy.flow;
   useEffect(() => {
@@ -124,16 +135,28 @@ export default function App({
   function beginExample() {
     setErrors({});
     exampleFocus.current = true;
-    controller.begin({
+    const previous = controller.begin({
       ...copy.example,
       obstacle: 'time',
       otherObstacle: '',
       time: '20:00',
       days: [...defaultDays],
     });
+    // Any later change publishes a new session, which closes the offer.
+    setUndo(
+      previous ? { previous, offered: controller.getSnapshot().session } : null,
+    );
+  }
+  function undoExample() {
+    if (!undo) return;
+    controller.restore(undo.previous);
+    setUndo(null);
+    setErrors({});
+    document.getElementById('pb-purpose')?.focus({ preventScroll: true });
   }
   function message(error: ValidationError, field: TextField) {
     if (error === 'line-break') return ui.errorLine;
+    if (error === 'control-character') return ui.errorControl;
     if (error === 'required' || error === 'invalid-type')
       return ui.errorRequired;
     return fill(ui.errorLength, textLimits[field]);
@@ -145,7 +168,7 @@ export default function App({
       ...current,
       [field]:
         !result.ok &&
-        (current[field] || ['line-break', 'too-long'].includes(result.error))
+        (current[field] || shownWithoutSubmit.includes(result.error))
           ? result.error
           : undefined,
     }));
@@ -188,6 +211,13 @@ export default function App({
     else if (phrase.ok) go('result');
   }
   function field(name: TextField, label: string, multiline = false) {
+    // Errors for text that can never pass also show after Back or a reload.
+    const checked = validateText(name, inputs[name]);
+    const error =
+      errors[name] ??
+      (!checked.ok && shownWithoutSubmit.includes(checked.error)
+        ? checked.error
+        : undefined);
     const count = codePointLength(inputs[name].trim());
     const showCount = count >= textLimits[name].max - 20;
     const props = {
@@ -196,12 +226,9 @@ export default function App({
       value: inputs[name],
       autoComplete: 'off',
       disabled: !ready,
-      'aria-invalid': !!errors[name],
+      'aria-invalid': !!error,
       'aria-describedby':
-        [
-          showCount ? `pb-${name}-count` : '',
-          errors[name] ? `pb-${name}-error` : '',
-        ]
+        [showCount ? `pb-${name}-count` : '', error ? `pb-${name}-error` : '']
           .filter(Boolean)
           .join(' ') || undefined,
       onChange: (event: { target: { value: string } }) =>
@@ -227,6 +254,17 @@ export default function App({
               {...props}
               rows={2}
               dir="auto"
+              onKeyDown={(event) => {
+                // One-line phrases: Enter advances, as in the purpose field.
+                if (
+                  event.key !== 'Enter' ||
+                  event.nativeEvent.isComposing ||
+                  event.keyCode === 229
+                )
+                  return;
+                event.preventDefault();
+                if (!event.repeat) event.currentTarget.form?.requestSubmit();
+              }}
               placeholder={
                 name === 'situation'
                   ? flow.situationPlaceholder
@@ -280,9 +318,9 @@ export default function App({
             })}
           </span>
         )}
-        {errors[name] && (
+        {error && (
           <p id={`pb-${name}-error`} role="alert" className="pb-error">
-            {message(errors[name]!, name)}
+            {message(error, name)}
           </p>
         )}
       </div>
@@ -511,6 +549,15 @@ export default function App({
                       onClick={beginExample}
                     >
                       {ui.exampleButton}
+                    </button>
+                  )}
+                  {view === 'purpose' && undo?.offered === session && (
+                    <button
+                      type="button"
+                      className="pb-secondary"
+                      onClick={undoExample}
+                    >
+                      {ui.undo}
                     </button>
                   )}
                 </div>

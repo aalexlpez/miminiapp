@@ -72,6 +72,7 @@ export const es = {
     loading: 'Preparando tu plan…',
     start: 'Empezar',
     exampleButton: 'Ver un ejemplo',
+    undo: 'Deshacer',
     back: 'Atrás',
     next: 'Siguiente',
     viewPlan: 'Ver mi plan',
@@ -104,6 +105,8 @@ export const es = {
       'Al cambiar de idioma se perderá el progreso porque el navegador no permite guardarlo.',
     errorLength: 'Escribe entre {min} y {max} caracteres.',
     errorLine: 'Escribe una sola línea, sin saltos de línea.',
+    errorControl:
+      'Hay un carácter invisible que no se puede usar. Vuelve a escribir el texto.',
     errorRequired: 'Completa este campo.',
     errorTime: 'Elige una hora válida.',
     errorDays: 'Selecciona al menos un día o quita la hora.',
