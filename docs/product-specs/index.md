@@ -130,7 +130,7 @@ El 2026-12-02, el propietario aporta la [experiencia de Sopesa](sopesa-experienc
 
 El 2026-12-03, tras revisar SP-01 en staging, el propietario pide una experiencia más pulida y guiada. Ese día, con «apruebo y autorizo», acepta SP-01 como base funcional y aprueba la [experiencia v02](sopesa-experiencia.md), la [ficha v03](sopesa.md) y el [ExecPlan SP-02](../exec-plans/completed/SP-02-sopesa-guiada.md), cuya ejecución autoriza. SP-02 empieza con un prototipo para su aprobación visual. Se publica en `staging` con la [PR #56](https://github.com/aalexlpez/miminiapp/pull/56) y el propietario lo acepta el mismo día («Acepto»); producción no está autorizada.
 
-El 2026-12-21, tras unas pruebas adversariales que pide, el propietario responde «Corregir las tres»: aprueba la [ficha v04](sopesa.md) y el [ExecPlan SP-03](../exec-plans/active/SP-03-sopesa-correcciones-adversariales.md), y autoriza su ejecución. Corrige tres fallas de «Deshacer».
+El 2026-12-21, tras unas pruebas adversariales que pide, el propietario responde «Corregir las tres»: aprueba la [ficha v04](sopesa.md) y el [ExecPlan SP-03](../exec-plans/completed/SP-03-sopesa-correcciones-adversariales.md), y autoriza su ejecución. Corrige tres fallas de «Deshacer». Se integra en `staging` con la [PR #87](https://github.com/aalexlpez/miminiapp/pull/87), y el 2026-12-22 el propietario acepta SP-03 tras revisarlo («I accept SP-03»). Producción no está autorizada.
 
 ## Siguiente miniapp · Minifoto
 
