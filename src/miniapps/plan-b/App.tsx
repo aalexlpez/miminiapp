@@ -60,6 +60,8 @@ export default function App({
   const lastView = useRef<PlanView | null>(null);
   const otherInput = useRef<HTMLInputElement>(null);
   const exampleFocus = useRef(false);
+  // Safari ends an IME composition just before the Enter keydown.
+  const compositionEnd = useRef(-Infinity);
   const [undo, setUndo] = useState<{
     previous: PlanSession;
     offered: PlanSession;
@@ -254,12 +256,15 @@ export default function App({
               {...props}
               rows={2}
               dir="auto"
+              onCompositionEnd={(event) => {
+                compositionEnd.current = event.timeStamp;
+              }}
               onKeyDown={(event) => {
                 // One-line phrases: Enter advances, as in the purpose field.
                 if (
                   event.key !== 'Enter' ||
                   event.nativeEvent.isComposing ||
-                  event.keyCode === 229
+                  event.timeStamp - compositionEnd.current < 100
                 )
                   return;
                 event.preventDefault();

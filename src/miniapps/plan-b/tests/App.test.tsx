@@ -504,6 +504,11 @@ describe('adversarial round fixes (PB-02)', () => {
     await user.type(action, 'leo una página');
     fireEvent.keyDown(action, { key: 'Enter', isComposing: true });
     expect(view()).toBe('action');
+    // Safari fires compositionend just before the Enter that confirms it.
+    fireEvent.compositionEnd(action);
+    fireEvent.keyDown(action, { key: 'Enter' });
+    expect(view()).toBe('action');
+    await new Promise((resolve) => setTimeout(resolve, 150));
     await user.type(action, '{Enter}');
     expect(view()).toBe('result');
     expect(saved().inputs.action).toBe('leo una página');
