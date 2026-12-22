@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `En curso`.
+* **Estado:** `Verificado`. Falta la aceptación del propietario.
 * **ID del plan:** PB-02. No confundir con los criterios PB-AC-xx de la [ficha](../../product-specs/plan-b.md#7-calidad-tiempo-y-aceptación).
 * **Rama de trabajo estable:** `claude/pb-02-correcciones-adversariales`, creada el 2026-12-22 desde `staging` en `6fa404b` (merge de la PR #91). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** I1 · Correcciones con pruebas.
+* **Iteración actual:** I2 terminada. Parada: el propietario decide la PR hacia `staging`.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `plan-b` mientras el plan esté abierto.
 * **Creado / última actualización:** 2026-12-22 / 2026-12-22.
@@ -65,6 +65,55 @@ Las cinco fallas, confirmadas en local y en staging (`6fa404b`) con los mismos r
 * PB-AC-01 a PB-AC-12 de la ficha siguen cumpliéndose en lo que se comprueba automáticamente: las pruebas existentes pasan sin debilitarse.
 * `npm run verify` en verde.
 
+## Pruebas adversariales (2026-12-22)
+
+A pedido del propietario, se atacó Plan B sobre un build local con textos sintéticos escritos en la propia prueba, en la computadora, en un celular emulado y a 320 px:
+
+* la validación y la copia guardada: textos de más, saltos de línea, Enter, caracteres de control pegados, recarga y cambio de idioma;
+* el ejemplo sobre un plan escrito y su etiqueta;
+* el calendario, la imagen con textos anchos o raros y el reflujo.
+
+Cada falla se confirmó también en staging (`6fa404b`), con los mismos resultados, antes de corregirla. Las cinco se corrigieron en I1; cada una tiene una prueba que falló con el código anterior, con el resultado que lo mostró.
+
+**Fallas corregidas:**
+
+1. **B1 · El texto en edición sobrevive a la recarga.** La carga acepta cualquier texto en un campo que todavía se está escribiendo; los pasos completados siguen exigiendo texto válido. La app ya no guarda una copia que no podría recuperar: si un texto pegado no cabe, conserva la anterior. El error vuelve a verse tras recargar o volver atrás. Antes, una Acción de 91 caracteres y una recarga llevaban al inicio con «No se pudo recuperar el progreso guardado»; ahora vuelve a la Acción con sus 91 caracteres y «Escribe entre 3 y 90 caracteres.». Con 81 caracteres en Propósito y el cambio a inglés, la página en inglés conserva los 81 con «Enter between 3 and 80 characters.». El plan terminado con un «Otra cosa» abandonado de 61 caracteres sigue en el resultado tras recargar.
+2. **B2 · Enter avanza en Situación y Acción.** «leo una página» y Enter llevan al resultado con la frase «Si llego tarde a casa, entonces leo una página.», en la computadora y en el celular emulado. Enter no avanza mientras se compone texto con un método de entrada, tampoco en el orden de eventos de Safari. Antes quedaba `leo una página\n` con el error de salto de línea.
+3. **B3 · «Deshacer» tras el ejemplo.** Si había algo escrito, el ejemplo ofrece «Deshacer», que devuelve el texto, el obstáculo, la hora, los días y la copia guardada idéntica. Cualquier cambio lo cierra. Con un plan vacío no aparece. Antes había 0 botones «Deshacer».
+4. **B4 · La etiqueta del ejemplo.** Tocar «De lunes a viernes», ya elegido, deja la etiqueta y la sesión como ejemplo; «Todos los días» sí la quita. Antes la etiqueta pasaba de 1 a 0.
+5. **B5 · Caracteres de control.** Un carácter de control, incluido U+0007, o un sustituto suelto se rechaza en su campo con «Hay un carácter invisible que no se puede usar. Vuelve a escribir el texto.» y «Ver mi plan» no avanza. El tabulador sigue permitido. Antes el texto pasaba y el calendario fallaba siempre.
+
+**Pruebas nuevas:**
+
+* `domain.test.ts`: 7 casos de caracteres de control, todos fallidos con el código anterior.
+* `session.test.ts`: 9 casos, de los que 7 fallaron con el código anterior: seis borradores que antes se descartaban y la copia que no se guarda si no se podría recuperar. Los otros 2 son guardas que ya pasaban: los pasos completados siguen exigiendo texto válido, y un borrador con un carácter de control también se recupera.
+* `App.test.tsx`: 9 pruebas de componentes, todas fallidas con el código anterior: los tres textos inválidos que sobreviven a la recarga o al cambio de idioma, el plan terminado con «Otra cosa» abandonado, Enter, los dos casos de «Deshacer», la etiqueta y el carácter de control.
+
+Las pruebas que ya tenía Plan B pasan sin cambios: 166 unitarias, 18 de componentes y 80 E2E.
+
+**Sin falla:**
+
+* La imagen se genera completa con 90 «W» o «M», emojis, texto chino y japonés, «﷽», cuneiforme y acentos encimados.
+* A 320 px, palabras de 80 a 90 letras sin espacios no desbordan la pantalla, en el paso de la acción ni en el resultado.
+* El enlace «Más miniapps» lleva a un ancla que existe en ambos idiomas, y las sugerencias rápidas coinciden en orden entre español e inglés.
+* En ninguna corrida hubo errores de consola.
+
+**Reproducciones del informe sobre el build final:** B1 vuelve a la Acción con sus 91 caracteres tras recargar, conserva los 81 del Propósito al cambiar a inglés y el plan terminado sigue en el resultado; B2 avanza con Enter al resultado; B3 ofrece 1 «Deshacer»; B4 deja la etiqueta; B5 muestra el error en el campo y no avanza.
+
+**Comprobaciones no realizadas:** un lector de pantalla real, Safari en un iPhone real y Chrome en un Android real, que siguen como límite declarado.
+
+**Verificación.** `npm run verify` terminó en verde sobre `5893bb4` en unos 14 minutos:
+
+* `astro check` sin errores, avisos ni sugerencias;
+* ESLint y Prettier limpios;
+* 1066 pruebas unitarias y 128 de componentes;
+* 477 E2E en verde y 61 omitidas, las de un solo tamaño de pantalla;
+* integración, publicación y promoción en verde.
+
+Una primera corrida sobre `1abbbac` también terminó en verde, pero `astro check` dejó una sugerencia por usar `keyCode`, que está obsoleto, para detectar la composición de texto. `5893bb4` la reemplaza por la marca de fin de composición y agrega ese caso a la prueba de Enter.
+
+Las pruebas de Plan B solas: 182 unitarias, 27 de componentes y 80 E2E en verde.
+
 ## Punto de parada
 
 Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `staging`.
@@ -73,8 +122,8 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
-| I1 · Correcciones con pruebas | 2026-12-22 | — | — | En curso. |
-| I2 · Regresión y análisis final | — | — | — | Espera a I1. |
+| I1 · Correcciones con pruebas | 2026-12-22 | 2026-12-22 | Pruebas que fallaban antes (`64d7a0e`), cinco correcciones (`1abbbac`) y la guarda de Enter al componer texto (`5893bb4`). Pruebas de Plan B, `astro check`, ESLint y Prettier sin errores. | Terminada. |
+| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario decide si se abre la PR hacia `staging`. |
 
 ## Historial de estado
 
@@ -83,3 +132,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | 2026-12-22 | `Borrador` | Claude Code | Informe de pruebas adversariales de Plan B con cinco fallas confirmadas en local y en staging. |
 | 2026-12-22 | `Aprobado` y `Autorizado` | Propietario | «Corregir los cinco», en respuesta a «¿Qué hallazgos de Plan B corrijo?». Aprueba también la enmienda v10 de la ficha, con las correcciones recomendadas en el informe, y la rama. Registrado por Claude Code. |
 | 2026-12-22 | `En curso` | Claude Code | Inicio de I1. |
+| 2026-12-22 | `En curso` → `Verificado` | Claude Code | Cinco fallas corregidas, cada una con su prueba; `npm run verify` en verde. Falta la aceptación del propietario. |
