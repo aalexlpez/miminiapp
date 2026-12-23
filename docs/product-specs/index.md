@@ -118,7 +118,7 @@ El propietario selecciona Plan B y solicita comenzar su primera iteración el 20
 
 **Cierre — 2026-12-09:** el propietario revisa Plan B en staging y acepta [PB-01](../exec-plans/completed/PB-01-plan-b.md) y [FE-02](../exec-plans/completed/FE-02-plan-b-seleccion-y-marca.md), con las pruebas en dispositivos físicos como límite declarado. Producción sigue sin autorizar.
 
-**Pruebas adversariales — 2026-12-22:** encuentran cinco fallas en Plan B, confirmadas en local y en staging. El propietario responde «Corregir los cinco»: aprueba la [enmienda v10 de la ficha](plan-b.md#enmienda-v10--aprobada-el-2026-12-22) y el [ExecPlan PB-02](../exec-plans/active/PB-02-plan-b-correcciones-adversariales.md), y autoriza su ejecución. Producción no está autorizada.
+**Pruebas adversariales — 2026-12-22:** encuentran cinco fallas en Plan B, confirmadas en local y en staging. El propietario responde «Corregir los cinco»: aprueba la [enmienda v10 de la ficha](plan-b.md#enmienda-v10--aprobada-el-2026-12-22) y el [ExecPlan PB-02](../exec-plans/completed/PB-02-plan-b-correcciones-adversariales.md), y autoriza su ejecución. Se integra en `staging` con la [PR #92](https://github.com/aalexlpez/miminiapp/pull/92), y el 2026-12-23 el propietario acepta PB-02 tras revisarlo («Acepto PB-02»). Producción no está autorizada.
 
 ## Siguiente miniapp · Receta a medida
 

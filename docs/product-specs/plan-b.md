@@ -10,7 +10,7 @@
 
 ## Enmienda v10 — aprobada el 2026-12-22
 
-Aprobada por el propietario el 2026-12-22 con «Corregir los cinco», tras las pruebas adversariales de ese día, junto con el [ExecPlan PB-02](../exec-plans/active/PB-02-plan-b-correcciones-adversariales.md). Corrige cinco fallas confirmadas en local y en `staging`. Donde esta ficha diga otra cosa, prevalece esta enmienda; la clave, el esquema v1, las salidas y la privacidad no cambian.
+Aprobada por el propietario el 2026-12-22 con «Corregir los cinco», tras las pruebas adversariales de ese día, junto con el [ExecPlan PB-02](../exec-plans/completed/PB-02-plan-b-correcciones-adversariales.md). Corrige cinco fallas confirmadas en local y en `staging`. Donde esta ficha diga otra cosa, prevalece esta enmienda; la clave, el esquema v1, las salidas y la privacidad no cambian. Integrada en `staging` con la [PR #92](https://github.com/aalexlpez/miminiapp/pull/92) y aceptada por el propietario el 2026-12-23 («Acepto PB-02»).
 
 * **Texto en edición.** Lo que se está escribiendo se conserva al recargar o al cambiar de idioma, aunque supere el máximo, tenga un salto de línea o un carácter no permitido: vuelve con su mensaje de error y no invalida el progreso. Los pasos ya completados siguen exigiendo texto válido. La app no guarda una copia que después no pueda recuperar: si un texto pegado es tan largo que la copia guardada no lo admite, se conserva la anterior.
 * **Enter en Situación y Acción.** Enter avanza como en Propósito, en lugar de escribir un salto de línea. Los saltos de línea pegados se siguen rechazando con su mensaje.
