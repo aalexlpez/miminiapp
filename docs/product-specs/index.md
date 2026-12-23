@@ -166,7 +166,7 @@ Con la aprobación se actualizan el párrafo del MVP, la cuestión pendiente sob
 
 ## Enmienda · Pruebas adversariales de la plataforma (PL-01)
 
-**Estado:** `Aprobada` el 2026-12-23 por el propietario con «Corregir las ocho», en respuesta a «¿Qué fallas de la plataforma corrijo?», y con «Texto en el pie (Recommended)» para el enlace «El proyecto». Plan: [PL-01](../exec-plans/active/PL-01-plataforma-correcciones-adversariales.md).
+**Estado:** `Aprobada` el 2026-12-23 por el propietario con «Corregir las ocho», en respuesta a «¿Qué fallas de la plataforma corrijo?», y con «Texto en el pie (Recommended)» para el enlace «El proyecto». Plan: [PL-01](../exec-plans/completed/PL-01-plataforma-correcciones-adversariales.md).
 
 Las pruebas adversariales de la plataforma encuentran ocho fallas, confirmadas en local y en staging: el catálogo, la cabecera, las páginas legales, el 404 y Sopesa con la letra grande, el idioma del botón de idioma, los textos de licencia, el enlace «El proyecto» y un aviso en la consola. Dos de las correcciones cambian textos aprobados:
 
@@ -195,4 +195,4 @@ La definición solo se considera aprobada tras una indicación expresa del respo
 | 2026-11-04 | Aprobada | Propietario de MiMiniApp | Aprobación expresa del Bloque A de la propuesta consolidada. Se conservan PROD-01–14, CAT-01–08, alcance y exclusiones; implementación todavía no autorizada. |
 | 2026-12-02 | Aprobada (enmienda) | Propietario de MiMiniApp | Enmienda de PROD-03 a español latinoamericano neutro, aprobada con la propuesta de [ES-01](../exec-plans/completed/ES-01-espanol-latinoamericano-neutro.md): solo textos, sin cambios de lógica. |
 | 2026-12-10 | Aprobada (enmienda) | Propietario de MiMiniApp | PROD-15 (páginas de Privacidad, Aviso legal y términos, y Créditos) y PRIV-01 (principio de privacidad), aprobados con «Apruebo y autorizo todo» junto con ADR-MMA-030 y los textos de [LG-01](../exec-plans/completed/LG-01-privacidad-y-aviso-legal.md). |
-| 2026-12-23 | Aprobada (enmienda) | Propietario de MiMiniApp | Texto del pie y textos de licencia en Créditos, aprobados con «Corregir las ocho» y «Texto en el pie (Recommended)» junto con [PL-01](../exec-plans/active/PL-01-plataforma-correcciones-adversariales.md). |
+| 2026-12-23 | Aprobada (enmienda) | Propietario de MiMiniApp | Texto del pie y textos de licencia en Créditos, aprobados con «Corregir las ocho» y «Texto en el pie (Recommended)» junto con [PL-01](../exec-plans/completed/PL-01-plataforma-correcciones-adversariales.md). |

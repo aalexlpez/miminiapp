@@ -2,15 +2,15 @@
 
 ## Control
 
-* **Estado:** `Verificado` el 2026-12-23: las ocho fallas corregidas, cada una con su prueba, y `npm run verify` en verde. Falta la aceptación del propietario.
+* **Estado:** `Aceptado` el 2026-12-23 por el propietario («Acepto PL-01»), tras revisarlo en `staging`. Plan cerrado en `completed/`. Producción no está autorizada.
 * **ID del plan:** PL-01. El 2026-12-23 estaba libre en `staging` y en todas las ramas remotas.
 * **Rama de trabajo estable:** `claude/pl-01-correcciones-plataforma`, creada el 2026-12-23 desde `staging` en `0cb5d43` (merge de la PR #93). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. A pedido del propietario («Abrir la PR» y «Vigilar y fusionar»), [PR #94](https://github.com/aalexlpez/miminiapp/pull/94) fusionada en `staging` el 2026-12-23 (`78a17d0`), con el despliegue en verde. Falta la aceptación del propietario. Producción sigue sin autorizar.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #94](https://github.com/aalexlpez/miminiapp/pull/94) fusionada en `staging` el 2026-12-23 (`78a17d0`), con el despliegue en verde. Producción sigue sin autorizar.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan y su rama. Mientras el plan esté abierto, también para los archivos compartidos de la plataforma que toca (`src/components/`, `src/layouts/`, `src/styles/`, `src/i18n/` y `public/licenses/`) y para la parte de Sopesa de la falla 4.
 * **Creado / última actualización:** 2026-12-23 / 2026-12-23.
-* **Dependencias / bloqueos de inicio:** ninguno. [TP-01](TP-01-taller-pdf.md) sigue `En curso`, pero su rama solo tiene commits de documentos pendientes y no toca estos archivos. [PS-03](PS-03-instalacion-selectiva-catalogo-vacio.md) trata la promoción a producción, que este plan no toca. Los planes de la plataforma y de Sopesa que tocaron estas partes están `Aceptado` y cerrados; según [PLANS.md](../../PLANS.md), un defecto posterior se corrige en un plan nuevo y no se reabren.
-* **Autorización vigente:** el 2026-12-23, tras recibir el informe de pruebas adversariales de la plataforma, el propietario responde «Corregir las ocho» a la pregunta «¿Qué fallas de la plataforma corrijo?». Para la falla 7 elige «Texto en el pie (Recommended)», con el texto que se le mostró en español y en inglés. Aprueba este plan, la [enmienda del producto](../../product-specs/index.md#enmienda--pruebas-adversariales-de-la-plataforma-pl-01), con las correcciones recomendadas en el informe, y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción.
+* **Dependencias / bloqueos de inicio:** ninguno. [TP-01](../active/TP-01-taller-pdf.md) sigue `En curso`, pero su rama solo tiene commits de documentos pendientes y no toca estos archivos. [PS-03](../active/PS-03-instalacion-selectiva-catalogo-vacio.md) trata la promoción a producción, que este plan no toca. Los planes de la plataforma y de Sopesa que tocaron estas partes están `Aceptado` y cerrados; según [PLANS.md](../../PLANS.md), un defecto posterior se corrige en un plan nuevo y no se reabren.
+* **Autorización vigente:** el 2026-12-23, tras recibir el informe de pruebas adversariales de la plataforma, el propietario responde «Corregir las ocho» a la pregunta «¿Qué fallas de la plataforma corrijo?». Para la falla 7 elige «Texto en el pie (Recommended)», con el texto que se le mostró en español y en inglés. Aprueba este plan, la [enmienda del producto](../../product-specs/index.md#enmienda--pruebas-adversariales-de-la-plataforma-pl-01), con las correcciones recomendadas en el informe, y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción. A «¿Abro la PR de PL-01 hacia staging?» el propietario responde «Abrir la PR»: autoriza abrir la [PR #94](https://github.com/aalexlpez/miminiapp/pull/94). Con «Vigilar y fusionar», autoriza fusionarla en `staging` cuando sus comprobaciones pasen; producción sigue sin autorizar.
 
 ## Objetivo y resultado esperado
 
@@ -41,7 +41,7 @@ Las ocho fallas, confirmadas en local y en staging (`0cb5d43`) con los mismos re
 
 ## Decisiones aprobadas aplicables
 
-* ADR-MMA-016 (rutas e idiomas), 017 (sistema visual), 018 (movimiento), 019 (apariencia), 022 (estándar frontend), 025 y CAT-09 con [CA-01](../completed/CA-01-catalogo-vivo.md) (catálogo), 027 (Sopesa) y 030 (páginas institucionales).
+* ADR-MMA-016 (rutas e idiomas), 017 (sistema visual), 018 (movimiento), 019 (apariencia), 022 (estándar frontend), 025 y CAT-09 con [CA-01](CA-01-catalogo-vivo.md) (catálogo), 027 (Sopesa) y 030 (páginas institucionales).
 * PROD-03, PROD-15 y PRIV-01, con la [norma de idioma](../../standards/LANGUAGE.md), y la enmienda de este plan.
 * H-005, H-007 y H-009.
 
@@ -123,7 +123,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-23 | 2026-12-23 | Pruebas que fallaban antes (`15bc362`) y las ocho correcciones (`db2a279`). Pruebas de la plataforma y de Sopesa, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-23 | 2026-12-23 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR y fusionarla: [PR #94](https://github.com/aalexlpez/miminiapp/pull/94) fusionada en `staging` (`78a17d0`), despliegue en verde y reproducciones repetidas en staging sin fallas. Falta la aceptación del propietario. |
+| I2 · Regresión y análisis final | 2026-12-23 | 2026-12-23 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR y fusionarla: [PR #94](https://github.com/aalexlpez/miminiapp/pull/94) fusionada en `staging` (`78a17d0`), despliegue en verde y reproducciones repetidas en staging sin fallas. Aceptado por el propietario. |
 
 ## Historial de estado
 
@@ -133,3 +133,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | 2026-12-23 | `Aprobado` y `Autorizado` | Propietario | «Corregir las ocho», en respuesta a «¿Qué fallas de la plataforma corrijo?», y «Texto en el pie (Recommended)» para la falla 7. Aprueba también la enmienda del producto, con las correcciones recomendadas en el informe, y la rama. Registrado por Claude Code. |
 | 2026-12-23 | `En curso` | Claude Code | Inicio de I1. |
 | 2026-12-23 | `En curso` → `Verificado` | Claude Code | Ocho fallas corregidas, cada una con su prueba; `npm run verify` en verde. Falta la aceptación del propietario. |
+| 2026-12-23 | `Verificado` → `Aceptado` | Propietario | A «¿Pruebas PL-01 en staging y me dices si lo aceptas?» el propietario responde «Acepto PL-01». Antes, la [PR #94](https://github.com/aalexlpez/miminiapp/pull/94) se integró en `staging` en `78a17d0`, con el despliegue en verde. Registrado por Claude Code. |
