@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "repository": "soycerobytes/miminiapp",
+  "repository": "example/production",
   "revision": "18d5a3477094ddc7a54240a804f05d44dff630dd",
   "dirty": false,
   "files": {
-    "scripts/promotion/core.ts": "066598351edc734108f680f204095430a367f9d3d8af354de35f1fabbf76d6ea",
+    "scripts/promotion/core.ts": "3f5bfbfcf16d13a1d0f24743db3dfe1c27dfd14c9507d61af73740c5344c2123",
     "scripts/promotion/miniapp-manifest.ts": "d46f71156147c470462a26892dd8221ec0b2fa1e4b8819bd9064aaba7a12ba2c",
     "scripts/promotion/selective-contract.ts": "ea9645006d01ed4986248ad70ce47089de9de459462b4eee90f6feb7fda76d98",
-    "scripts/promotion/selective-engine.ts": "5a362c339c9a8059bb22c45535e802dc09820dab6b5870eba98e07075d53b28a",
+    "scripts/promotion/selective-engine.ts": "36cb2a270a7f858f54e62185897c694c69f000c354c2056885727bc4017d44d8",
     "scripts/promotion/selective-build.ts": "4a5e0a371545f5c670ef525209d2b9d7b87b6a23c5110598f0f42bc36154ffe6",
     "tests/helpers/selective-github.ts": "e24420357b93654d9eca66f7aacff29789bdbc56de00cfbda18ad77bc374fe47",
     "tests/fixtures/source-release/workflows/staging.yml": "b60251cef71cefccf0a71643f690b33f01fd4bd5a22b32e5818adebfab0952ab",
-    ".github/promotion-policy.json": "f209f5081d4ba6ab65bdf74f8b74b971ff5f2bc1ec013d8475c847e30485de3e",
-    ".github/selective-promotion-policy.json": "d3a02dddd83c54e5ad91583161b1dd35f606d46d6aa5d71469a876026cbca87f",
+    ".github/promotion-policy.json": "cc755e5154e24e158638b05121b133cd043cf217f7762779fc755bf1162c2845",
+    ".github/selective-promotion-policy.json": "083d1f234ac174126c1a6677cbbc3022a6d3107b5f94613a75baf7da50a2cea6",
     ".gitignore": "30363857529aca78065921489b49627fd6ab1a9fcaf216920061d2669ec2a820"
   }
 }

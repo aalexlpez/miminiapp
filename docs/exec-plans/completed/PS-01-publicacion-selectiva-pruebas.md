@@ -14,7 +14,7 @@
 
 Preparar y verificar localmente una selección acumulativa por release, conservando staging y los controles de producción. Un catálogo de producción vacío es válido cuando se solicita expresamente. Usar dos miniapps sintéticas para demostrar altas; Plan B solo continúa en staging y en la regresión local existente.
 
-La implementación del selector vive en `aalexlpez/miminiapp`. En `soycerobytes/miminiapp` se prepara un simulador local que proyecta un snapshot sobre una base de producción y produce un candidato revisable, sin API de escritura, PR remoto, merge o deploy. Los controles existentes de publicación permanecen intactos. Este plan **no entrega un workflow activo de promoción selectiva**: su conexión a Actions/Workers Builds requiere una fase de activación posterior, con las dependencias administrativas verificadas.
+La implementación del selector vive en `aalexlpez/miminiapp`. En el repositorio de producción se prepara un simulador local que proyecta un snapshot sobre una base de producción y produce un candidato revisable, sin API de escritura, PR remoto, merge o deploy. Los controles existentes de publicación permanecen intactos. Este plan **no entrega un workflow activo de promoción selectiva**: su conexión a Actions/Workers Builds requiere una fase de activación posterior, con las dependencias administrativas verificadas.
 
 ## Decisiones aplicables
 
@@ -70,7 +70,7 @@ La primera fase escribe ramas locales y candidatos en directorios temporales nue
 
 ## Entrega de pruebas en GitHub — 2026-11-23
 
-El propietario aporta las capturas solicitadas: producción usa `soycerobytes/miminiapp`/`main`, builds de producción activos y `Builds for Preview branches` apagado. Esa evidencia resuelve la dependencia de pruebas alojadas dentro de la autorización original «limitarse a pruebas». Se preparan PR de pruebas en borrador de ambas ramas, sin merge, activación del selector, dispatch de releases ni cambios de Cloudflare/rulesets. El simulador continúa sin crear PR; las PR de entrega las prepara el agente. La aceptación humana del plan y la activación siguen separadas. Se vuelve a `En curso` para añadir evidencia del CI del candidato entregado. No se reejecutan pruebas funcionales locales sin cambios de aplicación; el CI de staging ejecuta la suite completa y el de producción, controles y siete pruebas del simulador.
+El propietario aporta las capturas solicitadas: producción usa la rama `main` de su repositorio, builds de producción activos y `Builds for Preview branches` apagado. Esa evidencia resuelve la dependencia de pruebas alojadas dentro de la autorización original «limitarse a pruebas». Se preparan PR de pruebas en borrador de ambas ramas, sin merge, activación del selector, dispatch de releases ni cambios de Cloudflare/rulesets. El simulador continúa sin crear PR; las PR de entrega las prepara el agente. La aceptación humana del plan y la activación siguen separadas. Se vuelve a `En curso` para añadir evidencia del CI del candidato entregado. No se reejecutan pruebas funcionales locales sin cambios de aplicación; el CI de staging ejecuta la suite completa y el de producción, controles y siete pruebas del simulador.
 
 | Fecha | Estado | Actor | Motivo |
 | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ El propietario aporta las capturas solicitadas: producción usa `soycerobytes/mi
 ## Evidencia de la entrega
 
 * [Desarrollo #32](https://github.com/aalexlpez/miminiapp/pull/32), borrador hacia `staging`: run `45209995019` satisfactorio, con 560 unitarias, 27 componentes, 166 E2E y las dos integraciones.
-* [Producción #8](https://github.com/soycerobytes/miminiapp/pull/8), borrador hacia `main`: run `45210054633` satisfactorio, 111 unitarias de controles más siete del simulador, lint/formato correctos.
+* Producción #8, borrador hacia `main`: run `45210054633` satisfactorio, 111 unitarias de controles más siete del simulador, lint/formato correctos.
 * El propietario configura `quality` obligatorio de GitHub Actions (`integration_id: 15368`) y base actualizada: la API acredita `strict_required_status_checks_policy: true`. Las otras reglas se conservan.
 * La integración del preparador real y la activación de publicación siguen fuera de esta entrega. Las dos PR permanecen en borrador, sin merge ni despliegue. El cierre documental conserva los checks automáticos del head actual.
 

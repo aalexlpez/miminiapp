@@ -12,7 +12,7 @@
 
 ## Objetivo, alcance y exclusiones
 
-Desarrollar y probar en `aalexlpez/miminiapp`, rama `staging`. Seleccionar manualmente el SHA completo publicado y validado. Preparar en `soycerobytes/miminiapp` una rama y PR con el snapshot completo de proyecto, conservando controles propios, excluyendo secretos y manteniendo historiales independientes. El propietario decide el merge a `main`; Cloudflare Workers Builds reconstruye y publica producción como único publicador.
+Desarrollar y probar en `aalexlpez/miminiapp`, rama `staging`. Seleccionar manualmente el SHA completo publicado y validado. Preparar en el repositorio de producción una rama y PR con el snapshot completo de proyecto, conservando controles propios, excluyendo secretos y manteniendo historiales independientes. El propietario decide el merge a `main`; Cloudflare Workers Builds reconstruye y publica producción como único publicador.
 
 No se exige reutilizar el artefacto binario de staging, autorizar cada miniapp, repetir pruebas funcionales en producción ni importar commits/merges del origen. El ensayo del rollback antiguo, dos promociones del mismo artefacto y el antiguo gate de promoción del repositorio de desarrollo dejan de ser criterios de cierre. No se declara demostrado el aislamiento de escritura por un 403 de lectura.
 
@@ -23,13 +23,13 @@ Los identificadores I03-C01–09 sustituyen los antiguos I03-AC1–12, conservad
 | ID | Criterio aprobado | Contraste |
 | --- | --- | --- |
 | I03-C01 | Desarrollar y ejecutar las pruebas funcionales en staging, dentro de `aalexlpez/miminiapp`. | Run `43756652514`: `prepare` con verify y `remote-test` satisfactorios sobre `07b95fd6b168b9b03150a48a9541ddbd3767748e`. |
-| I03-C02 | Iniciar la promoción manualmente, indicando el SHA completo publicado y validado. | `prepare-release.yml` exige dispatch en main y SHA de 40 caracteres; run `43831817035`, iniciado por soycerobytes, success. |
+| I03-C02 | Iniciar la promoción manualmente, indicando el SHA completo publicado y validado. | `prepare-release.yml` exige dispatch en main y SHA de 40 caracteres; run `43831817035`, iniciado por el propietario, success. |
 | I03-C03 | Comprobar identidad de staging, pruebas satisfactorias, procedencia y ausencia de cambios concurrentes. | Código de confianza fijado, manifiesto HTTPS, repo/ID/SHA/tree/run/intento, fingerprint y relecturas de refs/evidencia; quality comprueba base/head exactos. |
 | I03-C04 | Sincronizar todo el proyecto: altas, modificaciones y borrados, sin autorización por miniapp. | Política `selection: snapshot`; verificación de 283 archivos seleccionados y delta real de PR #7: 26 altas, 17 modificaciones y 21 bajas, incluida procedencia. |
 | I03-C05 | Preservar los controles propios de producción y excluir secretos. | Proyección real satisfactoria sin cambios de controles. Exclusiones por ruta, tipos de archivo, hashes y patrones de credenciales; secretos de plataforma no se copian. |
-| I03-C06 | Commit propio en soycerobytes sin importar commits ni merges de aalexlpez. | PR #7 contiene un commit `dd751f17ef589e1f86ec536847b267abfb674a80`, cuyo único padre es la base de producción `3a38704a17f707c0d8d13d8000bf98e305923402`. |
+| I03-C06 | Commit propio en producción sin importar commits ni merges de aalexlpez. | PR #7 contiene un commit `dd751f17ef589e1f86ec536847b267abfb674a80`, cuyo único padre es la base de producción `3a38704a17f707c0d8d13d8000bf98e305923402`. |
 | I03-C07 | Preparar rama y PR con una única validación ligera `quality`, sin repetir pruebas funcionales. | Release `release/07b95fd6b168-43831817035-1`, PR #7 y único check quality success en run `43831932305`. |
-| I03-C08 | Publicar únicamente mediante merge manual del propietario a main, sin auto-merge. | PR #7 fusionada por `soycerobytes`, auto_merge=null; repositorio sin auto-merge y ruleset activo exige PR. |
+| I03-C08 | Publicar únicamente mediante merge manual del propietario a main, sin auto-merge. | PR #7 fusionada por el propietario, auto_merge=null; repositorio sin auto-merge y ruleset activo exige PR. |
 | I03-C09 | Cloudflare Workers Builds como único publicador de producción, reconstruyendo el código. | Publicador antiguo de Actions desactivado; check `Workers Builds: miminiapp` success sobre merge `f3474bab54c97f5d3ee50879874541b45161096e`. |
 
 ## Etapas y verificaciones

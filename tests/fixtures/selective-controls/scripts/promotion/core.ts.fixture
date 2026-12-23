@@ -113,8 +113,8 @@ export function validatePolicy(value: unknown): asserts value is Policy {
       commitPattern.test(p.source.workflowBlob) &&
       p.source.manifest ===
         'https://miminiapp-staging.miminiapp-lab.workers.dev/release-manifest.json' &&
-      p.destination?.repository === 'soycerobytes/miminiapp' &&
-      p.destination.id === '1455524397' &&
+      p.destination?.repository === 'example/production' &&
+      p.destination.id === '9999999999' &&
       p.destination.branch === 'main' &&
       p.selection === 'snapshot' &&
       !Object.hasOwn(p, 'files') &&

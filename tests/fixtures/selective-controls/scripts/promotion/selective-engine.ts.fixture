@@ -621,7 +621,7 @@ export function checkSelectivePR(
     pr.state === 'open' &&
       Number.isSafeInteger(pr.number) &&
       pr.number > 0 &&
-      pr.repositoryId === '1455524397' &&
+      pr.repositoryId === '9999999999' &&
       pr.baseSha === candidate.base.sha &&
       shaPattern.test(pr.headSha) &&
       pr.headRef === `release/selective/${candidate.candidateId}` &&

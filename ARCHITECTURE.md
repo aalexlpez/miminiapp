@@ -111,9 +111,9 @@ Space Grotesk y DM Sans se sirven desde `public/fonts/` en WOFF2 variable, sin C
 aalexlpez/miminiapp: feature → PR → staging → Actions → miminiapp-staging
                                       │ SHA completo validado
                                       ↓ dispatch manual
-soycerobytes/miminiapp: snapshot → commit propio → rama/PR → quality
-                                                        ↓ merge manual a main
-                                               Workers Builds → miminiapp
+repositorio de producción: snapshot → commit propio → rama/PR → quality
+                                                           ↓ merge manual a main
+                                                  Workers Builds → miminiapp
 ```
 
 Las filas siguientes describen solo los workflows del repositorio de desarrollo. Sus stubs de producción no son el publicador vigente. El [informe de contraste](docs/reports/i03/contract-verification-2026-11-16.md) acredita la implementación en el repositorio de producción, su PR #7 y la publicación satisfactoria.
@@ -156,9 +156,9 @@ El navegador de pruebas es el Chromium que fija Playwright 1.64.1, en perfiles d
 
 PS-01 añade únicamente preparación local: `scripts/publication/` valida un manifiesto, genera el registro antes de compilar y proyecta activos públicos. `build:production` es una entrada explícita y falla sin manifiesto; los workflows y el comando remoto de Workers Builds siguen sin cambios. El [procedimiento](docs/guides/selective-publication.md) distingue las pruebas de la activación futura; Plan B no tiene autorización de alta en producción.
 
-PS-02 incorpora el contrato controlado `scripts/promotion/miniapp-manifest.ts`, reexportado por el selector. `test:promotion` conecta las funciones reales de producción mediante fixtures exactas con hashes a builds aislados vacío/A/A+B. Solo se interceptan las APIs de GitHub; no se modifica el registro real. Las recetas de integración del repositorio de producción se entregan desactivadas en una rama, sin instalarlas en `main`.
+PS-02 incorpora el contrato controlado `scripts/promotion/miniapp-manifest.ts`, reexportado por el selector. `test:promotion` conecta las funciones reales de producción mediante fixtures con hashes, exactas salvo la identidad ficticia del destino, a builds aislados vacío/A/A+B. Solo se interceptan las APIs de GitHub; no se modifica el registro real. Las recetas de integración del repositorio de producción se entregan desactivadas en una rama, sin instalarlas en `main`.
 
-* Promoción y producción verificadas en el repositorio independiente `soycerobytes/miminiapp`; rollback antiguo de Actions no ensayado ni activado.
+* Promoción y producción verificadas en un repositorio independiente; rollback antiguo de Actions no ensayado ni activado.
 * El propietario configuró `quality` obligatorio de GitHub Actions y base actualizada en producción el 2026-11-23; ambos campos se corroboraron por API. La revisión y el merge siguen siendo manuales.
 * El aislamiento de escritura entre los dos Workers no está probado; solo el de lectura.
 * La rama por defecto de GitHub es `master`, que no participa en la entrega.
