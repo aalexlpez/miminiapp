@@ -107,6 +107,7 @@ Registrado el 2026-12-09 durante [MF-01](completed/MF-01-minifoto.md) (I5).
     - Las tarjetas parten un nombre largo antes que salirse.
   - **Sin cambios con el texto normal:** 40 capturas antes y después, en claro y oscuro, a 320, 393, 768, 1024 y 1440 px, en el inicio ES/EN, Minifoto y Receta a medida, son idénticas píxel a píxel.
   - **Prueba:** una E2E de plataforma recorre el inicio y la página de una miniapp con el texto al 200 %, de 320 a 1440 px, y comprueba que no hay desplazamiento lateral. Con el CSS anterior falla en el perfil de escritorio desde 320 px; en el de celular la emulación ajusta la página al contenido, así que no lo detecta.
+  - **Revisión del 2026-12-23:** las pruebas adversariales de la plataforma encuentran lo que la prueba de desplazamiento lateral no mide. Con el texto al 200 % a 320 y 360 px, la cabecera se encima sin salirse, y las filas del catálogo dejan su texto en 0 px de ancho y no llegan a aparecer. Las páginas legales y el 404, publicadas después, se salen hasta 67 px. Se corrigen en [PL-01](active/PL-01-plataforma-correcciones-adversariales.md).
 
 ## PEND-014 — Bloqueos de LaLiga a IP de Cloudflare
 
