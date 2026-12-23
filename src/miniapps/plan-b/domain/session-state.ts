@@ -1,8 +1,6 @@
 import type { NarrativeDate, LocalDate } from './narrative-date';
 import {
-  codePointLength,
   defaultDays,
-  textLimits,
   validateDays,
   validateObstacle,
   validatePlanInputs,
@@ -114,22 +112,14 @@ export function parseSession(raw: string): PlanSession | null {
     )
       return null;
     const input = value.inputs;
+    // A field still being written may hold any text; completed steps are checked below.
     for (const field of [
       'purpose',
       'otherObstacle',
       'situation',
       'action',
-    ] as const) {
-      const text = input[field];
-      if (
-        typeof text !== 'string' ||
-        codePointLength(text.trim()) > textLimits[field].max
-      )
-        return null;
-      const result = validateText(field, text);
-      if (!result.ok && !['required', 'too-short'].includes(result.error))
-        return null;
-    }
+    ] as const)
+      if (typeof input[field] !== 'string') return null;
     if (
       (input.obstacle !== '' && !validateObstacle(input.obstacle).ok) ||
       !validateTime(input.time).ok ||

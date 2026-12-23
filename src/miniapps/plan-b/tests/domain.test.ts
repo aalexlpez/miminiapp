@@ -297,3 +297,46 @@ it('keeps bilingual metadata pure and its draft projection excluded from routes'
   expect(metadata.copy.es.title).toBe('Plan B');
   expect(metadata.copy.en.title).toBe('Bad Day Plan');
 });
+
+describe('adversarial round fixes (PB-02)', () => {
+  it.each(['\u0007', '\u0000', '\u0008', '\u001f', '\u007f', '\ud800'])(
+    'rejects a control character the calendar cannot carry (%j)',
+    (control) => {
+      for (const field of [
+        'purpose',
+        'otherObstacle',
+        'situation',
+        'action',
+      ] as TextField[])
+        for (const text of [
+          `leo una página${control}`,
+          `${control}leo una página`,
+          `leo ${control}una página`,
+        ])
+          expect(validateText(field, text)).toEqual({
+            ok: false,
+            error: 'control-character',
+          });
+    },
+  );
+
+  it('keeps the tab and reports a control character in the plan', () => {
+    expect(validateText('action', 'leo\tuna página')).toEqual({
+      ok: true,
+      value: 'leo\tuna página',
+    });
+    const result = validatePlanInputs({
+      purpose: 'Leer más cada noche',
+      obstacle: 'time',
+      otherObstacle: '',
+      situation: 'llego tarde a casa',
+      action: 'leo una página\u0007',
+      time: '',
+      days: [],
+    });
+    expect(result).toEqual({
+      ok: false,
+      errors: { action: 'control-character' },
+    });
+  });
+});

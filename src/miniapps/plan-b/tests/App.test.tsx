@@ -1,4 +1,5 @@
 import {
+  cleanup,
   render,
   screen,
   fireEvent,
@@ -376,3 +377,222 @@ it.each(['es', 'en'] as const)(
     expect(summary()).not.toHaveTextContent(copy.ui.allDays);
   },
 );
+
+describe('adversarial round fixes (PB-02)', () => {
+  const copy = getPlanCopy('es');
+  const situationLabel = `${copy.ui.if} — ${copy.ui.situationLabel}`;
+  const actionLabel = `${copy.ui.then} — ${copy.ui.actionLabel}`;
+  const view = () => screen.getByTestId('plan-b-app').dataset.view;
+  const saved = () => JSON.parse(window.sessionStorage.getItem(sessionKey)!);
+  async function reload(locale: 'es' | 'en' = 'es') {
+    cleanup();
+    return start(locale);
+  }
+  async function toSituation(
+    user: ReturnType<typeof userEvent.setup>,
+    purpose = 'Leer más cada noche',
+  ) {
+    fireEvent.change(screen.getByLabelText(copy.ui.goalLabel), {
+      target: { value: purpose },
+    });
+    await user.click(
+      screen.getByRole('button', { name: copy.flow.nextPurpose }),
+    );
+    await user.click(screen.getByRole('button', { name: copy.obstacles.time }));
+    await user.click(screen.getByRole('button', { name: copy.flow.nextOther }));
+  }
+  async function toCustomAction(user: ReturnType<typeof userEvent.setup>) {
+    await toSituation(user);
+    await user.click(
+      screen.getByRole('radio', { name: copy.suggestions.situation.time[0] }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: copy.flow.nextSituation }),
+    );
+    await user.click(
+      screen.getByRole('radio', { name: copy.flow.customChoice }),
+    );
+  }
+
+  it('keeps an over-limit action through a reload, with its error', async () => {
+    const user = await start();
+    await toCustomAction(user);
+    fireEvent.change(screen.getByLabelText(actionLabel), {
+      target: { value: 'a'.repeat(91) },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('90');
+    await reload();
+    expect(view()).toBe('action');
+    expect(screen.getByLabelText(actionLabel)).toHaveValue('a'.repeat(91));
+    expect(screen.getByRole('alert')).toHaveTextContent('90');
+    expect(screen.queryByText(copy.ui.invalid)).not.toBeInTheDocument();
+  });
+
+  it('keeps a pasted line break through a reload, with its error', async () => {
+    const user = await start();
+    await toCustomAction(user);
+    fireEvent.change(screen.getByLabelText(actionLabel), {
+      target: { value: 'leo\nuna página' },
+    });
+    await reload();
+    expect(view()).toBe('action');
+    expect(screen.getByLabelText(actionLabel)).toHaveValue('leo\nuna página');
+    expect(screen.getByRole('alert')).toHaveTextContent(copy.ui.errorLine);
+  });
+
+  it('keeps an over-limit purpose through a language change', async () => {
+    await start();
+    fireEvent.change(screen.getByLabelText(copy.ui.goalLabel), {
+      target: { value: 'b'.repeat(81) },
+    });
+    await reload('en');
+    const en = getPlanCopy('en');
+    expect(screen.getByLabelText(en.ui.goalLabel)).toHaveValue('b'.repeat(81));
+    expect(screen.getByRole('alert')).toHaveTextContent('80');
+  });
+
+  it('keeps a finished plan when an abandoned Other text was too long', async () => {
+    const user = await start();
+    fireEvent.change(screen.getByLabelText(copy.ui.goalLabel), {
+      target: { value: 'Leer más cada noche' },
+    });
+    await user.click(
+      screen.getByRole('button', { name: copy.flow.nextPurpose }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: copy.obstacles.other }),
+    );
+    fireEvent.change(screen.getByLabelText(copy.ui.otherLabel), {
+      target: { value: 'o'.repeat(61) },
+    });
+    await user.click(screen.getByRole('button', { name: copy.obstacles.time }));
+    await user.click(screen.getByRole('button', { name: copy.flow.nextOther }));
+    await user.click(
+      screen.getByRole('radio', { name: copy.suggestions.situation.time[0] }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: copy.flow.nextSituation }),
+    );
+    await user.click(
+      screen.getByRole('radio', { name: copy.suggestions.action.time[0] }),
+    );
+    await user.click(screen.getByRole('button', { name: copy.ui.viewPlan }));
+    expect(view()).toBe('result');
+    await reload();
+    expect(view()).toBe('result');
+    expect(screen.getByTestId('plan-sentence')).toHaveTextContent(
+      copy.suggestions.action.time[0],
+    );
+  });
+
+  it('advances with Enter in Situation and Action instead of writing a line break', async () => {
+    const user = await start();
+    await toSituation(user);
+    await user.click(
+      screen.getByRole('radio', { name: copy.flow.customChoice }),
+    );
+    await user.type(
+      screen.getByLabelText(situationLabel),
+      'llego tarde{Enter}',
+    );
+    expect(view()).toBe('action');
+    expect(saved().inputs.situation).toBe('llego tarde');
+    await user.click(
+      screen.getByRole('radio', { name: copy.flow.customChoice }),
+    );
+    const action = screen.getByLabelText(actionLabel);
+    await user.type(action, 'leo una página');
+    fireEvent.keyDown(action, { key: 'Enter', isComposing: true });
+    expect(view()).toBe('action');
+    // Safari fires compositionend just before the Enter that confirms it.
+    fireEvent.compositionEnd(action);
+    fireEvent.keyDown(action, { key: 'Enter' });
+    expect(view()).toBe('action');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await user.type(action, '{Enter}');
+    expect(view()).toBe('result');
+    expect(saved().inputs.action).toBe('leo una página');
+  });
+
+  it('offers Undo after the example replaces written work', async () => {
+    const user = await start();
+    await toCustomAction(user);
+    fireEvent.change(screen.getByLabelText(actionLabel), {
+      target: { value: 'salgo a caminar diez minutos' },
+    });
+    for (let step = 0; step < 3; step++)
+      await user.click(screen.getByRole('button', { name: copy.ui.back }));
+    const before = saved();
+    await user.click(
+      screen.getByRole('button', { name: copy.ui.exampleButton }),
+    );
+    expect(screen.getByLabelText(copy.ui.goalLabel)).toHaveValue(
+      copy.example.purpose,
+    );
+    const undo = screen.queryAllByRole('button', { name: 'Deshacer' });
+    expect(undo).toHaveLength(1);
+    await user.click(undo[0]);
+    expect(screen.getByLabelText(copy.ui.goalLabel)).toHaveValue(
+      'Leer más cada noche',
+    );
+    expect(saved()).toEqual(before);
+    expect(
+      screen.queryByRole('button', { name: 'Deshacer' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(copy.ui.exampleTag)).not.toBeInTheDocument();
+  });
+
+  it('offers no Undo when the example replaces nothing, and closes it on any change', async () => {
+    const user = await start();
+    await user.click(
+      screen.getByRole('button', { name: copy.ui.exampleButton }),
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Deshacer' }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(copy.ui.goalLabel), {
+      target: { value: 'Correr los domingos' },
+    });
+    await user.click(
+      screen.getByRole('button', { name: copy.ui.exampleButton }),
+    );
+    expect(screen.queryAllByRole('button', { name: 'Deshacer' })).toHaveLength(
+      1,
+    );
+    fireEvent.change(screen.getByLabelText(copy.ui.goalLabel), {
+      target: { value: 'Correr los sábados' },
+    });
+    expect(
+      screen.queryByRole('button', { name: 'Deshacer' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the example tag when the same days are chosen again', async () => {
+    const user = await start();
+    await example(user);
+    await finish(user);
+    await user.click(
+      screen.getByRole('button', { name: copy.flow.calendarOptional }),
+    );
+    const weekdays = screen.getByRole('button', { name: copy.ui.workingDays });
+    expect(weekdays).toHaveAttribute('aria-pressed', 'true');
+    await user.click(weekdays);
+    expect(screen.queryAllByText(copy.ui.exampleTag)).toHaveLength(1);
+    expect(saved().example).toBe(true);
+    await user.click(screen.getByRole('button', { name: copy.ui.allDays }));
+    expect(screen.queryAllByText(copy.ui.exampleTag)).toHaveLength(0);
+  });
+
+  it('rejects a control character in its field before the plan', async () => {
+    const user = await start();
+    await toCustomAction(user);
+    fireEvent.change(screen.getByLabelText(actionLabel), {
+      target: { value: 'leo una página\u0007' },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Hay un carácter invisible que no se puede usar. Vuelve a escribir el texto.',
+    );
+    await user.click(screen.getByRole('button', { name: copy.ui.viewPlan }));
+    expect(view()).toBe('action');
+  });
+});

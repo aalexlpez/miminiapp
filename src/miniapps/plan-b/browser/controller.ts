@@ -61,7 +61,20 @@ export function createPlanController(
       };
       for (const listener of listeners) listener();
     },
-    begin(example?: DraftInputs) {
+    /** Returns the replaced session when the example overwrites written work. */
+    begin(example?: DraftInputs): PlanSession | null {
+      const previous = snapshot.session;
+      const { inputs } = previous;
+      const written =
+        !previous.example &&
+        (inputs.obstacle !== '' ||
+          inputs.time !== '' ||
+          [
+            inputs.purpose,
+            inputs.otherObstacle,
+            inputs.situation,
+            inputs.action,
+          ].some((text) => text !== ''));
       const session: PlanSession = {
         ...emptySession(),
         step: 'purpose',
@@ -71,6 +84,10 @@ export function createPlanController(
           : {}),
       };
       publish(session, true, 'purpose');
+      return example && written ? previous : null;
+    },
+    restore(session: PlanSession) {
+      publish(session, true, restoreView(session));
     },
     update<K extends keyof DraftInputs>(field: K, value: DraftInputs[K]) {
       const session = snapshot.session;

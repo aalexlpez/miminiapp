@@ -135,6 +135,12 @@ export default function ScheduleEditor({
                 preset.values.every((day) => days.includes(day))
               }
               onClick={() => {
+                // Choosing the days already selected is not an edit.
+                if (
+                  days.length === preset.values.length &&
+                  preset.values.every((day) => days.includes(day))
+                )
+                  return;
                 onEdit();
                 setDays([...preset.values]);
                 setDirty(true);
