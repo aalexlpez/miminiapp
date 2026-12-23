@@ -8,18 +8,18 @@
 | --- | --- |
 | Origen | `aalexlpez/miminiapp`, ID `1445849027`, rama staging, SHA `07b95fd6b168b9b03150a48a9541ddbd3767748e`, tree `fdd0fb647634cceb3c80ab58a4f3e99bce399dc2` |
 | Validación funcional y publicación staging | [Run 43756652514](https://github.com/aalexlpez/miminiapp/actions/runs/43756652514), intento 1, success: prepare/verify y remote-test |
-| Destino | `soycerobytes/miminiapp`, ID `1455524397`, rama main |
-| Preparación manual | [Run 43831817035](https://github.com/soycerobytes/miminiapp/actions/runs/43831817035), workflow_dispatch, actor soycerobytes, success |
+| Destino | Repositorio de producción, rama main |
+| Preparación manual | Run 43831817035, workflow_dispatch, iniciado por el propietario, success |
 | Base del destino | `3a38704a17f707c0d8d13d8000bf98e305923402` |
 | Commit propio de release | `dd751f17ef589e1f86ec536847b267abfb674a80`, único padre = base del destino |
-| Rama / PR | `release/07b95fd6b168-43831817035-1`, [PR #7](https://github.com/soycerobytes/miminiapp/pull/7) |
-| Validación de release | [Run 43831932305](https://github.com/soycerobytes/miminiapp/actions/runs/43831932305), workflow_dispatch, un único check `quality`, success sobre el head dd751f17… |
-| Merge | `f3474bab54c97f5d3ee50879874541b45161096e`, merged_by soycerobytes, auto_merge=null |
-| Publicación | [Workers Builds: miminiapp](https://github.com/soycerobytes/miminiapp/runs/133182275750), success sobre f3474bab…, build `e9cf5c1f-402c-492e-bb91-0e0088a2a4d4`, versión `e45e58fb-64a1-4b4e-bbba-df4fd9788420` |
+| Rama / PR | `release/07b95fd6b168-43831817035-1`, PR #7 |
+| Validación de release | Run 43831932305, workflow_dispatch, un único check `quality`, success sobre el head dd751f17… |
+| Merge | `f3474bab54c97f5d3ee50879874541b45161096e`, fusionado por el propietario, auto_merge=null |
+| Publicación | Workers Builds: miminiapp, success sobre f3474bab…, build `e9cf5c1f-402c-492e-bb91-0e0088a2a4d4`, versión `e45e58fb-64a1-4b4e-bbba-df4fd9788420` |
 
 ## Código y controles revisados
 
-Lectura fijada al [commit de producción observado](https://github.com/soycerobytes/miminiapp/tree/f3474bab54c97f5d3ee50879874541b45161096e): `.github/promotion-policy.json`, `.github/release-provenance.json`, workflows ci/prepare-release/production y `scripts/promotion/{core,github,cli}.ts`. La guía propia del destino es [production-promotion.md](https://github.com/soycerobytes/miminiapp/blob/f3474bab54c97f5d3ee50879874541b45161096e/docs/production-promotion.md).
+Lectura fijada al commit de producción observado: `.github/promotion-policy.json`, `.github/release-provenance.json`, workflows ci/prepare-release/production y `scripts/promotion/{core,github,cli}.ts`. La guía propia del destino es production-promotion.md.
 
 * I03-C01/02: staging conserva la batería completa; prepare-release requiere dispatch desde main del repo/ID de destino y SHA minúsculo completo de 40 caracteres.
 * I03-C03: inspectCandidate comprueba repo/ID/ref, workflow por blob fijado, último run/intento, jobs y pasos satisfactorios, manifiesto HTTPS sin redirecciones y coincidencia SHA/tree/payload. Relee run/ref; fingerprint vincula evidencia y base entre inspect/prepare. Antes de crear rama relee candidato y main. check-pr confirma procedencia, proyección, único padre, base/head/merge exactos y relee el PR.
