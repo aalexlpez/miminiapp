@@ -5,7 +5,7 @@
 * **Estado:** `Verificado` el 2026-12-23: las ocho fallas corregidas, cada una con su prueba, y `npm run verify` en verde. Falta la aceptación del propietario.
 * **ID del plan:** PL-01. El 2026-12-23 estaba libre en `staging` y en todas las ramas remotas.
 * **Rama de trabajo estable:** `claude/pl-01-correcciones-plataforma`, creada el 2026-12-23 desde `staging` en `0cb5d43` (merge de la PR #93). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** ninguna; I1 e I2 terminadas. El propietario decide si se abre la PR hacia `staging`.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. A pedido del propietario («Abrir la PR»), [PR #94](https://github.com/aalexlpez/miminiapp/pull/94) abierta hacia `staging` el 2026-12-23. Falta la indicación para fusionarla.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan y su rama. Mientras el plan esté abierto, también para los archivos compartidos de la plataforma que toca (`src/components/`, `src/layouts/`, `src/styles/`, `src/i18n/` y `public/licenses/`) y para la parte de Sopesa de la falla 4.
 * **Creado / última actualización:** 2026-12-23 / 2026-12-23.
@@ -121,7 +121,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-23 | 2026-12-23 | Pruebas que fallaban antes (`15bc362`) y las ocho correcciones (`db2a279`). Pruebas de la plataforma y de Sopesa, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-23 | 2026-12-23 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario decide si se abre la PR hacia `staging`. |
+| I2 · Regresión y análisis final | 2026-12-23 | 2026-12-23 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR: [PR #94](https://github.com/aalexlpez/miminiapp/pull/94) abierta hacia `staging`. Falta la indicación para fusionarla. |
 
 ## Historial de estado
 
