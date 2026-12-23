@@ -36,10 +36,36 @@ async function sidewaysOverflow(page: Page, paths: readonly string[]) {
       await page.goto(path);
       await enlargeText(page);
       // Against the requested width: a phone widens its layout to the content.
-      const extra = await page.evaluate(
-        (screen) => document.documentElement.scrollWidth - screen,
-        width,
-      );
+      // Content cut off past the edge counts too: it is as unreadable.
+      const extra = await page.evaluate((screen) => {
+        const meantToHide = (element: Element) => {
+          for (
+            let node = element.parentElement;
+            node;
+            node = node.parentElement
+          ) {
+            const style = getComputedStyle(node);
+            if (
+              style.clipPath !== 'none' ||
+              /auto|scroll/.test(style.overflowX)
+            )
+              return true;
+          }
+          return false;
+        };
+        let right = document.documentElement.scrollWidth;
+        for (const element of document.querySelectorAll('body *')) {
+          const box = element.getBoundingClientRect();
+          if (
+            box.width > 0 &&
+            box.right > right &&
+            element.checkVisibility() &&
+            !meantToHide(element)
+          )
+            right = box.right;
+        }
+        return Math.round(right - screen);
+      }, width);
       if (extra > 0) overflow[`${path} at ${width}px`] = extra;
     }
   return overflow;

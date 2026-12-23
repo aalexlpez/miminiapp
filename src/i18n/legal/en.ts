@@ -228,9 +228,9 @@ export const en = {
       software: {
         title: 'Software',
         body: [
-          '- **React** and **React DOM**, by Meta Platforms, Inc. and contributors. MIT License.',
-          '- **Astro**, by Fred K. Schott and contributors. MIT License.',
-          '- **Tailwind CSS**, by Tailwind Labs, Inc. MIT License.',
+          '- **React** and **React DOM**, with their `scheduler` package, by Meta Platforms, Inc. and contributors. MIT License ([license text](/licenses/react.txt)).',
+          '- **Astro**, by Fred K. Schott and contributors. MIT License ([license text](/licenses/astro.txt)).',
+          '- **Tailwind CSS**, by Tailwind Labs, Inc. MIT License ([license text](/licenses/tailwindcss.txt)).',
         ],
       },
       pdfWorkshop: {

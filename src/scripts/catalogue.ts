@@ -21,7 +21,9 @@ export function initCatalogue() {
         list.dataset.catalogueMotion = 'entered';
         observer.disconnect();
       },
-      { threshold: 0.12 },
+      // PL-01 · P1: once its top passes the lower edge of the screen, not a
+      // share of the list, which large text made too tall to ever reach.
+      { rootMargin: '0px 0px -12% 0px' },
     );
     observer.observe(list);
   }

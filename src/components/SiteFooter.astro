@@ -21,6 +21,7 @@ const copy = getCommon(locale);
   <a class="brand" href={homePath(locale)} aria-label="MiMiniApp">
     <Wordmark />
   </a>
+  <p>{copy.footer.description}</p>
   <nav class="footer-links" aria-label={copy.footer.legal}>
     {institutionalPageIds.map((id) => (
       <a
@@ -31,5 +32,4 @@ const copy = getCommon(locale);
       </a>
     ))}
   </nav>
-  <p>{copy.footer.description}</p>
 </footer>

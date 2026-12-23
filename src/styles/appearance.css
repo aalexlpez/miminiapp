@@ -226,6 +226,34 @@
     justify-self: end;
   }
 }
+/* PL-01 · P2: with large text on a phone, languages and controls took the
+   width and left the logo and the links a sliver, under the buttons. Then each
+   piece gets its own row. In a container query, rem is the reader's text size;
+   normal text keeps the two rows above from 320 px. */
+.site-header {
+  container: site-header / inline-size;
+}
+@container site-header (max-width: 15rem) {
+  .site-header > .brand,
+  .site-header > .locale-navigation,
+  .site-header > .primary-navigation,
+  .site-header > .header-controls {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .site-header > .brand {
+    grid-row: 1;
+  }
+  .site-header > .locale-navigation {
+    grid-row: 2;
+  }
+  .site-header > .primary-navigation {
+    grid-row: 3;
+  }
+  .site-header > .header-controls {
+    grid-row: 4;
+  }
+}
 @media (forced-colors: active) {
   .appearance-option[aria-pressed='true'] {
     outline: 2px solid Highlight;
