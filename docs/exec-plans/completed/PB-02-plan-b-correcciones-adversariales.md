@@ -2,15 +2,15 @@
 
 ## Control
 
-* **Estado:** `Verificado`. Falta la aceptación del propietario.
+* **Estado:** `Aceptado` el 2026-12-23 por el propietario («Acepto PB-02»), tras revisarlo en `staging`. Plan cerrado en `completed/`. Producción no está autorizada.
 * **ID del plan:** PB-02. No confundir con los criterios PB-AC-xx de la [ficha](../../product-specs/plan-b.md#7-calidad-tiempo-y-aceptación).
 * **Rama de trabajo estable:** `claude/pb-02-correcciones-adversariales`, creada el 2026-12-22 desde `staging` en `6fa404b` (merge de la PR #91). El propietario la autoriza con el plan; no se usa para otro plan.
-* **Iteración actual:** I2 terminada. [PR #92](https://github.com/aalexlpez/miminiapp/pull/92) abierta hacia `staging`; el propietario decide si se fusiona.
+* **Iteración actual:** ninguna; I1 e I2 terminadas. [PR #92](https://github.com/aalexlpez/miminiapp/pull/92) fusionada en `staging` el 2026-12-23 (`906d177`), con el despliegue en verde. Producción sigue sin autorizar.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `plan-b` mientras el plan esté abierto.
-* **Creado / última actualización:** 2026-12-22 / 2026-12-22.
+* **Creado / última actualización:** 2026-12-22 / 2026-12-23.
 * **Dependencias / bloqueos de inicio:** ninguno. [PB-01](../completed/PB-01-plan-b.md), [FE-01](../completed/FE-01-estandar-frontend-y-piloto-plan-b.md) y [FE-02](../completed/FE-02-plan-b-seleccion-y-marca.md) están `Aceptado` y cerrados; según [PLANS.md](../../PLANS.md), un defecto posterior se corrige en un plan nuevo y no se reabren.
-* **Autorización vigente:** el 2026-12-22, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir los cinco» a la pregunta «¿Qué hallazgos de Plan B corrijo?». Aprueba este plan, la [enmienda v10 de la ficha](../../product-specs/plan-b.md#enmienda-v10--aprobada-el-2026-12-22), con las correcciones recomendadas en el informe, y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción. A «¿Abro la PR de PB-02 hacia staging?» el propietario responde «Abrir la PR»: autoriza abrir la [PR #92](https://github.com/aalexlpez/miminiapp/pull/92). Fusionarla y producción siguen sin autorizar.
+* **Autorización vigente:** el 2026-12-22, tras recibir el informe de pruebas adversariales, el propietario responde «Corregir los cinco» a la pregunta «¿Qué hallazgos de Plan B corrijo?». Aprueba este plan, la [enmienda v10 de la ficha](../../product-specs/plan-b.md#enmienda-v10--aprobada-el-2026-12-22), con las correcciones recomendadas en el informe, y la rama, y autoriza I1 e I2. No autoriza abrir la PR, fusionar ni producción. A «¿Abro la PR de PB-02 hacia staging?» el propietario responde «Abrir la PR»: autoriza abrir la [PR #92](https://github.com/aalexlpez/miminiapp/pull/92). Fusionarla y producción siguen sin autorizar. Con «Vigilar y fusionar», autoriza fusionarla en `staging` cuando sus comprobaciones pasen; producción sigue sin autorizar.
 
 ## Objetivo y resultado esperado
 
@@ -100,6 +100,8 @@ Las pruebas que ya tenía Plan B pasan sin cambios: 166 unitarias, 18 de compone
 
 **Reproducciones del informe sobre el build final:** B1 vuelve a la Acción con sus 91 caracteres tras recargar, conserva los 81 del Propósito al cambiar a inglés y el plan terminado sigue en el resultado; B2 avanza con Enter al resultado; B3 ofrece 1 «Deshacer»; B4 deja la etiqueta; B5 muestra el error en el campo y no avanza.
 
+**En staging.** El despliegue de `906d177` (Actions 51285458771) terminó en verde, con la preparación y la prueba remota completas. Las reproducciones del informe, repetidas en staging, ya no fallan: B1 vuelve a la Acción con sus 91 caracteres tras recargar, conserva los 81 del Propósito al cambiar a inglés con «Enter between 3 and 80 characters.» y el plan terminado sigue en el resultado; B2 avanza con Enter al resultado en la computadora y en el celular emulado; B3 ofrece 1 «Deshacer»; B4 deja la etiqueta; B5 muestra el error en el campo y no avanza. No hubo errores de consola.
+
 **Comprobaciones no realizadas:** un lector de pantalla real, Safari en un iPhone real y Chrome en un Android real, que siguen como límite declarado.
 
 **Verificación.** `npm run verify` terminó en verde sobre `5893bb4` en unos 14 minutos:
@@ -123,7 +125,7 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
 | --- | --- | --- | --- | --- |
 | I1 · Correcciones con pruebas | 2026-12-22 | 2026-12-22 | Pruebas que fallaban antes (`64d7a0e`), cinco correcciones (`1abbbac`) y la guarda de Enter al componer texto (`5893bb4`). Pruebas de Plan B, `astro check`, ESLint y Prettier sin errores. | Terminada. |
-| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR: [PR #92](https://github.com/aalexlpez/miminiapp/pull/92) hacia `staging`. Falta su decisión de fusionarla. |
+| I2 · Regresión y análisis final | 2026-12-22 | 2026-12-22 | `npm run verify` en verde, reproducciones repetidas sobre el build final y esta evidencia. | El propietario pidió abrir la PR y fusionarla: [PR #92](https://github.com/aalexlpez/miminiapp/pull/92) fusionada en `staging` (`906d177`), despliegue en verde y reproducciones repetidas en staging sin fallas. Aceptado por el propietario. |
 
 ## Historial de estado
 
@@ -133,3 +135,4 @@ Tras I2, el propietario revisa la evidencia y decide si se abre la PR hacia `sta
 | 2026-12-22 | `Aprobado` y `Autorizado` | Propietario | «Corregir los cinco», en respuesta a «¿Qué hallazgos de Plan B corrijo?». Aprueba también la enmienda v10 de la ficha, con las correcciones recomendadas en el informe, y la rama. Registrado por Claude Code. |
 | 2026-12-22 | `En curso` | Claude Code | Inicio de I1. |
 | 2026-12-22 | `En curso` → `Verificado` | Claude Code | Cinco fallas corregidas, cada una con su prueba; `npm run verify` en verde. Falta la aceptación del propietario. |
+| 2026-12-23 | `Verificado` → `Aceptado` | Propietario | A «¿Pruebas Plan B en staging y me dices si aceptas PB-02?» el propietario responde «Acepto PB-02». Antes, la [PR #92](https://github.com/aalexlpez/miminiapp/pull/92) se integró en `staging` en `906d177`, con el despliegue en verde. Registrado por Claude Code. |
