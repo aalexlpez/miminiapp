@@ -35,11 +35,14 @@ const en = getCommon('en').errors;
 <style>
   .not-found {
     padding-block: 3rem 4rem;
+    /* PL-01 · P3: with large text «laboratorio.» was wider than a phone. */
+    overflow-wrap: anywhere;
   }
   .error-code {
     color: var(--color-brand);
     font-family: var(--font-heading);
-    font-size: 5rem;
+    /* Decorative: it never grows past a third of the screen. */
+    font-size: min(5rem, 30vw);
     font-weight: 700;
     line-height: 1;
   }

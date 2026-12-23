@@ -14,9 +14,16 @@ interface Props {
   appSlug?: string;
   /** Institutional page, so the language switch keeps the same page. */
   page?: InstitutionalPageId;
+  /** The home page, where the catalogue is: a transition lands on it. */
+  home?: boolean;
 }
 
-const { locale, title, description, appSlug, page } = Astro.props;
+const { locale, title, description, appSlug, page, home } = Astro.props;
+const transitionTarget = appSlug
+  ? 'miniapp-title'
+  : home
+    ? 'catalogo'
+    : undefined;
 const copy = getCommon(locale);
 ---
 
@@ -24,7 +31,7 @@ const copy = getCommon(locale);
 <html lang={locale}>
   <head>
     <meta charset="UTF-8" />
-    <ViewTransitionInit target={appSlug ? 'miniapp-title' : 'catalogo'} />
+    <ViewTransitionInit target={transitionTarget} />
     <AppearanceInit />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description ?? copy.meta.description} />

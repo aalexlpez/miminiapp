@@ -5,14 +5,16 @@
  * which Astro links at the end of the head, Chromium sometimes evaluated the
  * page as not opted in and aborted the transition. The expect link holds the
  * first paint until the element the icon travels to has been parsed.
+ * PL-01 · P8: only pages that have that element hold it; on the others the
+ * browser waited for the whole document and warned in the console.
  */
 interface Props {
-  target: string;
+  target?: string;
 }
 const { target } = Astro.props;
 ---
 
-<link rel="expect" href={`#${target}`} blocking="render" />
+{target && <link rel="expect" href={`#${target}`} blocking="render" />}
 <style is:inline>
   @view-transition {
     navigation: auto;

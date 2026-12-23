@@ -44,7 +44,8 @@ export const es = {
     emptyNoteLines: ['Espacio para', 'lo que viene'],
   },
   footer: {
-    description: 'Hecho para explorar',
+    description:
+      'MiMiniApp es un proyecto personal: herramientas pequeñas y gratuitas para resolver, explorar y jugar. No necesitas cuenta, y lo que escribes, eliges o subes se procesa en tu navegador y no se envía a nuestros servidores.',
     legal: 'Información legal',
     links: {
       privacy: 'Privacidad',

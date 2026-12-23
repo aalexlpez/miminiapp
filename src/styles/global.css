@@ -390,12 +390,13 @@
   .site-footer .brand-wordmark {
     width: 8rem;
   }
+  /* PL-01 · P7: «El proyecto» leads here, so it says what the project is. */
   .site-footer p {
-    max-width: 7.25rem;
+    flex-basis: 100%;
+    max-width: 40rem;
     color: var(--color-muted);
     font-size: 0.875rem;
     line-height: 1.5;
-    text-align: right;
   }
   .site-footer {
     flex-wrap: wrap;
@@ -404,7 +405,6 @@
     display: flex;
     flex-basis: 100%;
     flex-wrap: wrap;
-    order: 3;
     gap: 0 1.25rem;
     font-size: 0.875rem;
     font-weight: 600;
@@ -426,6 +426,9 @@
   .legal-page {
     max-width: 46rem;
     padding-block: 3rem 4rem;
+    /* PL-01 · P3: with large text a long word, the email address or a table
+       column was wider than a phone. A word breaks only when it does not fit. */
+    overflow-wrap: anywhere;
   }
   .legal-heading h1 {
     margin-bottom: 1rem;
@@ -538,8 +541,14 @@
   .legal-table th,
   .legal-table td {
     border-bottom: 1px solid var(--color-decorative-line);
-    padding: 0.5rem 0.75rem 0.5rem 0;
+    padding: 0.5rem 0.5rem 0.5rem 0;
     vertical-align: top;
+    /* PL-01 · P3: on a phone with large text the headers and the change keep
+       their words whole; only the date column breaks one that does not fit. */
+    overflow-wrap: break-word;
+  }
+  .legal-table td:first-child {
+    overflow-wrap: anywhere;
   }
   .visually-hidden {
     position: absolute;
@@ -699,11 +708,10 @@
     padding-block: 1.625rem;
   }
   .site-footer p {
-    max-width: none;
+    flex: 1 1 20rem;
   }
   .footer-links {
     flex-basis: auto;
-    order: 0;
     margin-left: auto;
   }
   .storage-list dl > div {

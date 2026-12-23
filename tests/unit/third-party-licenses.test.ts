@@ -26,6 +26,17 @@ const sources: Readonly<Record<string, string>> = {
   'pdf-lib-upng.txt': '@pdf-lib/upng/LICENSE',
   'pako.txt': 'pako/LICENSE',
   'tslib.txt': 'tslib/LICENSE.txt',
+  // PL-01 · P6: the platform runtimes the site ships.
+  'react.txt': 'react/LICENSE',
+  'astro.txt': 'astro/LICENSE',
+  'tailwindcss.txt': 'tailwindcss/LICENSE',
+};
+
+/** Shipped packages whose license is word for word one already published. */
+const sameText: Readonly<Record<string, string>> = {
+  'react-dom/LICENSE': 'react.txt',
+  'scheduler/LICENSE': 'react.txt',
+  '@astrojs/react/LICENSE': 'astro.txt',
 };
 
 const published = readdirSync(join(root, 'public/licenses')).sort();
@@ -40,6 +51,15 @@ describe('third-party license texts', () => {
     (name, source) => {
       expect(readFileSync(join(root, 'public/licenses', name))).toEqual(
         readFileSync(join(root, 'node_modules', source)),
+      );
+    },
+  );
+
+  it.each(Object.entries(sameText))(
+    'node_modules/%s is word for word the published %s',
+    (source, name) => {
+      expect(readFileSync(join(root, 'node_modules', source))).toEqual(
+        readFileSync(join(root, 'public/licenses', name)),
       );
     },
   );

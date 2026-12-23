@@ -154,7 +154,7 @@
   font-weight: 650;
 }
 .sp-primary {
-  min-width: 8.5rem;
+  min-width: min(8.5rem, 100%);
   border-color: var(--color-brand);
   background: var(--color-brand);
   color: var(--color-action-ink);
@@ -392,6 +392,8 @@
 /* ---- Stage: one step at a time, the previous one leaving ---- */
 .sp-main {
   display: grid;
+  /* PL-01 · P4: one column the width of the screen, whatever the text size. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   min-width: 0;
 }
@@ -407,6 +409,8 @@
 .sp-panel {
   grid-area: 1 / 1;
   display: grid;
+  /* PL-01 · P4: with large text the fields grew to 430 px and were cut off. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.875rem;
   min-width: 0;
@@ -1078,6 +1082,7 @@
 }
 .sp-nav-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
 }

@@ -230,9 +230,9 @@ export const es = {
       software: {
         title: 'Software',
         body: [
-          '- **React** y **React DOM**, de Meta Platforms, Inc. y colaboradores. Licencia MIT.',
-          '- **Astro**, de Fred K. Schott y colaboradores. Licencia MIT.',
-          '- **Tailwind CSS**, de Tailwind Labs, Inc. Licencia MIT.',
+          '- **React** y **React DOM**, con su planificador (`scheduler`), de Meta Platforms, Inc. y colaboradores. Licencia MIT ([texto de la licencia](/licenses/react.txt)).',
+          '- **Astro**, de Fred K. Schott y colaboradores. Licencia MIT ([texto de la licencia](/licenses/astro.txt)).',
+          '- **Tailwind CSS**, de Tailwind Labs, Inc. Licencia MIT ([texto de la licencia](/licenses/tailwindcss.txt)).',
         ],
       },
       pdfWorkshop: {

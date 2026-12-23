@@ -28,10 +28,11 @@ const copy = getCommon(locale);
     <a href={`${homePath(locale)}#catalogo`}>{copy.navigation.catalogue}</a>
     <a href={`${homePath(locale)}#proyecto`}>{copy.navigation.project}</a>
   </nav>
+  {/* PL-01 · P5: no lang on the links; their labels are in this page's
+       language, and hreflang names the language of the page they open. */}
   <nav class="locale-navigation" aria-label={copy.navigation.language}>
     <a
       href={equivalentPath('es', appSlug, page)}
-      lang="es"
       hreflang="es"
       aria-label={copy.navigation.spanish}
       aria-current={locale === 'es' ? 'page' : undefined}
@@ -41,7 +42,6 @@ const copy = getCommon(locale);
     <span aria-hidden="true">/</span>
     <a
       href={equivalentPath('en', appSlug, page)}
-      lang="en"
       hreflang="en"
       aria-label={copy.navigation.english}
       aria-current={locale === 'en' ? 'page' : undefined}
