@@ -19,7 +19,8 @@ export const es = {
         title: 'En resumen',
         body: [
           '- Lo que escribes, eliges o subes en una herramienta se procesa en tu navegador y no se envía a nuestros servidores.',
-          '- No hay cuentas, cookies, publicidad ni analítica.',
+          '- No hay cuentas, cookies ni publicidad.',
+          '- Medimos las visitas para mejorar la web. Esa medición no incluye lo que escribes, eliges o subes.',
           '- Algunas herramientas guardan tu avance en este navegador para que no lo pierdas. Puedes borrarlo cuando quieras.',
           '- Nuestro proveedor de alojamiento procesa datos técnicos, como tu dirección IP, para entregarte la página.',
         ],
@@ -66,10 +67,12 @@ export const es = {
       analytics: {
         title: 'Medición del uso',
         body: [
-          'Hoy no medimos visitas ni usamos analítica. Si en el futuro lo hacemos para entender qué herramientas son útiles:',
-          '- usaremos una herramienta que no use cookies ni guarde nada en tu dispositivo;',
-          '- nunca enviará lo que escribes, eliges o subes en las herramientas;',
-          '- lo anunciaremos en esta página antes de activarla, con el proveedor y los datos que procese.',
+          'Usamos Cloudflare Web Analytics para saber qué páginas son útiles y mejorar la web.',
+          '- **Qué mide:** la página que visitas, el sitio desde el que llegas, el país, el tipo de dispositivo, el navegador, el sistema operativo y la velocidad de carga.',
+          '- **Qué no mide:** lo que escribes, eliges o subes en las herramientas.',
+          '- **Cómo funciona:** no usa cookies ni guarda nada en tu dispositivo. Cloudflare recibe tu dirección IP al conectarse, pero indica que la descarta y no la guarda con las estadísticas.',
+          '- **Cuánto tiempo:** podemos consultar las estadísticas de los últimos seis meses.',
+          'La base es nuestro interés legítimo en mejorar la web. No usamos estas estadísticas para identificarte ni para crear perfiles.',
         ],
       },
       rights: {

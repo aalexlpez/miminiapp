@@ -92,10 +92,29 @@ describe('institutional page copy', () => {
     ])
       expect(text).not.toContain(phrase);
     expect(text).toContain('cloudflare');
-    expect(text).toContain('no use cookies ni guarde nada en tu dispositivo');
-    expect(text).toContain(
-      'doesn’t use cookies or store anything on your device',
-    );
+  });
+
+  it('discloses the usage measurement and its limits (ADR-MMA-012)', () => {
+    const analytics = {
+      es: [
+        'Cloudflare Web Analytics',
+        'no usa cookies ni guarda nada en tu dispositivo',
+        '**Qué no mide:** lo que escribes, eliges o subes',
+      ],
+      en: [
+        'Cloudflare Web Analytics',
+        'doesn’t use cookies or store anything on your device',
+        '**What it doesn’t measure:** what you type, choose or upload',
+      ],
+    };
+    for (const locale of locales) {
+      const { sections } = getLegal(locale).privacy;
+      const text = JSON.stringify(sections.analytics);
+      for (const phrase of analytics[locale]) expect(text).toContain(phrase);
+      expect(JSON.stringify(sections)).not.toMatch(
+        /ni analítica|no medimos|or analytics|don’t measure visits/i,
+      );
+    }
   });
 
   it('publishes the owner details chosen by the owner and keeps the date pending (PEND-017)', () => {

@@ -150,7 +150,7 @@ Registrado el 2026-12-10 al preparar [LG-01](completed/LG-01-privacidad-y-aviso-
   - la fecha de publicación de ambas páginas;
   - el dominio público.
 * **Comprobaciones fuera del repositorio:**
-  - en el panel de Cloudflare, que Web Analytics y las funciones de bots que ponen cookies estén desactivadas; si alguna está activa, la página de Privacidad deja de ser cierta;
+  - en el panel de Cloudflare, que las funciones de bots que ponen cookies estén desactivadas; si alguna está activa, la página de Privacidad deja de ser cierta. Web Analytics puede seguir activo desde el 2026-12-24 (ADR-MMA-012);
   - revisión de los textos por un profesional antes de producción (recomendada).
 * **Bloqueo:** LG-01 no se promueve a producción mientras queden marcadores. En `staging` los marcadores se ven a propósito.
 * **Responsable:** propietario de MiMiniApp.
