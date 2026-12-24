@@ -9,8 +9,8 @@
     "manifest": "https://miminiapp-staging.miminiapp-lab.workers.dev/release-manifest.json"
   },
   "destination": {
-    "repository": "soycerobytes/miminiapp",
-    "id": "1455524397",
+    "repository": "example/production",
+    "id": "9999999999",
     "branch": "main"
   },
   "selection": "snapshot"

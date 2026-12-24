@@ -155,7 +155,7 @@ try {
           baseSha: pr.baseSha,
           headSha: pr.headSha,
           headRef: pr.headRef,
-          repositoryId: '1455524397',
+          repositoryId: '9999999999',
           parents: commit.parents.map((p: { sha: string }) => p.sha),
           mergeParents: [pr.baseSha, pr.headSha],
           files: commit.files,

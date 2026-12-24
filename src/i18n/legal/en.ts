@@ -19,7 +19,8 @@ export const en = {
         title: 'In short',
         body: [
           '- What you type, choose or upload in a tool is processed in your browser and is not sent to our servers.',
-          '- There are no accounts, cookies, ads or analytics.',
+          '- There are no accounts, cookies or ads.',
+          '- We measure visits to improve the site. That doesn’t include what you type, choose or upload.',
           '- Some tools save your progress in this browser so you don’t lose it. You can delete it whenever you want.',
           '- Our hosting provider processes technical data, such as your IP address, to deliver the page.',
         ],
@@ -66,10 +67,12 @@ export const en = {
       analytics: {
         title: 'Usage measurement',
         body: [
-          'Today we don’t measure visits or use analytics. If we do in the future, to understand which tools are useful:',
-          '- we’ll use a tool that doesn’t use cookies or store anything on your device;',
-          '- it will never send what you type, choose or upload in the tools;',
-          '- we’ll announce it on this page before turning it on, with the provider and the data it processes.',
+          'We use Cloudflare Web Analytics to learn which pages are useful and improve the site.',
+          '- **What it measures:** the page you visit, the site you came from, your country, device type, browser, operating system and loading speed.',
+          '- **What it doesn’t measure:** what you type, choose or upload in the tools.',
+          '- **How it works:** it doesn’t use cookies or store anything on your device. Cloudflare receives your IP address when you connect, but states that it discards it and doesn’t keep it with the statistics.',
+          '- **How long:** we can look up statistics from the last six months.',
+          'The legal basis is our legitimate interest in improving the site. We don’t use these statistics to identify you or build profiles.',
         ],
       },
       rights: {

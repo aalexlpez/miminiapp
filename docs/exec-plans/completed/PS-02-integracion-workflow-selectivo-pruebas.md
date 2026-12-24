@@ -19,7 +19,7 @@ Caso principal: staging contiene Plan B; pedir una candidata sin aplicaciones pr
 ## Bases y repositorios
 
 * Desarrollo: `b81bc517f79e43a3060f30307c724bda0f941348`, merge de [PR #32](https://github.com/aalexlpez/miminiapp/pull/32) en staging, confirmado por API y fetch. No se presume que haya terminado su despliegue.
-* Main de producción: `f3474bab54c97f5d3ee50879874541b45161096e`. La preparación PS-01 está en `9176dec88a6bacd0bb40d2e8b002908da4977201`, [PR #8](https://github.com/soycerobytes/miminiapp/pull/8), en borrador y sin merge.
+* Main de producción: `f3474bab54c97f5d3ee50879874541b45161096e`. La preparación PS-01 está en `9176dec88a6bacd0bb40d2e8b002908da4977201`, PR #8, en borrador y sin merge.
 * Releer refs/checks al iniciar. La rama de producción PS-02 incorpora la preparación revisada sin fusionar #8 a main. Identificar separadamente base real de main y controles bajo prueba; no importar historia de desarrollo.
 * Mantener este único plan canónico en desarrollo. Todas las iteraciones reutilizan su rama. La entrega de producción reunirá los cambios necesarios en una PR de configuración en borrador; no instalar dependencias mediante merges a main.
 
@@ -93,7 +93,7 @@ Aceptación de PS-01 y aprobación/autorización de contrato y plan registradas 
 | 2026-11-23 | `En curso` → `Verificado` | Agente | Revisar el caso negativo de índice ausente en un recibo. Se rechaza antes del fallback, se exporta el índice fresco y se valida el digest antes del contexto. Repetición satisfactoria de tipos/lint/formato, 488 unitarias y CI final de producción; desarrollo vuelve a pasar su CI completo. Se conserva la misma I4 y el mismo alcance. |
 | 2026-11-23 | `Aceptado` | Alexander López / registro del agente | El propietario confirma «Acepto el resultado» tras recibir la entrega verificada de PS-02. Se cierra el plan y se archiva en completed. La aceptación se limita a preparación y pruebas; no autoriza merge, instalación, activación o publicación de Plan B. |
 
-Evidencia consolidada: [verificación PS-02](../../reports/ps02/verification.md). CI de desarrollo [45263686872](https://github.com/aalexlpez/miminiapp/actions/runs/45263686872) y configuración final de producción [45264865786](https://github.com/soycerobytes/miminiapp/actions/runs/45264865786); las PR conservan los checks del último head. Los diez archivos congelados coinciden byte a byte con los probados y con la revisión final limpia `93aa7125ebf79bf0a96a6f5a71d25c03b297738a` del destino. La entrega no ejecuta el preparador instalado, el workflow selectivo propuesto ni un despliegue real.
+Evidencia consolidada: [verificación PS-02](../../reports/ps02/verification.md). CI de desarrollo [45263686872](https://github.com/aalexlpez/miminiapp/actions/runs/45263686872) y configuración final de producción 45264865786; las PR conservan los checks del último head. Los diez archivos congelados coinciden byte a byte con los probados y con la revisión final limpia `93aa7125ebf79bf0a96a6f5a71d25c03b297738a` del destino. La entrega no ejecuta el preparador instalado, el workflow selectivo propuesto ni un despliegue real.
 
 ## Aprobación y autorización — 2026-11-23
 
