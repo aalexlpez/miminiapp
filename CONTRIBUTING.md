@@ -32,7 +32,7 @@ Notas:
 | Rama | Papel |
 | --- | --- |
 | `staging` | Tronco de trabajo. Cada merge se publica en staging. |
-| `main` de `soycerobytes/miminiapp` | Producción independiente. Recibe snapshots por rama y PR; merge manual y Workers Builds. El main del repositorio de desarrollo no publica producción. |
+| `main` del repositorio de producción | Producción independiente. Recibe snapshots por rama y PR; merge manual y Workers Builds. El main del repositorio de desarrollo no publica producción. |
 | `master` | Rama por defecto heredada. No participa en la entrega. |
 | `feature/*`, `fix/*`, `docs/*` | Trabajo. Nacen de `staging` y vuelven a él por PR. |
 
@@ -52,7 +52,7 @@ Un agente de IA no fusiona PR ni publica por iniciativa propia, aunque CI esté 
 
 El número de PR depende de las entregas revisables: pueden acumular iteraciones o integrar una parte comprobada, siempre desde la misma rama del plan. Tras un merge parcial, traer staging a esa rama mediante fast-forward cuando sea posible o merge sin reescribir commits publicados. No eliminarla mientras el plan siga activo; si se ha eliminado, restaurar el mismo nombre desde el contenido integrado. Este procedimiento no cambia los ajustes automáticos de GitHub.
 
-Para producción, el propietario selecciona el SHA completo publicado y validado en staging e inicia manualmente prepare-release en `soycerobytes/miminiapp`. Se sincroniza el proyecto completo con controles preservados y sin secretos, mediante commit propio y una única quality ligera. Después decide el merge manual a main; Workers Builds reconstruye y publica. Véase [fiabilidad](docs/standards/RELIABILITY.md).
+Para producción, el propietario selecciona el SHA completo publicado y validado en staging e inicia manualmente prepare-release en el repositorio de producción. Se sincroniza el proyecto completo con controles preservados y sin secretos, mediante commit propio y una única quality ligera. Después decide el merge manual a main; Workers Builds reconstruye y publica. Véase [fiabilidad](docs/standards/RELIABILITY.md).
 
 ## Commits por iteración
 

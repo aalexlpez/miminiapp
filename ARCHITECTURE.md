@@ -100,9 +100,9 @@ Space Grotesk y DM Sans se sirven desde `public/fonts/` en WOFF2 variable, sin C
 aalexlpez/miminiapp: feature → PR → staging → Actions → miminiapp-staging
                                       │ SHA completo validado
                                       ↓ dispatch manual
-soycerobytes/miminiapp: snapshot → commit propio → rama/PR → quality
-                                                        ↓ merge manual a main
-                                               Workers Builds → miminiapp
+repositorio de producción: snapshot → commit propio → rama/PR → quality
+                                                           ↓ merge manual a main
+                                                  Workers Builds → miminiapp
 ```
 
 Las filas siguientes describen solo los workflows del repositorio de desarrollo. Sus stubs de producción no son el publicador vigente. El [informe de contraste](docs/reports/i03/contract-verification-2026-11-16.md) acredita la implementación en el repositorio de producción, su PR #7 y la publicación satisfactoria.
@@ -143,7 +143,7 @@ El navegador de pruebas es el Chromium que fija Playwright 1.64.1, en perfiles d
 
 ## Límites conocidos
 
-* Promoción y producción verificadas en el repositorio independiente `soycerobytes/miminiapp`; rollback antiguo de Actions no ensayado ni activado.
+* Promoción y producción verificadas en un repositorio independiente; rollback antiguo de Actions no ensayado ni activado.
 * quality de producción pasó, pero el ruleset observado no lo exige como check obligatorio; la revisión y el merge siguen siendo manuales.
 * El aislamiento de escritura entre los dos Workers no está probado; solo el de lectura.
 * La rama por defecto de GitHub es `master`, que no participa en la entrega.

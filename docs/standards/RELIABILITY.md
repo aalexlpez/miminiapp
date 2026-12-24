@@ -8,7 +8,7 @@ En `aalexlpez/miminiapp`: feature → PR a staging → quality funcional → rev
 
 ## Promoción y producción
 
-En `soycerobytes/miminiapp`: el propietario inicia prepare-release manualmente desde main con el SHA completo publicado y validado. Se comprueban identidad HTTPS de staging, repo/ID/SHA/tree, pruebas y procedencia, pin del workflow y vigencia de refs/evidencia. Se sincroniza el snapshot completo con altas, cambios y bajas, preservando controles propios y excluyendo secretos; sin autorización individual de miniapps.
+En el repositorio de producción: el propietario inicia prepare-release manualmente desde main con el SHA completo publicado y validado. Se comprueban identidad HTTPS de staging, repo/ID/SHA/tree, pruebas y procedencia, pin del workflow y vigencia de refs/evidencia. Se sincroniza el snapshot completo con altas, cambios y bajas, preservando controles propios y excluyendo secretos; sin autorización individual de miniapps.
 
 La release añade un commit con único padre del destino, sin importar historial del origen. Se prepara rama y PR y se solicita una única quality ligera de procedencia/integridad, sin repetir pruebas funcionales. El propietario revisa diff y evidencia vigente y fusiona manualmente a main. No hay auto-merge. **Cloudflare Workers Builds es el único publicador de producción:** reconstruye el código; no exige identidad binaria con staging. Los antiguos workflows de publicación de Actions siguen inactivos.
 

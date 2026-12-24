@@ -32,7 +32,7 @@ Categorías, etiquetas, demo, fechas o dependencias específicas solo se añadir
 
 ## Entrega y validación
 
-Desarrollo y pruebas funcionales en `aalexlpez/miminiapp`, staging. Promoción manual por SHA completo validado a `soycerobytes/miminiapp`: snapshot completo con altas/modificaciones/borrados, controles preservados y secretos excluidos. Historial independiente mediante commit propio, rama y PR con única quality ligera. El propietario fusiona manualmente a main y Workers Builds reconstruye y publica. Sin identidad binaria obligatoria ni auto-merge. Detalle y límites en [fiabilidad](../standards/RELIABILITY.md).
+Desarrollo y pruebas funcionales en `aalexlpez/miminiapp`, staging. Promoción manual por SHA completo validado al repositorio de producción: snapshot completo con altas/modificaciones/borrados, controles preservados y secretos excluidos. Historial independiente mediante commit propio, rama y PR con única quality ligera. El propietario fusiona manualmente a main y Workers Builds reconstruye y publica. Sin identidad binaria obligatoria ni auto-merge. Detalle y límites en [fiabilidad](../standards/RELIABILITY.md).
 
 ## Límites
 
