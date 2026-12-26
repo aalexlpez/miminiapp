@@ -9,7 +9,7 @@
 - **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 - **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `taller-pdf`. Cambiar de agente se registra aquí antes de continuar.
 - **Creado:** 2026-12-16.
-- **Última actualización:** 2026-12-21 (segunda ronda de pruebas adversariales: nueve fallas aprobadas para corregir).
+- **Última actualización:** 2026-12-26 (el foco aplazado de una página ya no se lo quita a un control elegido antes).
 - **Dependencias / bloqueos de inicio:** la [ficha v01](../../product-specs/taller-pdf.md) y [ADR-MMA-031](../../design-docs/taller-pdf-librerias.md) están aprobadas desde el 2026-12-16. No depende de otros planes abiertos. PS-03 sigue `En curso`, pero trata la promoción a producción, que este plan no toca. No modifica Plan B, Receta a medida, Sopesa, Minifoto ni Cuentas claras.
 - **Autorización vigente:** el 2026-12-16 el propietario responde «Apruebo y autorizo TP-01»: aprueba este plan y autoriza su ejecución, con las paradas previstas tras I1 y tras I2. La reserva de ADR-MMA-031 y TP-01 se hace efectiva cuando `docs/tp01-taller-pdf` (o esta rama) se integre en `staging`; ante una colisión, según H-009, conserva el número quien integra primero.
 
@@ -538,6 +538,31 @@ Las ocho E2E nuevas pasan 8 veces seguidas (64 de 64). Las E2E de MimoPDF (48 pa
 
 `npm run verify` en verde sobre `be3dcd3`: 1032 unitarias, 115 de componentes y 468 E2E (60 omitidas: las de un solo tamaño de pantalla), más integración, publicación y promoción. Las correcciones llegan a `staging` cuando el propietario pida la PR.
 
+### Foco aplazado que se lo quitaba a otro control (2026-12-26)
+
+**Qué pasó.** En el flujo «Staging» del 2026-12-24 (Actions 51647216792, intento 1, sobre `b05d9f5`) falló la prueba «the focus goes back to where each action started, never to the top of the page» de `recover.spec.ts`: `locator.focus: Test timeout`, esperando «Quitar» en `.tp-menu`. El mismo código había pasado la CI de la PR #96, y el intento 2 quedó en verde. El propietario pide corregir la causa.
+
+**Causa, en la miniapp y no en la prueba.** Tras «Mover después», el foco vuelve a la página al terminar el cambio, y `focusPage` lo ponía otra vez en el fotograma siguiente. Si antes de ese fotograma la persona pasaba a otro control, la página se lo quitaba: `Enter` sobre «Más» abría el visor en lugar del menú. Se reproduce 3 de 3 veces retrasando `requestAnimationFrame` 60 ms (un `dialog[open]` y ningún `.tp-menu`). El mismo aplazamiento lo usan las flechas, `Inicio`, `Fin` y el cierre del visor.
+
+**Corrección** (`a1dc92b`), solo en `focusPage` (`App.tsx`):
+
+- El foco aplazado no se mueve si, mientras tanto, pasó a otro control.
+- Solo cuenta la última página pedida. Sin esto, con dos flechas en un mismo fotograma, la primera parecía una elección de la persona y el foco se quedaba una página antes.
+- La página que ya tiene el foco lo recibe otra vez, como antes, para quedar a la vista después de moverla con `Alt` + flechas.
+
+La ficha no cambia: ya pide que el foco vaya a la página que sigue o al control de origen.
+
+**Pruebas nuevas** en `recover.spec.ts`, que retienen los fotogramas y los sueltan a mano, sin esperas ni reintentos:
+
+- el control elegido conserva el foco tras «Mover después», una flecha y el cierre del visor, y `Enter` sobre «Más» abre el menú: con el código anterior falla 3 de 3 veces;
+- con fotogramas tardíos, dos flechas seguidas, `Inicio`, `Fin`, `Alt` + flecha y el cierre del visor dejan el foco en su página: pasa también con el código anterior, y falla si se quita la cancelación de la petición previa.
+
+La reproducción pasa 10 de 10 veces, y las cinco pruebas de foco de `recover.spec.ts`, 50 de 50.
+
+`npm run verify` en verde sobre `a1dc92b`, con `ASTRO_TELEMETRY_DISABLED=1` como en CI: 1074 unitarias, 128 de componentes y 495 E2E (63 omitidas: las de un solo tamaño de pantalla), más integración, publicación y promoción. Sin esa variable, en el contenedor de la sesión la prueba de promoción falla porque Astro intenta enviar telemetría; ocurre igual en `b05d9f5`, sin este cambio.
+
+**Rama.** Por asignación de la sesión, esta corrección está en `claude/laughing-noether-emwvvw`, creada desde `staging` en `b05d9f5`, y no en la rama estable del plan, que tiene dos commits documentales sin integrar (`3029b9c` y `9256584`). No hay PR ni fusión: el propietario pide no fusionar nada en `staging` hasta que confirme que terminó la publicación del 2026-12-28.
+
 ### Trazabilidad
 
 | Criterio     | Evidencia                                                                                                                   | Estado                                                                            |
@@ -608,3 +633,4 @@ Las ocho E2E nuevas pasan 8 veces seguidas (64 de 64). Las E2E de MimoPDF (48 pa
 | 2026-12-17 | `En curso`                | Propietario / Claude Code | Ajustes pedidos por el propietario: aviso de deshacer pequeño y flotante, el visor cierra al tocar fuera, cabe en el celular con nombres largos y tiene botones más discretos.                                                                         |
 | 2026-12-17 | `En curso`                | Propietario / Claude Code | «Usar MimoPDF»: la miniapp pasa a llamarse MimoPDF en ES y EN; el slug no cambia. Se enmienda la ficha.                                                                                                                                                |
 | 2026-12-21 | `En curso`                | Propietario / Claude Code | Segunda ronda de pruebas adversariales («Vamos con lo que me recomiendas»): nueve fallas confirmadas en local y en `staging`. «Corregir las nueve»: se enmienda la ficha y se corrigen en I6.                                                          |
+| 2026-12-26 | `En curso`                | Propietario / Claude Code | A pedido del propietario, se corrige en `focusPage` la causa de la E2E de foco que falló en el flujo «Staging» del 2026-12-24, con dos pruebas nuevas. Sin PR; no se fusiona en `staging` hasta que el propietario confirme el fin de la publicación del 2026-12-28. |
