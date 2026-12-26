@@ -280,15 +280,28 @@ export default function App({ labels, locale, links }: AppProps) {
     else choose.current?.focus();
   });
 
+  // The page takes the focus in the next frame, once it is in its place, and
+  // only the last page asked for does. A control the person chose meanwhile
+  // keeps the focus: on a slow device the page took it back, and `Enter`
+  // opened the viewer instead of that page's menu.
+  const focusFrame = useRef(0);
   const focusPage = useCallback((id: string | undefined) => {
     if (!id) return;
     setActive(id);
-    requestAnimationFrame(() =>
-      cards.current
+    const before = document.activeElement;
+    cancelAnimationFrame(focusFrame.current);
+    focusFrame.current = requestAnimationFrame(() => {
+      const target = cards.current
         .get(id)
-        ?.querySelector<HTMLElement>('[data-card-focus]')
-        ?.focus(),
-    );
+        ?.querySelector<HTMLElement>('[data-card-focus]');
+      const focused = document.activeElement;
+      const chosen =
+        focused !== null &&
+        focused !== document.body &&
+        focused !== before &&
+        focused !== target;
+      if (!chosen) target?.focus();
+    });
   }, []);
 
   const announce = useCallback((text: string) => {
