@@ -1,6 +1,6 @@
 # Copia segura · Safe Copy
 
-**Ficha v01 · `Propuesta` · 27 de diciembre de 2026.** Preparada por el agente (Claude Code) a partir de la [ronda 3 de investigación](../references/investigacion-miniapps-ronda-3.md). El propietario todavía no la ha elegido ni aprobado. Plan: [CS-01](../exec-plans/active/CS-01-copia-segura.md), en `Borrador`.
+**Ficha v01 · `Aprobada` · 27 de diciembre de 2026.** Preparada por el agente (Claude Code) a partir de la [ronda 3 de investigación](../references/investigacion-miniapps-ronda-3.md). El propietario la aprueba ese día con «Las dos (Recommended)», con D-S1 a D-S5 según lo recomendado. Plan: [CS-01](../exec-plans/active/CS-01-copia-segura.md).
 
 ## Propósito
 
@@ -64,9 +64,11 @@ PDF de entrada o de salida, recorte y enderezado, detección automática de dato
 
 Un paso para convertir la copia en PDF ya existe en MimoPDF.
 
-## Decisiones para el propietario
+## Decisiones del propietario
 
-| ID | Decisión | Recomendación |
+Aprobadas el 2026-12-27 según la recomendación.
+
+| ID | Decisión | Aprobado |
 | --- | --- | --- |
 | D-S1 | Nombre | **Copia segura** / **Safe Copy**: es como lo llama la prensa y se entiende al instante. Riesgos: «segura» puede sonar a garantía, por eso el límite está siempre visible, y ya existe un proyecto de código abierto con ese nombre. Alternativa: **Copia marcada** / **Marked Copy**. |
 | D-S2 | Guardar algo entre visitas | Nada. Es un documento sensible. |
@@ -74,7 +76,7 @@ Un paso para convertir la copia en PDF ya existe en MimoPDF.
 | D-S4 | Salida | Solo JPG en la primera versión. |
 | D-S5 | Compartir código con Minifoto | No por ahora: la miniapp lleva su propia versión de lo que necesita. Convertirlo en pieza común es un cambio de plataforma aparte. |
 
-**Decisión técnica propuesta (identificador previsto ADR-MMA-034):** procesamiento local con Canvas, sin librerías y sin guardar nada, con descarga y menú nativo como acciones explícitas. Repite el patrón aprobado en ADR-MMA-028. Se registra en el [índice de decisiones](../design-docs/index.md) si el propietario la aprueba.
+**Decisión técnica aprobada (identificador previsto ADR-MMA-034, por reservar al integrarse en `staging`):** procesamiento local con Canvas, sin librerías y sin guardar nada, con descarga y menú nativo como acciones explícitas. Repite el patrón aprobado en ADR-MMA-028. Registrada en el [índice de decisiones](../design-docs/index.md).
 
 ## Aceptación y evidencia prevista
 
@@ -98,3 +100,4 @@ Las pruebas usan solo documentos sintéticos. **Ninguna identificación real ent
 | Fecha | Versión | Actor | Cambio |
 | --- | --- | --- | --- |
 | 2026-12-27 | v01 `Propuesta` | Claude Code | Ficha inicial, para que el propietario decida. |
+| 2026-12-27 | v01 `Aprobada` | Propietario | «Las dos (Recommended)», en respuesta a «¿Qué miniapps apruebas y me autorizas a construir?», que explicaba que autorizar aprueba la ficha y el plan con las decisiones recomendadas. Registrado por Claude Code. |

@@ -1,6 +1,6 @@
 # Equipos parejos · Even Teams
 
-**Ficha v01 · `Propuesta` · 27 de diciembre de 2026.** Preparada por el agente (Claude Code) a partir de la [ronda 3 de investigación](../references/investigacion-miniapps-ronda-3.md). El propietario todavía no la ha elegido ni aprobado. Plan: [EP-01](../exec-plans/active/EP-01-equipos-parejos.md), en `Borrador`.
+**Ficha v01 · `Aprobada` · 27 de diciembre de 2026.** Preparada por el agente (Claude Code) a partir de la [ronda 3 de investigación](../references/investigacion-miniapps-ronda-3.md). El propietario la aprueba ese día con «Las dos (Recommended)», con D-E1 a D-E5 según lo recomendado. Plan: [EP-01](../exec-plans/active/EP-01-equipos-parejos.md).
 
 ## Propósito
 
@@ -75,9 +75,11 @@ Resultado esperado con dos equipos de cinco: 16 puntos contra 16, diferencia cer
 
 Posiciones por deporte, calendario o marcador de partidos, estadísticas, enlaces para que otras personas se anoten, cuentas, sincronización entre dispositivos, dependencias nuevas y producción.
 
-## Decisiones para el propietario
+## Decisiones del propietario
 
-| ID | Decisión | Recomendación |
+Aprobadas el 2026-12-27 según la recomendación.
+
+| ID | Decisión | Aprobado |
 | --- | --- | --- |
 | D-E1 | Nombre | **Equipos parejos** / **Even Teams**. |
 | D-E2 | Niveles en secreto | Nunca aparecen en lo que se comparte. |
@@ -85,7 +87,7 @@ Posiciones por deporte, calendario o marcador de partidos, estadísticas, enlace
 | D-E4 | «Uno por equipo» | Incluirla en la primera versión. Sin ella, dos arqueros pueden caer juntos. |
 | D-E5 | Imagen PNG además de texto | Incluirla: es lo que se verá en el chat. |
 
-**Decisión técnica propuesta (identificador previsto ADR-MMA-033):** lista en `localStorage` según D-E3 y exportación local de texto y PNG según D-E5. Repite patrones ya aprobados en ADR-MMA-021 y ADR-MMA-029. Se registra en el [índice de decisiones](../design-docs/index.md) si el propietario la aprueba.
+**Decisión técnica aprobada (identificador previsto ADR-MMA-033, por reservar al integrarse en `staging`):** lista en `localStorage` según D-E3 y exportación local de texto y PNG según D-E5. Repite patrones ya aprobados en ADR-MMA-021 y ADR-MMA-029. Registrada en el [índice de decisiones](../design-docs/index.md).
 
 ## Aceptación y evidencia prevista
 
@@ -105,3 +107,4 @@ Posiciones por deporte, calendario o marcador de partidos, estadísticas, enlace
 | Fecha | Versión | Actor | Cambio |
 | --- | --- | --- | --- |
 | 2026-12-27 | v01 `Propuesta` | Claude Code | Ficha inicial, para que el propietario decida. |
+| 2026-12-27 | v01 `Aprobada` | Propietario | «Las dos (Recommended)», en respuesta a «¿Qué miniapps apruebas y me autorizas a construir?», que explicaba que autorizar aprueba la ficha y el plan con las decisiones recomendadas. Registrado por Claude Code. |
