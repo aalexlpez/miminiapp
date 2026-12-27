@@ -203,7 +203,8 @@ test('the list comes back after a reload and in the other language; the example 
 test('deleting takes the list out at once, and «Deshacer» lasts six seconds', async ({
   page,
 }) => {
-  await page.clock.install();
+  const start = Date.now();
+  await page.clock.install({ time: start });
   await open(page);
   await paste(page, 'Ana\nBeto\nCarla\nDani');
   await button(page, es.storage.erase).click();
@@ -213,6 +214,8 @@ test('deleting takes the list out at once, and «Deshacer» lasts six seconds', 
   await expect(button(page, es.storage.erase)).toBeFocused();
   expect(await saved(page)).not.toBeNull();
 
+  // Stopped, so a slow machine does not use up the six seconds on its own.
+  await page.clock.pauseAt(start + 60 * 60 * 1000);
   await button(page, es.storage.erase).click();
   await page.mouse.move(0, 0);
   await page.getByRole('textbox').focus();
