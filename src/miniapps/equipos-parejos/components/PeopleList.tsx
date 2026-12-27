@@ -35,7 +35,7 @@ export function PeopleList({
             onClick={() => setOpen(open === person.id ? null : person.id)}
           >
             <span>
-              <span className="ep-visually-hidden">{before}</span>
+              <span className="ep-visually-hidden">{before?.trim()}</span>{' '}
               <span data-person={person.id}>{person.name}</span>
               {person.apart && <small>{labels.apart}</small>}
             </span>

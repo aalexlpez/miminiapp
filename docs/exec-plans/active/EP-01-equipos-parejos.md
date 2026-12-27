@@ -5,7 +5,7 @@
 * **Estado:** `En curso`
 * **ID del plan:** EP-01, por reservar al integrarse en `staging` según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo). El 2026-12-27 está libre en todas las ramas remotas.
 * **Rama de trabajo estable:** `feature/ep01-equipos-parejos`, creada desde `staging` (`b05d9f5`) más los commits de documentación de `claude/charming-mendel-jpxgx9`.
-* **Iteración actual:** I2 · Completo.
+* **Iteración actual:** I3 · Regresión y análisis.
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code.
 * **Creado / última actualización:** 2026-12-27.

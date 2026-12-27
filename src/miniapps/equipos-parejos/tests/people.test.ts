@@ -11,6 +11,9 @@ describe('a pasted list', () => {
     ['bullets', '• Ana\n- Beto\n* Carla'],
     ['emojis', '✅ Ana\n⚽ Beto 👍🏽\n1️⃣ Carla ✔️'],
     ['commas on a single line', 'Ana, Beto,Carla'],
+    ['a sentence', 'Ana, Beto y Carla.'],
+    ['a sentence in English', 'Ana, Beto, and Carla'],
+    ['boxes to tick', '[ ] Ana\n- [x] Beto\n[] Carla'],
     ['blank lines and spaces', '\n  Ana \n\n Beto\t\n   Carla  \n'],
     ['Windows line breaks', 'Ana\r\nBeto\r\nCarla'],
     [
@@ -31,6 +34,7 @@ describe('a pasted list', () => {
       'José Luis O’Brien',
       'Beto (arquero)',
     ]);
+    expect(readList('Ana y Beto')).toEqual(['Ana y Beto']);
   });
 
   it('takes a first line without a number as one more person', () => {
@@ -45,7 +49,7 @@ describe('a pasted list', () => {
     );
     expect(reading.names).toEqual(['Luz', 'y'.repeat(24)]);
     expect(reading.repeated).toEqual(['ana', 'luz']);
-    expect(reading.long).toEqual(['x'.repeat(25)]);
+    expect(reading.long).toEqual([`${'x'.repeat(24)}…`]);
     const many = Array.from({ length: 33 }, (_, i) => `Persona ${i}`);
     expect(readNames(many.join('\n'), [])).toMatchObject({ extra: 3 });
   });

@@ -3,6 +3,7 @@ import {
   maxNameLength,
   maxPeople,
   readNames,
+  tidy,
   type Person,
 } from '../domain/people';
 import { fill, plural } from '../i18n/fill';
@@ -35,7 +36,10 @@ export function AddPeople({ labels, people, onAdd, focused }: AddPeopleProps) {
     reading.repeated.length > 0 &&
       fill(add.repeated, { names: reading.repeated.join(', ') }),
     reading.long.length > 0 &&
-      fill(add.long, { max: maxNameLength, names: reading.long.join(', ') }),
+      fill(add.long, {
+        max: maxNameLength,
+        names: reading.long.join(', '),
+      }).replace('….', '…'),
     reading.extra > 0 && fill(add.full, { max: maxPeople }),
   ].filter((problem) => problem !== false);
 
@@ -75,7 +79,7 @@ export function AddPeople({ labels, people, onAdd, focused }: AddPeopleProps) {
         }}
       />
       <div id={`${id}-reading`} aria-live="polite">
-        {count > 1 && (
+        {(count > 1 || (count === 1 && tidy(text) !== reading.names[0])) && (
           <div className="ep-reading">
             <span className="ep-note">{add.understood}</span>
             <ul>
