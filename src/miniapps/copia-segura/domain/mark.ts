@@ -49,7 +49,7 @@ export function markText(
     .join(' · ');
 }
 
-/** Every side of the document has its own mark, from the seed of the copy. */
+/** Each side has its own mark, from the seed of the copy. */
 export const sideSeed = (seed: number, side: number) =>
   (seed + Math.imul(side, 0x9e3779b9)) | 0;
 
