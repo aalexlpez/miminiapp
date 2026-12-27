@@ -399,6 +399,11 @@
   cursor: default;
 }
 
+/* Over the empty side of the buttons, so the action fits beside it. */
+.ep-stepper output {
+  margin-inline: -0.25rem;
+}
+
 /* ---- Teams ---- */
 .ep-verdict {
   display: grid;
