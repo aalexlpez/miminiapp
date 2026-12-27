@@ -17,7 +17,8 @@ export const labels = {
     full: 'Caben hasta {max} personas.',
     next: 'Después le pones un nivel a cada quien. Solo tú lo ves.',
     example: 'Ver un ejemplo',
-    cancel: 'Cancelar',
+    close: 'Cerrar',
+    done: { one: '1 persona agregada', other: '{count} personas agregadas' },
   },
   example: { tag: 'Ejemplo', exit: 'Salir del ejemplo' },
   list: {
@@ -27,6 +28,9 @@ export const labels = {
     level: 'Nivel de {name}',
     levelValue: '{level} de 5',
     options: 'Opciones de {name}',
+    apart: 'Uno por equipo',
+    apartHint:
+      'Las personas marcadas quedan en equipos distintos, por ejemplo quienes juegan en el arco.',
     remove: 'Quitar de la lista',
   },
   teams: {
@@ -39,7 +43,28 @@ export const labels = {
       one: 'Falta 1 persona para armar equipos.',
       other: 'Faltan {count} personas para armar equipos.',
     },
+    marks:
+      'Hay {marked} personas con “Uno por equipo” y solo {count} equipos. Quita una marca o agrega un equipo.',
     name: 'Equipo {number}',
+  },
+  storage: {
+    notice: 'Se guarda solo en este navegador.',
+    erase: 'Borrar esta lista',
+    failed:
+      'Tu navegador no permite guardar esta lista. Se conserva mientras esta página siga abierta.',
+    invalid: 'No se pudo recuperar la lista guardada.',
+  },
+  undo: {
+    action: 'Deshacer',
+    person: 'Quitaste a {name}.',
+    list: 'Borraste la lista.',
+  },
+  image: {
+    share: 'Compartir imagen',
+    save: 'Guardar imagen',
+    title: 'Los equipos',
+    credit: 'Hecho con Equipos parejos, de MiMiniApp',
+    file: 'equipos-parejos.png',
   },
   result: {
     even: 'Quedaron exactamente parejos.',
@@ -52,7 +77,13 @@ export const labels = {
     exhausted: 'No hay otra combinación igual de pareja.',
     copy: 'Copiar para el chat',
     copied: 'Equipos copiados, sin los niveles.',
-    copyFailed: 'No se pudo copiar. Selecciona los equipos y cópialos a mano.',
+    copyFailed: 'No se pudo copiar. Copia este texto a mano:',
+    copyText: 'Texto de los equipos',
+    imageSaved: 'Imagen guardada, sin los niveles.',
+    imageFailed: 'No se pudo crear la imagen. Puedes copiar el texto.',
+    rename: 'Cambiar el nombre de {name}',
+    teamName: 'Nombre del equipo',
+    repeated: 'Ya hay un equipo con ese nombre.',
     showLevels: 'Ver niveles',
     hideLevels: 'Ocultar niveles',
     points: { one: '1 punto', other: '{count} puntos' },

@@ -12,13 +12,20 @@ interface AddPeopleProps {
   readonly labels: typeof Labels;
   readonly people: readonly Person[];
   readonly onAdd: (names: readonly string[]) => void;
+  /** Opened by the person, or kept open to write one name after another. */
+  readonly focused?: boolean;
 }
+
+/** Outside the component, so it runs once and not on every render. */
+const focusOnce = (node: HTMLTextAreaElement | null) => {
+  node?.focus({ preventScroll: true });
+};
 
 /**
  * One field for a single name or a whole pasted list. What was understood is
  * shown before it is added.
  */
-export function AddPeople({ labels, people, onAdd }: AddPeopleProps) {
+export function AddPeople({ labels, people, onAdd, focused }: AddPeopleProps) {
   const [text, setText] = useState('');
   const id = useId();
   const reading = readNames(text, people);
@@ -45,6 +52,7 @@ export function AddPeople({ labels, people, onAdd }: AddPeopleProps) {
       <textarea
         id={`${id}-names`}
         rows={text.includes('\n') ? 6 : 3}
+        ref={focused ? focusOnce : undefined}
         value={text}
         placeholder={add.placeholder}
         autoCapitalize="words"

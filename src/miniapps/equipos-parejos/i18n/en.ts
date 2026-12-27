@@ -17,7 +17,8 @@ export const labels = {
     full: 'There’s room for {max} people.',
     next: 'Next, you give everyone a level. Only you can see it.',
     example: 'See an example',
-    cancel: 'Cancel',
+    close: 'Close',
+    done: { one: '1 person added', other: '{count} people added' },
   },
   example: { tag: 'Example', exit: 'Leave the example' },
   list: {
@@ -27,6 +28,9 @@ export const labels = {
     level: '{name}’s level',
     levelValue: '{level} of 5',
     options: 'Options for {name}',
+    apart: 'One per team',
+    apartHint:
+      'People with this mark end up on different teams, like the ones who play in goal.',
     remove: 'Remove from the list',
   },
   teams: {
@@ -39,7 +43,28 @@ export const labels = {
       one: '1 more person needed to make teams.',
       other: '{count} more people needed to make teams.',
     },
+    marks:
+      '{marked} people have “One per team” and there are only {count} teams. Remove a mark or add a team.',
     name: 'Team {number}',
+  },
+  storage: {
+    notice: 'Saved only in this browser.',
+    erase: 'Delete this list',
+    failed:
+      'Your browser doesn’t allow saving this list. It stays as long as this page is open.',
+    invalid: 'The saved list couldn’t be recovered.',
+  },
+  undo: {
+    action: 'Undo',
+    person: 'You removed {name}.',
+    list: 'You deleted the list.',
+  },
+  image: {
+    share: 'Share image',
+    save: 'Save image',
+    title: 'The teams',
+    credit: 'Made with Even Teams, by MiMiniApp',
+    file: 'even-teams.png',
   },
   result: {
     even: 'Perfectly even.',
@@ -52,7 +77,13 @@ export const labels = {
     exhausted: 'There’s no other mix this even.',
     copy: 'Copy for the chat',
     copied: 'Teams copied, without the levels.',
-    copyFailed: 'Couldn’t copy. Select the teams and copy them by hand.',
+    copyFailed: 'Couldn’t copy. Copy this text by hand:',
+    copyText: 'Text of the teams',
+    imageSaved: 'Image saved, without the levels.',
+    imageFailed: 'Couldn’t create the image. You can copy the text.',
+    rename: 'Change the name of {name}',
+    teamName: 'Team name',
+    repeated: 'There’s already a team with that name.',
     showLevels: 'See levels',
     hideLevels: 'Hide levels',
     points: { one: '1 point', other: '{count} points' },

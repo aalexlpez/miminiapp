@@ -6,7 +6,7 @@ export const maxNameLength = 24;
 export const minTeams = 2;
 export const maxTeams = 6;
 export const levels = [1, 2, 3, 4, 5] as const;
-export const defaultLevel = 3;
+export const defaultLevel: Level = 3;
 
 export type Level = (typeof levels)[number];
 
@@ -14,11 +14,19 @@ export interface Person {
   readonly id: string;
   readonly name: string;
   readonly level: Level;
+  /** «Uno por equipo»: people with this mark never share a team. */
+  readonly apart: boolean;
 }
 
 /** What people see as one character, so an emoji or an accent counts once. */
 const graphemes = new Intl.Segmenter('es', { granularity: 'grapheme' });
 export const nameLength = (name: string) => [...graphemes.segment(name)].length;
+export const clip = (name: string) =>
+  [...graphemes.segment(name)]
+    .slice(0, maxNameLength)
+    .map(({ segment }) => segment)
+    .join('')
+    .trim();
 
 export const nameKey = (name: string) =>
   name.normalize('NFC').toLocaleLowerCase('es');
@@ -34,19 +42,44 @@ const leading = new RegExp(
 );
 const trailing = new RegExp(`(?:\\s|[.,;]|${emoji})+$`, 'u');
 
-function cleanName(raw: string): string {
-  return raw
+/** Characters nobody can see, or that turn the line around (as in CC-02). */
+const invisible =
+  /[\p{Cc}\u00ad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f]/gu;
+
+/** A name as it is kept: accents in one way, and single spaces. */
+export const tidy = (text: string) =>
+  text
     .normalize('NFC')
-    .replace(/\p{Cc}|\u200E|\u200F/gu, ' ')
-    .replace(leading, '')
-    .replace(trailing, '')
-    .replace(/\s+/g, ' ');
+    .replace(/\s/g, ' ')
+    .replace(invisible, '')
+    .trim()
+    .replace(/ +/g, ' ');
+
+const cleanName = (raw: string) =>
+  tidy(tidy(raw).replace(leading, '').replace(trailing, ''));
+
+/** A line that starts with its number: «1. Ana», «2) Beto», «3️⃣ Carla». */
+const numbered = new RegExp(
+  `^(?:\\s|${emoji})*0?(\\d{1,2})(?:\\uFE0F?\\u20E3|\\s*[.):\\-–]|\\s)`,
+  'u',
+);
+
+/**
+ * What a chat list carries besides people: «Titulares:» and, when the list is
+ * numbered, whatever comes before number 1, such as «Partido del jueves».
+ */
+function onlyPeople(lines: readonly string[]): readonly string[] {
+  const numbers = lines.map((line) => numbered.exec(line)?.[1]);
+  const first = numbers.indexOf('1');
+  const list = first > 0 && numbers[first + 1] === '2' ? first : 0;
+  return lines.slice(list).filter((line) => !/:\s*$/.test(line));
 }
 
 /** One person per line, or separated by commas when there is a single line. */
 export function readList(text: string): string[] {
   const lines = text.split(/\r\n|\r|\n/).filter((line) => line.trim());
-  const parts = lines.length === 1 ? (lines[0] ?? '').split(/[,;]/) : lines;
+  const parts =
+    lines.length === 1 ? (lines[0] ?? '').split(/[,;]/) : onlyPeople(lines);
   return parts.map(cleanName).filter((name) => /[\p{L}\p{N}]/u.test(name));
 }
 

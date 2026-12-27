@@ -29,6 +29,7 @@ function group(random: () => number, count: number): Person[] {
     id: `p${i}`,
     name: `Persona ${i}`,
     level: (1 + Math.floor(random() * 5)) as Level,
+    apart: false,
   }));
 }
 
@@ -40,6 +41,8 @@ function everySplit(people: readonly Person[], teams: number) {
   const place = (index: number) => {
     const person = people[index];
     if (!person) {
+      if (built.some((team) => team.filter((one) => one.apart).length > 1))
+        return;
       const sums = built.map(strength);
       found.set(splitKey(built), Math.max(...sums) - Math.min(...sums));
       return;
@@ -57,7 +60,8 @@ function everySplit(people: readonly Person[], teams: number) {
   return { least, best: new Set(best.map(([key]) => key)), all: found.size };
 }
 
-describe('the most even split', () => {
+// The exhaustive searches take a few seconds on a busy machine.
+describe('the most even split', { timeout: 30_000 }, () => {
   it('gives 16 and 16 in the example, one of 22 among 126', () => {
     const split = findSplit(examplePeople, 2);
     const every = everySplit(examplePeople, 2);
@@ -86,6 +90,39 @@ describe('the most even split', () => {
         }
       }
     }
+  });
+
+  it('keeps the marked people in different teams, and nothing else changes', () => {
+    const goalkeepers = examplePeople.map((person) => ({
+      ...person,
+      apart: ['Beto', 'Hugo'].includes(person.name),
+    }));
+    const example = findSplit(goalkeepers, 2);
+    expect(example.gap).toBe(0);
+    expect(example.ways).toBe(11);
+
+    const random = seeded(4);
+    for (let round = 0; round < 60; round += 1) {
+      const count = 4 + (round % 7);
+      const teams = 2 + (round % (Math.floor(count / 2) - 1));
+      const marks = 1 + (round % teams);
+      const people = group(random, count).map((person, i) => ({
+        ...person,
+        apart: i % 2 === 0 && i / 2 < marks,
+      }));
+      const split = findSplit(people, teams);
+      const every = everySplit(people, teams);
+      expect(split.gap).toBe(every.least);
+      expect(split.ways).toBe(every.best.size);
+      for (let i = 0; i < 5; i += 1)
+        expect(every.best.has(splitKey(split.draw(random)))).toBe(true);
+    }
+    expect(() =>
+      findSplit(
+        examplePeople.map((person) => ({ ...person, apart: true })),
+        2,
+      ),
+    ).toThrow(RangeError);
   });
 
   it('gives every even split the same chance', () => {

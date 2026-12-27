@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { levels, type Level, type Person } from '../domain/people';
 import { fill } from '../i18n/fill';
 import type { labels as Labels } from '../i18n/es';
@@ -7,7 +7,8 @@ interface PeopleListProps {
   readonly labels: (typeof Labels)['list'];
   readonly people: readonly Person[];
   readonly onLevel: (id: string, level: Level) => void;
-  readonly onRemove: (id: string) => void;
+  readonly onApart: (id: string, apart: boolean) => void;
+  readonly onRemove: (person: Person) => void;
 }
 
 /** Each person with five dots to tap; the name opens their options. */
@@ -15,9 +16,11 @@ export function PeopleList({
   labels,
   people,
   onLevel,
+  onApart,
   onRemove,
 }: PeopleListProps) {
   const [open, setOpen] = useState<string | null>(null);
+  const hint = useId();
   return (
     <ul className="ep-people">
       {people.map((person) => (
@@ -26,10 +29,17 @@ export function PeopleList({
             type="button"
             className="ep-person"
             aria-expanded={open === person.id}
-            aria-label={fill(labels.options, { name: person.name })}
+            data-options={person.id}
+            aria-label={
+              fill(labels.options, { name: person.name }) +
+              (person.apart ? `. ${labels.apart}` : '')
+            }
             onClick={() => setOpen(open === person.id ? null : person.id)}
           >
-            <span data-person={person.id}>{person.name}</span>
+            <span>
+              <span data-person={person.id}>{person.name}</span>
+              {person.apart && <small>{labels.apart}</small>}
+            </span>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="m4 6 4 4 4-4" />
             </svg>
@@ -54,12 +64,24 @@ export function PeopleList({
           </fieldset>
           {open === person.id && (
             <div className="ep-options">
+              <label className="ep-check">
+                <input
+                  type="checkbox"
+                  checked={person.apart}
+                  aria-describedby={hint}
+                  onChange={(event) => onApart(person.id, event.target.checked)}
+                />
+                <span>{labels.apart}</span>
+              </label>
+              <p id={hint} className="ep-note">
+                {labels.apartHint}
+              </p>
               <button
                 type="button"
                 className="ep-link"
                 onClick={() => {
                   setOpen(null);
-                  onRemove(person.id);
+                  onRemove(person);
                 }}
               >
                 {labels.remove}

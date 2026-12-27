@@ -3,7 +3,7 @@ import type { Person } from '../domain/people';
 import { strength } from '../domain/split';
 import { fill, plural } from '../i18n/fill';
 import type { labels as Labels } from '../i18n/es';
-import { TeamShape } from './TeamShape';
+import { TeamName } from './TeamName';
 
 interface TeamsProps {
   readonly labels: typeof Labels;
@@ -12,6 +12,7 @@ interface TeamsProps {
   readonly gap: number;
   readonly showLevels: boolean;
   readonly heading: RefObject<HTMLHeadingElement | null>;
+  readonly onRename: (team: number, name: string) => boolean;
 }
 
 /** How far the bubble goes: the edge of the vial stands for 6 points. */
@@ -24,6 +25,7 @@ export function Teams({
   gap,
   showLevels,
   heading,
+  onRename,
 }: TeamsProps) {
   const strengths = teams.map(strength);
   // With two teams the bubble moves to the side of the lighter one.
@@ -57,10 +59,12 @@ export function Teams({
             data-team={index + 1}
             aria-label={names[index]}
           >
-            <h3>
-              <TeamShape index={index} />
-              <span>{names[index]}</span>
-            </h3>
+            <TeamName
+              labels={labels.result}
+              index={index}
+              name={names[index] ?? ''}
+              onRename={(name) => onRename(index, name)}
+            />
             {showLevels && (
               <p className="ep-team__points">
                 {plural(labels.result.points, strengths[index] ?? 0)}

@@ -15,5 +15,10 @@ const list: readonly (readonly [string, Level])[] = [
 ];
 
 export const examplePeople: readonly Person[] = list.map(
-  ([name, level], index) => ({ id: `example-${index}`, name, level }),
+  ([name, level], index) => ({
+    id: `example-${index}`,
+    name,
+    level,
+    apart: false,
+  }),
 );

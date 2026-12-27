@@ -13,19 +13,18 @@ import { levels, type Person } from './people';
 /** A number in [0, 1); the browser gives it with `crypto`. */
 export type Random = () => number;
 
-/** People left to place, by level: `[how many 1s, how many 2s, …]`. */
+/**
+ * How many people there are of each level, and after them how many of each
+ * level have the mark «Uno por equipo»: ten numbers, none over 30.
+ */
 type Counts = readonly number[];
-
-interface Choice {
-  readonly taken: Counts;
-  readonly sum: number;
-}
 
 /** The strengths from `low` to `low + gap`, and the splits inside. */
 interface StrengthRange {
-  readonly low: number;
-  readonly count: (team: number, left: Counts) => number;
   readonly ways: number;
+  readonly count: (team: number, left: Counts) => number;
+  /** Everyone the next team can take, by level. */
+  readonly choices: (team: number, left: Counts) => readonly Counts[];
 }
 
 export interface Split {
@@ -50,56 +49,78 @@ function choose(from: number, take: number): number {
   return Math.round(result);
 }
 
-/** Every way to take `size` people by level with a strength in the range. */
-function choices(left: Counts, size: number, low: number, high: number) {
-  const found: Choice[] = [];
-  const taken = levels.map(() => 0);
+const levelOf = (index: number) => (index % levels.length) + 1;
+const headcount = (counts: Counts) => counts.reduce((sum, n) => sum + n, 0);
+const points = (counts: Counts) =>
+  counts.reduce((sum, n, i) => sum + n * levelOf(i), 0);
+const marks = (counts: Counts) => headcount(counts.slice(levels.length));
+
+/** Every possible team of `size` people with a strength from `low` to `high`. */
+function possibleTeams(all: Counts, size: number, low: number, high: number) {
+  const found: Counts[] = [];
+  const taken = all.map(() => 0);
   const visit = (index: number, missing: number, sum: number) => {
-    if (sum + missing * levels[0] > high) return;
-    if (index === 0) {
-      if (missing > (left[0] ?? 0)) return;
-      const total = sum + missing;
-      if (total < low || total > high) return;
-      taken[0] = missing;
-      found.push({ taken: [...taken], sum: total });
+    if (index < 0) {
+      if (missing === 0 && sum >= low && sum <= high) found.push([...taken]);
       return;
     }
-    const level = index + 1;
-    if (sum + missing * level < low) return;
-    for (let n = Math.min(missing, left[index] ?? 0); n >= 0; n -= 1) {
+    // One marked person at most on each team.
+    const marked = index >= levels.length;
+    const most = marked ? 1 - marks(taken) : missing;
+    for (let n = Math.min(most, missing, all[index] ?? 0); n >= 0; n -= 1) {
       taken[index] = n;
-      visit(index - 1, missing - n, sum + n * level);
+      visit(index - 1, missing - n, sum + n * levelOf(index));
     }
     taken[index] = 0;
   };
-  visit(levels.length - 1, size, 0);
+  visit(all.length - 1, size, 0);
   return found;
 }
 
+const fits = (left: Counts, taken: Counts) =>
+  taken.every((n, i) => n <= (left[i] ?? 0));
+
 const waysToTake = (left: Counts, taken: Counts) =>
-  taken.reduce((ways, n, i) => ways * choose(left[i] ?? 0, n), 1);
+  taken.reduce(
+    (ways, n, i) => (n === 0 ? ways : ways * choose(left[i] ?? 0, n)),
+    1,
+  );
 
 const minus = (left: Counts, taken: Counts) =>
   left.map((n, i) => n - (taken[i] ?? 0));
 
-/** Counts the splits where every team is between `low` and `high`. */
-function counter(sizes: readonly number[], low: number, high: number) {
-  const known = new Map<string, number>();
+/** The splits where the strength of every team is between `low` and `high`. */
+function strengthRange(
+  all: Counts,
+  sizes: readonly number[],
+  low: number,
+  high: number,
+): StrengthRange {
+  const teams = new Map(
+    sizes.map((size) => [size, possibleTeams(all, size, low, high)]),
+  );
+  const choices = (team: number, left: Counts) =>
+    (teams.get(sizes[team] ?? 0) ?? []).filter((taken) => fits(left, taken));
+  const known = new Map<number, number>();
   const count = (team: number, left: Counts): number => {
-    const size = sizes[team];
-    if (size === undefined) return 1;
-    const key = `${team}:${left.join()}`;
+    const missing = sizes.length - team;
+    if (missing === 0) return 1;
+    const sum = points(left);
+    if (sum < low * missing || sum > high * missing || marks(left) > missing)
+      return 0;
+    // Ten numbers under 32 fit in one exact number.
+    const key = left.reduce((code, n) => code * 32 + n, 0);
     const before = known.get(key);
     if (before !== undefined) return before;
     let ways = 0;
-    for (const { taken } of choices(left, size, low, high)) {
+    for (const taken of choices(team, left)) {
       const rest = count(team + 1, minus(left, taken));
       if (rest > 0) ways += waysToTake(left, taken) * rest;
     }
     known.set(key, ways);
     return ways;
   };
-  return count;
+  return { ways: count(0, all), count, choices };
 }
 
 const factorial = (n: number): number => (n < 2 ? 1 : n * factorial(n - 1));
@@ -128,12 +149,22 @@ function pickSome<T>(items: T[], take: number, random: Random): T[] {
   return items.splice(0, take);
 }
 
+/**
+ * The most even split of these people, with the ones marked «Uno por equipo»
+ * in different teams: there must be at least as many teams as marks.
+ */
 export function findSplit(people: readonly Person[], teams: number): Split {
   const sizes = teamSizes(people.length, teams);
-  const all: Counts = levels.map(
-    (level) => people.filter((person) => person.level === level).length,
+  const groups = [false, true].flatMap((marked) =>
+    levels.map((level) =>
+      people.filter(
+        (person) => person.level === level && person.apart === marked,
+      ),
+    ),
   );
-  const total = people.reduce((sum, person) => sum + person.level, 0);
+  const all: Counts = groups.map((group) => group.length);
+  if (marks(all) > teams) throw new RangeError('More marks than teams');
+  const average = strength(people) / teams;
   // Teams of the same size are interchangeable: swapping them is not new.
   const bigger = people.length % teams;
   const same = factorial(bigger) * factorial(teams - bigger);
@@ -141,40 +172,32 @@ export function findSplit(people: readonly Person[], teams: number): Split {
   for (let gap = 0; ; gap += 1) {
     const ranges: StrengthRange[] = [];
     // The average always falls inside the range of the final strengths.
-    for (
-      let low = Math.ceil(total / teams - gap);
-      low <= total / teams;
-      low += 1
-    ) {
-      const count = counter(sizes, low, low + gap);
-      const ways = count(0, all);
-      if (ways > 0) ranges.push({ low, count, ways });
+    for (let low = Math.ceil(average - gap); low <= average; low += 1) {
+      const range = strengthRange(all, sizes, low, low + gap);
+      if (range.ways > 0) ranges.push(range);
     }
     if (ranges.length === 0) continue;
     return {
       gap,
-      ways: Math.round(ranges.reduce((sum, w) => sum + w.ways, 0) / same),
+      ways: Math.round(ranges.reduce((sum, { ways }) => sum + ways, 0) / same),
       draw(random) {
-        const { low, count } = pickWeighted(ranges, (w) => w.ways, random);
-        const waiting = levels.map((level) =>
-          people.filter((person) => person.level === level),
-        );
+        const { count, choices } = pickWeighted(ranges, (r) => r.ways, random);
+        const waiting = groups.map((group) => [...group]);
         const order = new Map(people.map((person, i) => [person.id, i]));
         let left = all;
-        const drawn = sizes.map((size, team) => {
-          const { taken } = pickWeighted(
-            choices(left, size, low, low + gap),
-            (choice) =>
-              waysToTake(left, choice.taken) *
-              count(team + 1, minus(left, choice.taken)),
+        return sizes.map((_, team) => {
+          const from = left;
+          const taken = pickWeighted(
+            choices(team, from),
+            (option) =>
+              waysToTake(from, option) * count(team + 1, minus(from, option)),
             random,
           );
-          left = minus(left, taken);
+          left = minus(from, taken);
           return taken
             .flatMap((n, i) => pickSome(waiting[i] ?? [], n, random))
             .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
         });
-        return drawn;
       },
     };
   }

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { examplePeople } from '../domain/example';
 import { readList, readNames, teamsAllowed } from '../domain/people';
-import { chatText } from '../summary';
+import { chatText, toShare } from '../summary';
 
 describe('a pasted list', () => {
   it.each([
@@ -13,6 +13,14 @@ describe('a pasted list', () => {
     ['commas on a single line', 'Ana, Beto,Carla'],
     ['blank lines and spaces', '\n  Ana \n\n Beto\t\n   Carla  \n'],
     ['Windows line breaks', 'Ana\r\nBeto\r\nCarla'],
+    [
+      'a title, a subtitle and empty places',
+      'Partido del jueves 8 pm ⚽\nCancha 2\n\n1. Ana\n2. Beto\n3.\nSuplentes:\n1. Carla\n2.',
+    ],
+    [
+      'invisible marks around names',
+      '\u200E1. Ana\u200E\n\u2060Beto\nCar\u200Bla',
+    ],
   ])('is understood with %s', (_, text) => {
     expect(readList(text)).toEqual(['Ana', 'Beto', 'Carla']);
   });
@@ -23,6 +31,11 @@ describe('a pasted list', () => {
       'José Luis O’Brien',
       'Beto (arquero)',
     ]);
+  });
+
+  it('takes a first line without a number as one more person', () => {
+    expect(readList('Ana\nBeto\n1 Carla')).toEqual(['Ana', 'Beto', 'Carla']);
+    expect(readList('Ana\n1. Beto\n2. Carla')).toEqual(['Beto', 'Carla']);
   });
 
   it('sets aside repeated and long names, and those that do not fit', () => {
@@ -44,7 +57,13 @@ describe('a pasted list', () => {
 
 it('the chat text has the teams and no levels or points', () => {
   const teams = [examplePeople.slice(0, 2), examplePeople.slice(2, 4)];
-  const text = chatText(teams, ['Equipo A', 'Equipo B']);
+  const shared = toShare(teams, ['Equipo A', 'Equipo B']);
+  // Nothing but names can leave the page, for the text and for the image.
+  expect(shared).toEqual([
+    { name: 'Equipo A', people: ['Ana', 'Beto'] },
+    { name: 'Equipo B', people: ['Carla', 'Dani'] },
+  ]);
+  const text = chatText(shared);
   expect(text).toBe('Equipo A\n- Ana\n- Beto\n\nEquipo B\n- Carla\n- Dani');
   expect(text).not.toMatch(/\d/);
 });
