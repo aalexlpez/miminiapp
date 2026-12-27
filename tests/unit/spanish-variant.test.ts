@@ -3,6 +3,8 @@ import { es as commonEs } from '../../src/i18n/common/es';
 import { es as legalEs } from '../../src/i18n/legal/es';
 import { labels as cuentasLabels } from '../../src/miniapps/cuentas-claras/i18n/es';
 import { metadata as cuentasClaras } from '../../src/miniapps/cuentas-claras/metadata';
+import { labels as equiposLabels } from '../../src/miniapps/equipos-parejos/i18n/es';
+import { metadata as equiposParejos } from '../../src/miniapps/equipos-parejos/metadata';
 import { labels as minifotoLabels } from '../../src/miniapps/minifoto/i18n/es';
 import { metadata as minifoto } from '../../src/miniapps/minifoto/metadata';
 import { es as planBEs } from '../../src/miniapps/plan-b/i18n/es';
@@ -27,6 +29,8 @@ const sources: Readonly<Record<string, unknown>> = {
   'src/i18n/legal/es.ts': legalEs,
   'src/miniapps/cuentas-claras/i18n/es.ts': cuentasLabels,
   'src/miniapps/cuentas-claras/metadata.ts': cuentasClaras.copy.es,
+  'src/miniapps/equipos-parejos/i18n/es.ts': equiposLabels,
+  'src/miniapps/equipos-parejos/metadata.ts': equiposParejos.copy.es,
   'src/miniapps/minifoto/i18n/es.ts': minifotoLabels,
   'src/miniapps/minifoto/metadata.ts': minifoto.copy.es,
   'src/miniapps/plan-b/i18n/es.ts': planBEs,

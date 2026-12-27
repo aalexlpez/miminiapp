@@ -60,11 +60,12 @@ describe('production registry and asset projection', () => {
       { slug: 'minifoto', published: true },
       { slug: 'cuentas-claras', published: true },
       { slug: 'taller-pdf', published: true },
+      { slug: 'equipos-parejos', published: true },
     ]);
     expect(
       productionRegistry(actual, { ...release, miniapps: [] }),
     ).not.toMatch(
-      /plan-b|receta-a-medida|sopesa|minifoto|cuentas-claras|taller-pdf/,
+      /plan-b|receta-a-medida|sopesa|minifoto|cuentas-claras|taller-pdf|equipos-parejos/,
     );
   });
   it.each(['fixture-draft', 'unknown'])(

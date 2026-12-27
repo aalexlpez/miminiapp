@@ -411,6 +411,24 @@
     .icon-line {
     animation: icon-tally 7.2s var(--cat-out) var(--relay-delay) infinite;
   }
+  /* Equipos parejos: the bubble looks for the middle of the level, and in
+     their turn the two teams jump, one after the other. */
+  .motion-ready
+    [data-motion-seen='true'][data-icon='equipos-parejos']
+    .icon-level {
+    animation: icon-level 3.4s ease-in-out infinite;
+  }
+  .motion-ready
+    [data-motion-seen='true'][data-icon='equipos-parejos']
+    .icon-team {
+    animation: icon-team 7.2s var(--cat-out) var(--relay-delay) infinite;
+  }
+  .motion-ready
+    [data-motion-seen='true'][data-icon='equipos-parejos']
+    .icon-team
+    + .icon-team {
+    animation-delay: calc(var(--relay-delay) + 160ms);
+  }
   /* «Nueva» pops (grows, settles, rests) with a gloss while on screen; the
      pause button and reduced motion stop it, and the tilt stays. */
   @media (prefers-reduced-motion: no-preference) {
@@ -470,6 +488,12 @@
       .icon-deal {
       animation: icon-flip 760ms var(--cat-out);
     }
+    .motion-ready
+      .card-link:is(:focus-visible, :active)
+      [data-motion-seen='true'][data-icon='equipos-parejos']
+      .icon-level {
+      animation: icon-settle 760ms var(--cat-out);
+    }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .motion-ready
@@ -507,6 +531,12 @@
       [data-motion-seen='true'][data-icon='taller-pdf']
       .icon-deal {
       animation: icon-flip 760ms var(--cat-out);
+    }
+    .motion-ready
+      .card-link:hover
+      [data-motion-seen='true'][data-icon='equipos-parejos']
+      .icon-level {
+      animation: icon-settle 760ms var(--cat-out);
     }
   }
 
@@ -654,6 +684,40 @@
   }
   75% {
     transform: translate(-1px, -2px);
+  }
+}
+@keyframes icon-level {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  70% {
+    transform: translateX(4px);
+  }
+}
+@keyframes icon-settle {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-14px);
+  }
+  65% {
+    transform: translateX(9px);
+  }
+}
+@keyframes icon-team {
+  0%,
+  14%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: translateY(-7px);
   }
 }
 @keyframes icon-tally {

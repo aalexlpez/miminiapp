@@ -23,6 +23,13 @@ interface Slot {
   readonly mark: number;
 }
 
+/** People for a slot, who is left after them and the splits it counts for. */
+interface Choice {
+  readonly taken: Counts;
+  readonly left: Counts;
+  readonly ways: number;
+}
+
 /** One way of giving the marked people their teams. */
 interface Plan {
   readonly slots: readonly Slot[];
@@ -140,11 +147,10 @@ function filler(all: Counts, low: number, high: number) {
     groupsFor.set(key, found);
     return found;
   };
-  /** Each group that fits, who is left after it, and what it counts for. */
-  const choices = (slots: readonly Slot[], left: Counts) => {
+  const choices = (slots: readonly Slot[], left: Counts): Choice[] => {
     const [slot, ...others] = slots;
     if (!slot) return [];
-    const found: { taken: Counts; left: Counts; ways: number }[] = [];
+    const found: Choice[] = [];
     for (const taken of options(slot)) {
       const rest: number[] = [];
       let times = 1;
@@ -219,7 +225,11 @@ export function findSplit(people: readonly Person[], teams: number): Split {
 
   for (let gap = 0; ; gap += 1) {
     // The average always falls inside the range of the final strengths.
-    const found = [];
+    const found: {
+      slots: readonly Slot[];
+      choices: (slots: readonly Slot[], left: Counts) => Choice[];
+      ways: number;
+    }[] = [];
     for (let low = Math.ceil(average - gap); low <= average; low += 1) {
       const { count, choices } = filler(all, low, low + gap);
       for (const { slots, weight } of possible) {

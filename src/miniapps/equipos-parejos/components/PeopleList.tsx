@@ -21,6 +21,8 @@ export function PeopleList({
 }: PeopleListProps) {
   const [open, setOpen] = useState<string | null>(null);
   const hint = useId();
+  // «Opciones de Ana»: what is on screen, with the rest for who listens.
+  const [before] = labels.options.split('{name}');
   return (
     <ul className="ep-people">
       {people.map((person) => (
@@ -30,13 +32,10 @@ export function PeopleList({
             className="ep-person"
             aria-expanded={open === person.id}
             data-options={person.id}
-            aria-label={
-              fill(labels.options, { name: person.name }) +
-              (person.apart ? `. ${labels.apart}` : '')
-            }
             onClick={() => setOpen(open === person.id ? null : person.id)}
           >
             <span>
+              <span className="ep-visually-hidden">{before}</span>
               <span data-person={person.id}>{person.name}</span>
               {person.apart && <small>{labels.apart}</small>}
             </span>

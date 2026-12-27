@@ -3,6 +3,7 @@ import {
   type MiniappRegistration,
 } from '../lib/miniapp-registry';
 import { metadata as cuentasClaras } from './cuentas-claras/metadata';
+import { metadata as equiposParejos } from './equipos-parejos/metadata';
 import { metadata as minifoto } from './minifoto/metadata';
 import { metadata as planB } from './plan-b/metadata';
 import { metadata as recipeResizer } from './receta-a-medida/metadata';
@@ -27,5 +28,9 @@ export const miniappRegistry = validateRegistry([
   {
     descriptor: tallerPdf,
     loadEntry: () => import('./taller-pdf/entry.astro'),
+  },
+  {
+    descriptor: equiposParejos,
+    loadEntry: () => import('./equipos-parejos/entry.astro'),
   },
 ] satisfies readonly MiniappRegistration[]);

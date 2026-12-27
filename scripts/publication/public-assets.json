@@ -9,6 +9,7 @@
   ],
   "miniapps": {
     "cuentas-claras": ["brand/cuentas-claras/**"],
+    "equipos-parejos": ["brand/equipos-parejos/**"],
     "minifoto": ["brand/minifoto/**"],
     "plan-b": ["brand/plan-b/**"],
     "receta-a-medida": ["brand/receta-a-medida/**"],

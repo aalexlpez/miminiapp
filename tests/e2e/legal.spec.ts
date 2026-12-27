@@ -38,6 +38,7 @@ const pages = [
 const storageKeys = [
   'miminiapp.appearance',
   'miminiapp.cuentas-claras.v1',
+  'miminiapp.equipos-parejos.v1',
   'miminiapp.plan-b.v1',
   'miminiapp.receta-a-medida.v1',
   'miminiapp.sopesa.v1',

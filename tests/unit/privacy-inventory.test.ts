@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getLegal, publishedStorageKeys } from '../../src/i18n/legal';
 import { appearanceKey } from '../../src/lib/appearance';
 import { storageKey as cuentasClarasKey } from '../../src/miniapps/cuentas-claras/domain/stored';
+import { storageKey as equiposParejosKey } from '../../src/miniapps/equipos-parejos/domain/roster';
 import { sessionKey as planBKey } from '../../src/miniapps/plan-b/browser/session';
 import { sessionKey as recipeKey } from '../../src/miniapps/receta-a-medida/browser/session';
 import { sessionKey as sopesaKey } from '../../src/miniapps/sopesa/browser/session';
@@ -14,6 +15,7 @@ import { sessionKey as sopesaKey } from '../../src/miniapps/sopesa/browser/sessi
 const knownKeys = {
   [appearanceKey]: 'local',
   [cuentasClarasKey]: 'local',
+  [equiposParejosKey]: 'local',
   [planBKey]: 'session',
   [recipeKey]: 'session',
   [sopesaKey]: 'session',
