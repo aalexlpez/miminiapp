@@ -31,8 +31,10 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
+/* Its longest word also fits a narrow phone with text at 200 %. */
 .cs-app .cs-start h2 {
-  font-size: 1.375rem;
+  font-size: min(1.375rem, 10.5vw);
+  overflow-wrap: anywhere;
 }
 .cs-app :where(p) {
   margin: 0;
