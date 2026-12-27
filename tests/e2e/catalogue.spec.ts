@@ -343,9 +343,12 @@ test('icons breathe only while seen and stop with the pause button', async ({
     '.icon-beam, .icon-wave, .icon-shrink, .icon-coin, .icon-deal, .icon-band, img',
   );
   await expect(animated).toHaveCount(published.length);
-  for (const part of await animated.all())
+  // The list no longer fits on a phone: each icon breathes once it is reached.
+  for (const part of await animated.all()) {
+    await part.evaluate((node) => node.scrollIntoView({ block: 'center' }));
     await expect(part).not.toHaveCSS('animation-name', 'none');
-  await expect(animated.first()).toHaveCSS('animation-play-state', 'running');
+    await expect(part).toHaveCSS('animation-play-state', 'running');
+  }
   const pause = page.locator('[data-motion-control]');
   await pause.click();
   await expect(pause).toHaveAttribute('aria-pressed', 'true');
