@@ -8,8 +8,23 @@ export const labels = {
     nothingKept: 'No se guarda nada: si cierras la página, todo se borra.',
     choose: 'Elegir foto',
     example: 'Ver un ejemplo',
+    opening: 'Abriendo la foto…',
+  },
+  problems: {
     unreadable:
-      'No se pudo abrir esa foto. Prueba con otra en JPG, PNG o WebP.',
+      'No se pudo abrir ese archivo como foto. Prueba con un JPG, PNG o WebP.',
+    tooLarge: 'Esa foto pesa más de 50 MB. Prueba con otra.',
+    heic: 'Este navegador no abre fotos HEIC. Toma una captura de pantalla de la foto y elige esa imagen.',
+    pdf: 'Ese archivo es un PDF. Toma una captura de pantalla de la página y elige esa imagen.',
+  },
+  sides: {
+    label: 'Cara del documento',
+    front: 'Frente',
+    back: 'Vuelta',
+    add: 'Agregar la vuelta',
+    remove: 'Quitar la vuelta',
+    together: 'Las dos caras salen en un solo archivo.',
+    turn: 'Girar',
   },
   example: { tag: 'Ejemplo', exit: 'Salir del ejemplo' },
   sample: {
@@ -36,7 +51,9 @@ export const labels = {
   date: 'Incluir la fecha de hoy',
   cover: {
     title: 'Tapa lo que no necesitan',
+    draw: 'Pasa el dedo o el mouse sobre el dato, o agrega un rectángulo.',
     hint: 'Mueve el rectángulo sobre el dato y ajústalo desde su esquina.',
+    full: 'Caben hasta {max} rectángulos.',
     add: 'Tapar un dato',
     remove: 'Quitar este rectángulo',
     move: 'Mover el rectángulo {number}',
@@ -52,7 +69,11 @@ export const labels = {
   reminder:
     'Pregunta si aceptan una copia marcada y revisa que se lea lo necesario.',
   save: 'Guardar copia',
+  share: 'Compartir',
   saved: 'Copia guardada. La próxima tendrá otra marca.',
+  shared: 'Copia compartida. La próxima tendrá otra marca.',
+  savedInstead:
+    'No se abrió el menú para compartir, así que la copia se guardó en tu dispositivo.',
   saveFailed: 'No se pudo crear la copia. Intenta de nuevo.',
   another: 'Usar otra foto',
 };

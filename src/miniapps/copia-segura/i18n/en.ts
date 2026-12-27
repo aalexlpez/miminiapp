@@ -8,7 +8,23 @@ export const labels = {
     nothingKept: 'Nothing is saved: close the page and it’s all gone.',
     choose: 'Choose photo',
     example: 'See an example',
-    unreadable: 'That photo couldn’t be opened. Try another JPG, PNG or WebP.',
+    opening: 'Opening the photo…',
+  },
+  problems: {
+    unreadable:
+      'That file couldn’t be opened as a photo. Try a JPG, PNG or WebP.',
+    tooLarge: 'That photo is over 50 MB. Try another one.',
+    heic: 'This browser can’t open HEIC photos. Take a screenshot of the photo and choose that image.',
+    pdf: 'That file is a PDF. Take a screenshot of the page and choose that image.',
+  },
+  sides: {
+    label: 'Side of the document',
+    front: 'Front',
+    back: 'Back',
+    add: 'Add the back',
+    remove: 'Remove the back',
+    together: 'Both sides go in a single file.',
+    turn: 'Rotate',
   },
   example: { tag: 'Example', exit: 'Leave the example' },
   sample: {
@@ -35,7 +51,9 @@ export const labels = {
   date: 'Include today’s date',
   cover: {
     title: 'Cover what they don’t need',
+    draw: 'Swipe or drag over the detail, or add a rectangle.',
     hint: 'Move the rectangle over the detail and adjust it by its corner.',
+    full: 'Up to {max} rectangles fit.',
     add: 'Cover a detail',
     remove: 'Remove this rectangle',
     move: 'Move rectangle {number}',
@@ -51,7 +69,11 @@ export const labels = {
   reminder:
     'Ask if they accept a marked copy, and check that what they need is readable.',
   save: 'Save copy',
+  share: 'Share',
   saved: 'Copy saved. The next one will have a different mark.',
+  shared: 'Copy shared. The next one will have a different mark.',
+  savedInstead:
+    'The share menu didn’t open, so the copy was saved to your device.',
   saveFailed: 'The copy couldn’t be made. Try again.',
   another: 'Use another photo',
 } satisfies typeof import('./es').labels;

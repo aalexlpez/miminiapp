@@ -23,10 +23,15 @@ export const looks: Readonly<
   strong: { opacity: 0.62, lineGap: 2 },
 };
 
+/** Characters nobody can see, or that turn the line around. */
+const invisible =
+  /[\u00ad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/gu;
+
 const tidy = (text: string) =>
   text
     .normalize('NFC')
     .replace(/\p{Cc}/gu, ' ')
+    .replace(invisible, '')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -43,6 +48,10 @@ export function markText(
     .filter(Boolean)
     .join(' · ');
 }
+
+/** Every side of the document has its own mark, from the seed of the copy. */
+export const sideSeed = (seed: number, side: number) =>
+  (seed + Math.imul(side, 0x9e3779b9)) | 0;
 
 /** Numbers in [0, 1) from one seed: the preview and the copy share it. */
 export function seeded(seed: number): () => number {

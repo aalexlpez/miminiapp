@@ -18,6 +18,9 @@
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+.cs-app [tabindex='-1']:focus-visible {
+  outline: 0;
+}
 .cs-app :is(h2, .cs-title) {
   margin: 0;
   padding: 0;
@@ -49,6 +52,9 @@
 }
 .cs-error {
   color: var(--color-error-ink);
+}
+.cs-status:empty {
+  display: none;
 }
 .cs-card {
   border: 1px solid var(--color-panel-border);
@@ -227,6 +233,11 @@
   aspect-ratio: var(--cs-ratio);
   margin-inline: auto;
   border-radius: 0.5rem;
+  /* A stroke along a line covers it; up and down still scrolls the page. */
+  touch-action: pan-y pinch-zoom;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .cs-frame canvas {
   position: absolute;
@@ -314,6 +325,10 @@
   border: 0;
   padding: 0;
 }
+fieldset.cs-segmented {
+  min-width: 0;
+  margin: 0;
+}
 fieldset.cs-group .cs-segmented {
   margin-top: 0.625rem;
 }
@@ -322,6 +337,11 @@ fieldset.cs-group .cs-segmented {
   gap: 0.875rem;
   border-top: 1px solid var(--color-decorative-line);
   padding-top: 1.25rem;
+}
+.cs-deliver {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
 }
 .cs-notice {
   font-weight: 600;

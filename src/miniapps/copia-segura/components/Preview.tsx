@@ -15,7 +15,7 @@ import {
 } from '../browser/draw';
 import { context, release, scaled } from '../browser/photo';
 import { looks, type Size } from '../domain/mark';
-import { moveZone, resizeZone, type Zone } from '../domain/zones';
+import { moveZone, resizeZone, strokeZone, type Zone } from '../domain/zones';
 import type { labels as Labels } from '../i18n/es';
 
 interface PreviewProps {
@@ -24,9 +24,17 @@ interface PreviewProps {
   readonly zones: readonly Zone[];
   readonly mark: Mark | null;
   readonly selected: string | null;
-  readonly onSelect: (id: string) => void;
+  /** Whether one more zone fits, for a stroke over the photo. */
+  readonly roomLeft: boolean;
+  readonly onSelect: (id: string | null) => void;
+  /** Adds the zone or changes the one with its id. */
   readonly onZone: (zone: Zone) => void;
+  readonly onRemove: (id: string) => void;
 }
+
+/** What tells a stroke from a tap, and its thickness, in CSS pixels. */
+const strokeStart = 8;
+const strokeThickness = 26;
 
 const arrows: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
@@ -34,6 +42,9 @@ const arrows: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
 };
+
+const warmUp = ({ use, sample }: typeof Labels) =>
+  `${use.phrase.replace('{use}', sample.use)} · 1234567890`;
 
 /**
  * The copy as it will be saved, smaller. Photo and covered zones are one
@@ -46,14 +57,19 @@ export function Preview({
   zones,
   mark,
   selected,
+  roomLeft,
   onSelect,
   onZone,
+  onRemove,
 }: PreviewProps) {
   const frame = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLCanvasElement>(null);
   const small = useRef<HTMLCanvasElement | null>(null);
   const drag = useRef<{ x: number; y: number; zone: Zone } | null>(null);
+  const stroke = useRef<{ x: number; y: number; id: string | null } | null>(
+    null,
+  );
   const [pixels, setPixels] = useState<Size | null>(null);
   const [fontReady, setFontReady] = useState(false);
 
@@ -105,8 +121,70 @@ export function Preview({
     paintMark(element, mark);
   }, [mark, pixels, fontReady]);
 
+  // The first letters of a mark are the slow ones: they are drawn once out of
+  // sight after opening the photo, so writing answers at once (CS-A09).
+  const warm = useRef(false);
+  const written = mark !== null;
+  useEffect(() => {
+    const element = layer.current;
+    if (warm.current || !element || !pixels || !fontReady) return;
+    if (written) {
+      warm.current = true;
+      return;
+    }
+    const later = window.setTimeout(() => {
+      warm.current = true;
+      element.width = pixels.width;
+      element.height = pixels.height;
+      const text = warmUp(labels);
+      paintMark(element, { text, strength: 'medium', seed: 1 });
+      // Reading one pixel makes the browser draw it now, not when it shows.
+      context(element).getImageData(0, 0, 1, 1);
+    }, 60);
+    return () => window.clearTimeout(later);
+  }, [pixels, fontReady, written, labels]);
+
+  function startStroke(event: PointerEvent<HTMLDivElement>) {
+    // Zones have their own buttons; a second finger is for zooming.
+    if (event.button !== 0 || !event.isPrimary) return;
+    if (!(event.target instanceof HTMLCanvasElement)) return;
+    stroke.current = { x: event.clientX, y: event.clientY, id: null };
+    onSelect(null);
+  }
+
+  function pullStroke(event: PointerEvent<HTMLDivElement>) {
+    const from = stroke.current;
+    const box = frame.current?.getBoundingClientRect();
+    if (!from || !box || !event.isPrimary) return;
+    if (!from.id) {
+      const across = Math.abs(event.clientX - from.x);
+      const along = Math.abs(event.clientY - from.y);
+      if (Math.hypot(across, along) < strokeStart || !roomLeft) return;
+      // A finger going up or down is scrolling the page, not covering.
+      if (event.pointerType === 'touch' && along > across) {
+        stroke.current = null;
+        return;
+      }
+      from.id = crypto.randomUUID();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      onSelect(from.id);
+    }
+    const at = (x: number, y: number) => ({
+      x: (x - box.left) / box.width,
+      y: (y - box.top) / box.height,
+    });
+    onZone(
+      strokeZone(
+        from.id,
+        at(from.x, from.y),
+        at(event.clientX, event.clientY),
+        strokeThickness / box.height,
+      ),
+    );
+  }
+
   function start(event: PointerEvent<HTMLButtonElement>, zone: Zone) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || !event.isPrimary) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { x: event.clientX, y: event.clientY, zone };
     onSelect(zone.id);
@@ -133,6 +211,11 @@ export function Preview({
     zone: Zone,
     change: typeof moveZone,
   ) {
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      onRemove(zone.id);
+      return;
+    }
     const arrow = arrows[event.key];
     if (!arrow) return;
     event.preventDefault();
@@ -142,6 +225,7 @@ export function Preview({
 
   const drop = () => {
     drag.current = null;
+    stroke.current = null;
   };
 
   return (
@@ -149,6 +233,10 @@ export function Preview({
       className="cs-frame"
       ref={frame}
       style={{ '--cs-ratio': photo.width / photo.height } as CSSProperties}
+      onPointerDown={startStroke}
+      onPointerMove={pullStroke}
+      onPointerUp={drop}
+      onPointerCancel={drop}
     >
       <canvas ref={base} role="img" aria-label={labels.preview} />
       <canvas
@@ -176,6 +264,7 @@ export function Preview({
             <button
               type="button"
               className="cs-zone__move"
+              data-move={zone.id}
               aria-label={name(labels.cover.move)}
               onFocus={() => onSelect(zone.id)}
               onPointerDown={(event) => start(event, zone)}
