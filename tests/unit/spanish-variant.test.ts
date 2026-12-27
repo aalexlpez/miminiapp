@@ -27,10 +27,10 @@ import { metadata as taller } from '../../src/miniapps/taller-pdf/metadata';
 const sources: Readonly<Record<string, unknown>> = {
   'src/i18n/common/es.ts': commonEs,
   'src/i18n/legal/es.ts': legalEs,
-  'src/miniapps/cuentas-claras/i18n/es.ts': cuentasLabels,
-  'src/miniapps/cuentas-claras/metadata.ts': cuentasClaras.copy.es,
   'src/miniapps/copia-segura/i18n/es.ts': copiaLabels,
   'src/miniapps/copia-segura/metadata.ts': copiaSegura.copy.es,
+  'src/miniapps/cuentas-claras/i18n/es.ts': cuentasLabels,
+  'src/miniapps/cuentas-claras/metadata.ts': cuentasClaras.copy.es,
   'src/miniapps/minifoto/i18n/es.ts': minifotoLabels,
   'src/miniapps/minifoto/metadata.ts': minifoto.copy.es,
   'src/miniapps/plan-b/i18n/es.ts': planBEs,
