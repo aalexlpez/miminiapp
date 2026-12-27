@@ -36,6 +36,7 @@ export const es = {
         body: [
           'Las herramientas funcionan dentro de tu navegador. El texto, los números, las fotos y las decisiones que ingresas no se envían a MiMiniApp ni se guardan en ningún servidor. No tenemos cuentas de usuario ni una base de datos con lo que haces, así que no podemos verlo, recuperarlo ni borrarlo por ti.',
           'Minifoto reduce tu foto en tu dispositivo y no la guarda. La copia que descargas sale sin datos ocultos, como la ubicación, la fecha o el modelo de la cámara.',
+          'Copia segura marca la foto de tu identificación en tu dispositivo y no guarda nada: ni la foto, ni lo que escribes, ni lo que tapas. La copia sale sin datos ocultos.',
           'En MimoPDF, los archivos que eliges se procesan en tu navegador; no se suben ni se guardan. MimoPDF no usa almacenamiento del navegador.',
         ],
       },

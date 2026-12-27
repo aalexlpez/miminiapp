@@ -36,6 +36,7 @@ export const en = {
         body: [
           'The tools run inside your browser. The text, numbers, photos and choices you enter are not sent to MiMiniApp or stored on any server. We have no user accounts and no database of what you do, so we can’t see it, recover it or delete it for you.',
           'Photo Shrinker resizes your photo on your device and doesn’t keep it. The copy you download has no hidden data, such as location, date or camera model.',
+          'Safe Copy marks the photo of your ID on your device and keeps nothing: not the photo, not what you type, not what you cover. The copy has no hidden data.',
           'In MimoPDF, the files you choose are processed in your browser; they aren’t uploaded or kept. MimoPDF doesn’t use browser storage.',
         ],
       },

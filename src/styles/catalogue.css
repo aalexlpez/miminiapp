@@ -411,6 +411,10 @@
     .icon-line {
     animation: icon-tally 7.2s var(--cat-out) var(--relay-delay) infinite;
   }
+  /* Copia segura: the mark crosses the card from side to side. */
+  .motion-ready [data-motion-seen='true'][data-icon='copia-segura'] .icon-band {
+    animation: icon-band 3.8s ease-in-out infinite;
+  }
   /* «Nueva» pops (grows, settles, rests) with a gloss while on screen; the
      pause button and reduced motion stop it, and the tilt stays. */
   @media (prefers-reduced-motion: no-preference) {
@@ -470,6 +474,12 @@
       .icon-deal {
       animation: icon-flip 760ms var(--cat-out);
     }
+    .motion-ready
+      .card-link:is(:focus-visible, :active)
+      [data-motion-seen='true'][data-icon='copia-segura']
+      .icon-band {
+      animation: icon-swipe 760ms var(--cat-out);
+    }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .motion-ready
@@ -507,6 +517,12 @@
       [data-motion-seen='true'][data-icon='taller-pdf']
       .icon-deal {
       animation: icon-flip 760ms var(--cat-out);
+    }
+    .motion-ready
+      .card-link:hover
+      [data-motion-seen='true'][data-icon='copia-segura']
+      .icon-band {
+      animation: icon-swipe 760ms var(--cat-out);
     }
   }
 
@@ -654,6 +670,32 @@
   }
   75% {
     transform: translate(-1px, -2px);
+  }
+}
+@keyframes icon-band {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-9px);
+  }
+  70% {
+    transform: translateX(9px);
+  }
+}
+@keyframes icon-swipe {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateX(62px);
+  }
+  46% {
+    transform: translateX(-62px);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes icon-tally {

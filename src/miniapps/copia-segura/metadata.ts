@@ -1,11 +1,14 @@
 import type { MiniappDescriptor } from '../../lib/miniapp-registry';
 
+// `publishedAt` is the expected merge date; adjust it if the merge moves.
 export const metadata = {
   id: 'copia-segura',
   slug: 'copia-segura',
-  status: 'draft',
+  status: 'published',
+  publishedAt: '2026-12-28',
   category: 'productivity',
   presentation: 'focused',
+  icon: '/brand/copia-segura/icon.svg',
   copy: {
     es: {
       title: 'Copia segura',
