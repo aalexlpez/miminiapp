@@ -22,7 +22,7 @@ interface Choice {
 }
 
 /** The strengths from `low` to `low + gap`, and the splits inside. */
-interface Window {
+interface StrengthRange {
   readonly low: number;
   readonly count: (team: number, left: Counts) => number;
   readonly ways: number;
@@ -50,7 +50,7 @@ function choose(from: number, take: number): number {
   return Math.round(result);
 }
 
-/** Every way to take `size` people by level with a strength in the window. */
+/** Every way to take `size` people by level with a strength in the range. */
 function choices(left: Counts, size: number, low: number, high: number) {
   const found: Choice[] = [];
   const taken = levels.map(() => 0);
@@ -139,8 +139,8 @@ export function findSplit(people: readonly Person[], teams: number): Split {
   const same = factorial(bigger) * factorial(teams - bigger);
 
   for (let gap = 0; ; gap += 1) {
-    const windows: Window[] = [];
-    // The average always falls inside the window of the final strengths.
+    const ranges: StrengthRange[] = [];
+    // The average always falls inside the range of the final strengths.
     for (
       let low = Math.ceil(total / teams - gap);
       low <= total / teams;
@@ -148,14 +148,14 @@ export function findSplit(people: readonly Person[], teams: number): Split {
     ) {
       const count = counter(sizes, low, low + gap);
       const ways = count(0, all);
-      if (ways > 0) windows.push({ low, count, ways });
+      if (ways > 0) ranges.push({ low, count, ways });
     }
-    if (windows.length === 0) continue;
+    if (ranges.length === 0) continue;
     return {
       gap,
-      ways: Math.round(windows.reduce((sum, w) => sum + w.ways, 0) / same),
+      ways: Math.round(ranges.reduce((sum, w) => sum + w.ways, 0) / same),
       draw(random) {
-        const { low, count } = pickWeighted(windows, (w) => w.ways, random);
+        const { low, count } = pickWeighted(ranges, (w) => w.ways, random);
         const waiting = levels.map((level) =>
           people.filter((person) => person.level === level),
         );
