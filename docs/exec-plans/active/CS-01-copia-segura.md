@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `Autorizado`
+* **Estado:** `En curso`
 * **ID del plan:** CS-01, por reservar al integrarse en `staging` según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo). El 2026-12-27 está libre en todas las ramas remotas.
 * **Rama de trabajo estable:** `feature/cs01-copia-segura`, creada desde `staging` (`b05d9f5`) más los commits de documentación de `claude/charming-mendel-jpxgx9`.
-* **Iteración actual:** I1 · Prototipo.
+* **Iteración actual:** I1 · Prototipo, terminado. En parada: falta la aprobación visual del propietario (Q2).
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code.
 * **Creado / última actualización:** 2026-12-27.
@@ -70,6 +70,12 @@ Para retirarla basta con quitar su registro; no guarda datos.
 
 Tras I1, para la aprobación visual. Al terminar I3, para la aceptación.
 
+## Progreso
+
+| Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
+| --- | --- | --- | --- | --- |
+| I1 · Prototipo | 2026-12-27 | 2026-12-27 | Módulo `src/miniapps/copia-segura/` en `draft`, sin registrar: no llega al catálogo ni a `dist`. Recorrido navegable en ES/EN con la identificación ficticia dibujada en Canvas: marca en vivo al escribir, destinatario, fecha, tres intensidades, rectángulos que se mueven y ajustan, y un JPG nuevo sin Exif con otra marca en cada copia. El límite «Dificulta que la usen para otra cosa; no lo impide.» queda siempre junto a la vista previa. **Pruebas nuevas:** 7 unitarias y 3 de componentes. La prueba de cobertura encontró huecos de más de una quinta parte del ancho en fotos verticales; el tamaño de la letra sigue ahora el ancho y no quedan, en cuatro proporciones, tres intensidades y 25 semillas. Esto mide la posición de las letras; el análisis de píxeles de CS-A01 y CS-A02 es de I2. **Medición** en Chromium de este entorno, con una foto de 4896 × 3264 y CPU 4×: abrirla, 2,8 s; escribir, 40 ms de mediana y 56 ms en el percentil 90; la primera vez que aparece la marca, 160 ms, por encima de los 100 ms de CS-A09 y pendiente de resolver; guardar, 1,4 s. Al principio escribir tardaba 144 ms de mediana: las letras giran ahora en pasos de 2° y en píxeles enteros para que el navegador reutilice sus formas. **Revisión** sobre una compilación local temporal con la miniapp publicada, que no se versiona: axe sin infracciones, ES/EN, claro y oscuro, a 320, 393 y 1440 px; sin desplazamiento lateral; ninguna petición de red ni dato guardado. **Adelantos sobre lo previsto:** elegir una foto propia, varios rectángulos, flechas del teclado y guardar, porque forman parte de la pantalla que se aprueba. **No incluido, por ser de I2:** vuelta del documento, girar, menú nativo y el detalle de cada error. | Parada: Q2 y Q3. |
+
 ## Historial de estado
 
 | Fecha | Estado | Actor | Evidencia o motivo |
@@ -77,3 +83,4 @@ Tras I1, para la aprobación visual. Al terminar I3, para la aceptación.
 | 2026-12-27 | `Borrador` | Claude Code | El propietario pide investigar las mejores miniapps y montar «un par más esta semana». Plan preparado para su decisión; esa petición no lo aprueba ni lo autoriza. |
 | 2026-12-27 | `Aprobado` | Propietario | «Las dos (Recommended)», en respuesta a «¿Qué miniapps apruebas y me autorizas a construir?». La pregunta decía: «Autorizar aprueba su ficha y su plan con las decisiones que recomiendo. Trabajaré en una rama propia para cada una, me detendré en el prototipo para que lo revises y no fusionaré nada en staging.» Registrado por Claude Code. |
 | 2026-12-27 | `Autorizado` | Propietario | La misma respuesta autoriza la ejecución. I2 e I3 esperan la aprobación visual de I1 (Q2). No incluye PR, merge, alta en el catálogo ni producción. |
+| 2026-12-27 | `En curso` | Claude Code | Empieza y termina I1. I2 no empieza hasta que el propietario responda Q2. |

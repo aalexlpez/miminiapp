@@ -1,0 +1,57 @@
+/** Safe Copy, English. */
+
+export const labels = {
+  noscript: 'To mark your copy, turn on JavaScript in your browser.',
+  start: {
+    title: 'Choose the photo of your ID',
+    privacy: 'Your photo stays on this device until you send it.',
+    nothingKept: 'Nothing is saved: close the page and it’s all gone.',
+    choose: 'Choose photo',
+    example: 'See an example',
+    unreadable: 'That photo couldn’t be opened. Try another JPG, PNG or WebP.',
+  },
+  example: { tag: 'Example', exit: 'Leave the example' },
+  sample: {
+    title: 'Sample document',
+    invalid: 'Not valid',
+    name: 'Name',
+    nameValue: 'Lucy Sample Test',
+    born: 'Date of birth',
+    bornValue: '01 / 01 / 1990',
+    address: 'Address',
+    addressValue: '123 Made-up Street',
+    number: 'Number',
+    numberValue: '000 123 456 789',
+    use: 'Apartment rental',
+  },
+  preview: 'This is your copy',
+  use: {
+    label: 'What is this copy for?',
+    suggestions: ['Rental', 'Job', 'Paperwork'],
+    phrase: 'Only for {use}',
+    needed: 'Type what it’s for and the mark appears on the photo.',
+  },
+  recipient: { label: 'Who is it for?', optional: 'optional' },
+  date: 'Include today’s date',
+  cover: {
+    title: 'Cover what they don’t need',
+    hint: 'Move the rectangle over the detail and adjust it by its corner.',
+    add: 'Cover a detail',
+    remove: 'Remove this rectangle',
+    move: 'Move rectangle {number}',
+    resize: 'Adjust rectangle {number}',
+  },
+  strength: {
+    label: 'How strong?',
+    soft: 'Soft',
+    medium: 'Medium',
+    strong: 'Strong',
+  },
+  limit: 'It makes misuse harder; it can’t prevent it.',
+  reminder:
+    'Ask if they accept a marked copy, and check that what they need is readable.',
+  save: 'Save copy',
+  saved: 'Copy saved. The next one will have a different mark.',
+  saveFailed: 'The copy couldn’t be made. Try again.',
+  another: 'Use another photo',
+} satisfies typeof import('./es').labels;

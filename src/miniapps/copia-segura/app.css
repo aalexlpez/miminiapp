@@ -1,0 +1,355 @@
+/* Copia segura (ficha v01). Tokens come from the platform. */
+.cs-app {
+  --cs-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cs-control: 3rem;
+  --cs-pad: min(1.25rem, 5vw);
+  max-width: 75rem;
+  margin-inline: auto;
+  color: var(--color-ink);
+  accent-color: var(--color-brand);
+  caret-color: var(--color-brand);
+  touch-action: manipulation;
+}
+.cs-app ::selection {
+  background: var(--color-selection);
+  color: var(--color-selection-ink);
+}
+.cs-app :focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.cs-app :is(h2, .cs-title) {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.cs-app .cs-start h2 {
+  font-size: 1.375rem;
+}
+.cs-app :where(p) {
+  margin: 0;
+}
+.cs-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cs-note {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.cs-error {
+  color: var(--color-error-ink);
+}
+.cs-card {
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-card);
+  padding: var(--cs-pad);
+  background: var(--color-surface);
+}
+.cs-start {
+  display: grid;
+  gap: 1rem;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+/* ---- Controls ---- */
+.cs-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cs-control);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+  padding: 0.5rem 1.125rem;
+  background: var(--color-brand);
+  color: var(--color-action-ink);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 120ms var(--cs-out);
+}
+.cs-button:active {
+  transform: scale(0.97);
+}
+.cs-button[aria-disabled] {
+  border-color: var(--color-decorative-line);
+  background: var(--color-decorative-line);
+  color: var(--color-muted);
+}
+.cs-button--quiet {
+  border-color: var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-link);
+}
+.cs-link {
+  min-height: var(--cs-control);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .cs-button:not([aria-disabled]):hover {
+    background: var(--color-brand-hover);
+  }
+  .cs-button--quiet:not([aria-disabled]):hover {
+    background: var(--color-tint);
+  }
+  .cs-link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+.cs-app input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--cs-control);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: 0.5rem 0.875rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+}
+.cs-check {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--cs-control);
+  cursor: pointer;
+}
+.cs-check input {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+}
+.cs-chips,
+.cs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.cs-chips {
+  gap: 0.5rem;
+}
+.cs-chips button {
+  min-height: var(--cs-control);
+  border: 1px solid var(--color-control-border);
+  border-radius: 999px;
+  padding: 0.25rem 1.125rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cs-chips button[aria-pressed='true'] {
+  border-color: var(--color-brand);
+  background: var(--color-tint);
+  color: var(--color-tint-ink);
+}
+.cs-segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.25rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: 0.25rem;
+  background: var(--color-surface);
+}
+.cs-segmented label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--cs-control);
+  border-radius: calc(var(--radius-control) - 0.25rem);
+  padding: 0.25rem 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cs-segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.cs-segmented label:has(input:checked) {
+  background: var(--color-brand);
+  color: var(--color-action-ink);
+}
+.cs-segmented label:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---- The copy stays in view while the mark is written ---- */
+.cs-editor {
+  display: grid;
+  gap: 1.25rem;
+}
+.cs-stage {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-inline: -0.25rem;
+  padding: 0.5rem 0.25rem;
+  background: var(--color-canvas);
+}
+/* What the mark cannot do is always next to the copy. */
+.cs-limit {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.cs-frame {
+  position: relative;
+  width: min(100%, calc(42svh * var(--cs-ratio)));
+  aspect-ratio: var(--cs-ratio);
+  margin-inline: auto;
+  border-radius: 0.5rem;
+}
+.cs-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.cs-frame canvas + canvas {
+  pointer-events: none;
+  transition: opacity 240ms var(--cs-out);
+}
+.cs-zone {
+  position: absolute;
+}
+.cs-zone button {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  touch-action: none;
+}
+/* Small zones still give the finger 48 px. */
+.cs-zone__move {
+  top: 50%;
+  left: 50%;
+  width: max(100%, 3rem);
+  height: max(100%, 3rem);
+  transform: translate(-50%, -50%);
+  cursor: move;
+}
+.cs-zone::before {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--color-accent-ink);
+  opacity: 0;
+  content: '';
+}
+.cs-zone[data-selected]::before {
+  opacity: 1;
+}
+.cs-zone .cs-zone__corner {
+  right: -1.5rem;
+  bottom: -1.5rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  cursor: nwse-resize;
+}
+.cs-zone__corner span {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--color-accent-ink);
+  border-radius: 50%;
+  background: var(--color-lime);
+}
+.cs-controls {
+  display: grid;
+  gap: 1.75rem;
+  min-width: 0;
+}
+.cs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border-radius: var(--radius-control);
+  padding-inline: 1rem;
+  background: var(--color-tint);
+  color: var(--color-tint-ink);
+  font-weight: 650;
+}
+.cs-bar .cs-link {
+  color: inherit;
+}
+.cs-group {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+fieldset.cs-group .cs-segmented {
+  margin-top: 0.625rem;
+}
+.cs-save {
+  display: grid;
+  gap: 0.875rem;
+  border-top: 1px solid var(--color-decorative-line);
+  padding-top: 1.25rem;
+}
+.cs-notice {
+  font-weight: 600;
+}
+.cs-notice:empty {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .cs-editor {
+    grid-template-columns: minmax(0, 1.35fr) minmax(19rem, 1fr);
+    align-items: start;
+    gap: 2.5rem;
+  }
+  .cs-stage {
+    top: 1rem;
+    margin-inline: 0;
+    padding: 0;
+  }
+  .cs-limit {
+    font-size: 0.9375rem;
+  }
+  .cs-frame {
+    width: min(100%, calc(80svh * var(--cs-ratio)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-app * {
+    transition: none !important;
+  }
+}
