@@ -142,6 +142,32 @@ describe('the most even split', { timeout: 30_000 }, () => {
     }
   });
 
+  it('gives the same chance with marks and teams of two sizes', () => {
+    const random = seeded(21);
+    const people = group(random, 7).map((person, i) => ({
+      ...person,
+      apart: i < 2,
+    }));
+    const split = findSplit(people, 3);
+    const { best } = everySplit(people, 3);
+    expect(split.ways).toBe(best.size);
+    const rounds = 1000 * best.size;
+    const times = new Map<string, number>();
+    let markedFirst = 0;
+    for (let i = 0; i < rounds; i += 1) {
+      const teams = split.draw(random);
+      times.set(splitKey(teams), (times.get(splitKey(teams)) ?? 0) + 1);
+      if (teams[1]?.some((person) => person.apart)) markedFirst += 1;
+    }
+    expect(times.size).toBe(best.size);
+    for (const count of times.values()) {
+      expect(count).toBeGreaterThan(845);
+      expect(count).toBeLessThan(1155);
+    }
+    // The order of the teams does not tell who has a mark.
+    expect(markedFirst).toBeLessThan(rounds);
+  });
+
   it('never repeats a mix while there are others, and then says so', () => {
     const random = seeded(11);
     const split = findSplit(examplePeople, 2);
