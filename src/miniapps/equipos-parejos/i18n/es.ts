@@ -1,0 +1,62 @@
+/** Equipos parejos, español latinoamericano neutro (PROD-03, norma de idioma). */
+
+export const labels = {
+  noscript: 'Para armar equipos, activa JavaScript en tu navegador.',
+  add: {
+    title: '¿Quiénes van?',
+    hint: 'Escribe un nombre o pega la lista del chat.',
+    placeholder: '1. Ana\n2. Beto\n3. Carla',
+    understood: 'Se entiende así:',
+    submit: {
+      none: 'Agregar',
+      one: 'Agregar 1 persona',
+      other: 'Agregar {count} personas',
+    },
+    repeated: 'Ya están en la lista: {names}. Agrega un apellido o un apodo.',
+    long: 'Pasan de {max} letras: {names}.',
+    full: 'Caben hasta {max} personas.',
+    next: 'Después le pones un nivel a cada quien. Solo tú lo ves.',
+    example: 'Ver un ejemplo',
+    cancel: 'Cancelar',
+  },
+  example: { tag: 'Ejemplo', exit: 'Salir del ejemplo' },
+  list: {
+    title: { one: '{count} persona', other: '{count} personas' },
+    hint: 'Toca los puntos para poner el nivel. Solo tú lo ves.',
+    add: 'Agregar',
+    level: 'Nivel de {name}',
+    levelValue: '{level} de 5',
+    options: 'Opciones de {name}',
+    remove: 'Quitar de la lista',
+  },
+  teams: {
+    label: 'Cuántos equipos',
+    count: '{count} equipos',
+    fewer: 'Un equipo menos',
+    more: 'Un equipo más',
+    make: 'Armar equipos',
+    missing: {
+      one: 'Falta 1 persona para armar equipos.',
+      other: 'Faltan {count} personas para armar equipos.',
+    },
+    name: 'Equipo {number}',
+  },
+  result: {
+    even: 'Quedaron exactamente parejos.',
+    gap: {
+      one: 'La diferencia es de 1 punto.',
+      other: 'La diferencia es de {count} puntos.',
+    },
+    minimum: 'Es lo más parejo que se puede con esta lista.',
+    another: 'Otra combinación',
+    exhausted: 'No hay otra combinación igual de pareja.',
+    copy: 'Copiar para el chat',
+    copied: 'Equipos copiados, sin los niveles.',
+    copyFailed: 'No se pudo copiar. Selecciona los equipos y cópialos a mano.',
+    showLevels: 'Ver niveles',
+    hideLevels: 'Ocultar niveles',
+    points: { one: '1 punto', other: '{count} puntos' },
+    level: 'nivel {level}',
+    back: 'Cambiar la lista',
+  },
+};

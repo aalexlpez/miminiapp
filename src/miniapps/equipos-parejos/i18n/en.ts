@@ -1,0 +1,62 @@
+/** Even Teams, English. */
+
+export const labels = {
+  noscript: 'To make teams, turn on JavaScript in your browser.',
+  add: {
+    title: 'Who’s in?',
+    hint: 'Type a name or paste the chat list.',
+    placeholder: '1. Ana\n2. Beto\n3. Carla',
+    understood: 'This is how it reads:',
+    submit: {
+      none: 'Add',
+      one: 'Add 1 person',
+      other: 'Add {count} people',
+    },
+    repeated: 'Already on the list: {names}. Add a last name or a nickname.',
+    long: 'Over {max} letters: {names}.',
+    full: 'There’s room for {max} people.',
+    next: 'Next, you give everyone a level. Only you can see it.',
+    example: 'See an example',
+    cancel: 'Cancel',
+  },
+  example: { tag: 'Example', exit: 'Leave the example' },
+  list: {
+    title: { one: '{count} person', other: '{count} people' },
+    hint: 'Tap the dots to set each level. Only you can see it.',
+    add: 'Add',
+    level: '{name}’s level',
+    levelValue: '{level} of 5',
+    options: 'Options for {name}',
+    remove: 'Remove from the list',
+  },
+  teams: {
+    label: 'How many teams',
+    count: '{count} teams',
+    fewer: 'One team less',
+    more: 'One team more',
+    make: 'Make teams',
+    missing: {
+      one: '1 more person needed to make teams.',
+      other: '{count} more people needed to make teams.',
+    },
+    name: 'Team {number}',
+  },
+  result: {
+    even: 'Perfectly even.',
+    gap: {
+      one: 'The gap is 1 point.',
+      other: 'The gap is {count} points.',
+    },
+    minimum: 'That’s as even as this list can get.',
+    another: 'Another mix',
+    exhausted: 'There’s no other mix this even.',
+    copy: 'Copy for the chat',
+    copied: 'Teams copied, without the levels.',
+    copyFailed: 'Couldn’t copy. Select the teams and copy them by hand.',
+    showLevels: 'See levels',
+    hideLevels: 'Hide levels',
+    points: { one: '1 point', other: '{count} points' },
+    level: 'level {level}',
+    back: 'Change the list',
+  },
+} satisfies typeof import('./es').labels;

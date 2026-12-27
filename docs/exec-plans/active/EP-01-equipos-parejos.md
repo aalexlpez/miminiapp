@@ -2,10 +2,10 @@
 
 ## Control
 
-* **Estado:** `Autorizado`
+* **Estado:** `En curso`
 * **ID del plan:** EP-01, por reservar al integrarse en `staging` según [H-009](../../harness-decisions.md#h-009--coordinación-de-varios-agentes-en-paralelo). El 2026-12-27 está libre en todas las ramas remotas.
 * **Rama de trabajo estable:** `feature/ep01-equipos-parejos`, creada desde `staging` (`b05d9f5`) más los commits de documentación de `claude/charming-mendel-jpxgx9`.
-* **Iteración actual:** I1 · Prototipo.
+* **Iteración actual:** I1 · Prototipo, terminado. En parada: falta la aprobación visual del propietario (Q2).
 * **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 * **Agente ejecutor:** Claude Code.
 * **Creado / última actualización:** 2026-12-27.
@@ -68,6 +68,12 @@ Para retirarla basta con quitar su registro; no hay datos remotos ni migraciones
 
 Tras I1, para la aprobación visual. Al terminar I3, para la aceptación.
 
+## Progreso
+
+| Iteración interna | Inicio | Fin | Condiciones de salida comprobadas / commits, PR y evidencia | Siguiente paso o bloqueo |
+| --- | --- | --- | --- | --- |
+| I1 · Prototipo | 2026-12-27 | 2026-12-27 | Módulo `src/miniapps/equipos-parejos/` en `draft`, sin registrar: no llega al catálogo ni a `dist`. Recorrido navegable en ES/EN con el ejemplo o con una lista propia: pegar o escribir nombres con lo entendido a la vista, niveles con cinco puntos, reparto animado, «Otra combinación» sin repetir, «Ver niveles» y «Copiar para el chat» sin niveles. **Adelantos sobre lo previsto:** el reparto exacto ya sirve de 2 a 6 equipos, porque el número de equipos cambia la pantalla que se aprueba. **Reparto:** cuenta cuántas personas de cada nivel van a cada equipo, así que es exacto y da la misma probabilidad a cada reparto igual de parejo. Coincide con una búsqueda exhaustiva independiente en 60 grupos de 4 a 10 personas, en diferencia y en número de repartos; el ejemplo da 16 contra 16 y 22 combinaciones. **Pruebas nuevas:** 16 unitarias y 4 de componentes. **Revisión** sobre una compilación local temporal con la miniapp publicada, que no se versiona: axe sin infracciones en los cuatro estados, ES/EN, claro y oscuro, 393 y 1440 px; sin desplazamiento lateral a 320 px; botones de 48 px; ninguna petición de red ni dato guardado. Reparto animado en 580 ms, solo con `transform`, y sin animación con movimiento reducido. **Elemento añadido para la aprobación:** un nivel de burbuja que se centra cuando los equipos quedan parejos; es decorativo y la frase dice lo mismo. **No incluido, por ser de I2:** «Uno por equipo», renombrar equipos, imagen PNG, menú nativo, guardado y la medición de EP-A07 con CPU 4×. | Parada: Q2 y Q3. |
+
 ## Historial de estado
 
 | Fecha | Estado | Actor | Evidencia o motivo |
@@ -75,3 +81,4 @@ Tras I1, para la aprobación visual. Al terminar I3, para la aceptación.
 | 2026-12-27 | `Borrador` | Claude Code | El propietario pide investigar las mejores miniapps y montar «un par más esta semana». Plan preparado para su decisión; esa petición no lo aprueba ni lo autoriza. |
 | 2026-12-27 | `Aprobado` | Propietario | «Las dos (Recommended)», en respuesta a «¿Qué miniapps apruebas y me autorizas a construir?». La pregunta decía: «Autorizar aprueba su ficha y su plan con las decisiones que recomiendo. Trabajaré en una rama propia para cada una, me detendré en el prototipo para que lo revises y no fusionaré nada en staging.» Registrado por Claude Code. |
 | 2026-12-27 | `Autorizado` | Propietario | La misma respuesta autoriza la ejecución. I2 e I3 esperan la aprobación visual de I1 (Q2). No incluye PR, merge, alta en el catálogo ni producción. |
+| 2026-12-27 | `En curso` | Claude Code | Empieza y termina I1. I2 no empieza hasta que el propietario responda Q2. |
