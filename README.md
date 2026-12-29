@@ -9,9 +9,9 @@ Colección pública de miniapps bilingües (ES/EN): calculadoras, utilidades, ex
 | Área | Situación |
 | --- | --- |
 | Plataforma | Portada y catálogo ES/EN, identidad animada y apariencia clara/oscura/sistema. |
-| Miniapps | Plan B integrada en staging con catálogo/rutas ES/EN, recorrido, sesión y exportaciones. FE-01 integrada por PR #28; refinamiento FE-02 de selección rápida, recordatorio y marca en regresión local. Deuda de dependencias no bloqueante aprobada; entrega/CI/staging FE-02 y pruebas físicas pendientes. PB-01 sigue En curso. |
+| Miniapps | En staging: Plan B, Receta a medida, Sopesa, Cuentas claras, Minifoto y MimoPDF. En producción: Plan B, desde el 2026-12-29. |
 | Staging | Publicado automáticamente con cada merge a `staging`. |
-| Producción | Publicada desde un repositorio independiente mediante Workers Builds tras merge manual; promoción por snapshot del SHA validado en staging. |
+| Producción | Publicada desde un repositorio independiente: la plataforma y las miniapps que elige el propietario, desde el SHA validado en staging. Requiere su merge y su activación manual. |
 | Licencia | Sin decidir (`UNLICENSED`). El código no es todavía software libre. |
 
 El detalle de cada iteración está en el [roadmap](docs/roadmap.md). Lo que existe hoy se describe en [ARCHITECTURE.md](ARCHITECTURE.md).

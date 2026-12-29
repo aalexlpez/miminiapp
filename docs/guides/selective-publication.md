@@ -1,5 +1,7 @@
 # Publicación selectiva · preparación y pruebas PS-01/PS-02
 
+**Situación — 2026-12-29:** la plataforma y Plan B están en producción. Rige la decisión de [publicar la plataforma con las miniapps elegidas](../design-docs/index.md#publicación-de-la-plataforma-con-las-miniapps-elegidas). Esta guía conserva la preparación y las pruebas de PS-01 y PS-02; donde excluye Plan B o limita el catálogo a vacío, prevalece esa decisión.
+
 PS-01 y PS-02 están aceptados. El propietario autoriza [PS-03](../exec-plans/active/PS-03-instalacion-selectiva-catalogo-vacio.md) el 2026-11-23 para instalar y comprobar el flujo con catálogo vacío. I1 prepara la candidata; las acciones de Cloudflare y los merges siguen pendientes de los pasos del propietario. Plan B continúa en staging y no tiene autorización de alta en producción. No ejecutar el preparador legacy: no aplica la selección. Main todavía conserva el flujo anterior; la candidata nueva no se ha instalado.
 
 El [informe PS-02](../reports/ps02/verification.md) reúne los resultados del circuito, la regresión y los límites de la entrega.
