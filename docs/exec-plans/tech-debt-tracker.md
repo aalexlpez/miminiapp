@@ -116,6 +116,7 @@ Registrado el 2026-12-09. El 2026-12-04 el propietario no pudo abrir staging des
 * **Riesgo:** afecta a staging y afectará a producción, al menos hasta el final de la temporada 2026/27.
 * **Investigación:** [comparación de alternativas](../design-docs/bloqueos-laliga-cloudflare.md). Recomienda mantener el alojamiento actual y que el propietario decida antes de autorizar producción. Si el riesgo no es aceptable, propone un dominio propio y un espejo en otro proveedor mediante un ADR nuevo.
 * **Decisión:** corresponde al propietario. Mientras no haya un ADR aprobado, rige ADR-MMA-004.
+* **Situación — 2026-12-29:** producción se publica con el alojamiento actual, así que el riesgo ya afecta al sitio público. El propietario no ha tomado una decisión expresa sobre él.
 
 ## PEND-015 — E2E intermitente del arranque de la portada
 
@@ -155,7 +156,8 @@ Registrado el 2026-12-10 al preparar [LG-01](completed/LG-01-privacidad-y-aviso-
 * **Bloqueo:** LG-01 no se promueve a producción mientras queden marcadores. En `staging` los marcadores se ven a propósito.
 * **Responsable:** propietario de MiMiniApp.
 * **Decisión del titular (2026-12-11):** tras conocer que el art. 10 de la LSSI-CE pide nombre, NIF, domicilio y correo si la web es una actividad económica, y las alternativas (domicilio profesional o sociedad), el propietario decide publicar solo «Alexander López aalexlpez@gmail.com Zaragoza. Solo eso». Se publican nombre, correo y ciudad («Zaragoza, España»), sin NIF, domicilio ni sitio web. El texto deja de citar el art. 10, porque los datos no lo cubren completo. El riesgo de no publicar NIF ni domicilio queda aceptado por el propietario mientras no haya ingresos; si empieza la monetización, se revisa con un domicilio profesional o una sociedad.
-* **Estado:** parcialmente resuelto. Faltan la fecha de publicación (se fija al promover a producción), el dominio, la revisión del panel de Cloudflare y la revisión profesional recomendada.
+* **Publicación — 2026-12-29:** las páginas legales están en producción sin marcadores, con la fecha de ese día y en el dominio propio. En `staging` la fecha sigue como marcador. Ninguna dirección pública pone cookies.
+* **Estado:** parcialmente resuelto. Queda la revisión profesional recomendada.
 
 ## PEND-018 — Empezar unas cuentas nuevas desde los pagos
 

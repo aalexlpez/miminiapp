@@ -252,6 +252,17 @@ Preparar una candidata coherente de configuración que reúna controles revisado
 
 La decisión conserva el límite de staging vivo y la falta de equivalencia binaria, embargo o versiones por app. El [plan PS-03](../exec-plans/active/PS-03-instalacion-selectiva-catalogo-vacio.md) está aprobado y autorizado. Las acciones de Cloudflare, dispatch y merges se presentarán al propietario de forma secuencial, con una candidata verificada y recuperación preparada. Plan B no tiene autorización de alta.
 
+## Publicación de la plataforma con las miniapps elegidas
+
+**Estado:** `Aprobada`, 2026-12-23 por Alexander López: «la primera miniapp la subiré la proxima semana, será plan B y lo ideal es que se suba con toda la plataforma, no ella sola». El 2026-12-29 autoriza la primera publicación («Hoy es el día para subir plan B a producción») y acepta el resultado («Aceptar y abrir PR»).
+
+* **Qué viaja.** Cada publicación lleva la plataforma completa y las miniapps que elige el propietario, desde el SHA de `staging` validado. Una miniapp publicada que no se elige conserva su versión anterior. Las que nunca se han elegido no se copian a producción.
+* **Quién decide.** Sin cambios: una PR con `quality` obligatorio y merge del propietario. Workers Builds compila y sube la versión sin tráfico, y el propietario la activa en Cloudflare. Nada llega al público antes de activarla.
+* **Volver atrás.** Se hace en Cloudflare, con **Rollback** a la versión anterior. Las PR y `main` no cambian.
+* **Relación con PS-03.** Sustituye su límite de catálogo vacío y su exclusión de Plan B. Se conservan los historiales independientes, el merge humano y Workers Builds como único publicador.
+
+**Comprobado el 2026-12-29.** Las 44 direcciones públicas coinciden con la compilación aprobada y no ponen cookies. Pasan en el sitio real las pruebas de navegador de Plan B, la portada y Privacidad, en escritorio y en móvil emulado. La vuelta a la versión anterior y la reactivación se probaron con el mismo resultado. **Límites:** no se han probado dispositivos físicos ni que Web Analytics registre las visitas, y sigue abierto el riesgo de [PEND-014](../exec-plans/tech-debt-tracker.md#pend-014--bloqueos-de-laliga-a-ip-de-cloudflare).
+
 ## Enmienda del 2026-12-03 — Iconos de Receta y Sopesa y contraste en oscuro
 
 **Estado:** `Aprobada`, 2026-12-03 por el propietario («Vale, si. me gusta la recomendación que me das»). Enmienda ADR-MMA-025. Implementación autorizada en el ExecPlan CA-01 el mismo día.
