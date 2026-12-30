@@ -71,6 +71,8 @@ Releer base/head/staging antes de preparar y comprobar una release. El avance po
 
 ## Estado y punto de parada
 
+**Situación — 2026-12-29:** I3 e I4 no se ejecutaron. La [publicación de la plataforma con las miniapps elegidas](../../design-docs/index.md#publicación-de-la-plataforma-con-las-miniapps-elegidas), aprobada por el propietario, sustituye el objetivo de catálogo vacío. El estado de este plan no cambia aquí: se propone al propietario cancelarlo por sustitución. Lo que sigue describe la situación del 2026-11-24.
+
 I1 e I2 completadas y comprobadas. I3 espera integrar y validar los cambios de desarrollo #34 en staging; I4 queda pendiente. La confirmación del propietario autoriza preparar y ejecutar este plan dentro del catálogo vacío. Las acciones operativas y merges siguen los puntos de intervención humana definidos arriba; no se dan por realizados ni se ejecutan por iniciativa del agente. Plan B continúa excluida.
 
 | Iteración | Progreso                               | Evidencia / siguiente condición                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |

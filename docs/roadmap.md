@@ -40,7 +40,8 @@ La prioridad declarada es el producto: elegir y construir la primera miniapp. El
 PB-01, FE-01, FE-02, RM-01 y RM-02 quedan aceptados el 2026-12-09; las pruebas en dispositivos físicos de Plan B y Receta a medida son un límite declarado, no superado. Siguen abiertos:
 
 * la licencia (ADR-MMA-010), si el repositorio va a aceptar contribuciones externas;
-* la decisión de producción (PS-03 y [PEND-014](exec-plans/tech-debt-tracker.md)); producción no está autorizada.
+* el cierre de PS-03 y el riesgo de alojamiento de [PEND-014](exec-plans/tech-debt-tracker.md#pend-014--bloqueos-de-laliga-a-ip-de-cloudflare);
+* qué miniapps se publican después. La plataforma y Plan B están en producción desde el 2026-12-29; las demás no están autorizadas.
 
 La investigación de skills se retoma por solicitud del propietario y se planifica en FE-01. Selección/configuración aprobadas en H-008; su incorporación y uso manual fueron comprobados en I2, con el alcance aceptado por el propietario, según [PEND-001](exec-plans/tech-debt-tracker.md#pend-001--skills-opcionales-al-final). Aprobar la planificación y comenzar su ejecución son pasos distintos; el estado de cada plan es canónico.
 

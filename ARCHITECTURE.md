@@ -17,7 +17,7 @@ Sitio estático generado con Astro 7. No hay servidor de aplicación, base de da
 | PDF (solo MimoPDF) | pdfjs-dist 6.5.438 para ver y pdf-lib 1.17.1 para escribir, según ADR-MMA-031 |
 | Pruebas | Vitest, React Testing Library, Playwright con axe |
 | Alojamiento | Cloudflare Workers Static Assets |
-| Entrega | Actions para staging; promoción por snapshot entre repositorios; Workers Builds para producción |
+| Entrega | Actions para staging; copia de la plataforma y las miniapps elegidas al repositorio de producción; Workers Builds y activación manual para producción |
 | Runtime | Node 24 (referencia 24.22.2) y npm 11, dependencias exactas y un solo lockfile |
 
 Las ayudas frontend de H-008 se versionan en .agents/skills como herramientas de
@@ -111,9 +111,9 @@ Space Grotesk y DM Sans se sirven desde `public/fonts/` en WOFF2 variable, sin C
 aalexlpez/miminiapp: feature → PR → staging → Actions → miminiapp-staging
                                       │ SHA completo validado
                                       ↓ dispatch manual
-repositorio de producción: snapshot → commit propio → rama/PR → quality
+repositorio de producción: plataforma y miniapps elegidas → commit propio → rama/PR → quality
                                                            ↓ merge manual a main
-                                                  Workers Builds → miminiapp
+                                       Workers Builds → versión sin tráfico → activación manual → miminiapp
 ```
 
 Las filas siguientes describen solo los workflows del repositorio de desarrollo. Sus stubs de producción no son el publicador vigente. El [informe de contraste](docs/reports/i03/contract-verification-2026-11-16.md) acredita la implementación en el repositorio de producción, su PR #7 y la publicación satisfactoria.
@@ -130,7 +130,7 @@ Las filas siguientes describen solo los workflows del repositorio de desarrollo.
 
 * `gate.ts` valida `.github/deployment-policy.json` y decide quién puede publicar. El propietario puede hacerlo en cualquier destino; las cuentas listadas en `maintainers` solo en staging.
 * `github.ts` y `pr-ci.ts` comprueban contra la API de GitHub que el push procede de un PR realmente fusionado y que su CI pasó. `ci.yml` está fijado por hash: cambiarlo exige actualizar `CI_WORKFLOW_BLOB_SHA`. GitHub puede tardar unos minutos en asociar el commit de merge a su PR; si la respuesta llega vacía, `checkMerged` espera y vuelve a preguntar hasta cinco veces (≈ 2 min) antes de fallar. Dos o más PR candidatas fallan al instante, y la PR encontrada pasa por todos los controles.
-* `manifest.ts` empaqueta `dist/` con hashes. Staging publica exactamente el artefacto probado. Producción sincroniza fuentes y Workers Builds reconstruye; no se exige equivalencia binaria.
+* `manifest.ts` empaqueta `dist/` con hashes. Staging publica exactamente el artefacto probado. Producción recibe las fuentes elegidas y Workers Builds reconstruye; no se exige equivalencia binaria.
 * `cloudflare.ts` comprueba el acceso y publica con Wrangler.
 
 Las credenciales de Cloudflare están en el Environment `staging` de GitHub y solo las reciben los pasos de publicación. `deploy/cloudflare/` describe los dos Workers como recursos estáticos sin script; `npm run validate:hosting` lo comprueba sin conectarse. Los JSON de `deploy/github/` son plantillas de los ajustes deseados del repositorio, no la configuración real.
@@ -154,7 +154,7 @@ El navegador de pruebas es el Chromium que fija Playwright 1.64.1, en perfiles d
 
 ## Límites conocidos
 
-PS-01 añade únicamente preparación local: `scripts/publication/` valida un manifiesto, genera el registro antes de compilar y proyecta activos públicos. `build:production` es una entrada explícita y falla sin manifiesto; los workflows y el comando remoto de Workers Builds siguen sin cambios. El [procedimiento](docs/guides/selective-publication.md) distingue las pruebas de la activación futura; Plan B no tiene autorización de alta en producción.
+PS-01 añade únicamente preparación local: `scripts/publication/` valida un manifiesto, genera el registro antes de compilar y proyecta activos públicos. `build:production` es una entrada explícita y falla sin manifiesto; los workflows y el comando remoto de Workers Builds siguen sin cambios. El [procedimiento](docs/guides/selective-publication.md) distingue las pruebas de la publicación real. La plataforma y Plan B están en producción desde el 2026-12-29, según la [decisión vigente](docs/design-docs/index.md#publicación-de-la-plataforma-con-las-miniapps-elegidas).
 
 PS-02 incorpora el contrato controlado `scripts/promotion/miniapp-manifest.ts`, reexportado por el selector. `test:promotion` conecta las funciones reales de producción mediante fixtures con hashes, exactas salvo la identidad ficticia del destino, a builds aislados vacío/A/A+B. Solo se interceptan las APIs de GitHub; no se modifica el registro real. Las recetas de integración del repositorio de producción se entregan desactivadas en una rama, sin instalarlas en `main`.
 
