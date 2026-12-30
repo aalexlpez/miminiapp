@@ -3,7 +3,8 @@
  * what it names and waits for the keyboard and the mouse, the last pages can
  * come back, the table stays in the Tab order after undo and redo, the focus
  * never falls to the top of the page, «Empezar de nuevo» waits for a save,
- * and the same notice is shown once.
+ * and the same notice is shown once. Since 2026-12-26, also on a slow device:
+ * a page never takes the focus from a control chosen in the meantime.
  */
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../tests/e2e/fixtures';
@@ -253,6 +254,110 @@ test('the focus goes back to where each action started, never to the top of the 
   await page.keyboard.press('Enter');
   await expect(cards(page)).toHaveCount(0);
   await expect.poll(() => focused(page)).toBe(labels.drop.choose);
+});
+
+/**
+ * Holds every frame the tool asks for, as a slow device would, until the
+ * returned function lets them run.
+ */
+async function holdFrames(page: Page) {
+  const frames = await page.evaluateHandle(() => {
+    const held = new Map<number, FrameRequestCallback>();
+    let last = 0;
+    window.requestAnimationFrame = (callback) => {
+      held.set(++last, callback);
+      return last;
+    };
+    window.cancelAnimationFrame = (id) => void held.delete(id);
+    return held;
+  });
+  return () =>
+    frames.evaluate((held) => {
+      const ready = [...held.values()];
+      held.clear();
+      for (const callback of ready) callback(performance.now());
+    });
+}
+
+test('a page that gets the focus late never takes it from the control chosen meanwhile', async ({
+  page,
+}, testInfo) => {
+  desktopOnly(testInfo.project.name);
+  await open(page);
+  await add(page, 'a.pdf', 3, 3);
+  const button = (name: string) => page.getByRole('button', { name });
+  const more = (n: number) => fill(labels.table.more, { n });
+  const runFrames = await holdFrames(page);
+
+  // «Mover después», then «Más» of that page before the next frame.
+  await button(more(1)).focus();
+  await page.keyboard.press('Enter');
+  await page
+    .locator('.tp-menu')
+    .getByRole('button', { name: labels.table.later })
+    .focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => focused(page)).toMatch(/^Página 2, de/);
+  await button(more(2)).focus();
+  await runFrames();
+  expect(await focused(page)).toBe(more(2));
+  // So `Enter` opens the menu, not the page's viewer.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.tp-menu')).toHaveCount(1);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // The same after an arrow and after closing the viewer.
+  await thumb(page, 0).focus();
+  await page.keyboard.press('ArrowRight');
+  await button(labels.tools.startOver).focus();
+  await runFrames();
+  expect(await focused(page)).toBe(labels.tools.startOver);
+  await thumb(page, 0).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.tp-viewer')).toHaveCount(0);
+  await button(labels.tools.startOver).focus();
+  await runFrames();
+  expect(await focused(page)).toBe(labels.tools.startOver);
+});
+
+test('with late frames the keys and the viewer still leave the focus on their page', async ({
+  page,
+}, testInfo) => {
+  desktopOnly(testInfo.project.name);
+  await open(page);
+  await add(page, 'a.pdf', 4, 4);
+  const runFrames = await holdFrames(page);
+
+  // Two arrows in one frame go two pages on; `Inicio` and `Fin`, to the ends.
+  await thumb(page, 0).focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await runFrames();
+  expect(await focused(page)).toMatch(/^Página 3, de/);
+  await page.keyboard.press('Home');
+  await runFrames();
+  expect(await focused(page)).toMatch(/^Página 1, de/);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('End');
+  await runFrames();
+  expect(await focused(page)).toMatch(/^Página 4, de/);
+
+  // `Alt` + arrow keeps the focus on the page it moves.
+  await page.keyboard.press('Alt+ArrowLeft');
+  await runFrames();
+  expect(await focused(page)).toMatch(/^Página 3, de/);
+
+  // Closing the viewer gives the focus to the page seen last.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.tp-viewer')).toHaveCount(0);
+  await runFrames();
+  expect(await focused(page)).toMatch(/^Página 2, de/);
 });
 
 test('«Empezar de nuevo» waits while a PDF is written', async ({
