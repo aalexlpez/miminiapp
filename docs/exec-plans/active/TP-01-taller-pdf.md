@@ -9,7 +9,7 @@
 - **Responsable de aprobación, autorización y aceptación:** propietario de MiMiniApp.
 - **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `taller-pdf`. Cambiar de agente se registra aquí antes de continuar.
 - **Creado:** 2026-12-16.
-- **Última actualización:** 2026-12-26 (el foco aplazado de una página ya no se lo quita a un control elegido antes).
+- **Última actualización:** 2026-12-30 (se pide la PR de la corrección del 2026-12-26: el foco aplazado de una página ya no se lo quita a un control elegido antes).
 - **Dependencias / bloqueos de inicio:** la [ficha v01](../../product-specs/taller-pdf.md) y [ADR-MMA-031](../../design-docs/taller-pdf-librerias.md) están aprobadas desde el 2026-12-16. No depende de otros planes abiertos. PS-03 sigue `En curso`, pero trata la promoción a producción, que este plan no toca. No modifica Plan B, Receta a medida, Sopesa, Minifoto ni Cuentas claras.
 - **Autorización vigente:** el 2026-12-16 el propietario responde «Apruebo y autorizo TP-01»: aprueba este plan y autoriza su ejecución, con las paradas previstas tras I1 y tras I2. La reserva de ADR-MMA-031 y TP-01 se hace efectiva cuando `docs/tp01-taller-pdf` (o esta rama) se integre en `staging`; ante una colisión, según H-009, conserva el número quien integra primero.
 
@@ -561,7 +561,7 @@ La reproducción pasa 10 de 10 veces, y las cinco pruebas de foco de `recover.sp
 
 `npm run verify` en verde sobre `a1dc92b`, con `ASTRO_TELEMETRY_DISABLED=1` como en CI: 1074 unitarias, 128 de componentes y 495 E2E (63 omitidas: las de un solo tamaño de pantalla), más integración, publicación y promoción. Sin esa variable, en el contenedor de la sesión la prueba de promoción falla porque Astro intenta enviar telemetría; ocurre igual en `b05d9f5`, sin este cambio.
 
-**Rama.** Por asignación de la sesión, esta corrección está en `claude/laughing-noether-emwvvw`, creada desde `staging` en `b05d9f5`, y no en la rama estable del plan, que tiene dos commits documentales sin integrar (`3029b9c` y `9256584`). No hay PR ni fusión: el propietario pide no fusionar nada en `staging` hasta que confirme que terminó la publicación del 2026-12-28.
+**Rama.** Por asignación de la sesión, esta corrección está en `claude/laughing-noether-emwvvw`, creada desde `staging` en `b05d9f5`, y no en la rama estable del plan, que tiene dos commits documentales sin integrar (`3029b9c` y `9256584`). El propietario pide no fusionar nada en `staging` hasta que termine la primera publicación, prevista entonces para el 2026-12-28. La publicación se cierra el 2026-12-29, y el 2026-12-30 el propietario pide abrir la PR («Abrir PR de MimoPDF»). La rama incorpora antes `staging` en `d15f6f3`.
 
 ### Trazabilidad
 
@@ -634,3 +634,4 @@ La reproducción pasa 10 de 10 veces, y las cinco pruebas de foco de `recover.sp
 | 2026-12-17 | `En curso`                | Propietario / Claude Code | «Usar MimoPDF»: la miniapp pasa a llamarse MimoPDF en ES y EN; el slug no cambia. Se enmienda la ficha.                                                                                                                                                |
 | 2026-12-21 | `En curso`                | Propietario / Claude Code | Segunda ronda de pruebas adversariales («Vamos con lo que me recomiendas»): nueve fallas confirmadas en local y en `staging`. «Corregir las nueve»: se enmienda la ficha y se corrigen en I6.                                                          |
 | 2026-12-26 | `En curso`                | Propietario / Claude Code | A pedido del propietario, se corrige en `focusPage` la causa de la E2E de foco que falló en el flujo «Staging» del 2026-12-24, con dos pruebas nuevas. Sin PR; no se fusiona en `staging` hasta que el propietario confirme el fin de la publicación del 2026-12-28. |
+| 2026-12-30 | `En curso` | Propietario / Claude Code | «Abrir PR de MimoPDF», terminada la publicación del 2026-12-29: se abre la PR de la corrección del foco hacia `staging`. |
