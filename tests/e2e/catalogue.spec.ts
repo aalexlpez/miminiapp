@@ -81,7 +81,7 @@ for (const home of homes) {
     const rows = page.locator('.catalogue-card');
     // Layout positions, unaffected by the entrance transform; the featured
     // new app spans both columns, so measure the regular rows.
-    const regular = page.locator('.catalogue-card:not([data-new-until])');
+    const regular = page.locator('.catalogue-card:not([data-new])');
     const [first, second] = await regular.evaluateAll((cards) =>
       cards.slice(0, 2).map((card) => ({
         top: (card as HTMLElement).offsetTop,
@@ -370,7 +370,7 @@ test('the «Nueva» sticker pops on the corner, pauses with the button and rests
   expect(await gloss('animation-play-state')).toBe('running');
 
   // Stuck on the card's top-left corner, overhanging it.
-  const card = await page.locator('[data-new-until] .card-link').boundingBox();
+  const card = await page.locator('[data-new] .card-link').boundingBox();
   const sticker = await page.locator('.new-badge').boundingBox();
   expect(sticker!.y).toBeLessThan(card!.y);
   expect(sticker!.x).toBeLessThan(card!.x);
@@ -429,19 +429,15 @@ test('each icon shares its transition name between the row and the tool', async 
 });
 
 for (const locale of ['es', 'en'] as const) {
-  test(`the newest app leads the ${locale} catalogue while new, then the badge expires`, async ({
+  test(`the newest app leads the ${locale} catalogue and keeps its badge`, async ({
     page,
   }) => {
-    const newApp = newestApp(published);
+    const newest = newestApp(published);
+    const app = published.find((entry) => entry.slug === newest)!;
     await page.goto(`/${locale}/`);
-    const marked = page.locator('[data-new-until]');
-    if (!newApp) {
-      await expect(marked).toHaveCount(0);
-      return;
-    }
-    const app = published.find((entry) => entry.slug === newApp.slug)!;
     const first = page.locator('.catalogue-card').first();
-    await expect(first).toHaveAttribute('data-new-until', newApp.until);
+    await expect(page.locator('[data-new]')).toHaveCount(1);
+    await expect(first).toHaveAttribute('data-new');
     await expect(first.getByRole('heading')).toHaveText(app.copy[locale].title);
     await expect(first.locator('.new-badge')).toHaveText(
       getCommon(locale).catalogue.new,
@@ -455,10 +451,10 @@ for (const locale of ['es', 'en'] as const) {
       .evaluate((grid) => grid.getBoundingClientRect().width);
     expect(width).toBeCloseTo(list, 0);
 
-    // The browser re-checks the date: no deploy needed for it to expire.
-    await page.clock.setFixedTime(new Date(`${newApp.until}T00:00:00Z`));
+    // It never expires: years later, the newest app still leads as new.
+    await page.clock.setFixedTime(new Date('2030-01-01T00:00:00Z'));
     await page.reload();
-    await expect(marked).toHaveCount(0);
-    await expect(page.locator('.new-badge:visible')).toHaveCount(0);
+    await expect(first).toHaveAttribute('data-new');
+    await expect(page.locator('.new-badge:visible')).toHaveCount(1);
   });
 }
