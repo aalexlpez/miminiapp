@@ -2,13 +2,13 @@
 
 ## Control
 
-- **Estado:** `En curso`.
+- **Estado:** `Cancelado` el 2026-12-31 por el propietario, por sustitución. No está verificado ni aceptado.
 - **ID:** PS-03.
 - **Plan canónico:** este archivo en `aalexlpez/miminiapp`; las copias de proyecto del destino no mantienen un estado independiente.
 - **Rama estable:** `feature/ps03-selective-release-installation`, una por repositorio y todas las iteraciones. Ambas ramas están creadas; la de producción conserva exclusivamente su historia propia.
-- **Iteración actual:** I3 — pendiente de integrar y validar PS-03 en staging.
+- **Iteración actual:** ninguna. I1 e I2 se completaron; I3 e I4 no se ejecutaron.
 - **Responsable:** Alexander López, propietario de MiMiniApp.
-- **Creado / actualizado:** 2026-11-23 / 2026-11-24.
+- **Creado / actualizado:** 2026-11-23 / 2026-12-31.
 - **Dependencias:** PS-01 y PS-02 aceptados. Desarrollo #33 integrado y despliegue/pruebas remotas satisfactorios; revalidar identidad al fijar una candidata elegible. El propietario aprueba el contrato, el plan y su ejecución mediante «confirmado» el 2026-11-23, después de aclarar el alcance real de instalación con catálogo vacío.
 
 ## Objetivo
@@ -71,7 +71,14 @@ Releer base/head/staging antes de preparar y comprobar una release. El avance po
 
 ## Estado y punto de parada
 
-**Situación — 2026-12-29:** I3 e I4 no se ejecutaron. La [publicación de la plataforma con las miniapps elegidas](../../design-docs/index.md#publicación-de-la-plataforma-con-las-miniapps-elegidas), aprobada por el propietario, sustituye el objetivo de catálogo vacío. El estado de este plan no cambia aquí: se propone al propietario cancelarlo por sustitución. Lo que sigue describe la situación del 2026-11-24.
+**Cancelado — 2026-12-31.** El propietario responde «Cancelar PS-03» a la pregunta de si se marca el plan como cancelado.
+
+* **Motivo.** La [publicación de la plataforma con las miniapps elegidas](../../design-docs/index.md#publicación-de-la-plataforma-con-las-miniapps-elegidas) sustituye el objetivo de catálogo vacío. Con ella, la plataforma y Plan B están en producción desde el 2026-12-29.
+* **Trabajo incompleto.** I3 (promoción vacía y publicación) e I4 (regresión final) no se ejecutaron y no deben reanudarse.
+* **Qué se conserva.** Los historiales independientes, el merge humano, `quality` obligatorio y Workers Builds como único publicador siguen vigentes en la decisión que lo sustituye. `build:production`, `test:publication`, `test:promotion` y sus fixtures continúan en este repositorio; retirarlos sería un trabajo aparte.
+* **Dependencias.** Ningún plan abierto depende de este.
+
+Lo que sigue describe la situación del 2026-11-24. La PR #34 se integró ese mismo día, después de escribirse.
 
 I1 e I2 completadas y comprobadas. I3 espera integrar y validar los cambios de desarrollo #34 en staging; I4 queda pendiente. La confirmación del propietario autoriza preparar y ejecutar este plan dentro del catálogo vacío. Las acciones operativas y merges siguen los puntos de intervención humana definidos arriba; no se dan por realizados ni se ejecutan por iniciativa del agente. Plan B continúa excluida.
 
@@ -87,6 +94,7 @@ I1 e I2 completadas y comprobadas. I3 espera integrar y validar los cambios de d
 | 2026-11-23 | `Borrador`                             | Agente                                | Preparar el siguiente resultado revisable tras confirmar el merge de #33; conservar el límite actual de pruebas hasta una decisión expresa del propietario.                  |
 | 2026-11-23 | `Aprobado` → `Autorizado` → `En curso` | Alexander López / registro del agente | «confirmado», en respuesta a la solicitud de aprobación/autorización de PS-03 y su explicación. Comienza I1; no hay cambios de Cloudflare ni merges automáticos.             |
 | 2026-11-23 | `En curso`                             | Agente                                | I1 completada con CI satisfactorio en ambos repositorios e inspección viva de staging. I2 espera la pausa manual; I3–I4 pendientes. El plan completo aún no está Verificado. |
+| 2026-12-31 | `Cancelado`                            | Alexander López / registro del agente | «Cancelar PS-03». Lo sustituye la publicación de la plataforma con las miniapps elegidas; I3 e I4 quedan sin ejecutar.                                                       |
 
 Confirmación operativa del 2026-11-24: la pausa y los valores guardados se registran según las capturas y las respuestas del propietario; no se atribuye verificación por API de Cloudflare. El merge real de #10 se comprobó por API y Git; #8/#9 aparecen cerradas e integradas en el mismo commit porque sus heads son antecesores de la candidata, sin merges separados. La PR #34 de desarrollo permanece pendiente para I3.
 

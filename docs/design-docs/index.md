@@ -250,7 +250,9 @@ Concreción de PS-02/I1: el esquema común pasa a `scripts/promotion/miniapp-man
 
 Preparar una candidata coherente de configuración que reúna controles revisados, snapshot completo de un staging elegible, consumidor, manifiesto vacío e identidad verificable. Coordinar una pausa temporal de Workers Builds y su configuración explícita de producción antes del merge humano de instalación. Sustituir los bloqueos de pruebas por un contrato operativo revisado que, durante esta fase, rechace toda alta. Desactivar el preparador legacy antes de habilitar el selectivo, conservar escritor sin ejecución importada, `quality`/strict, selección acumulativa e historiales independientes. Comprobar una promoción real mediante un cambio documental necesario, sin aplicaciones sintéticas ni Plan B; publicar únicamente mediante el merge humano y Workers Builds. La identidad y evidencia remota deben acreditar el catálogo vacío realmente servido.
 
-La decisión conserva el límite de staging vivo y la falta de equivalencia binaria, embargo o versiones por app. El [plan PS-03](../exec-plans/active/PS-03-instalacion-selectiva-catalogo-vacio.md) está aprobado y autorizado. Las acciones de Cloudflare, dispatch y merges se presentarán al propietario de forma secuencial, con una candidata verificada y recuperación preparada. Plan B no tiene autorización de alta.
+**Sustituida:** la [publicación de la plataforma con las miniapps elegidas](#publicación-de-la-plataforma-con-las-miniapps-elegidas) reemplaza el catálogo vacío y la exclusión de Plan B. El propietario cancela el [plan PS-03](../exec-plans/completed/PS-03-instalacion-selectiva-catalogo-vacio.md) el 2026-12-31. El resto de esta sección conserva lo aprobado el 2026-11-23.
+
+La decisión conserva el límite de staging vivo y la falta de equivalencia binaria, embargo o versiones por app. El plan PS-03 está aprobado y autorizado. Las acciones de Cloudflare, dispatch y merges se presentarán al propietario de forma secuencial, con una candidata verificada y recuperación preparada. Plan B no tiene autorización de alta.
 
 ## Publicación de la plataforma con las miniapps elegidas
 

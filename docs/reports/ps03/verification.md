@@ -1,6 +1,8 @@
 # PS-03 · evidencia de instalación con catálogo vacío
 
-2026-11-23. Plan aprobado y autorizado por Alexander López mediante «confirmado». [Plan canónico](../../exec-plans/active/PS-03-instalacion-selectiva-catalogo-vacio.md). I1 e I2 completadas; I3–I4 pendientes. El propietario hizo merge de la instalación; la publicación de PS-03 sigue pendiente con builds pausados según su confirmación.
+**Cierre — 2026-12-31:** el propietario cancela PS-03, sustituido por la [publicación de la plataforma con las miniapps elegidas](../../design-docs/index.md#publicación-de-la-plataforma-con-las-miniapps-elegidas). I3 e I4 no se ejecutaron. Este informe conserva la evidencia de I1 e I2.
+
+2026-11-23. Plan aprobado y autorizado por Alexander López mediante «confirmado». [Plan canónico](../../exec-plans/completed/PS-03-instalacion-selectiva-catalogo-vacio.md). I1 e I2 completadas; I3–I4 pendientes. El propietario hizo merge de la instalación; la publicación de PS-03 sigue pendiente con builds pausados según su confirmación.
 
 ## Candidata local
 
