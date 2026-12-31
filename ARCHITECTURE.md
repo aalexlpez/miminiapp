@@ -131,7 +131,8 @@ Las filas siguientes describen solo los workflows del repositorio de desarrollo.
 * `gate.ts` valida `.github/deployment-policy.json` y decide quién puede publicar. El propietario puede hacerlo en cualquier destino; las cuentas listadas en `maintainers` solo en staging.
 * `github.ts` y `pr-ci.ts` comprueban contra la API de GitHub que el push procede de un PR realmente fusionado y que su CI pasó. `ci.yml` está fijado por hash: cambiarlo exige actualizar `CI_WORKFLOW_BLOB_SHA`. GitHub puede tardar unos minutos en asociar el commit de merge a su PR; si la respuesta llega vacía, `checkMerged` espera y vuelve a preguntar hasta cinco veces (≈ 2 min) antes de fallar. Dos o más PR candidatas fallan al instante, y la PR encontrada pasa por todos los controles.
 * `manifest.ts` empaqueta `dist/` con hashes. Staging publica exactamente el artefacto probado. Producción recibe las fuentes elegidas y Workers Builds reconstruye; no se exige equivalencia binaria.
-* `cloudflare.ts` comprueba el acceso y publica con Wrangler.
+* `cloudflare.ts` comprueba el acceso a Cloudflare antes de publicar con Wrangler.
+* `live.ts` espera, tras publicar staging, a que Cloudflare sirva todos los archivos con sus bytes exactos: tres comprobaciones limpias seguidas, cada 5 s, con un límite de unos tres minutos. Así las pruebas remotas no se adelantan a la propagación.
 
 Las credenciales de Cloudflare están en el Environment `staging` de GitHub y solo las reciben los pasos de publicación. `deploy/cloudflare/` describe los dos Workers como recursos estáticos sin script; `npm run validate:hosting` lo comprueba sin conectarse. Los JSON de `deploy/github/` son plantillas de los ajustes deseados del repositorio, no la configuración real.
 
