@@ -29,6 +29,7 @@ import {
   verifyRelease,
   type ReleaseManifest,
 } from './manifest.ts';
+import { waitForRelease } from './live.ts';
 import { runChild } from './process.ts';
 import { probeStagingAccess } from './cloudflare.ts';
 
@@ -200,6 +201,9 @@ export async function publish(target: Target, directory: string) {
     throw new Error(
       'Release was modified during deployment; investigate actual published state.',
     );
+  // The remote tests start right after this step: they need the whole new site.
+  if (target === 'staging')
+    await waitForRelease(policy.targets.staging.url, manifest.files);
   if (target === 'production' && trusted && !rollback) {
     const record: ProductionRelease = {
       schemaVersion: 1,
