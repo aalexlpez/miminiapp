@@ -2,6 +2,7 @@ import {
   validateRegistry,
   type MiniappRegistration,
 } from '../lib/miniapp-registry';
+import { metadata as copiaSegura } from './copia-segura/metadata';
 import { metadata as cuentasClaras } from './cuentas-claras/metadata';
 import { metadata as minifoto } from './minifoto/metadata';
 import { metadata as planB } from './plan-b/metadata';
@@ -27,5 +28,9 @@ export const miniappRegistry = validateRegistry([
   {
     descriptor: tallerPdf,
     loadEntry: () => import('./taller-pdf/entry.astro'),
+  },
+  {
+    descriptor: copiaSegura,
+    loadEntry: () => import('./copia-segura/entry.astro'),
   },
 ] satisfies readonly MiniappRegistration[]);

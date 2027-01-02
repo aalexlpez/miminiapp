@@ -383,6 +383,10 @@
   .motion-ready [data-motion-seen='true'][data-icon='minifoto'] .icon-shrink {
     animation: icon-shrink 3.2s ease-in-out infinite;
   }
+  /* Copia segura: the mark crosses the card from side to side. */
+  .motion-ready [data-motion-seen='true'][data-icon='copia-segura'] .icon-band {
+    animation: icon-band 3.8s ease-in-out infinite;
+  }
   .motion-ready [data-motion-seen='true'][data-icon='taller-pdf'] .icon-deal {
     animation: icon-deal 3.4s ease-in-out infinite;
   }
@@ -451,6 +455,12 @@
     }
     .motion-ready
       .card-link:is(:focus-visible, :active)
+      [data-motion-seen='true'][data-icon='copia-segura']
+      .icon-band {
+      animation: icon-swipe 760ms var(--cat-out);
+    }
+    .motion-ready
+      .card-link:is(:focus-visible, :active)
       [data-motion-seen='true'][data-icon='minifoto']
       .icon-shrink {
       animation: icon-squeeze 700ms var(--cat-out);
@@ -486,6 +496,12 @@
       [data-motion-seen='true'][data-icon='plan-b']
       img {
       animation: icon-hop 560ms var(--cat-out);
+    }
+    .motion-ready
+      .card-link:hover
+      [data-motion-seen='true'][data-icon='copia-segura']
+      .icon-band {
+      animation: icon-swipe 760ms var(--cat-out);
     }
     .motion-ready
       .card-link:hover
@@ -609,6 +625,32 @@
   }
   100% {
     transform: rotate(0deg);
+  }
+}
+@keyframes icon-band {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-9px);
+  }
+  70% {
+    transform: translateX(9px);
+  }
+}
+@keyframes icon-swipe {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateX(62px);
+  }
+  46% {
+    transform: translateX(-62px);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes icon-shrink {

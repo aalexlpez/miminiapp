@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <title>Copia segura</title>
+  <defs>
+    <clipPath id="copia-segura-card"><rect x="6" y="17" width="68" height="46" rx="8"/></clipPath>
+  </defs>
+  <rect x="6" y="17" width="68" height="46" rx="8" fill="#622DF0"/>
+  <circle cx="23" cy="34" r="6.5" fill="#FAF7F5"/>
+  <path d="M12.5 53a10.5 9.5 0 0 1 21 0z" fill="#FAF7F5"/>
+  <path d="M43 31h23M43 41h23M43 51h14" fill="none" stroke="#FAF7F5" stroke-width="4.5" stroke-linecap="round"/>
+  <g clip-path="url(#copia-segura-card)">
+    <path class="icon-band" d="M22 70 62 10" fill="none" stroke="#C5F44D" stroke-width="13"/>
+  </g>
+</svg>

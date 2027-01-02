@@ -1,0 +1,20 @@
+---
+import type { Locale } from '../../lib/locales';
+import { validateTranslationParity } from '../../i18n/validation';
+import App from './App';
+import * as en from './i18n/en';
+import * as es from './i18n/es';
+import styles from './app.css?inline';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+validateTranslationParity(es.labels, en.labels);
+const { labels } = { es, en }[locale];
+---
+
+<style is:inline set:html={styles} />
+<App client:load locale={locale} labels={labels} />
+<noscript>
+  <p>{labels.noscript}</p>
+</noscript>

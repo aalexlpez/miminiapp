@@ -8,6 +8,7 @@
     "brand/*.svg"
   ],
   "miniapps": {
+    "copia-segura": ["brand/copia-segura/**"],
     "cuentas-claras": ["brand/cuentas-claras/**"],
     "minifoto": ["brand/minifoto/**"],
     "plan-b": ["brand/plan-b/**"],
