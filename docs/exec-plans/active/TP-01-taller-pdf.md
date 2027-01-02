@@ -10,7 +10,7 @@
 - **Agente ejecutor:** Claude Code. Según H-009, es el único agente para este plan, su rama y la miniapp `taller-pdf`. Cambiar de agente se registra aquí antes de continuar.
 - **Creado:** 2026-12-16.
 - **Última actualización:** 2026-12-30 (se pide la PR de la corrección del 2026-12-26: el foco aplazado de una página ya no se lo quita a un control elegido antes).
-- **Dependencias / bloqueos de inicio:** la [ficha v01](../../product-specs/taller-pdf.md) y [ADR-MMA-031](../../design-docs/taller-pdf-librerias.md) están aprobadas desde el 2026-12-16. No depende de otros planes abiertos. PS-03 sigue `En curso`, pero trata la promoción a producción, que este plan no toca. No modifica Plan B, Receta a medida, Sopesa, Minifoto ni Cuentas claras.
+- **Dependencias / bloqueos de inicio:** la [ficha v01](../../product-specs/taller-pdf.md) y [ADR-MMA-031](../../design-docs/taller-pdf-librerias.md) están aprobadas desde el 2026-12-16. No depende de otros planes abiertos. PS-03, sobre la promoción a producción, se canceló el 2026-12-31 y no afecta a este plan. No modifica Plan B, Receta a medida, Sopesa, Minifoto ni Cuentas claras.
 - **Autorización vigente:** el 2026-12-16 el propietario responde «Apruebo y autorizo TP-01»: aprueba este plan y autoriza su ejecución, con las paradas previstas tras I1 y tras I2. La reserva de ADR-MMA-031 y TP-01 se hace efectiva cuando `docs/tp01-taller-pdf` (o esta rama) se integre en `staging`; ante una colisión, según H-009, conserva el número quien integra primero.
 
 ## Objetivo y resultado esperado
