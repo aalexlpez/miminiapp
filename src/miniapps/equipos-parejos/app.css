@@ -1,0 +1,673 @@
+/* Equipos parejos (ficha v01). Tokens come from the platform. */
+.ep-app {
+  --ep-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ep-control: 3rem;
+  --ep-pad: min(1.25rem, 5vw);
+  display: grid;
+  gap: 1rem;
+  max-width: 56rem;
+  margin-inline: auto;
+  scroll-margin-top: 0.75rem;
+  color: var(--color-ink);
+  accent-color: var(--color-brand);
+  caret-color: var(--color-brand);
+  touch-action: manipulation;
+  container-type: inline-size;
+}
+.ep-app ::selection {
+  background: var(--color-selection);
+  color: var(--color-selection-ink);
+}
+.ep-app :focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ep-app :is(h2, h3) {
+  margin: 0;
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ep-app h2 {
+  font-size: 1.375rem;
+}
+.ep-app h2:focus {
+  /* Programmatic focus on a title that is not a control: no ring. */
+  outline: none;
+}
+.ep-app p {
+  margin: 0;
+}
+.ep-app ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ep-app svg {
+  flex: none;
+}
+.ep-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ep-note {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.ep-error {
+  color: var(--color-error-ink);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ep-card {
+  min-width: 0;
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-card);
+  padding: var(--ep-pad);
+  background: var(--color-surface);
+}
+
+/* ---- Controls ---- */
+.ep-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ep-control);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+  padding: 0.5rem 1.125rem;
+  background: var(--color-brand);
+  color: var(--color-action-ink);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 120ms var(--ep-out);
+}
+.ep-button:active {
+  transform: scale(0.97);
+}
+.ep-button[aria-disabled] {
+  border-color: var(--color-decorative-line);
+  background: var(--color-decorative-line);
+  color: var(--color-muted);
+  cursor: default;
+}
+.ep-button--quiet {
+  border-color: var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-link);
+}
+.ep-link {
+  min-height: var(--ep-control);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .ep-button:not([aria-disabled]):hover {
+    background: var(--color-brand-hover);
+  }
+  .ep-button--quiet:not([aria-disabled]):hover {
+    background: var(--color-tint);
+  }
+  .ep-link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+.ep-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border-radius: var(--radius-control);
+  padding-inline: 1rem;
+  background: var(--color-tint);
+  color: var(--color-tint-ink);
+  font-weight: 650;
+}
+.ep-example .ep-link {
+  color: inherit;
+}
+
+/* ---- Who is in ---- */
+.ep-start {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.ep-add {
+  display: grid;
+  gap: 0.75rem;
+}
+.ep-add > label {
+  color: var(--color-muted);
+}
+.ep-add textarea {
+  width: 100%;
+  min-height: 6rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: 0.75rem 0.875rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.ep-add textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+.ep-reading {
+  display: grid;
+  gap: 0.5rem;
+}
+.ep-reading ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.ep-reading li {
+  max-width: 100%;
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  background: var(--color-tint);
+  color: var(--color-tint-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Levels: five dots to tap ---- */
+.ep-list-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-block: -0.5rem 0.75rem;
+}
+.ep-list-head .ep-note {
+  grid-column: 1 / -1;
+}
+.ep-list-head + .ep-add {
+  margin-bottom: 1rem;
+}
+.ep-people {
+  display: grid;
+  column-gap: 2.5rem;
+}
+/* A long word that does not fit beside the dots sends them below it. */
+.ep-people li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--color-decorative-line);
+}
+.ep-person {
+  flex: 1 1 min-content;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: var(--ep-control);
+  border: 0;
+  padding: 0.25rem 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  cursor: pointer;
+}
+.ep-person span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.ep-person small {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.ep-app :is(.ep-person, .ep-stepper) svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ep-person svg {
+  color: var(--color-muted);
+  transition: transform 180ms var(--ep-out);
+}
+.ep-person[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.ep-options {
+  flex-basis: 100%;
+  display: grid;
+  justify-items: start;
+  padding-bottom: 0.5rem;
+}
+.ep-check {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--ep-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ep-check input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+}
+.ep-dots {
+  display: grid;
+  --ep-cell: clamp(2.25rem, 11cqi, 3rem);
+  grid-template-columns: repeat(5, minmax(0, var(--ep-cell)));
+  min-width: 0;
+  /* The last dot, not its touch area, lines up with the edge. */
+  margin: 0 calc((1.375rem - var(--ep-cell)) / 2) 0 auto;
+  border: 0;
+  padding: 0;
+}
+.ep-dots label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--ep-control);
+  cursor: pointer;
+}
+.ep-dots input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ep-dots span {
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid var(--color-control-border);
+  border-radius: 50%;
+  transition: transform 160ms var(--ep-out);
+}
+.ep-dots [data-on] span {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+}
+.ep-dots label:active span {
+  transform: scale(0.8);
+}
+@media (hover: hover) {
+  .ep-dots label:hover span {
+    border-color: var(--color-brand);
+  }
+}
+.ep-dots label:has(input:focus-visible) span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The action stays within reach of the thumb while the list scrolls. */
+.ep-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 0.5rem;
+  margin: 0 calc(-1 * var(--ep-pad)) calc(-1 * var(--ep-pad));
+  border-top: 1px solid var(--color-decorative-line);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  padding: 0.75rem var(--ep-pad) max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--color-surface);
+}
+.ep-foot .ep-button {
+  flex: 1 1 7.5rem;
+  padding-inline: 0.5rem;
+  white-space: nowrap;
+}
+.ep-foot :is(.ep-note, .ep-error, .ep-undo) {
+  flex-basis: 100%;
+}
+/* What was removed and its way back, in the place of the action. */
+.ep-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border-radius: var(--radius-control);
+  padding-inline: 1rem;
+  background: var(--color-tint);
+  color: var(--color-tint-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ep-undo .ep-link {
+  color: inherit;
+}
+.ep-storage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+/* The outline is a shadow, so the buttons keep their 48 px inside it. */
+.ep-stepper {
+  display: flex;
+  align-items: center;
+  box-shadow: inset 0 0 0 1px var(--color-control-border);
+  border-radius: var(--radius-control);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.ep-stepper button {
+  display: grid;
+  place-items: center;
+  width: var(--ep-control);
+  min-height: var(--ep-control);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-link);
+  cursor: pointer;
+}
+.ep-stepper button[aria-disabled] {
+  color: var(--color-control-border);
+  cursor: default;
+}
+
+/* Over the empty side of the buttons, so the action fits beside it. */
+.ep-stepper output {
+  margin-inline: -0.25rem;
+}
+
+/* ---- Teams ---- */
+.ep-verdict {
+  display: grid;
+  gap: 0.25rem;
+  text-align: center;
+}
+/* A spirit level laid across the teams: even teams keep the bubble centred. */
+.ep-level {
+  display: grid;
+  place-items: center;
+  height: 3rem;
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+.ep-level__vial {
+  position: relative;
+  width: min(13rem, 70%);
+  height: 1.625rem;
+  border-radius: 999px;
+  background: var(--color-lime);
+  box-shadow: inset 0 0 0 2px var(--color-accent-ink);
+}
+.ep-level__vial::before {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 3.25rem;
+  margin-left: -1.625rem;
+  border-inline: 2px solid var(--color-accent-ink);
+  content: '';
+}
+.ep-level__bubble {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.ep-level__bubble span {
+  width: 2.25rem;
+  height: 1rem;
+  border: 2px solid var(--color-accent-ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.ep-level__drift {
+  position: absolute;
+  inset: 0 1.5rem;
+  transform: translateX(calc(var(--ep-drift, 0) * 50%));
+}
+.ep-teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.ep-team {
+  --ep-tone: var(--color-brand);
+  --ep-tone-ink: var(--color-action-ink);
+  --ep-side: 0.875rem;
+  min-width: 0;
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.ep-team[data-team='2'] {
+  --ep-tone: var(--color-lime);
+  --ep-tone-ink: var(--color-accent-ink);
+}
+.ep-team[data-team='3'] {
+  --ep-tone: var(--color-coral);
+  --ep-tone-ink: var(--color-accent-ink);
+}
+.ep-team[data-team='4'] {
+  --ep-tone: var(--color-ink);
+  --ep-tone-ink: var(--color-canvas);
+}
+.ep-team[data-team='5'] {
+  --ep-tone: var(--color-tint);
+  --ep-tone-ink: var(--color-tint-ink);
+}
+.ep-team[data-team='6'] {
+  --ep-tone: var(--color-decorative-line);
+  --ep-tone-ink: var(--color-ink);
+}
+.ep-team :is(h3, .ep-rename) {
+  margin: -1px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--ep-tone);
+  color: var(--ep-tone-ink);
+  font-size: 1.0625rem;
+}
+.ep-team h3 button,
+.ep-rename {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--ep-control);
+  padding: 0.5rem var(--ep-side);
+}
+.ep-team h3 button {
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ep-team h3 span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ep-app .ep-pencil {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.ep-rename {
+  flex-wrap: wrap;
+  padding-block: 0;
+}
+.ep-rename input {
+  flex: 1;
+  width: 0;
+  min-width: 4rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+}
+/* The team tone is not a ground for an error in red. */
+.ep-rename .ep-error {
+  flex-basis: 100%;
+  margin-bottom: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--color-surface);
+}
+.ep-shape {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: currentColor;
+}
+.ep-team__points {
+  padding: 0.75rem var(--ep-side) 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ep-team ul {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem var(--ep-side);
+}
+/* A name travels over the other team on its way. */
+.ep-team li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ep-team li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* On its way each name is a small tag, readable over whatever it crosses. */
+.ep-team li[data-moving] > span:first-child {
+  border-radius: 0.375rem;
+  background: var(--color-tint);
+  box-shadow: 0 0 0 0.375rem var(--color-tint);
+  color: var(--color-tint-ink);
+}
+.ep-team__level {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.ep-actions .ep-button {
+  flex: 1 1 8rem;
+  padding-inline: 0.5rem;
+}
+.ep-actions .ep-button:first-child {
+  flex-basis: 100%;
+}
+.ep-manual {
+  width: 100%;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: 0.75rem 0.875rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  line-height: 1.5;
+}
+.ep-notice {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-align: center;
+}
+.ep-notice:empty {
+  display: none;
+}
+.ep-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+
+@container (min-width: 44rem) {
+  .ep-people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ep-foot {
+    justify-content: flex-end;
+  }
+  .ep-foot .ep-button {
+    flex: 0 1 16rem;
+  }
+  .ep-teams {
+    gap: 1rem;
+  }
+  .ep-teams:not([data-count='2'], [data-count='4']) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ep-team {
+    --ep-side: 1.125rem;
+  }
+  .ep-team ul {
+    padding-block: 1rem 1.125rem;
+  }
+  .ep-actions .ep-button:nth-child(n) {
+    flex: 1 1 0;
+  }
+}
+/* On a short screen, or with large text, the actions follow the page. */
+@media (max-height: 32rem) {
+  .ep-foot {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ep-app * {
+    transition: none !important;
+  }
+}

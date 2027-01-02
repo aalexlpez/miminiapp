@@ -1,0 +1,93 @@
+/** Equipos parejos, español latinoamericano neutro (PROD-03, norma de idioma). */
+
+export const labels = {
+  noscript: 'Para armar equipos, activa JavaScript en tu navegador.',
+  add: {
+    title: '¿Quiénes van?',
+    hint: 'Escribe un nombre o pega la lista del chat.',
+    placeholder: '1. Ana\n2. Beto\n3. Carla',
+    understood: 'Se entiende así:',
+    submit: {
+      none: 'Agregar',
+      one: 'Agregar 1 persona',
+      other: 'Agregar {count} personas',
+    },
+    repeated: 'Ya están en la lista: {names}. Agrega un apellido o un apodo.',
+    long: 'Pasan de {max} letras: {names}.',
+    full: 'Caben hasta {max} personas.',
+    next: 'Después le pones un nivel a cada quien. Solo tú lo ves.',
+    example: 'Ver un ejemplo',
+    close: 'Cerrar',
+    done: { one: '1 persona agregada', other: '{count} personas agregadas' },
+  },
+  example: { tag: 'Ejemplo', exit: 'Salir del ejemplo' },
+  list: {
+    title: { one: '{count} persona', other: '{count} personas' },
+    hint: 'Toca los puntos para poner el nivel. Solo tú lo ves.',
+    add: 'Agregar',
+    level: 'Nivel de {name}',
+    levelValue: '{level} de 5',
+    options: 'Opciones de {name}',
+    apart: 'Uno por equipo',
+    apartHint:
+      'Las personas marcadas quedan en equipos distintos, por ejemplo quienes juegan en el arco.',
+    remove: 'Quitar de la lista',
+  },
+  teams: {
+    label: 'Cuántos equipos',
+    count: '{count} equipos',
+    fewer: 'Un equipo menos',
+    more: 'Un equipo más',
+    make: 'Armar equipos',
+    missing: {
+      one: 'Falta 1 persona para armar equipos.',
+      other: 'Faltan {count} personas para armar equipos.',
+    },
+    marks:
+      'Hay {marked} personas con “Uno por equipo” y solo {count} equipos. Quita una marca o agrega un equipo.',
+    name: 'Equipo {number}',
+  },
+  storage: {
+    notice: 'Se guarda solo en este navegador.',
+    erase: 'Borrar esta lista',
+    failed:
+      'Tu navegador no permite guardar esta lista. Se conserva mientras esta página siga abierta.',
+    invalid: 'No se pudo recuperar la lista guardada.',
+  },
+  undo: {
+    action: 'Deshacer',
+    person: 'Quitaste a {name}.',
+    list: 'Borraste la lista.',
+  },
+  image: {
+    share: 'Compartir imagen',
+    save: 'Guardar imagen',
+    title: 'Los equipos',
+    credit: 'Hecho con Equipos parejos, de MiMiniApp',
+    file: 'equipos-parejos.png',
+  },
+  result: {
+    even: 'Quedaron exactamente parejos.',
+    gap: {
+      one: 'La diferencia es de 1 punto.',
+      other: 'La diferencia es de {count} puntos.',
+    },
+    minimum: 'Es lo más parejo que se puede con esta lista.',
+    another: 'Otra combinación',
+    exhausted: 'No hay otra combinación igual de pareja.',
+    copy: 'Copiar para el chat',
+    copied: 'Equipos copiados, sin los niveles.',
+    copyFailed: 'No se pudo copiar. Copia este texto a mano:',
+    copyText: 'Texto de los equipos',
+    imageSaved: 'Imagen guardada, sin los niveles.',
+    imageFailed: 'No se pudo crear la imagen. Puedes copiar el texto.',
+    rename: 'Cambiar el nombre de {name}',
+    teamName: 'Nombre del equipo',
+    repeated: 'Ya hay un equipo con ese nombre.',
+    showLevels: 'Ver niveles',
+    hideLevels: 'Ocultar niveles',
+    points: { one: '1 punto', other: '{count} puntos' },
+    level: 'nivel {level}',
+    back: 'Cambiar la lista',
+  },
+};

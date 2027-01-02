@@ -115,6 +115,13 @@ export const en = {
           duration:
             'Deleted automatically after 30 days without changes, or earlier if you delete it in the tool.',
         },
+        'miminiapp.equipos-parejos.v1': {
+          area: 'local',
+          purpose:
+            'Even Teams: keep the list of people, their levels and the team names for next time. Only saved when you enter something.',
+          duration:
+            'Deleted automatically after 90 days without changes, or earlier if you delete it in the tool.',
+        },
         'miminiapp.plan-b.v1': {
           area: 'session',
           purpose:

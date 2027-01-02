@@ -115,6 +115,13 @@ export const es = {
           duration:
             'Se borra sola tras 30 días sin cambios, o antes si la borras en la herramienta.',
         },
+        'miminiapp.equipos-parejos.v1': {
+          area: 'local',
+          purpose:
+            'Equipos parejos: conservar la lista de personas, sus niveles y los nombres de los equipos para la próxima vez. Solo se guarda cuando anotas algo.',
+          duration:
+            'Se borra sola tras 90 días sin cambios, o antes si la borras en la herramienta.',
+        },
         'miminiapp.plan-b.v1': {
           area: 'session',
           purpose:

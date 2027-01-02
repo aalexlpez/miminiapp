@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <title>Equipos parejos</title>
+  <circle class="icon-team" cx="24" cy="25" r="13" fill="#622DF0"/>
+  <path class="icon-team" d="M56 13.5 68 35.5H44z" fill="#622DF0" stroke="#622DF0" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="7" y="45" width="66" height="25" rx="12.5" fill="#C5F44D" stroke="#622DF0" stroke-width="5"/>
+  <path d="M27.5 46v23M52.5 46v23" stroke="#622DF0" stroke-width="4"/>
+  <ellipse class="icon-level" cx="40" cy="57.5" rx="8.5" ry="5.5" fill="#FAF7F5" stroke="#622DF0" stroke-width="3.5"/>
+</svg>
